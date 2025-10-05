@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { Suspense } from 'react'
-import { ClerkWrapper } from '@/components/auth/ClerkWrapper'
+import { ClerkProvider } from '@clerk/nextjs'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -26,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <ClerkWrapper>
+    <ClerkProvider>
       <html lang="en">
         <body
           className={`font-sans ${geistSans.variable} ${geistMono.variable}`}
@@ -37,6 +37,6 @@ export default function RootLayout({
           </Suspense>
         </body>
       </html>
-    </ClerkWrapper>
+    </ClerkProvider>
   )
 }
