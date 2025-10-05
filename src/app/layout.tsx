@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
-import { ClerkProvider } from '@clerk/nextjs'
 import { Suspense } from 'react'
+import { ClerkWrapper } from '@/components/auth/ClerkWrapper'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -26,9 +26,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <ClerkProvider
-      publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
-    >
+    <ClerkWrapper>
       <html lang="en">
         <body
           className={`font-sans ${geistSans.variable} ${geistMono.variable}`}
@@ -39,6 +37,6 @@ export default function RootLayout({
           </Suspense>
         </body>
       </html>
-    </ClerkProvider>
+    </ClerkWrapper>
   )
 }
