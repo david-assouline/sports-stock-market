@@ -1,0 +1,6 @@
+{
+  "permissions": {
+    "allow": ["mcp__mongodb__list-databases", "mcp__mongodb__list-collections"]
+  },
+  "enabledMcpjsonServers": ["mongodb", "git", "fetch"]
+}
