@@ -24,10 +24,10 @@ export default async function HomePage() {
 
         <div className="flex flex-col gap-4 sm:flex-row">
           <Button asChild size="lg">
-            <Link href="/signup">Get Started</Link>
+            <Link href="/sign-up">Get Started</Link>
           </Button>
           <Button asChild variant="outline" size="lg">
-            <Link href="/login">Sign In</Link>
+            <Link href="/sign-in">Sign In</Link>
           </Button>
         </div>
 

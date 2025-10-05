@@ -35,7 +35,38 @@ npm run lint
 
 # Git hooks setup
 npm run prepare
+
+# Type checking in watch mode
+npm run type-check
 ```
+
+## Authentication Setup
+
+This app uses Clerk for authentication with the following configuration:
+
+### Environment Variables Required
+
+Copy `.env.example` to `.env.local` and fill in your Clerk credentials from [dashboard.clerk.com](https://dashboard.clerk.com):
+
+```bash
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+```
+
+### Authentication Flow
+
+- **Public Routes**: `/`, `/sign-in`, `/sign-up`
+- **Protected Routes**: `/market` and all other routes require authentication
+- **Middleware**: Configured in `src/middleware.ts` using `clerkMiddleware`
+- **After Sign-in/Sign-up**: Users redirect to `/market`
+
+### Key Files
+
+- `src/middleware.ts` - Route protection configuration
+- `src/app/sign-in/[[...sign-in]]/page.tsx` - Sign-in page with Clerk UI
+- `src/app/sign-up/[[...sign-up]]/page.tsx` - Sign-up page with Clerk UI
+- `src/app/market/page.tsx` - Protected market page for authenticated users
+- `src/app/layout.tsx` - Root layout with ClerkProvider
 
 ## Code Quality & Pre-commit
 
