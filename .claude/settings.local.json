@@ -1,6 +1,10 @@
 {
   "permissions": {
-    "allow": ["mcp__mongodb__list-databases", "mcp__mongodb__list-collections"]
+    "allow": [
+      "mcp__mongodb__list-databases",
+      "mcp__mongodb__list-collections",
+      "Bash(npx:*)"
+    ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]
 }

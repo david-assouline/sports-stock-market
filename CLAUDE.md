@@ -13,6 +13,7 @@ Sports Stock Market - A Next.js 15 application using MongoDB, Clerk authenticati
 - **Authentication**: Clerk
 - **Validation**: Zod
 - **Styling**: Tailwind CSS v4
+- **UI Components**: shadcn/ui
 - **Type Safety**: TypeScript with strict null checks and noUncheckedIndexedAccess
 - **Analytics**: Vercel Analytics
 - **Architecture Pattern**: Server Actions (no explicit API routes)
