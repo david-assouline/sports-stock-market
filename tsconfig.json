@@ -17,6 +17,8 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": true,
+    "listFiles": false,
+    "pretty": true,
     "plugins": [
       {
         "name": "next"

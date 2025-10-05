@@ -3,7 +3,8 @@
     "allow": [
       "mcp__mongodb__list-databases",
       "mcp__mongodb__list-collections",
-      "Bash(npx:*)"
+      "Bash(npx:*)",
+      "Bash(npm run type-check:once:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

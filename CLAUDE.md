@@ -22,10 +22,12 @@ Sports Stock Market - A Next.js 15 application using MongoDB, Clerk authenticati
 
 ```bash
 # Development server with Turbopack
+# Runs type-check first, then starts dev server
 npm run dev
 
 # Production build with Turbopack
-npm build
+# Runs type-check, then builds (fails on type errors)
+npm run build
 
 # Production server
 npm start
@@ -36,9 +38,30 @@ npm run lint
 # Git hooks setup
 npm run prepare
 
-# Type checking in watch mode
+# Type checking in watch mode (recommended during development)
 npm run type-check
+
+# One-time type check (shows all errors with clickable file paths)
+npm run type-check:once
 ```
+
+## Type Error Handling
+
+The project is configured to fail compilation on type errors:
+
+- **`npm run dev`**: Checks types before starting dev server. If errors exist, dev won't start.
+- **`npm run build`**: Fails build if any type errors exist.
+- **`npm run type-check`**: Watch mode - continuously checks types and shows all errors.
+- **`npm run type-check:once`**: One-time check - shows all files with errors.
+
+Error output includes:
+
+- File path (clickable in most terminals like VS Code, iTerm2, Windows Terminal)
+- Line and column numbers
+- Error description
+- Code snippet with error highlighted
+
+**Recommended workflow**: Run `npm run type-check` in a separate terminal while developing to see type errors in real-time.
 
 ## Authentication Setup
 

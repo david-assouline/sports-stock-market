@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build --turbopack",
+    "dev": "npm run type-check:once && next dev --turbopack",
+    "build": "tsc --noEmit && next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "type-check": "tsc --noEmit --watch",
+    "type-check": "tsc --noEmit --watch --pretty",
+    "type-check:once": "tsc --noEmit --pretty",
     "prepare": "husky"
   },
   "dependencies": {
