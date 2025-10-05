@@ -4,7 +4,8 @@
       "mcp__mongodb__list-databases",
       "mcp__mongodb__list-collections",
       "Bash(npx:*)",
-      "Bash(npm run type-check:once:*)"
+      "Bash(npm run type-check:once:*)",
+      "Bash(npm run build:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]
