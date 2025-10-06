@@ -21,8 +21,8 @@ export const TRANSACTION_TYPE = {
 } as const
 
 export const ROUTES = {
-  HOME: '/',
-  MARKET: '/market',
+  LANDING: '/',
+  HOME: '/home',
   PORTFOLIO: '/portfolio',
   TRANSACTIONS: '/transactions',
   ADMIN: '/admin',

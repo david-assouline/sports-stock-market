@@ -6,9 +6,9 @@ import { Button } from '@/components/ui/button'
 export default async function HomePage() {
   const { userId } = await auth()
 
-  // If user is authenticated, redirect to market
+  // If user is authenticated, redirect to home
   if (userId) {
-    redirect('/market')
+    redirect('/home')
   }
 
   return (

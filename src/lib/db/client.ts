@@ -33,5 +33,5 @@ export async function getMongoClient(): Promise<MongoClient> {
 
 export async function getDb(): Promise<Db> {
   const client = await getMongoClient()
-  return client.db('sports-stock-market')
+  return client.db('sports-stock-home')
 }
