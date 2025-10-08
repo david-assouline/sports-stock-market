@@ -156,7 +156,7 @@ function generateChartData(currentPrice: number, period: string) {
         'Nov',
         'Dec',
       ]
-      timeLabel = months[i % 12]
+      timeLabel = months[i % 12]!
     }
 
     dataPoints.push({
