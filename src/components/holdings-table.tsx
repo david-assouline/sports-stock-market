@@ -168,7 +168,13 @@ function generateChartData(currentPrice: number, period: string) {
   return dataPoints
 }
 
-export function HoldingsTable() {
+export function HoldingsTable({
+  showHeader = true,
+  className = '',
+}: {
+  showHeader?: boolean
+  className?: string
+}) {
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set())
   const [timePeriods, setTimePeriods] = useState<Record<number, string>>({})
 
@@ -196,13 +202,15 @@ export function HoldingsTable() {
   }
 
   return (
-    <div className="px-4 lg:px-6">
-      <div className="mb-4">
-        <h2 className="text-xl font-semibold">Holdings</h2>
-        <p className="text-sm text-muted-foreground">
-          Your current stock positions
-        </p>
-      </div>
+    <div className={className}>
+      {showHeader && (
+        <div className="mb-4">
+          <h2 className="text-xl font-semibold">Holdings</h2>
+          <p className="text-sm text-muted-foreground">
+            Your current positions
+          </p>
+        </div>
+      )}
       <div className="overflow-hidden rounded-lg border">
         <Table>
           <TableHeader className="bg-muted">

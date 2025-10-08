@@ -32,14 +32,30 @@ export interface Team {
   name: string
   sport: Sport
   league: string
-  currentPrice: number
-  totalShares: number
-  outstandingShares: number
   logoUrl?: string
   isLocked: boolean
   lockedUntil?: Date
   createdAt: Date
   updatedAt: Date
+}
+
+export interface TeamStock {
+  _id?: ObjectId
+  team_id: string
+  team_name: string
+  win_probability: number
+  expected_wins: number
+  last_updated: Date
+}
+
+export interface TeamStockHistory {
+  _id?: ObjectId
+  team_id: string
+  team_name: string
+  win_probability: number
+  expected_wins: number
+  timestamp: Date
+  metadata?: Record<string, unknown>
 }
 
 export interface Game {
@@ -86,4 +102,17 @@ export interface SportConfig {
   championshipPayout: number
   positionLimitPercent: number
   maxSharesPerUser: number
+}
+
+export interface LeagueSettings {
+  _id?: ObjectId
+  league_id: string
+  league_name: string
+  dividend_per_win: number
+  superbowl_payout: number
+  house_edge: number
+  max_position_size: number
+  trading_enabled: boolean
+  createdAt?: Date
+  updatedAt?: Date
 }

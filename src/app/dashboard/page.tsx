@@ -27,7 +27,7 @@ export default function DashboardPage() {
                 <ChartAreaInteractive />
                 <TrendingCard />
               </div>
-              <HoldingsTable />
+              <HoldingsTable className="px-4 lg:px-6" />
             </div>
           </div>
         </div>
