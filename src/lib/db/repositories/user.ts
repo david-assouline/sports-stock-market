@@ -1,20 +1,16 @@
-import type { ObjectId } from 'mongodb'
-import { getDb } from '@/lib/db/client'
-import type { User } from '@/lib/db/types'
+import type { Types } from 'mongoose'
+import connectDB from '@/lib/db/mongoose'
+import UserModel, { type User } from '@/lib/db/models/User'
 
 export async function getUserByClerkId(clerkId: string): Promise<User | null> {
-  const db = await getDb()
-  return db.collection<User>('users').findOne({ clerkId })
+  await connectDB()
+  return UserModel.findOne({ clerkId }).lean()
 }
 
 export async function createUser(
-  userData: Omit<User, '_id'>
-): Promise<ObjectId> {
-  const db = await getDb()
-  const result = await db.collection<User>('users').insertOne({
-    ...userData,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  })
-  return result.insertedId
+  userData: Omit<User, '_id' | 'createdAt' | 'updatedAt'>
+): Promise<Types.ObjectId> {
+  await connectDB()
+  const user = await UserModel.create(userData)
+  return user._id as Types.ObjectId
 }

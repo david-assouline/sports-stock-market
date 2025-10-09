@@ -1,5 +1,7 @@
-import { getDb } from '@/lib/db/client'
-import type { TeamStock, LeagueSettings } from '@/lib/db/types'
+import connectDB from '@/lib/db/mongoose'
+import TeamStockModel from '@/lib/db/models/TeamStock'
+import LeagueSettingsModel from '@/lib/db/models/LeagueSettings'
+import LeagueTeamPriceModel from '@/lib/db/models/LeagueTeamPrice'
 
 // Configuration
 const ODDS_API_KEY = process.env.ODDS_API_KEY || ''
@@ -108,11 +110,7 @@ export async function updateTeamStocksCron(): Promise<{
     // Normalize win probabilities
     const totalProbability = outcomes.reduce((sum, o) => sum + 1 / o.price, 0)
 
-    const db = await getDb()
-    const teamStocksCollection = db.collection<TeamStock>('team_stocks')
-    const leagueSettingsCollection =
-      db.collection<LeagueSettings>('league_settings')
-    const leaguePriceCacheCollection = db.collection('league_team_prices')
+    await connectDB()
 
     const now = new Date()
 
@@ -126,27 +124,26 @@ export async function updateTeamStocksCron(): Promise<{
         const teamId = teamName.toLowerCase().replace(/\s+/g, '_')
 
         // Update fundamentals (league-agnostic data)
-        const teamStockDoc: Omit<TeamStock, '_id'> = {
-          team_id: teamId,
-          team_name: teamName,
-          win_probability: normalizedProbability,
-          expected_wins: expectedWins,
-          last_updated: now,
-        }
-        await teamStocksCollection.updateOne(
+        await TeamStockModel.findOneAndUpdate(
           { team_id: teamId },
-          { $set: teamStockDoc },
-          { upsert: true }
+          {
+            team_id: teamId,
+            team_name: teamName,
+            win_probability: normalizedProbability,
+            expected_wins: expectedWins,
+            last_updated: now,
+          },
+          { upsert: true, new: true }
         )
 
         // Update league-specific cached prices
-        const leagues = await leagueSettingsCollection.find().toArray()
+        const leagues = await LeagueSettingsModel.find().lean()
         for (const league of leagues) {
           // Get league-specific shares outstanding
-          const leaguePrice = await leaguePriceCacheCollection.findOne({
+          const leaguePrice = await LeagueTeamPriceModel.findOne({
             league_id: league.league_id,
             team_id: teamId,
-          })
+          }).lean()
           const sharesOutstanding = leaguePrice?.shares_outstanding || 0
 
           const price = calculateTeamPrice(
@@ -162,13 +159,16 @@ export async function updateTeamStocksCron(): Promise<{
             }
           )
 
-          await leaguePriceCacheCollection.updateOne(
+          await LeagueTeamPriceModel.findOneAndUpdate(
             { league_id: league.league_id, team_id: teamId },
             {
-              $set: { current_price: price, last_calculated: now },
-              $setOnInsert: { shares_outstanding: 0 },
+              league_id: league.league_id,
+              team_id: teamId,
+              current_price: price,
+              shares_outstanding: sharesOutstanding || 0,
+              last_calculated: now,
             },
-            { upsert: true }
+            { upsert: true, new: true, setDefaultsOnInsert: true }
           )
         }
 

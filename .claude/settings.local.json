@@ -5,7 +5,8 @@
       "mcp__mongodb__list-collections",
       "Bash(npx:*)",
       "Bash(npm run type-check:once:*)",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "Bash(npm install:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]
