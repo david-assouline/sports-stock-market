@@ -1,4 +1,5 @@
-import puppeteer, { Browser, Page } from 'puppeteer'
+import puppeteerCore from 'puppeteer-core'
+import type { Browser, Page } from 'puppeteer-core'
 
 export interface TeamExpectedWins {
   team: string
@@ -9,19 +10,31 @@ export interface TeamExpectedWins {
 
 /**
  * Scrapes NFL regular season win totals from Covers.com.
- * Note: This script uses Puppeteer to handle dynamic content. You may need to adjust selectors
- * based on the current page structure (inspect the page in browser dev tools).
- * Run with: npm install puppeteer typescript @types/node
- * Compile and run: tsc scraper.ts && node scraper.js
+ * Works in both local development and serverless environments (Vercel).
  */
 export async function scrapeNFLWinTotals(): Promise<TeamExpectedWins[]> {
   let browser: Browser | null = null
   try {
-    // Launch browser in headless mode
-    browser = await puppeteer.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox'],
-    })
+    // Detect if running in serverless environment (Vercel)
+    const isServerless =
+      !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME
+
+    if (isServerless) {
+      // Use @sparticuz/chromium for serverless
+      const chromium = await import('@sparticuz/chromium')
+      browser = await puppeteerCore.launch({
+        args: chromium.default.args,
+        executablePath: await chromium.default.executablePath(),
+        headless: true,
+      })
+    } else {
+      // Use local Chrome for development
+      const puppeteer = await import('puppeteer')
+      browser = await puppeteer.default.launch({
+        headless: true,
+        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+      })
+    }
 
     const page: Page = await browser.newPage()
 
