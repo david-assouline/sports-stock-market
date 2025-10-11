@@ -12,7 +12,8 @@
       "Bash(curl -X GET \"http://localhost:3000/api/cron/update-prices\" )",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(git push:*)"
+      "Bash(git push:*)",
+      "Bash(npm uninstall:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

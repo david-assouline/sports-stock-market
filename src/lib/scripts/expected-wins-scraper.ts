@@ -1,5 +1,4 @@
-import puppeteerCore from 'puppeteer-core'
-import type { Browser, Page } from 'puppeteer-core'
+import * as cheerio from 'cheerio'
 
 export interface TeamExpectedWins {
   team: string
@@ -10,108 +9,71 @@ export interface TeamExpectedWins {
 
 /**
  * Scrapes NFL regular season win totals from Covers.com.
- * Works in both local development and serverless environments (Vercel).
+ * Uses lightweight fetch + HTML parsing (works reliably on Vercel).
  */
 export async function scrapeNFLWinTotals(): Promise<TeamExpectedWins[]> {
-  let browser: Browser | null = null
   try {
-    // Detect if running in serverless environment (Vercel)
-    const isServerless =
-      !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME
+    console.log('[SCRAPER] Fetching NFL win totals from Covers.com...')
 
-    if (isServerless) {
-      // Use @sparticuz/chromium for serverless
-      const chromium = await import('@sparticuz/chromium')
-      browser = await puppeteerCore.launch({
-        args: chromium.default.args,
-        executablePath: await chromium.default.executablePath(),
-        headless: true,
-      })
-    } else {
-      // Use local Chrome for development
-      const puppeteer = await import('puppeteer')
-      browser = await puppeteer.default.launch({
-        headless: true,
-        args: ['--no-sandbox', '--disable-setuid-sandbox'],
-      })
-    }
-
-    const page: Page = await browser.newPage()
-
-    // Navigate to the page and wait for network to idle
-    await page.goto('https://www.covers.com/nfl/nfl-odds-win-totals', {
-      waitUntil: 'networkidle2',
-      timeout: 30000,
-    })
-
-    // Wait for the table to load (adjust selector if needed)
-    // Common Covers.com selectors: '.table-win-totals', '.odds-table', or 'table'
-    await page.waitForSelector(
-      'table, .table, [data-testid="win-totals-table"]',
-      { timeout: 10000 }
+    // Fetch the HTML
+    const response = await fetch(
+      'https://www.covers.com/nfl/nfl-odds-win-totals',
+      {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        },
+      }
     )
 
-    // Extract data using page.evaluate
-    const data: TeamExpectedWins[] = await page.evaluate(() => {
-      // Adjust these selectors based on actual HTML structure
-      // Typical: rows are <tr>, team in first <td> (or <th>), win total in second, over in third, under in fourth
-      const rows = Array.from(
-        document.querySelectorAll('table tr, .table-row, tbody tr')
-      )
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+    }
 
-      // Skip header row if present (e.g., first row with 'Team' header)
-      const dataRows = rows.slice(1) // Assuming first row is header
+    const html = await response.text()
+    const $ = cheerio.load(html)
 
-      return dataRows
-        .map((row: Element): TeamExpectedWins | null => {
-          const cells = row.querySelectorAll('td, th')
-          if (cells.length < 4) return null // Skip invalid rows (need at least team, total, over, under)
+    const data: TeamExpectedWins[] = []
 
-          // Extract team name (first cell, strip extras like logos or abbreviations)
-          const firstCell = cells[0]
-          if (!firstCell) return null
-          const teamCell =
-            firstCell.querySelector(
-              '.team-name, .participant, a, span, strong'
-            ) || firstCell
-          let team = teamCell.textContent?.trim()
-          // Clean up common patterns, e.g., remove "(ARI)" or full names if abbreviated
-          team = team?.replace(/\s*\([^)]*\)/g, '').trim()
-          if (!team || team.length < 2) return null // Skip headers/empty
+    // Find all table rows (adjust selector based on actual site structure)
+    $('table tr, tbody tr').each((index, row) => {
+      if (index === 0) return // Skip header row
 
-          // Extract line (e.g., "9.5" from second cell)
-          const secondCell = cells[1]
-          if (!secondCell) return null
-          const lineCell = secondCell.textContent?.trim() || ''
-          const lineMatch = lineCell.match(/(\d+\.?\d*)/)
-          const matchedValue = lineMatch?.[1]
-          if (!matchedValue) return null
-          const expectedWins = parseFloat(matchedValue)
-          if (isNaN(expectedWins)) return null
+      const cells = $(row).find('td, th')
+      if (cells.length < 4) return // Need at least 4 columns
 
-          // Extract over/under odds (third and fourth cells, trim whitespace)
-          const overOdds = cells[2]?.textContent?.trim()
-          const underOdds = cells[3]?.textContent?.trim()
+      // Extract team name (first cell)
+      const teamCell = cells.eq(0)
+      let team = teamCell.text().trim()
+      // Clean up: remove parentheses with abbreviations, extra whitespace
+      team = team.replace(/\s*\([^)]*\)/g, '').trim()
+      if (!team || team.length < 2) return
 
-          return {
-            team,
-            expectedWins,
-            overOdds: overOdds || undefined,
-            underOdds: underOdds || undefined,
-          }
-        })
-        .filter((item): item is TeamExpectedWins => item !== null)
+      // Extract line (second cell)
+      const lineText = cells.eq(1).text().trim()
+      const lineMatch = lineText.match(/(\d+\.?\d*)/)
+      const matchedValue = lineMatch?.[1]
+      if (!matchedValue) return
+      const expectedWins = parseFloat(matchedValue)
+      if (isNaN(expectedWins)) return
+
+      // Extract odds (third and fourth cells)
+      const overOdds = cells.eq(2).text().trim() || undefined
+      const underOdds = cells.eq(3).text().trim() || undefined
+
+      data.push({
+        team,
+        expectedWins,
+        overOdds,
+        underOdds,
+      })
     })
 
-    console.log(`Scraped ${data.length} teams.`)
+    console.log(`[SCRAPER] Scraped ${data.length} teams`)
     return data
   } catch (error) {
-    console.error('Scraping failed:', error)
+    console.error('[SCRAPER] Scraping failed:', error)
     return []
-  } finally {
-    if (browser) {
-      await browser.close()
-    }
   }
 }
 
