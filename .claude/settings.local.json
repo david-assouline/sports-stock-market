@@ -9,7 +9,10 @@
       "Bash(npm install:*)",
       "Bash(npm run dev:*)",
       "Bash(npm run update-pricing:*)",
-      "Bash(curl -X GET \"http://localhost:3000/api/cron/update-prices\" )"
+      "Bash(curl -X GET \"http://localhost:3000/api/cron/update-prices\" )",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]
