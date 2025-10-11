@@ -6,7 +6,10 @@
       "Bash(npx:*)",
       "Bash(npm run type-check:once:*)",
       "Bash(npm run build:*)",
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "Bash(npm run dev:*)",
+      "Bash(curl -X GET \"http://localhost:3001/api/cron/update-prices\" -H \"Authorization: Bearer LUVzzEkg11/XPzUUZ4HUJ1u6lY7QHJylW3O6FpDrVWs=\" -H \"Content-Type: application/json\")",
+      "Bash(npm run update-pricing:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]
