@@ -1,5 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
+export const runtime = 'nodejs'
+export const dynamic = 'force-dynamic'
+export const maxDuration = 60 // Allow up to 60 seconds for scraping + processing
+
 function isValidCronRequest(request: NextRequest): boolean {
   const authHeader = request.headers.get('authorization')
 

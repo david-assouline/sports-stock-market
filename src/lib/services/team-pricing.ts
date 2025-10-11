@@ -104,7 +104,10 @@ function calculateTeamPrice(
   const championshipValue =
     championshipWinProbability * settings.championship_payout
 
-  return (championshipValue + dividendValue) * settings.house_edge
+  const price = (championshipValue + dividendValue) * settings.house_edge
+
+  // Round to 2 decimal places
+  return Math.round(price * 100) / 100
 }
 
 export async function updateTeamPricingCron(): Promise<{
@@ -118,15 +121,20 @@ export async function updateTeamPricingCron(): Promise<{
   try {
     await connectDB()
 
+    // Scrape expected wins data for NFL (once for all sports)
+    console.log('[CRON] Fetching expected wins data...')
+    const expectedWinsData = await scrapeNFLWinTotals()
+    console.log(
+      `[CRON] Scraped ${expectedWinsData.length} teams:`,
+      expectedWinsData.map((d) => d.team).join(', ')
+    )
+    const expectedWinsMap = new Map(
+      expectedWinsData.map((data) => [data.team, data])
+    )
+
     // Iterate through all supported sports
     for (const sportConfig of SUPPORTED_SPORTS) {
       try {
-        // Scrape expected wins data for NFL
-        const expectedWinsData = await scrapeNFLWinTotals()
-        const expectedWinsMap = new Map(
-          expectedWinsData.map((data) => [data.team, data])
-        )
-
         const response = await fetch(sportConfig.oddsApiUrl)
 
         if (!response.ok) {
@@ -180,6 +188,11 @@ export async function updateTeamPricingCron(): Promise<{
 
             // Get expected wins data using team_name (e.g., "Eagles")
             const teamWinsData = expectedWinsMap.get(team.team_name)
+            if (!teamWinsData) {
+              console.warn(
+                `[CRON] No expected wins data found for ${team.team_name} (${teamFullName})`
+              )
+            }
             const expectedWins = teamWinsData
               ? calculateExpectedWins(
                   teamWinsData.expectedWins,
