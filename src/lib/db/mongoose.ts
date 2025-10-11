@@ -12,14 +12,28 @@ type MongooseCache = {
 }
 
 declare global {
-  var mongoose: MongooseCache | undefined
+  var mongooseCache: MongooseCache | undefined
 }
 
-if (!global.mongoose) {
-  global.mongoose = { conn: null, promise: null }
+// Use a more specific global variable name to avoid conflicts
+if (!global.mongooseCache) {
+  global.mongooseCache = { conn: null, promise: null }
 }
 
-const cached = global.mongoose
+const cached = global.mongooseCache
+
+// Connection event listeners
+mongoose.connection.on('connected', () => {
+  console.log('✅ Mongoose connected to MongoDB')
+})
+
+mongoose.connection.on('error', (err) => {
+  console.error('❌ Mongoose connection error:', err)
+})
+
+mongoose.connection.on('disconnected', () => {
+  console.log('⚠️  Mongoose disconnected from MongoDB')
+})
 
 async function connectDB() {
   if (cached.conn) {
@@ -29,10 +43,19 @@ async function connectDB() {
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
-      dbName: 'sports-stock-home',
     }
 
-    cached.promise = mongoose.connect(MONGODB_URI, opts)
+    cached.promise = mongoose
+      .connect(MONGODB_URI, opts)
+      .then((mongoose) => {
+        console.log('✅ MongoDB connection established')
+        return mongoose
+      })
+      .catch((error) => {
+        console.error('❌ MongoDB connection error:', error)
+        cached.promise = null // Reset on error
+        throw error
+      })
   }
 
   try {

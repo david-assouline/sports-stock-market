@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { updateTeamStocksCron } from '@/lib/services/team-pricing'
+import { updateTeamPricingCron } from '@/lib/services/team-pricing'
 
 // Use Node.js runtime for database operations
 export const runtime = 'nodejs'
@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
     console.log('🚀 Cron job started at:', new Date().toISOString())
 
     // Update team stock fundamentals and league-specific prices
-    const result = await updateTeamStocksCron()
+    const result = await updateTeamPricingCron()
 
     if (!result.success) {
       console.error(

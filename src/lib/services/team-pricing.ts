@@ -1,13 +1,10 @@
 import connectDB from '@/lib/db/mongoose'
-import TeamStockModel from '@/lib/db/models/TeamStock'
-import LeagueSettingsModel from '@/lib/db/models/LeagueSettings'
-import LeagueTeamPriceModel from '@/lib/db/models/LeagueTeamPrice'
+import TeamPricingModel from '@/lib/db/models/TeamPricing'
 
 // Configuration
 const ODDS_API_KEY = process.env.ODDS_API_KEY || ''
-const ODDS_API_URL = `https://api.the-odds-api.com/v4/sports/americanfootball_nfl_super_bowl_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`
 
-// Fallback expected wins data (replace with sportsbook API later)
+// Fallback expected wins data (will be replaced with API later)
 const expectedWinsData: Record<string, number> = {
   'Buffalo Bills': 11.5,
   'Philadelphia Eagles': 11.5,
@@ -43,6 +40,28 @@ const expectedWinsData: Record<string, number> = {
   'Washington Commanders': 6.5,
 }
 
+// Supported sports configuration
+interface SportConfig {
+  sport: string
+  oddsApiKey: string
+  oddsApiUrl: string
+  dividend_per_win: number
+  championship_payout: number
+  house_edge: number
+}
+
+const SUPPORTED_SPORTS: SportConfig[] = [
+  {
+    sport: 'NFL',
+    oddsApiKey: 'americanfootball_nfl_super_bowl_winner',
+    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/americanfootball_nfl_super_bowl_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
+    dividend_per_win: 5.0,
+    championship_payout: 100.0,
+    house_edge: 0.95, // 5% house edge
+  },
+  // Add more sports here in the future
+]
+
 interface OddsOutcome {
   name: string
   price: number
@@ -56,32 +75,24 @@ interface OddsResponse {
   }>
 }
 
-// Price calculation function per league
+// Price calculation function
 function calculateTeamPrice(
-  fundamentals: {
-    win_probability: number
-    expected_wins: number
-    shares_outstanding: number
-  },
+  championshipWinProbability: number,
+  expectedWins: number,
   settings: {
     dividend_per_win: number
-    superbowl_payout: number
+    championship_payout: number
     house_edge: number
   }
 ): number {
-  const dividendValue = fundamentals.expected_wins * settings.dividend_per_win
-  const sbValue = fundamentals.win_probability * settings.superbowl_payout
+  const dividendValue = expectedWins * settings.dividend_per_win
+  const championshipValue =
+    championshipWinProbability * settings.championship_payout
 
-  // Ownership adjustment: more shares = lower price, fewer shares = incentive
-  const ownershipAdjustment = Math.max(
-    0.8,
-    1 - fundamentals.shares_outstanding / 100_000
-  )
-
-  return (sbValue + dividendValue) * ownershipAdjustment * settings.house_edge
+  return (championshipValue + dividendValue) * settings.house_edge
 }
 
-export async function updateTeamStocksCron(): Promise<{
+export async function updateTeamPricingCron(): Promise<{
   success: boolean
   updated: number
   errors: string[]
@@ -90,103 +101,96 @@ export async function updateTeamStocksCron(): Promise<{
   let updated = 0
 
   try {
-    console.log('🔄 Fetching latest odds from API...')
-    const response = await fetch(ODDS_API_URL)
-    if (!response.ok)
-      throw new Error(
-        `Odds API returned ${response.status}: ${response.statusText}`
-      )
-
-    const data: OddsResponse[] = await response.json()
-    if (!data || !data[0]) throw new Error('No data returned from Odds API')
-
-    const event = data[0]
-    const bookmaker = event.bookmakers[0]
-    if (!bookmaker) throw new Error('No bookmaker data available')
-    const market = bookmaker.markets[0]
-    if (!market) throw new Error('No market data available')
-    const outcomes = market.outcomes
-
-    // Normalize win probabilities
-    const totalProbability = outcomes.reduce((sum, o) => sum + 1 / o.price, 0)
-
     await connectDB()
 
-    const now = new Date()
+    // Iterate through all supported sports
+    for (const sportConfig of SUPPORTED_SPORTS) {
+      console.log(
+        `🔄 Fetching ${sportConfig.sport} championship odds from API...`
+      )
 
-    for (const outcome of outcomes) {
       try {
-        const teamName = outcome.name
-        const decimalOdds = outcome.price
-        const impliedProbability = 1 / decimalOdds
-        const normalizedProbability = impliedProbability / totalProbability
-        const expectedWins = expectedWinsData[teamName] || 8
-        const teamId = teamName.toLowerCase().replace(/\s+/g, '_')
-
-        // Update fundamentals (league-agnostic data)
-        await TeamStockModel.findOneAndUpdate(
-          { team_id: teamId },
-          {
-            team_id: teamId,
-            team_name: teamName,
-            win_probability: normalizedProbability,
-            expected_wins: expectedWins,
-            last_updated: now,
-          },
-          { upsert: true, new: true }
-        )
-
-        // Update league-specific cached prices
-        const leagues = await LeagueSettingsModel.find().lean()
-        for (const league of leagues) {
-          // Get league-specific shares outstanding
-          const leaguePrice = await LeagueTeamPriceModel.findOne({
-            league_id: league.league_id,
-            team_id: teamId,
-          }).lean()
-          const sharesOutstanding = leaguePrice?.shares_outstanding || 0
-
-          const price = calculateTeamPrice(
-            {
-              win_probability: normalizedProbability,
-              expected_wins: expectedWins,
-              shares_outstanding: sharesOutstanding,
-            },
-            {
-              dividend_per_win: league.dividend_per_win,
-              superbowl_payout: league.superbowl_payout,
-              house_edge: league.house_edge,
-            }
-          )
-
-          await LeagueTeamPriceModel.findOneAndUpdate(
-            { league_id: league.league_id, team_id: teamId },
-            {
-              league_id: league.league_id,
-              team_id: teamId,
-              current_price: price,
-              shares_outstanding: sharesOutstanding || 0,
-              last_calculated: now,
-            },
-            { upsert: true, new: true, setDefaultsOnInsert: true }
+        const response = await fetch(sportConfig.oddsApiUrl)
+        if (!response.ok) {
+          throw new Error(
+            `Championship Odds API returned ${response.status}: ${response.statusText}`
           )
         }
 
-        updated++
-        console.log(
-          `✅ ${teamName} | P(win SB): ${(normalizedProbability * 100).toFixed(2)}% | Expected wins: ${expectedWins}`
+        const data: OddsResponse[] = await response.json()
+        if (!data || !data[0]) {
+          throw new Error('No data returned from Championship Odds API')
+        }
+
+        const event = data[0]
+        const bookmaker = event.bookmakers[0]
+        if (!bookmaker) throw new Error('No bookmaker data available')
+
+        const market = bookmaker.markets[0]
+        if (!market) throw new Error('No market data available')
+
+        const outcomes = market.outcomes
+
+        // Normalize championship win probabilities
+        const totalProbability = outcomes.reduce(
+          (sum, o) => sum + 1 / o.price,
+          0
         )
+
+        const now = new Date()
+
+        for (const outcome of outcomes) {
+          try {
+            const teamFullName = outcome.name
+            const decimalOdds = outcome.price
+            const impliedProbability = 1 / decimalOdds
+            const normalizedProbability = impliedProbability / totalProbability
+            const expectedWins = expectedWinsData[teamFullName] || 8.0
+
+            // Calculate current price
+            const currentPrice = calculateTeamPrice(
+              normalizedProbability,
+              expectedWins,
+              {
+                dividend_per_win: sportConfig.dividend_per_win,
+                championship_payout: sportConfig.championship_payout,
+                house_edge: sportConfig.house_edge,
+              }
+            )
+
+            // Update team pricing by matching full_name
+            await TeamPricingModel.findOneAndUpdate(
+              { full_name: teamFullName, sport: sportConfig.sport },
+              {
+                championship_win_probability: normalizedProbability,
+                expected_wins: expectedWins,
+                current_price: currentPrice,
+                last_updated: now,
+              },
+              { new: true }
+            )
+
+            updated++
+            console.log(
+              `✅ ${teamFullName} | Championship Win Probability: ${(normalizedProbability * 100).toFixed(2)}% | Expected Wins: ${expectedWins} | Price: $${currentPrice.toFixed(2)}`
+            )
+          } catch (err) {
+            const msg = `Error updating ${outcome.name}: ${err instanceof Error ? err.message : 'Unknown error'}`
+            console.error(`❌ ${msg}`)
+            errors.push(msg)
+          }
+        }
       } catch (err) {
-        const msg = `Error updating ${outcome.name}: ${err instanceof Error ? err.message : 'Unknown error'}`
+        const msg = `Failed to update ${sportConfig.sport} pricing: ${err instanceof Error ? err.message : 'Unknown error'}`
         console.error(`❌ ${msg}`)
         errors.push(msg)
       }
     }
 
-    console.log(`✅ Team stocks updated! Total updated: ${updated}`)
+    console.log(`✅ Team pricing updated! Total updated: ${updated}`)
     return { success: true, updated, errors }
   } catch (err) {
-    const msg = `Failed to update team stocks: ${err instanceof Error ? err.message : 'Unknown error'}`
+    const msg = `Failed to update team pricing: ${err instanceof Error ? err.message : 'Unknown error'}`
     console.error(`❌ ${msg}`)
     errors.push(msg)
     return { success: false, updated, errors }
