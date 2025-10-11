@@ -103,16 +103,23 @@ export async function updateTeamPricingCron(): Promise<{
   let updated = 0
 
   try {
+    console.log('[CRON] Connecting to MongoDB...')
     await connectDB()
+    console.log('[CRON] MongoDB connected successfully')
 
     // Iterate through all supported sports
     for (const sportConfig of SUPPORTED_SPORTS) {
       console.log(
-        `🔄 Fetching ${sportConfig.sport} championship odds from API...`
+        `[CRON] 🔄 Fetching ${sportConfig.sport} championship odds from API...`
+      )
+      console.log(
+        `[CRON] API URL: ${sportConfig.oddsApiUrl.replace(ODDS_API_KEY || '', 'API_KEY_REDACTED')}`
       )
 
       try {
         const response = await fetch(sportConfig.oddsApiUrl)
+        console.log(`[CRON] API response status: ${response.status}`)
+
         if (!response.ok) {
           throw new Error(
             `Championship Odds API returned ${response.status}: ${response.statusText}`
@@ -120,6 +127,8 @@ export async function updateTeamPricingCron(): Promise<{
         }
 
         const data: OddsResponse[] = await response.json()
+        console.log(`[CRON] API response data length: ${data?.length || 0}`)
+
         if (!data || !data[0]) {
           throw new Error('No data returned from Championship Odds API')
         }
@@ -132,6 +141,9 @@ export async function updateTeamPricingCron(): Promise<{
         if (!market) throw new Error('No market data available')
 
         const outcomes = market.outcomes
+        console.log(
+          `[CRON] Processing ${outcomes.length} teams for ${sportConfig.sport}`
+        )
 
         // Normalize championship win probabilities
         const totalProbability = outcomes.reduce(
@@ -161,6 +173,9 @@ export async function updateTeamPricingCron(): Promise<{
             )
 
             // Look up team by full_name and sport to get team_id
+            console.log(
+              `[CRON] Looking up team: ${teamFullName} (${sportConfig.sport})`
+            )
             const team = await TeamModel.findOne({
               full_name: teamFullName,
               sport: sportConfig.sport,
@@ -171,6 +186,7 @@ export async function updateTeamPricingCron(): Promise<{
                 `Team not found in teams collection: ${teamFullName} (${sportConfig.sport})`
               )
             }
+            console.log(`[CRON] Found team with ID: ${team._id}`)
 
             // Save existing price to history before updating
             const existingPrice = await TeamPricingModel.findOne({
@@ -178,8 +194,11 @@ export async function updateTeamPricingCron(): Promise<{
             }).lean()
 
             if (existingPrice) {
+              console.log(
+                `[CRON] Saving existing price to history: $${existingPrice.current_price}`
+              )
               // Save historical record
-              await TeamPriceHistoryModel.create({
+              const historyRecord = await TeamPriceHistoryModel.create({
                 team_id: existingPrice.team_id,
                 championship_win_probability:
                   existingPrice.championship_win_probability,
@@ -187,10 +206,20 @@ export async function updateTeamPricingCron(): Promise<{
                 expected_wins: existingPrice.expected_wins,
                 timestamp: existingPrice.last_updated,
               })
+              console.log(
+                `[CRON] History record created with ID: ${historyRecord._id}`
+              )
+            } else {
+              console.log(
+                `[CRON] No existing price found, will create new record`
+              )
             }
 
             // Update team pricing using team_id
-            await TeamPricingModel.findOneAndUpdate(
+            console.log(
+              `[CRON] Updating price for ${teamFullName} to $${currentPrice.toFixed(2)}`
+            )
+            const updatedRecord = await TeamPricingModel.findOneAndUpdate(
               { team_id: team._id },
               {
                 team_id: team._id,
@@ -201,29 +230,41 @@ export async function updateTeamPricingCron(): Promise<{
               },
               { new: true, upsert: true }
             )
+            console.log(
+              `[CRON] Price updated successfully, record ID: ${updatedRecord?._id}`
+            )
 
             updated++
             console.log(
-              `✅ ${teamFullName} | Championship Win Probability: ${(normalizedProbability * 100).toFixed(2)}% | Expected Wins: ${expectedWins} | Price: $${currentPrice.toFixed(2)}`
+              `[CRON] ✅ ${teamFullName} | Championship Win Probability: ${(normalizedProbability * 100).toFixed(2)}% | Expected Wins: ${expectedWins} | Price: $${currentPrice.toFixed(2)}`
             )
           } catch (err) {
             const msg = `Error updating ${outcome.name}: ${err instanceof Error ? err.message : 'Unknown error'}`
-            console.error(`❌ ${msg}`)
+            console.error(`[CRON] ❌ ${msg}`)
+            if (err instanceof Error && err.stack) {
+              console.error(`[CRON] Stack trace:`, err.stack)
+            }
             errors.push(msg)
           }
         }
       } catch (err) {
         const msg = `Failed to update ${sportConfig.sport} pricing: ${err instanceof Error ? err.message : 'Unknown error'}`
-        console.error(`❌ ${msg}`)
+        console.error(`[CRON] ❌ ${msg}`)
+        if (err instanceof Error && err.stack) {
+          console.error(`[CRON] Stack trace:`, err.stack)
+        }
         errors.push(msg)
       }
     }
 
-    console.log(`✅ Team pricing updated! Total updated: ${updated}`)
+    console.log(`[CRON] ✅ Team pricing updated! Total updated: ${updated}`)
     return { success: true, updated, errors }
   } catch (err) {
     const msg = `Failed to update team pricing: ${err instanceof Error ? err.message : 'Unknown error'}`
-    console.error(`❌ ${msg}`)
+    console.error(`[CRON] ❌ ${msg}`)
+    if (err instanceof Error && err.stack) {
+      console.error(`[CRON] Stack trace:`, err.stack)
+    }
     errors.push(msg)
     return { success: false, updated, errors }
   }

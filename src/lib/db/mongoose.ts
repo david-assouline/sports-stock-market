@@ -24,19 +24,21 @@ const cached = global.mongooseCache
 
 // Connection event listeners
 mongoose.connection.on('connected', () => {
-  console.log('✅ Mongoose connected to MongoDB')
+  console.log('[CRON] ✅ Mongoose connected to MongoDB')
+  console.log('[CRON] Database:', mongoose.connection.db?.databaseName)
 })
 
 mongoose.connection.on('error', (err) => {
-  console.error('❌ Mongoose connection error:', err)
+  console.error('[CRON] ❌ Mongoose connection error:', err)
 })
 
 mongoose.connection.on('disconnected', () => {
-  console.log('⚠️  Mongoose disconnected from MongoDB')
+  console.log('[CRON] ⚠️  Mongoose disconnected from MongoDB')
 })
 
 async function connectDB() {
   if (cached.conn) {
+    console.log('[CRON] Using cached MongoDB connection')
     return cached.conn
   }
 
@@ -45,14 +47,19 @@ async function connectDB() {
       bufferCommands: false,
     }
 
+    console.log('[CRON] Initiating new MongoDB connection...')
     cached.promise = mongoose
       .connect(MONGODB_URI, opts)
       .then((mongoose) => {
-        console.log('✅ MongoDB connection established')
+        console.log('[CRON] ✅ MongoDB connection established')
+        console.log(
+          '[CRON] Connected to database:',
+          mongoose.connection.db?.databaseName
+        )
         return mongoose
       })
       .catch((error) => {
-        console.error('❌ MongoDB connection error:', error)
+        console.error('[CRON] ❌ MongoDB connection error:', error)
         cached.promise = null // Reset on error
         throw error
       })
