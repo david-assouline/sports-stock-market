@@ -14,7 +14,6 @@ export async function GET(request: NextRequest) {
   try {
     console.log('🚀 Cron job started at:', new Date().toISOString())
 
-    // Update team stock fundamentals and league-specific prices
     const result = await updateTeamPricingCron()
 
     if (!result.success) {

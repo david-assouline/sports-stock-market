@@ -1,5 +1,7 @@
 import connectDB from '@/lib/db/mongoose'
-import TeamPricingModel from '@/lib/db/models/TeamPricing'
+import TeamPricingModel from '@/lib/db/models/TeamPrices'
+import TeamModel from '@/lib/db/models/Team'
+import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
 
 // Configuration
 const ODDS_API_KEY = process.env.ODDS_API_KEY || ''
@@ -158,16 +160,46 @@ export async function updateTeamPricingCron(): Promise<{
               }
             )
 
-            // Update team pricing by matching full_name
+            // Look up team by full_name and sport to get team_id
+            const team = await TeamModel.findOne({
+              full_name: teamFullName,
+              sport: sportConfig.sport,
+            }).lean()
+
+            if (!team) {
+              throw new Error(
+                `Team not found in teams collection: ${teamFullName} (${sportConfig.sport})`
+              )
+            }
+
+            // Save existing price to history before updating
+            const existingPrice = await TeamPricingModel.findOne({
+              team_id: team._id,
+            }).lean()
+
+            if (existingPrice) {
+              // Save historical record
+              await TeamPriceHistoryModel.create({
+                team_id: existingPrice.team_id,
+                championship_win_probability:
+                  existingPrice.championship_win_probability,
+                price: existingPrice.current_price,
+                expected_wins: existingPrice.expected_wins,
+                timestamp: existingPrice.last_updated,
+              })
+            }
+
+            // Update team pricing using team_id
             await TeamPricingModel.findOneAndUpdate(
-              { full_name: teamFullName, sport: sportConfig.sport },
+              { team_id: team._id },
               {
+                team_id: team._id,
                 championship_win_probability: normalizedProbability,
                 expected_wins: expectedWins,
                 current_price: currentPrice,
                 last_updated: now,
               },
-              { new: true }
+              { new: true, upsert: true }
             )
 
             updated++
