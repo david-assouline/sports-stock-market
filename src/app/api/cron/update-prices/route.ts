@@ -4,8 +4,36 @@ import { updateTeamPricingCron } from '@/lib/services/team-pricing'
 // Use Node.js runtime for database operations
 export const runtime = 'nodejs'
 
-// Increase timeout for Vercel serverless function (max 300s on Pro, 60s on Hobby)
+// Disable caching to ensure cron jobs always execute fresh
+export const dynamic = 'force-dynamic'
+
+// Maximum execution duration for this function (in seconds)
+// Vercel Fluid Compute limits: Hobby=300s, Pro/Enterprise=800s max
+// See: https://vercel.com/docs/functions/configuring-functions/duration
 export const maxDuration = 60
+
+function isValidRequest(request: NextRequest): boolean {
+  const authHeader = request.headers.get('authorization')
+
+  if (!authHeader) {
+    console.error('[CRON] No authorization header found')
+    return false
+  }
+
+  const [scheme, token] = authHeader.split(' ')
+
+  if (scheme !== 'Bearer') {
+    console.error('[CRON] Invalid authorization scheme:', scheme)
+    return false
+  }
+
+  if (token !== process.env.CRON_SECRET) {
+    console.error('[CRON] Invalid token')
+    return false
+  }
+
+  return true
+}
 
 export async function GET(request: NextRequest) {
   const startTime = Date.now()
@@ -14,12 +42,11 @@ export async function GET(request: NextRequest) {
     hasMongoUri: !!process.env.MONGODB_URI,
     hasOddsApiKey: !!process.env.ODDS_API_KEY,
     hasCronSecret: !!process.env.CRON_SECRET,
+    cronSecretLength: process.env.CRON_SECRET?.length || 0,
   })
 
   // Verify the request is from Vercel Cron
-  const authHeader = request.headers.get('authorization')
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-    console.log('[CRON] Unauthorized access attempt')
+  if (!isValidRequest(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
