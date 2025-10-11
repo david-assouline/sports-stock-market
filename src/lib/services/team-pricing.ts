@@ -2,45 +2,10 @@ import connectDB from '@/lib/db/mongoose'
 import TeamPricingModel from '@/lib/db/models/TeamPrices'
 import TeamModel from '@/lib/db/models/Team'
 import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
+import { scrapeNFLWinTotals } from '@/lib/scripts/expected-wins-scraper'
 
 // Configuration
 const ODDS_API_KEY = process.env.ODDS_API_KEY || ''
-
-// Fallback expected wins data (will be replaced with API later)
-const expectedWinsData: Record<string, number> = {
-  'Buffalo Bills': 11.5,
-  'Philadelphia Eagles': 11.5,
-  'Detroit Lions': 11,
-  'Green Bay Packers': 10,
-  'Kansas City Chiefs': 10.5,
-  'San Francisco 49ers': 10,
-  'Baltimore Ravens': 10.5,
-  'Cincinnati Bengals': 9.5,
-  'Dallas Cowboys': 9,
-  'Miami Dolphins': 9.5,
-  'Los Angeles Chargers': 9,
-  'Jacksonville Jaguars': 8.5,
-  'New York Jets': 8,
-  'Cleveland Browns': 8.5,
-  'Pittsburgh Steelers': 8,
-  'Houston Texans': 8,
-  'Indianapolis Colts': 7.5,
-  'Tennessee Titans': 7,
-  'Las Vegas Raiders': 6.5,
-  'Denver Broncos': 6,
-  'New England Patriots': 5.5,
-  'Seattle Seahawks': 8,
-  'Los Angeles Rams': 7.5,
-  'Atlanta Falcons': 7,
-  'Tampa Bay Buccaneers': 7,
-  'New Orleans Saints': 7,
-  'Minnesota Vikings': 8.5,
-  'Chicago Bears': 6,
-  'Arizona Cardinals': 6,
-  'Carolina Panthers': 5,
-  'New York Giants': 5.5,
-  'Washington Commanders': 6.5,
-}
 
 // Supported sports configuration
 interface SportConfig {
@@ -57,9 +22,9 @@ const SUPPORTED_SPORTS: SportConfig[] = [
     sport: 'NFL',
     oddsApiKey: 'americanfootball_nfl_super_bowl_winner',
     oddsApiUrl: `https://api.the-odds-api.com/v4/sports/americanfootball_nfl_super_bowl_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
-    dividend_per_win: 5.0,
+    dividend_per_win: 2.0,
     championship_payout: 100.0,
-    house_edge: 0.95, // 5% house edge
+    house_edge: 0.95,
   },
   // Add more sports here in the future
 ]
@@ -75,6 +40,54 @@ interface OddsResponse {
       outcomes: OddsOutcome[]
     }>
   }>
+}
+
+/**
+ * Converts American odds to implied probability
+ * @param odds - American odds string (e.g., "-115" or "+110")
+ * @returns Implied probability as a decimal (0-1)
+ */
+function americanOddsToImpliedProbability(odds: string): number {
+  const numericOdds = parseFloat(odds)
+  if (isNaN(numericOdds)) return 0.5 // Default to 50% if invalid
+
+  if (numericOdds < 0) {
+    // Negative odds: probability = |odds| / (|odds| + 100)
+    return Math.abs(numericOdds) / (Math.abs(numericOdds) + 100)
+  } else {
+    // Positive odds: probability = 100 / (odds + 100)
+    return 100 / (numericOdds + 100)
+  }
+}
+
+/**
+ * Calculates market-adjusted expected wins from over/under odds
+ * @param line - The over/under line (e.g., 9.5)
+ * @param overOdds - American odds for over (e.g., "-115")
+ * @param underOdds - American odds for under (e.g., "-105")
+ * @returns Adjusted expected wins
+ */
+function calculateExpectedWins(
+  line: number,
+  overOdds?: string,
+  underOdds?: string
+): number {
+  if (!overOdds || !underOdds) {
+    return line // If no odds available, use the line as-is
+  }
+
+  const overProb = americanOddsToImpliedProbability(overOdds)
+  const underProb = americanOddsToImpliedProbability(underOdds)
+
+  // Normalize probabilities to remove vig
+  const total = overProb + underProb
+  const normalizedOverProb = overProb / total
+
+  // Adjust expected wins based on which side is favored
+  // If over is > 50%, expect more wins than the line
+  // We use a simple linear adjustment within ±0.5 of the line
+  const adjustment = (normalizedOverProb - 0.5) * 1.0
+  return line + adjustment
 }
 
 // Price calculation function
@@ -103,22 +116,18 @@ export async function updateTeamPricingCron(): Promise<{
   let updated = 0
 
   try {
-    console.log('[CRON] Connecting to MongoDB...')
     await connectDB()
-    console.log('[CRON] MongoDB connected successfully')
 
     // Iterate through all supported sports
     for (const sportConfig of SUPPORTED_SPORTS) {
-      console.log(
-        `[CRON] 🔄 Fetching ${sportConfig.sport} championship odds from API...`
-      )
-      console.log(
-        `[CRON] API URL: ${sportConfig.oddsApiUrl.replace(ODDS_API_KEY || '', 'API_KEY_REDACTED')}`
-      )
-
       try {
+        // Scrape expected wins data for NFL
+        const expectedWinsData = await scrapeNFLWinTotals()
+        const expectedWinsMap = new Map(
+          expectedWinsData.map((data) => [data.team, data])
+        )
+
         const response = await fetch(sportConfig.oddsApiUrl)
-        console.log(`[CRON] API response status: ${response.status}`)
 
         if (!response.ok) {
           throw new Error(
@@ -127,7 +136,6 @@ export async function updateTeamPricingCron(): Promise<{
         }
 
         const data: OddsResponse[] = await response.json()
-        console.log(`[CRON] API response data length: ${data?.length || 0}`)
 
         if (!data || !data[0]) {
           throw new Error('No data returned from Championship Odds API')
@@ -141,9 +149,6 @@ export async function updateTeamPricingCron(): Promise<{
         if (!market) throw new Error('No market data available')
 
         const outcomes = market.outcomes
-        console.log(
-          `[CRON] Processing ${outcomes.length} teams for ${sportConfig.sport}`
-        )
 
         // Normalize championship win probabilities
         const totalProbability = outcomes.reduce(
@@ -159,7 +164,29 @@ export async function updateTeamPricingCron(): Promise<{
             const decimalOdds = outcome.price
             const impliedProbability = 1 / decimalOdds
             const normalizedProbability = impliedProbability / totalProbability
-            const expectedWins = expectedWinsData[teamFullName] || 8.0
+
+            // Look up team by matching full_name from championship odds
+            // We'll get the team_name to match with expected wins data
+            const team = await TeamModel.findOne({
+              full_name: teamFullName,
+              sport: sportConfig.sport,
+            }).lean()
+
+            if (!team) {
+              throw new Error(
+                `Team not found in teams collection: ${teamFullName} (${sportConfig.sport})`
+              )
+            }
+
+            // Get expected wins data using team_name (e.g., "Eagles")
+            const teamWinsData = expectedWinsMap.get(team.team_name)
+            const expectedWins = teamWinsData
+              ? calculateExpectedWins(
+                  teamWinsData.expectedWins,
+                  teamWinsData.overOdds,
+                  teamWinsData.underOdds
+                )
+              : 8.0 // Fallback if not found
 
             // Calculate current price
             const currentPrice = calculateTeamPrice(
@@ -172,33 +199,14 @@ export async function updateTeamPricingCron(): Promise<{
               }
             )
 
-            // Look up team by full_name and sport to get team_id
-            console.log(
-              `[CRON] Looking up team: ${teamFullName} (${sportConfig.sport})`
-            )
-            const team = await TeamModel.findOne({
-              full_name: teamFullName,
-              sport: sportConfig.sport,
-            }).lean()
-
-            if (!team) {
-              throw new Error(
-                `Team not found in teams collection: ${teamFullName} (${sportConfig.sport})`
-              )
-            }
-            console.log(`[CRON] Found team with ID: ${team._id}`)
-
             // Save existing price to history before updating
             const existingPrice = await TeamPricingModel.findOne({
               team_id: team._id,
             }).lean()
 
             if (existingPrice) {
-              console.log(
-                `[CRON] Saving existing price to history: $${existingPrice.current_price}`
-              )
               // Save historical record
-              const historyRecord = await TeamPriceHistoryModel.create({
+              await TeamPriceHistoryModel.create({
                 team_id: existingPrice.team_id,
                 championship_win_probability:
                   existingPrice.championship_win_probability,
@@ -206,20 +214,10 @@ export async function updateTeamPricingCron(): Promise<{
                 expected_wins: existingPrice.expected_wins,
                 timestamp: existingPrice.last_updated,
               })
-              console.log(
-                `[CRON] History record created with ID: ${historyRecord._id}`
-              )
-            } else {
-              console.log(
-                `[CRON] No existing price found, will create new record`
-              )
             }
 
             // Update team pricing using team_id
-            console.log(
-              `[CRON] Updating price for ${teamFullName} to $${currentPrice.toFixed(2)}`
-            )
-            const updatedRecord = await TeamPricingModel.findOneAndUpdate(
+            await TeamPricingModel.findOneAndUpdate(
               { team_id: team._id },
               {
                 team_id: team._id,
@@ -230,41 +228,25 @@ export async function updateTeamPricingCron(): Promise<{
               },
               { new: true, upsert: true }
             )
-            console.log(
-              `[CRON] Price updated successfully, record ID: ${updatedRecord?._id}`
-            )
 
             updated++
-            console.log(
-              `[CRON] ✅ ${teamFullName} | Championship Win Probability: ${(normalizedProbability * 100).toFixed(2)}% | Expected Wins: ${expectedWins} | Price: $${currentPrice.toFixed(2)}`
-            )
           } catch (err) {
             const msg = `Error updating ${outcome.name}: ${err instanceof Error ? err.message : 'Unknown error'}`
-            console.error(`[CRON] ❌ ${msg}`)
-            if (err instanceof Error && err.stack) {
-              console.error(`[CRON] Stack trace:`, err.stack)
-            }
+            console.error(`[CRON] ${msg}`)
             errors.push(msg)
           }
         }
       } catch (err) {
         const msg = `Failed to update ${sportConfig.sport} pricing: ${err instanceof Error ? err.message : 'Unknown error'}`
-        console.error(`[CRON] ❌ ${msg}`)
-        if (err instanceof Error && err.stack) {
-          console.error(`[CRON] Stack trace:`, err.stack)
-        }
+        console.error(`[CRON] ${msg}`)
         errors.push(msg)
       }
     }
 
-    console.log(`[CRON] ✅ Team pricing updated! Total updated: ${updated}`)
     return { success: true, updated, errors }
   } catch (err) {
     const msg = `Failed to update team pricing: ${err instanceof Error ? err.message : 'Unknown error'}`
-    console.error(`[CRON] ❌ ${msg}`)
-    if (err instanceof Error && err.stack) {
-      console.error(`[CRON] Stack trace:`, err.stack)
-    }
+    console.error(`[CRON] ${msg}`)
     errors.push(msg)
     return { success: false, updated, errors }
   }

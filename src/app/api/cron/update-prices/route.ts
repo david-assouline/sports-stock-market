@@ -1,9 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
-export const runtime = 'nodejs'
-export const dynamic = 'force-dynamic'
-export const maxDuration = 60
-
 function isValidCronRequest(request: NextRequest): boolean {
   const authHeader = request.headers.get('authorization')
 
@@ -31,11 +27,6 @@ function isValidCronRequest(request: NextRequest): boolean {
 
 export async function GET(request: NextRequest) {
   const startTime = Date.now()
-  console.log('[CRON] Function started at:', new Date().toISOString())
-  console.log('[CRON] Environment check:', {
-    hasCronSecret: !!process.env.CRON_SECRET,
-    nodeEnv: process.env.NODE_ENV,
-  })
 
   if (!isValidCronRequest(request)) {
     return NextResponse.json(
@@ -45,23 +36,16 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    console.log('[CRON] Starting team pricing update...')
-
     const { updateTeamPricingCron } = await import(
       '@/lib/services/team-pricing'
     )
     const result = await updateTeamPricingCron()
 
     const duration = Date.now() - startTime
-    console.log(`[CRON] Update completed in ${duration}ms`)
-    console.log('[CRON] Result:', {
-      success: result.success,
-      updated: result.updated,
-      errorCount: result.errors.length,
-    })
+    console.log(`[CRON] Completed: ${result.updated} teams in ${duration}ms`)
 
-    if (!result.success) {
-      console.error('[CRON] Errors during update:', result.errors)
+    if (!result.success || result.errors.length > 0) {
+      console.error('[CRON] Errors:', result.errors)
     }
 
     const response = {
@@ -73,7 +57,6 @@ export async function GET(request: NextRequest) {
       timestamp: new Date().toISOString(),
     }
 
-    console.log('[CRON] Sending response:', response)
     return NextResponse.json(response)
   } catch (error) {
     const duration = Date.now() - startTime
