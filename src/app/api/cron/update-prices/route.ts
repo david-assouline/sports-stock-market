@@ -45,21 +45,30 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    console.log('[CRON] Starting price update...')
+    console.log('[CRON] Starting team pricing update...')
 
-    // Example: await updateTeamPricingCron()
-
-    // Mock implementation for demonstration
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-    const updated = 10 // Replace with actual count
+    const { updateTeamPricingCron } = await import(
+      '@/lib/services/team-pricing'
+    )
+    const result = await updateTeamPricingCron()
 
     const duration = Date.now() - startTime
     console.log(`[CRON] Update completed in ${duration}ms`)
+    console.log('[CRON] Result:', {
+      success: result.success,
+      updated: result.updated,
+      errorCount: result.errors.length,
+    })
+
+    if (!result.success) {
+      console.error('[CRON] Errors during update:', result.errors)
+    }
 
     const response = {
-      success: true,
-      message: `Updated ${updated} items`,
-      updated,
+      success: result.success,
+      message: `Updated ${result.updated} teams`,
+      updated: result.updated,
+      errors: result.errors.length > 0 ? result.errors : undefined,
       duration: `${duration}ms`,
       timestamp: new Date().toISOString(),
     }
