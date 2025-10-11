@@ -29,6 +29,7 @@ const TeamPricesSchema = new Schema(
   },
   {
     timestamps: false,
+    versionKey: false,
   }
 )
 

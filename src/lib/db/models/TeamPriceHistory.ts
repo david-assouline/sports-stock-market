@@ -32,6 +32,7 @@ const TeamPriceHistorySchema = new Schema(
       granularity: 'hours',
     },
     timestamps: false,
+    versionKey: false,
   }
 )
 

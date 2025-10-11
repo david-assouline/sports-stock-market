@@ -30,6 +30,7 @@ const TeamSchema = new Schema(
   },
   {
     timestamps: false,
+    versionKey: false,
   }
 )
 
