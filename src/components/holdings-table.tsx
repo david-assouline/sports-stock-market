@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import {
   IconTrendingUp,
   IconTrendingDown,
@@ -242,8 +242,8 @@ export function HoldingsTable({
               const chartData = generateChartData(holding.currentPrice, period)
 
               return (
-                <>
-                  <TableRow key={holding.id}>
+                <Fragment key={holding.id}>
+                  <TableRow>
                     <TableCell>
                       <Button
                         variant="ghost"
@@ -380,7 +380,7 @@ export function HoldingsTable({
                       </TableCell>
                     </TableRow>
                   )}
-                </>
+                </Fragment>
               )
             })}
           </TableBody>
