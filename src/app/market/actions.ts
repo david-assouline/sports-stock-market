@@ -1,0 +1,104 @@
+'use server'
+
+import connectDB from '@/lib/db/mongoose'
+import TeamModel from '@/lib/db/models/Team'
+import TeamPricingModel from '@/lib/db/models/TeamPrices'
+import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
+
+export interface TeamWithPricing {
+  id: string
+  fullName: string
+  city: string
+  teamName: string
+  abbreviation: string
+  sport: string
+  currentPrice: number
+  priceChange: number
+  priceChangePercent: number
+  championshipProbability: number
+  expectedWins: number
+  lastUpdated: Date
+}
+
+/**
+ * Fetches all teams with their current pricing data
+ */
+export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
+  try {
+    await connectDB()
+
+    // Fetch all teams
+    const teams = await TeamModel.find({}).lean()
+
+    // Fetch all current pricing
+    const teamIds = teams.map((team) => team._id)
+    const pricings = await TeamPricingModel.find({
+      team_id: { $in: teamIds },
+    }).lean()
+
+    // Create a map of team_id to pricing
+    const pricingMap = new Map(pricings.map((p) => [p.team_id.toString(), p]))
+
+    // For each team, get the most recent historical price to calculate change
+    const teamsWithPricing: TeamWithPricing[] = await Promise.all(
+      teams.map(async (team) => {
+        const pricing = pricingMap.get(team._id.toString())
+
+        if (!pricing) {
+          // No pricing data available
+          return {
+            id: team._id.toString(),
+            fullName: team.full_name,
+            city: team.city,
+            teamName: team.team_name,
+            abbreviation: team.team_abbreviation,
+            sport: team.sport,
+            currentPrice: 0,
+            priceChange: 0,
+            priceChangePercent: 0,
+            championshipProbability: 0,
+            expectedWins: 0,
+            lastUpdated: new Date(),
+          }
+        }
+
+        // Get the most recent historical price (before current)
+        const previousPrice = await TeamPriceHistoryModel.findOne({
+          team_id: team._id,
+        })
+          .sort({ timestamp: -1 })
+          .limit(1)
+          .lean()
+
+        const priceChange = previousPrice
+          ? pricing.current_price - previousPrice.price
+          : 0
+
+        const priceChangePercent = previousPrice
+          ? (priceChange / previousPrice.price) * 100
+          : 0
+
+        return {
+          id: team._id.toString(),
+          fullName: team.full_name,
+          city: team.city,
+          teamName: team.team_name,
+          abbreviation: team.team_abbreviation,
+          sport: team.sport,
+          currentPrice: pricing.current_price,
+          priceChange,
+          priceChangePercent,
+          championshipProbability: pricing.championship_win_probability,
+          expectedWins: pricing.expected_wins,
+          lastUpdated: pricing.last_updated,
+        }
+      })
+    )
+
+    // Sort by current price (highest first)
+    return teamsWithPricing.sort((a, b) => b.currentPrice - a.currentPrice)
+  } catch (error) {
+    console.error('[MARKET] Error fetching teams with pricing:', error)
+    return []
+  }
+}
