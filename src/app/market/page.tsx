@@ -1,4 +1,5 @@
 import { AppSidebar } from '@/components/app-sidebar'
+import { SiteHeader } from '@/components/site-header'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { getTeamsWithPricing } from './actions'
 import { MarketContent } from './market-content'
@@ -17,7 +18,12 @@ export default async function MarketPage() {
     >
       <AppSidebar variant="inset" />
       <SidebarInset>
-        <MarketContent teams={teams} />
+        <SiteHeader />
+        <div className="flex flex-1 flex-col">
+          <div className="@container/main flex flex-1 flex-col gap-2">
+            <MarketContent teams={teams} />
+          </div>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )

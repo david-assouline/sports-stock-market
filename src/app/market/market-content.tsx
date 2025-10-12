@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { SidebarTrigger } from '@/components/ui/sidebar'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -80,13 +79,8 @@ export function MarketContent({ teams }: MarketContentProps) {
   const tabTeams = getTabTeams()
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-6">
-        <SidebarTrigger />
-        <h1 className="text-2xl font-bold">Investing</h1>
-      </header>
-
-      <div className="max-w-3xl mx-auto px-4 py-6 space-y-6">
+    <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+      <div className="max-w-3xl mx-auto px-4 w-full space-y-6">
         {/* Search Bar */}
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
