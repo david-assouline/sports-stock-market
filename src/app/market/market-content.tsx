@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/select'
 import { Search, ArrowUpDown } from 'lucide-react'
 import { TeamStockCard } from '@/components/team-stock-card'
+import { StockDetail } from '@/components/stock-detail'
 import type { TeamWithPricing } from './actions'
 
 interface MarketContentProps {
@@ -31,6 +32,7 @@ export function MarketContent({ teams }: MarketContentProps) {
     'all'
   )
   const [sortOption, setSortOption] = useState<SortOption>('price-high')
+  const [expandedTeamId, setExpandedTeamId] = useState<string | null>(null)
 
   const filteredTeams = teams.filter(
     (team) =>
@@ -159,17 +161,23 @@ export function MarketContent({ teams }: MarketContentProps) {
             tabTeams.map((team) => {
               const isPositive = team.priceChange >= 0
               const changePercent = `${isPositive ? '+' : ''}${team.priceChangePercent.toFixed(2)}%`
+              const isExpanded = expandedTeamId === team.id
 
               return (
-                <TeamStockCard
-                  key={team.id}
-                  name={team.fullName}
-                  ticker={team.abbreviation}
-                  price={`$${team.currentPrice.toFixed(2)}`}
-                  change={`${isPositive ? '+' : ''}$${Math.abs(team.priceChange).toFixed(2)}`}
-                  changePercent={changePercent}
-                  isPositive={isPositive}
-                />
+                <div key={team.id}>
+                  <TeamStockCard
+                    name={team.fullName}
+                    ticker={team.abbreviation}
+                    price={`$${team.currentPrice.toFixed(2)}`}
+                    change={`${isPositive ? '+' : ''}$${Math.abs(team.priceChange).toFixed(2)}`}
+                    changePercent={changePercent}
+                    isPositive={isPositive}
+                    onClick={() =>
+                      setExpandedTeamId(isExpanded ? null : team.id)
+                    }
+                  />
+                  {isExpanded && <StockDetail team={team} />}
+                </div>
               )
             })
           )}

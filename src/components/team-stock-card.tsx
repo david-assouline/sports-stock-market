@@ -8,6 +8,7 @@ interface TeamStockCardProps {
   changePercent: string
   isPositive: boolean
   logo?: string
+  onClick?: () => void
 }
 
 export function TeamStockCard({
@@ -17,6 +18,7 @@ export function TeamStockCard({
   changePercent,
   isPositive,
   logo,
+  onClick,
 }: TeamStockCardProps) {
   // Simple sparkline data (mock)
   const sparklinePoints = isPositive
@@ -24,7 +26,10 @@ export function TeamStockCard({
     : 'M 0 8 L 10 10 L 20 12 L 30 10 L 40 15 L 50 18 L 60 20'
 
   return (
-    <div className="flex items-center justify-between py-4 px-2 hover:bg-accent/50 cursor-pointer transition-colors group">
+    <div
+      className="flex items-center justify-between py-4 px-2 hover:bg-accent/50 cursor-pointer transition-colors group"
+      onClick={onClick}
+    >
       <div className="flex items-center gap-3 flex-1">
         <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-sm font-bold">
           {logo || ticker.slice(0, 2)}

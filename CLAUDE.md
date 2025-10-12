@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Sports Stock Market - A Next.js 15 application using MongoDB, Clerk authentication, and TypeScript with strict type safety.
+Sporty Stocks - A Next.js 15 application using MongoDB, Clerk authentication, and TypeScript with strict type safety.
 
 ## Stack & Architecture
 
@@ -79,16 +79,16 @@ CLERK_SECRET_KEY=sk_test_...
 ### Authentication Flow
 
 - **Public Routes**: `/`, `/sign-in`, `/sign-up`
-- **Protected Routes**: `/home` and all other routes require authentication
+- **Protected Routes**: `/dashboard` and all other routes require authentication
 - **Middleware**: Configured in `src/middleware.ts` using `clerkMiddleware`
-- **After Sign-in/Sign-up**: Users redirect to `/home`
+- **After Sign-in/Sign-up**: Users redirect to `/dashboard`
 
 ### Key Files
 
 - `src/middleware.ts` - Route protection configuration
 - `src/app/sign-in/[[...sign-in]]/page.tsx` - Sign-in page with Clerk UI
 - `src/app/sign-up/[[...sign-up]]/page.tsx` - Sign-up page with Clerk UI
-- `src/app/home/page.tsx` - Protected market page for authenticated users
+- `src/app/market/page.tsx` - Protected market page for authenticated users
 - `src/app/layout.tsx` - Root layout with ClerkProvider
 
 ## Code Quality & Pre-commit

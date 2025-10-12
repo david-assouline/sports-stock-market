@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Sports Stock Market',
+  title: 'Sporty Stocks',
   description: 'Trade stocks of your favorite sports teams',
 }
 

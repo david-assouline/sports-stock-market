@@ -64,9 +64,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             >
               <Link href="/">
                 <IconInnerShadowTop className="!size-5" />
-                <span className="text-base font-semibold">
-                  Sports Stock Market
-                </span>
+                <span className="text-base font-semibold">Sporty Stocks</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

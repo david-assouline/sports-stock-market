@@ -8,14 +8,14 @@ export default async function HomePage() {
 
   // If user is authenticated, redirect to home
   if (userId) {
-    redirect('/home')
+    redirect('/dashboard')
   }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20">
       <div className="container flex max-w-4xl flex-col items-center gap-8 px-4 text-center">
         <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
-          Sports Stock Market
+          Sporty Stocks
         </h1>
         <p className="text-pretty text-lg text-muted-foreground sm:text-xl">
           Trade stocks of your favorite NFL, NBA, and NHL teams. Earn dividends
