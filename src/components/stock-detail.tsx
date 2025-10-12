@@ -188,7 +188,8 @@ export function StockDetail({ team }: StockDetailProps) {
         <div className="flex gap-4">
           <Button
             size="lg"
-            className="flex-1 h-14 text-lg font-semibold dark:bg-sucess bg-success hover:bg-success/90 text-white"
+            variant="success"
+            className="flex-1 h-14 text-lg font-semibold"
           >
             Buy
           </Button>

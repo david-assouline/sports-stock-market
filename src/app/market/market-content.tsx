@@ -2,14 +2,7 @@
 
 import { useState } from 'react'
 import { Input } from '@/components/ui/input'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { Search, ArrowUpDown } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { TeamStockCard } from '@/components/team-stock-card'
 import { StockDetail } from '@/components/stock-detail'
 import type { TeamWithPricing } from './actions'
@@ -18,20 +11,11 @@ interface MarketContentProps {
   teams: TeamWithPricing[]
 }
 
-type SortOption =
-  | 'price-high'
-  | 'price-low'
-  | 'change-high'
-  | 'change-low'
-  | 'name-asc'
-  | 'name-desc'
+type TabOption = 'all' | 'gainers' | 'losers' | 'alphabetical' | 'price'
 
 export function MarketContent({ teams }: MarketContentProps) {
   const [searchQuery, setSearchQuery] = useState('')
-  const [activeTab, setActiveTab] = useState<'all' | 'gainers' | 'losers'>(
-    'all'
-  )
-  const [sortOption, setSortOption] = useState<SortOption>('price-high')
+  const [activeTab, setActiveTab] = useState<TabOption>('all')
   const [expandedTeamId, setExpandedTeamId] = useState<string | null>(null)
 
   const filteredTeams = teams.filter(
@@ -41,41 +25,32 @@ export function MarketContent({ teams }: MarketContentProps) {
       team.abbreviation.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
-  const sortTeams = (teamsToSort: TeamWithPricing[]) => {
-    const sorted = [...teamsToSort]
-
-    switch (sortOption) {
-      case 'price-high':
-        return sorted.sort((a, b) => b.currentPrice - a.currentPrice)
-      case 'price-low':
-        return sorted.sort((a, b) => a.currentPrice - b.currentPrice)
-      case 'change-high':
-        return sorted.sort(
-          (a, b) => b.priceChangePercent - a.priceChangePercent
-        )
-      case 'change-low':
-        return sorted.sort(
-          (a, b) => a.priceChangePercent - b.priceChangePercent
-        )
-      case 'name-asc':
-        return sorted.sort((a, b) => a.fullName.localeCompare(b.fullName))
-      case 'name-desc':
-        return sorted.sort((a, b) => b.fullName.localeCompare(a.fullName))
-      default:
-        return sorted
-    }
-  }
-
   const getTabTeams = () => {
-    let filtered = filteredTeams
+    const result = [...filteredTeams]
 
-    if (activeTab === 'gainers') {
-      filtered = filteredTeams.filter((t) => t.priceChange > 0)
-    } else if (activeTab === 'losers') {
-      filtered = filteredTeams.filter((t) => t.priceChange < 0)
+    switch (activeTab) {
+      case 'all':
+        // Sort by highest to lowest price
+        return result.sort((a, b) => b.currentPrice - a.currentPrice)
+      case 'gainers':
+        // Filter gainers and sort by highest gainers
+        return result
+          .filter((t) => t.priceChange > 0)
+          .sort((a, b) => b.priceChangePercent - a.priceChangePercent)
+      case 'losers':
+        // Filter losers and sort by biggest losers
+        return result
+          .filter((t) => t.priceChange < 0)
+          .sort((a, b) => a.priceChangePercent - b.priceChangePercent)
+      case 'alphabetical':
+        // Sort A to Z
+        return result.sort((a, b) => a.fullName.localeCompare(b.fullName))
+      case 'price':
+        // Sort by lowest to highest price
+        return result.sort((a, b) => a.currentPrice - b.currentPrice)
+      default:
+        return result
     }
-
-    return sortTeams(filtered)
   }
 
   const tabTeams = getTabTeams()
@@ -94,59 +69,58 @@ export function MarketContent({ teams }: MarketContentProps) {
           />
         </div>
 
-        {/* Category Tabs & Sort */}
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex gap-2 border-b border-border overflow-x-auto pb-2 flex-1">
-            <button
-              onClick={() => setActiveTab('all')}
-              className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
-                activeTab === 'all'
-                  ? 'text-foreground border-b-2 border-primary -mb-[2px]'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              All
-            </button>
-            <button
-              onClick={() => setActiveTab('gainers')}
-              className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
-                activeTab === 'gainers'
-                  ? 'text-foreground border-b-2 border-primary -mb-[2px]'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Gainers
-            </button>
-            <button
-              onClick={() => setActiveTab('losers')}
-              className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
-                activeTab === 'losers'
-                  ? 'text-foreground border-b-2 border-primary -mb-[2px]'
-                  : 'text-muted-foreground hover:text-foreground'
-              }`}
-            >
-              Losers
-            </button>
-          </div>
-
-          {/* Sort Dropdown */}
-          <Select
-            value={sortOption}
-            onValueChange={(value) => setSortOption(value as SortOption)}
+        {/* Category Tabs */}
+        <div className="flex gap-2 border-b border-border overflow-x-auto pb-2">
+          <button
+            onClick={() => setActiveTab('all')}
+            className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+              activeTab === 'all'
+                ? 'text-foreground border-b-2 border-primary -mb-[2px]'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
           >
-            <SelectTrigger className="w-[220px] h-9 border-border">
-              <ArrowUpDown className="w-4 h-4 mr-2" />
-              <SelectValue placeholder="Sort by" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="price-high">Price: High to Low</SelectItem>
-              <SelectItem value="price-low">Price: Low to High</SelectItem>
-              <SelectItem value="change-high">Change: High to Low</SelectItem>
-              <SelectItem value="change-low">Change: Low to High</SelectItem>
-              <SelectItem value="name-asc">Name: A to Z</SelectItem>
-              <SelectItem value="name-desc">Name: Z to A</SelectItem>
-            </SelectContent>
-          </Select>
+            All
+          </button>
+          <button
+            onClick={() => setActiveTab('gainers')}
+            className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+              activeTab === 'gainers'
+                ? 'text-foreground border-b-2 border-primary -mb-[2px]'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Gainers
+          </button>
+          <button
+            onClick={() => setActiveTab('losers')}
+            className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+              activeTab === 'losers'
+                ? 'text-foreground border-b-2 border-primary -mb-[2px]'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Losers
+          </button>
+          <button
+            onClick={() => setActiveTab('alphabetical')}
+            className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+              activeTab === 'alphabetical'
+                ? 'text-foreground border-b-2 border-primary -mb-[2px]'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Alphabetical
+          </button>
+          <button
+            onClick={() => setActiveTab('price')}
+            className={`px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
+              activeTab === 'price'
+                ? 'text-foreground border-b-2 border-primary -mb-[2px]'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Price
+          </button>
         </div>
 
         {/* Stock List */}
@@ -168,10 +142,12 @@ export function MarketContent({ teams }: MarketContentProps) {
                   <TeamStockCard
                     name={team.fullName}
                     ticker={team.abbreviation}
+                    color={team.color}
                     price={`$${team.currentPrice.toFixed(2)}`}
                     change={`${isPositive ? '+' : ''}$${Math.abs(team.priceChange).toFixed(2)}`}
                     changePercent={changePercent}
                     isPositive={isPositive}
+                    isExpanded={isExpanded}
                     onClick={() =>
                       setExpandedTeamId(isExpanded ? null : team.id)
                     }

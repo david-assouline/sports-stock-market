@@ -85,6 +85,7 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
           teamName: team.team_name,
           abbreviation: team.team_abbreviation,
           sport: team.sport,
+          color: team.color,
           currentPrice: pricing.current_price,
           priceChange,
           priceChangePercent,

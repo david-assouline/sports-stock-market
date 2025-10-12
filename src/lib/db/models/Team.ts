@@ -27,6 +27,10 @@ const TeamSchema = new Schema(
       required: true,
       enum: SUPPORTED_SPORTS,
     },
+    color: {
+      type: String,
+      required: true,
+    },
   },
   {
     timestamps: false,

@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, ChevronDown } from 'lucide-react'
 
 interface TeamStockCardProps {
   name: string
@@ -7,16 +7,20 @@ interface TeamStockCardProps {
   change: string
   changePercent: string
   isPositive: boolean
+  isExpanded?: boolean
   logo?: string
   onClick?: () => void
+  color: string
 }
 
 export function TeamStockCard({
   name,
   ticker,
+  color,
   price,
   changePercent,
   isPositive,
+  isExpanded,
   logo,
   onClick,
 }: TeamStockCardProps) {
@@ -31,7 +35,10 @@ export function TeamStockCard({
       onClick={onClick}
     >
       <div className="flex items-center gap-3 flex-1">
-        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-sm font-bold">
+        <div
+          className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white"
+          style={{ backgroundColor: color }}
+        >
           {logo || ticker.slice(0, 2)}
         </div>
         <div className="flex-1">
@@ -69,7 +76,11 @@ export function TeamStockCard({
         </p>
       </div>
 
-      <ChevronRight className="w-5 h-5 text-muted-foreground ml-2 group-hover:text-foreground transition-colors" />
+      {isExpanded ? (
+        <ChevronDown className="w-5 h-5 text-foreground ml-2 transition-transform" />
+      ) : (
+        <ChevronRight className="w-5 h-5 text-muted-foreground ml-2 group-hover:text-foreground transition-colors" />
+      )}
     </div>
   )
 }
