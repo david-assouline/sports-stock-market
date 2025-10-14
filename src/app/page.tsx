@@ -12,40 +12,81 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20">
-      <div className="container flex max-w-4xl flex-col items-center gap-8 px-4 text-center">
-        <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
-          Sporty Stocks
-        </h1>
-        <p className="text-pretty text-lg text-muted-foreground sm:text-xl">
-          Trade stocks of your favorite NFL, NBA, and NHL teams. Earn dividends
-          when they win and cash out big when they win championships.
-        </p>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 py-12">
+      <div className="container flex max-w-5xl flex-col items-center gap-12 px-4 text-center">
+        {/* Hero Section */}
+        <div className="flex flex-col items-center gap-6">
+          <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
+            Trade NFL Teams Like Stocks
+          </h1>
+          <p className="text-pretty text-lg text-muted-foreground sm:text-xl max-w-2xl">
+            Buy shares in your favorite NFL teams. Earn $2 per regular season
+            win and cash out $100 per share when your team wins the Super Bowl.
+          </p>
 
-        <div className="flex flex-col gap-4 sm:flex-row">
-          <Button asChild size="lg">
-            <Link href="/sign-up">Get Started</Link>
-          </Button>
-          <Button asChild variant="outline" size="lg">
-            <Link href="/sign-in">Sign In</Link>
-          </Button>
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <Button asChild size="lg">
+              <Link href="/sign-up">Get Started</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/sign-in">Sign In</Link>
+            </Button>
+          </div>
         </div>
 
-        <div className="mt-12 grid gap-8 sm:grid-cols-3">
+        {/* Stats Grid */}
+        <div className="grid gap-8 sm:grid-cols-3 w-full max-w-3xl">
           <div className="flex flex-col gap-2">
-            <div className="text-3xl font-bold">$10,000</div>
+            <div className="text-4xl font-bold">$100</div>
             <div className="text-sm text-muted-foreground">
-              Starting Balance
+              Per Share Super Bowl Payout
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <div className="text-3xl font-bold">3 Sports</div>
-            <div className="text-sm text-muted-foreground">NFL, NBA, NHL</div>
+            <div className="text-4xl font-bold">$2</div>
+            <div className="text-sm text-muted-foreground">
+              Dividend Per Regular Season Win
+            </div>
           </div>
           <div className="flex flex-col gap-2">
-            <div className="text-3xl font-bold">24/7</div>
+            <div className="text-4xl font-bold">32 Teams</div>
             <div className="text-sm text-muted-foreground">
-              Trading Available
+              All NFL Teams Available
+            </div>
+          </div>
+        </div>
+
+        {/* How It Works Section */}
+        <div className="w-full max-w-3xl mt-8">
+          <h2 className="text-3xl font-bold mb-8">How It Works</h2>
+          <div className="grid gap-6 sm:grid-cols-2 text-left">
+            <div className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
+              <div className="text-xl font-semibold">1. Buy Team Shares</div>
+              <p className="text-sm text-muted-foreground">
+                Purchase shares of NFL teams you believe will perform well
+                during the season. Prices fluctuate based on market demand.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
+              <div className="text-xl font-semibold">2. Earn Dividends</div>
+              <p className="text-sm text-muted-foreground">
+                Collect $2 per share for every regular season game your teams
+                win. The more they win, the more you earn.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
+              <div className="text-xl font-semibold">3. Trade Anytime</div>
+              <p className="text-sm text-muted-foreground">
+                Buy and sell shares throughout the season. Profit from price
+                movements as team performance changes.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
+              <div className="text-xl font-semibold">4. Super Bowl Jackpot</div>
+              <p className="text-sm text-muted-foreground">
+                If your team wins the Super Bowl, each share pays out $100. Pick
+                the champion and maximize your returns.
+              </p>
             </div>
           </div>
         </div>
