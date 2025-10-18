@@ -1,6 +1,11 @@
 'use client'
 
-import { type Icon } from '@tabler/icons-react'
+import {
+  IconChartLine,
+  IconDashboard,
+  IconTrophy,
+  IconWallet,
+} from '@tabler/icons-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
@@ -12,22 +17,37 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
 
-export function NavMain({
-  items,
-}: {
-  items: {
-    title: string
-    url: string
-    icon?: Icon
-  }[]
-}) {
+const navItems = [
+  {
+    title: 'Dashboard',
+    url: '/dashboard',
+    icon: IconDashboard,
+  },
+  {
+    title: 'Market',
+    url: '/market',
+    icon: IconChartLine,
+  },
+  {
+    title: 'Portfolio',
+    url: '/portfolio',
+    icon: IconWallet,
+  },
+  {
+    title: 'Leaderboard',
+    url: '/leaderboard',
+    icon: IconTrophy,
+  },
+]
+
+export function NavMain() {
   const pathname = usePathname()
 
   return (
     <SidebarGroup>
       <SidebarGroupContent className="flex flex-col gap-2">
         <SidebarMenu>
-          {items.map((item) => {
+          {navItems.map((item) => {
             const isActive = pathname === item.url
             return (
               <SidebarMenuItem key={item.title}>

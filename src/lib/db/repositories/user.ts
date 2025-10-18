@@ -14,3 +14,53 @@ export async function createUser(
   const user = await UserModel.create(userData)
   return user._id as Types.ObjectId
 }
+
+/**
+ * Create a new user with a starting balance
+ * Called from Clerk webhook when user signs up
+ */
+export async function createUserWithBalance(userData: {
+  clerkId: string
+  email: string
+  username?: string
+  balance?: number
+}): Promise<Types.ObjectId> {
+  await connectDB()
+
+  const user = await UserModel.create({
+    clerkId: userData.clerkId,
+    email: userData.email,
+    username: userData.username,
+    balance: userData.balance || 10000, // Default $10,000 if not specified
+  })
+
+  return user._id as Types.ObjectId
+}
+
+/**
+ * Get user with balance information
+ * Returns user data including current balance
+ */
+export async function getUserWithBalance(
+  clerkId: string
+): Promise<User | null> {
+  await connectDB()
+  return UserModel.findOne({ clerkId }).select('+balance').lean()
+}
+
+/**
+ * Update user balance
+ */
+export async function updateUserBalance(
+  clerkId: string,
+  newBalance: number
+): Promise<boolean> {
+  await connectDB()
+
+  const result = await UserModel.updateOne(
+    { clerkId },
+    { $set: { balance: newBalance } }
+  )
+
+  return result.modifiedCount > 0
+}

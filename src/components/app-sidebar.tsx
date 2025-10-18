@@ -1,13 +1,5 @@
-'use client'
-
 import * as React from 'react'
-import {
-  IconChartLine,
-  IconDashboard,
-  IconInnerShadowTop,
-  IconTrophy,
-  IconWallet,
-} from '@tabler/icons-react'
+import { IconInnerShadowTop } from '@tabler/icons-react'
 
 import { NavMain } from '@/components/nav-main'
 import { NavUser } from '@/components/nav-user'
@@ -21,38 +13,22 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
 import Link from 'next/link'
+import { getCurrentUserData } from '@/app/actions/user'
 
-const data = {
-  user: {
-    name: 'shadcn',
-    email: 'm@example.com',
-    avatar: '/avatars/shadcn.jpg',
-  },
-  navMain: [
-    {
-      title: 'Dashboard',
-      url: '/dashboard',
-      icon: IconDashboard,
-    },
-    {
-      title: 'Market',
-      url: '/market',
-      icon: IconChartLine,
-    },
-    {
-      title: 'Portfolio',
-      url: '/portfolio',
-      icon: IconWallet,
-    },
-    {
-      title: 'Leaderboard',
-      url: '/leaderboard',
-      icon: IconTrophy,
-    },
-  ],
-}
+export async function AppSidebar({
+  ...props
+}: React.ComponentProps<typeof Sidebar>) {
+  // Fetch current user data (with balance)
+  const userData = await getCurrentUserData()
 
-export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  // Default user data if not authenticated
+  const user = userData || {
+    name: 'Guest',
+    email: 'guest@example.com',
+    avatar: '/avatars/default.jpg',
+    balance: 0,
+  }
+
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -71,10 +47,10 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser user={user} />
       </SidebarFooter>
     </Sidebar>
   )
