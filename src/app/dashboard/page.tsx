@@ -5,8 +5,10 @@ import { SectionCards } from '@/components/section-cards'
 import { SiteHeader } from '@/components/site-header'
 import { TrendingCard } from '@/components/trending-card'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
+import { getTrendingTeams } from './actions'
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const trendingTeams = await getTrendingTeams()
   return (
     <SidebarProvider
       style={
@@ -25,7 +27,7 @@ export default function DashboardPage() {
               <SectionCards />
               <div className="grid gap-4 px-4 lg:gap-6 lg:px-6 @3xl/main:grid-cols-[1fr_400px]">
                 <ChartAreaInteractive />
-                <TrendingCard />
+                <TrendingCard teams={trendingTeams} />
               </div>
               <HoldingsTable className="px-4 lg:px-6" />
             </div>

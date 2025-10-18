@@ -16,33 +16,14 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
-import type { TeamWithPricing } from '@/app/market/actions'
+import {
+  type TeamWithPricing,
+  type PriceHistoryPoint,
+  getTeamPriceHistory,
+} from '@/app/market/actions'
 
 interface StockDetailProps {
   team: TeamWithPricing
-}
-
-// Generate mock historical data based on current price
-function generateHistoricalData(currentPrice: number, days: number = 30) {
-  const data = []
-  const endDate = new Date()
-
-  for (let i = days - 1; i >= 0; i--) {
-    const date = new Date(endDate)
-    date.setDate(date.getDate() - i)
-
-    // Generate somewhat realistic price movement
-    const variance = currentPrice * 0.05 // 5% variance
-    const randomChange = (Math.random() - 0.5) * variance
-    const price = currentPrice + randomChange
-
-    data.push({
-      date: date.toISOString().split('T')[0],
-      price: Math.max(0, price),
-    })
-  }
-
-  return data
 }
 
 const chartConfig = {
@@ -54,14 +35,62 @@ const chartConfig = {
 
 export function StockDetail({ team }: StockDetailProps) {
   const [timeRange, setTimeRange] = React.useState<'7d' | '30d' | '90d'>('30d')
-  const isPositive = team.priceChange >= 0
+  const [chartData, setChartData] = React.useState<PriceHistoryPoint[]>([])
+  const [isLoading, setIsLoading] = React.useState(true)
 
-  // Generate chart data based on time range
-  const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90
-  const chartData = React.useMemo(
-    () => generateHistoricalData(team.currentPrice, days),
-    [team.currentPrice, days]
-  )
+  // Fetch real historical data when component mounts or timeRange changes
+  React.useEffect(() => {
+    async function fetchData() {
+      setIsLoading(true)
+      const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90
+      const data = await getTeamPriceHistory(team.id, days)
+      setChartData(data)
+      setIsLoading(false)
+    }
+
+    fetchData()
+  }, [team.id, timeRange])
+
+  // Calculate price change based on time range
+  const { priceChange, priceChangePercent, isPositive } = React.useMemo(() => {
+    if (chartData.length === 0 || !chartData[0]) {
+      return {
+        priceChange: 0,
+        priceChangePercent: 0,
+        isPositive: true,
+      }
+    }
+
+    // First price in range (oldest) vs current price
+    const oldestPrice = chartData[0].price
+    const currentPrice = team.currentPrice
+    const change = currentPrice - oldestPrice
+    const changePercent = oldestPrice > 0 ? (change / oldestPrice) * 100 : 0
+
+    return {
+      priceChange: change,
+      priceChangePercent: changePercent,
+      isPositive: change >= 0,
+    }
+  }, [chartData, team.currentPrice])
+
+  // Calculate Y-axis domain to zoom in on price range
+  const yAxisDomain = React.useMemo((): [number, number] | ['auto', 'auto'] => {
+    if (chartData.length === 0) {
+      return ['auto', 'auto']
+    }
+
+    const prices = chartData.map((d) => d.price)
+    const minPrice = Math.min(...prices)
+    const maxPrice = Math.max(...prices)
+
+    // Add 5% padding above and below for visual breathing room
+    const padding = (maxPrice - minPrice) * 0.05
+    const domainMin = Math.max(0, minPrice - padding)
+    const domainMax = maxPrice + padding
+
+    return [domainMin, domainMax]
+  }, [chartData])
 
   return (
     <div className="px-2 py-6 border-t border-border">
@@ -81,10 +110,9 @@ export function StockDetail({ team }: StockDetailProps) {
                   <span
                     className={`ml-2 text-sm font-medium ${isPositive ? 'text-success' : 'text-destructive'}`}
                   >
-                    {isPositive ? '+' : ''}$
-                    {Math.abs(team.priceChange).toFixed(2)} (
+                    {isPositive ? '+' : ''}${Math.abs(priceChange).toFixed(2)} (
                     {isPositive ? '+' : ''}
-                    {team.priceChangePercent.toFixed(2)}%)
+                    {priceChangePercent.toFixed(2)}%)
                   </span>
                 </CardDescription>
               </div>
@@ -114,73 +142,86 @@ export function StockDetail({ team }: StockDetailProps) {
             </div>
           </CardHeader>
           <CardContent className="px-2 pt-0 sm:px-6">
-            <ChartContainer
-              config={chartConfig}
-              className="aspect-auto h-[250px] w-full"
-            >
-              <AreaChart data={chartData}>
-                <defs>
-                  <linearGradient id="fillPrice" x1="0" y1="0" x2="0" y2="1">
-                    <stop
-                      offset="5%"
-                      stopColor="var(--color-price)"
-                      stopOpacity={0.8}
-                    />
-                    <stop
-                      offset="95%"
-                      stopColor="var(--color-price)"
-                      stopOpacity={0.1}
-                    />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid vertical={false} strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="date"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  minTickGap={32}
-                  tickFormatter={(value) => {
-                    const date = new Date(value)
-                    return date.toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                    })
-                  }}
-                />
-                <YAxis
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  tickFormatter={(value) => `$${value.toFixed(0)}`}
-                />
-                <ChartTooltip
-                  cursor={false}
-                  content={
-                    <ChartTooltipContent
-                      labelFormatter={(value) => {
-                        return new Date(value).toLocaleDateString('en-US', {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })
-                      }}
-                      formatter={(value) => {
-                        return `$${Number(value).toFixed(2)}`
-                      }}
-                      indicator="dot"
-                    />
-                  }
-                />
-                <Area
-                  dataKey="price"
-                  type="monotone"
-                  fill="url(#fillPrice)"
-                  stroke="var(--color-price)"
-                  strokeWidth={2}
-                />
-              </AreaChart>
-            </ChartContainer>
+            {isLoading ? (
+              <div className="flex items-center justify-center h-[250px]">
+                <p className="text-muted-foreground">Loading chart data...</p>
+              </div>
+            ) : chartData.length === 0 ? (
+              <div className="flex items-center justify-center h-[250px]">
+                <p className="text-muted-foreground">
+                  No historical data available for this time range
+                </p>
+              </div>
+            ) : (
+              <ChartContainer
+                config={chartConfig}
+                className="aspect-auto h-[250px] w-full"
+              >
+                <AreaChart data={chartData}>
+                  <defs>
+                    <linearGradient id="fillPrice" x1="0" y1="0" x2="0" y2="1">
+                      <stop
+                        offset="5%"
+                        stopColor="var(--color-price)"
+                        stopOpacity={0.8}
+                      />
+                      <stop
+                        offset="95%"
+                        stopColor="var(--color-price)"
+                        stopOpacity={0.1}
+                      />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                  <XAxis
+                    dataKey="date"
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    minTickGap={32}
+                    tickFormatter={(value) => {
+                      const date = new Date(value)
+                      return date.toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                      })
+                    }}
+                  />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tickFormatter={(value) => `$${value.toFixed(0)}`}
+                    domain={yAxisDomain}
+                  />
+                  <ChartTooltip
+                    cursor={false}
+                    content={
+                      <ChartTooltipContent
+                        labelFormatter={(value) => {
+                          return new Date(value).toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            year: 'numeric',
+                          })
+                        }}
+                        formatter={(value) => {
+                          return `$${Number(value).toFixed(2)}`
+                        }}
+                        indicator="dot"
+                      />
+                    }
+                  />
+                  <Area
+                    dataKey="price"
+                    type="monotone"
+                    fill="url(#fillPrice)"
+                    stroke="var(--color-price)"
+                    strokeWidth={2}
+                  />
+                </AreaChart>
+              </ChartContainer>
+            )}
           </CardContent>
         </Card>
 

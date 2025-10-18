@@ -21,6 +21,11 @@ export interface TeamWithPricing {
   lastUpdated: Date
 }
 
+export interface PriceHistoryPoint {
+  date: string
+  price: number
+}
+
 /**
  * Fetches all teams with their current pricing data
  */
@@ -102,6 +107,49 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
     return teamsWithPricing.sort((a, b) => b.currentPrice - a.currentPrice)
   } catch (error) {
     console.error('[MARKET] Error fetching teams with pricing:', error)
+    return []
+  }
+}
+
+/**
+ * Fetches historical price data for a specific team
+ * @param teamId - The team's MongoDB ObjectId as string
+ * @param days - Number of days of history to fetch (7, 30, or 90)
+ */
+export async function getTeamPriceHistory(
+  teamId: string,
+  days: number = 30
+): Promise<PriceHistoryPoint[]> {
+  try {
+    await connectDB()
+
+    // Calculate the cutoff date
+    const cutoffDate = new Date()
+    cutoffDate.setDate(cutoffDate.getDate() - days)
+
+    // Fetch historical prices for this team
+    const history = await TeamPriceHistoryModel.find({
+      team_id: teamId,
+      timestamp: { $gte: cutoffDate },
+    })
+      .sort({ timestamp: 1 }) // Oldest to newest
+      .lean()
+
+    // Transform to chart format
+    return history
+      .map((record) => {
+        const date = record.timestamp
+          ? new Date(record.timestamp).toISOString().split('T')[0]
+          : null
+        if (!date) return null
+        return {
+          date,
+          price: record.price,
+        }
+      })
+      .filter((item): item is PriceHistoryPoint => item !== null)
+  } catch (error) {
+    console.error('[MARKET] Error fetching team price history:', error)
     return []
   }
 }
