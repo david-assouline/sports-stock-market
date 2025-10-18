@@ -13,7 +13,9 @@
       "Bash(git add:*)",
       "Bash(git commit:*)",
       "Bash(git push:*)",
-      "Bash(npm uninstall:*)"
+      "Bash(npm uninstall:*)",
+      "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\src\\lib\\db\\indexes.ts\")",
+      "Bash(npm run lint)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

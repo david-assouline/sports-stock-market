@@ -1,5 +1,9 @@
 import mongoose, { Schema, InferSchemaType } from 'mongoose'
 
+// ============================================================================
+// USER MODEL - Core profile and current balance
+// ============================================================================
+
 const UserSchema = new Schema(
   {
     clerkId: {
@@ -13,22 +17,43 @@ const UserSchema = new Schema(
       required: true,
       unique: true,
     },
+    username: {
+      type: String,
+      minlength: 3,
+      maxlength: 30,
+    },
     balance: {
       type: Number,
       required: true,
-      default: 0,
+      default: 10000, // Starting balance
+      min: 0,
+    },
+    settings: {
+      emailNotifications: {
+        type: Boolean,
+        default: true,
+      },
+      theme: {
+        type: String,
+        enum: ['light', 'dark', 'system'],
+        default: 'system',
+      },
     },
   },
   {
-    timestamps: true,
+    timestamps: true, // Adds createdAt and updatedAt
     versionKey: false,
   }
 )
+
+// Indexes
+UserSchema.index({ clerkId: 1 }, { unique: true })
+UserSchema.index({ email: 1 }, { unique: true })
 
 export type User = InferSchemaType<typeof UserSchema>
 
 const UserModel =
   (mongoose.models.User as mongoose.Model<User>) ||
-  mongoose.model<User>('User', UserSchema)
+  mongoose.model<User>('User', UserSchema, 'users')
 
 export default UserModel
