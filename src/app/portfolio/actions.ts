@@ -1,0 +1,267 @@
+'use server'
+
+import { auth } from '@clerk/nextjs/server'
+import connectDB from '@/lib/db/mongoose'
+import HoldingModel from '@/lib/db/models/Holding'
+import TransactionModel from '@/lib/db/models/Transaction'
+import TeamModel from '@/lib/db/models/Team'
+import TeamPricesModel from '@/lib/db/models/TeamPrices'
+
+// ============================================================================
+// SERIALIZED TYPES - Safe for client components
+// ============================================================================
+
+export interface SerializedPortfolioHolding {
+  id: string
+  userId: string
+  teamId: string
+  teamName: string
+  teamAbbreviation: string
+  sport: string
+  quantity: number
+  averageCost: number
+  totalCost: number
+  currentPrice: number
+  marketValue: number
+  gainLoss: number
+  gainLossPercent: number
+  firstPurchasedAt: string
+  lastUpdatedAt: string
+}
+
+export interface SerializedPortfolioTransaction {
+  id: string
+  userId: string
+  type: string
+  teamId?: string
+  teamName?: string
+  sport?: string
+  quantity?: number
+  pricePerShare?: number
+  amount: number
+  balanceAfter: number
+  fee: number
+  description?: string
+  status: string
+  createdAt: string
+}
+
+export interface PortfolioSummary {
+  totalMarketValue: number
+  totalBookCost: number
+  totalGainLoss: number
+  totalGainLossPercent: number
+  holdingsCount: number
+}
+
+// ============================================================================
+// SERVER ACTIONS
+// ============================================================================
+
+/**
+ * Get user's portfolio holdings with current prices and team details
+ * Returns holdings sorted by market value (largest positions first)
+ */
+export async function getPortfolioHoldings(): Promise<{
+  holdings: SerializedPortfolioHolding[]
+  summary: PortfolioSummary
+}> {
+  try {
+    await connectDB()
+
+    // Get authenticated user
+    const { userId } = await auth()
+    if (!userId) {
+      return {
+        holdings: [],
+        summary: {
+          totalMarketValue: 0,
+          totalBookCost: 0,
+          totalGainLoss: 0,
+          totalGainLossPercent: 0,
+          holdingsCount: 0,
+        },
+      }
+    }
+
+    // Get all user holdings
+    const holdings = await HoldingModel.find({ userId }).lean()
+
+    if (holdings.length === 0) {
+      return {
+        holdings: [],
+        summary: {
+          totalMarketValue: 0,
+          totalBookCost: 0,
+          totalGainLoss: 0,
+          totalGainLossPercent: 0,
+          holdingsCount: 0,
+        },
+      }
+    }
+
+    // Get team IDs
+    const teamIds = holdings.map((h) => h.teamId)
+
+    // Fetch team details and current prices in parallel
+    const [teams, teamPrices] = await Promise.all([
+      TeamModel.find({ _id: { $in: teamIds } }).lean(),
+      TeamPricesModel.find({ team_id: { $in: teamIds } }).lean(),
+    ])
+
+    // Create lookup maps
+    const teamMap = new Map(teams.map((t) => [t._id!.toString(), t]))
+    const priceMap = new Map(
+      teamPrices.map((p) => [p.team_id.toString(), p.current_price])
+    )
+
+    // Build portfolio holdings with calculations
+    const portfolioHoldings: SerializedPortfolioHolding[] = holdings
+      .map((holding) => {
+        const teamIdStr = holding.teamId.toString()
+        const team = teamMap.get(teamIdStr)
+        const currentPrice = priceMap.get(teamIdStr)
+
+        if (!team || currentPrice === undefined) {
+          return null
+        }
+
+        const marketValue = holding.quantity * currentPrice
+        const gainLoss = marketValue - holding.totalCost
+        const gainLossPercent =
+          holding.totalCost > 0 ? (gainLoss / holding.totalCost) * 100 : 0
+
+        return {
+          id: holding._id?.toString() ?? '',
+          userId: holding.userId,
+          teamId: teamIdStr,
+          teamName: team.full_name,
+          teamAbbreviation: team.team_abbreviation,
+          sport: holding.sport,
+          quantity: holding.quantity,
+          averageCost: holding.averageCost,
+          totalCost: holding.totalCost,
+          currentPrice,
+          marketValue,
+          gainLoss,
+          gainLossPercent,
+          firstPurchasedAt:
+            holding.firstPurchasedAt?.toISOString() ?? new Date().toISOString(),
+          lastUpdatedAt:
+            holding.lastUpdatedAt?.toISOString() ?? new Date().toISOString(),
+        }
+      })
+      .filter((h) => h !== null) as SerializedPortfolioHolding[]
+
+    // Sort by market value descending
+    portfolioHoldings.sort((a, b) => b.marketValue - a.marketValue)
+
+    // Calculate portfolio summary
+    const summary: PortfolioSummary = {
+      totalMarketValue: portfolioHoldings.reduce(
+        (sum, h) => sum + h.marketValue,
+        0
+      ),
+      totalBookCost: portfolioHoldings.reduce((sum, h) => sum + h.totalCost, 0),
+      totalGainLoss: portfolioHoldings.reduce((sum, h) => sum + h.gainLoss, 0),
+      totalGainLossPercent: 0, // Will calculate below
+      holdingsCount: portfolioHoldings.length,
+    }
+
+    // Calculate total gain/loss percentage
+    summary.totalGainLossPercent =
+      summary.totalBookCost > 0
+        ? (summary.totalGainLoss / summary.totalBookCost) * 100
+        : 0
+
+    return {
+      holdings: portfolioHoldings,
+      summary,
+    }
+  } catch (error) {
+    console.error('[PORTFOLIO] Get holdings failed:', error)
+    return {
+      holdings: [],
+      summary: {
+        totalMarketValue: 0,
+        totalBookCost: 0,
+        totalGainLoss: 0,
+        totalGainLossPercent: 0,
+        holdingsCount: 0,
+      },
+    }
+  }
+}
+
+/**
+ * Get user's transaction history
+ * Returns transactions sorted by date (newest first)
+ * @param limit - Maximum number of transactions to return (default: 50)
+ */
+export async function getPortfolioTransactions(
+  limit: number = 50
+): Promise<SerializedPortfolioTransaction[]> {
+  try {
+    await connectDB()
+
+    // Get authenticated user
+    const { userId } = await auth()
+    if (!userId) {
+      return []
+    }
+
+    // Get transactions
+    const transactions = await TransactionModel.find({ userId })
+      .sort({ createdAt: -1 }) // Newest first
+      .limit(limit)
+      .lean()
+
+    if (transactions.length === 0) {
+      return []
+    }
+
+    // Get unique team IDs (filter out transactions without teamId)
+    const teamIds = transactions
+      .filter((t) => t.teamId)
+      .map((t) => t.teamId!)
+      .filter((id, index, self) => self.indexOf(id) === index) // Unique
+
+    // Fetch team details if we have team IDs
+    const teams =
+      teamIds.length > 0
+        ? await TeamModel.find({ _id: { $in: teamIds } }).lean()
+        : []
+
+    // Create team lookup map
+    const teamMap = new Map(teams.map((t) => [t._id!.toString(), t]))
+
+    // Serialize transactions
+    const serializedTransactions: SerializedPortfolioTransaction[] =
+      transactions.map((txn) => {
+        const teamIdStr = txn.teamId?.toString()
+        const team = teamIdStr ? teamMap.get(teamIdStr) : undefined
+
+        return {
+          id: txn._id?.toString() ?? '',
+          userId: txn.userId,
+          type: txn.type,
+          teamId: teamIdStr,
+          teamName: team?.full_name,
+          sport: team?.sport,
+          quantity: txn.quantity ?? undefined,
+          pricePerShare: txn.pricePerShare ?? undefined,
+          amount: txn.amount,
+          balanceAfter: txn.balanceAfter,
+          fee: txn.fee,
+          description: txn.description ?? undefined,
+          status: txn.status,
+          createdAt: txn.createdAt?.toISOString() ?? new Date().toISOString(),
+        }
+      })
+
+    return serializedTransactions
+  } catch (error) {
+    console.error('[PORTFOLIO] Get transactions failed:', error)
+    return []
+  }
+}

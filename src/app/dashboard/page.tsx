@@ -6,9 +6,15 @@ import { SiteHeader } from '@/components/site-header'
 import { TrendingCard } from '@/components/trending-card'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { getTrendingTeams } from './actions'
+import { getPortfolioHoldings } from '@/app/portfolio/actions'
 
 export default async function DashboardPage() {
-  const trendingTeams = await getTrendingTeams()
+  // Fetch trending teams and portfolio holdings in parallel
+  const [trendingTeams, { holdings, summary }] = await Promise.all([
+    getTrendingTeams(),
+    getPortfolioHoldings(),
+  ])
+
   return (
     <SidebarProvider
       style={
@@ -29,7 +35,11 @@ export default async function DashboardPage() {
                 <ChartAreaInteractive />
                 <TrendingCard teams={trendingTeams} />
               </div>
-              <HoldingsTable className="px-4 lg:px-6" />
+              <HoldingsTable
+                className="px-4 lg:px-6"
+                holdings={holdings}
+                summary={summary}
+              />
             </div>
           </div>
         </div>

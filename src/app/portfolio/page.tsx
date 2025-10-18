@@ -4,8 +4,15 @@ import { SiteHeader } from '@/components/site-header'
 import { TransactionsTable } from '@/components/transactions-table'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { getPortfolioHoldings, getPortfolioTransactions } from './actions'
 
-export default function PortfolioPage() {
+export default async function PortfolioPage() {
+  // Fetch portfolio data in parallel
+  const [{ holdings, summary }, transactions] = await Promise.all([
+    getPortfolioHoldings(),
+    getPortfolioTransactions(100), // Fetch last 100 transactions
+  ])
+
   return (
     <SidebarProvider
       style={
@@ -27,10 +34,14 @@ export default function PortfolioPage() {
                   <TabsTrigger value="transactions">Transactions</TabsTrigger>
                 </TabsList>
                 <TabsContent value="holdings" className="mt-6">
-                  <HoldingsTable showHeader={false} />
+                  <HoldingsTable
+                    showHeader={false}
+                    holdings={holdings}
+                    summary={summary}
+                  />
                 </TabsContent>
                 <TabsContent value="transactions" className="mt-6">
-                  <TransactionsTable />
+                  <TransactionsTable transactions={transactions} />
                 </TabsContent>
               </Tabs>
             </div>

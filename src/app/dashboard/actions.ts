@@ -84,7 +84,23 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
     const topTrending = validTeams
       .sort((a, b) => b.absoluteChange - a.absoluteChange)
       .slice(0, 5)
-      .map(({ absoluteChange, ...team }) => team) // Remove absoluteChange from result
+      .map(
+        ({
+          id,
+          name,
+          sport,
+          currentPrice,
+          priceChange,
+          priceChangePercent,
+        }) => ({
+          id,
+          name,
+          sport,
+          currentPrice,
+          priceChange,
+          priceChangePercent,
+        })
+      )
 
     return topTrending
   } catch (error) {

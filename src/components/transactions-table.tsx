@@ -24,172 +24,13 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
+import type { SerializedPortfolioTransaction } from '@/app/portfolio/actions'
 
-type Transaction = {
-  id: number
-  date: string
-  team: string
-  sport: string
-  type: 'BUY' | 'SELL'
-  quantity: number
-  price: number
-  total: number
+interface TransactionsTableProps {
+  transactions: SerializedPortfolioTransaction[]
 }
 
-const transactions: Transaction[] = [
-  {
-    id: 1,
-    date: '2025-10-08 14:32',
-    team: 'Dallas Cowboys',
-    sport: 'NFL',
-    type: 'BUY',
-    quantity: 10,
-    price: 145.32,
-    total: 1453.2,
-  },
-  {
-    id: 2,
-    date: '2025-10-07 09:15',
-    team: 'Los Angeles Lakers',
-    sport: 'NBA',
-    type: 'BUY',
-    quantity: 8,
-    price: 198.45,
-    total: 1587.6,
-  },
-  {
-    id: 3,
-    date: '2025-10-06 16:45',
-    team: 'Tampa Bay Lightning',
-    sport: 'NHL',
-    type: 'SELL',
-    quantity: 15,
-    price: 87.22,
-    total: 1308.3,
-  },
-  {
-    id: 4,
-    date: '2025-10-05 11:20',
-    team: 'Kansas City Chiefs',
-    sport: 'NFL',
-    type: 'BUY',
-    quantity: 12,
-    price: 156.78,
-    total: 1881.36,
-  },
-  {
-    id: 5,
-    date: '2025-10-04 13:55',
-    team: 'Golden State Warriors',
-    sport: 'NBA',
-    type: 'BUY',
-    quantity: 5,
-    price: 172.15,
-    total: 860.75,
-  },
-  {
-    id: 6,
-    date: '2025-10-03 10:30',
-    team: 'Boston Bruins',
-    sport: 'NHL',
-    type: 'BUY',
-    quantity: 20,
-    price: 92.45,
-    total: 1849.0,
-  },
-  {
-    id: 7,
-    date: '2025-10-02 15:10',
-    team: 'San Francisco 49ers',
-    sport: 'NFL',
-    type: 'BUY',
-    quantity: 8,
-    price: 142.8,
-    total: 1142.4,
-  },
-  {
-    id: 8,
-    date: '2025-10-01 12:45',
-    team: 'Tampa Bay Lightning',
-    sport: 'NHL',
-    type: 'BUY',
-    quantity: 25,
-    price: 89.1,
-    total: 2227.5,
-  },
-  {
-    id: 9,
-    date: '2025-09-30 14:20',
-    team: 'Dallas Cowboys',
-    sport: 'NFL',
-    type: 'BUY',
-    quantity: 15,
-    price: 132.5,
-    total: 1987.5,
-  },
-  {
-    id: 10,
-    date: '2025-09-29 09:00',
-    team: 'Los Angeles Lakers',
-    sport: 'NBA',
-    type: 'BUY',
-    quantity: 10,
-    price: 185.2,
-    total: 1852.0,
-  },
-  {
-    id: 11,
-    date: '2025-09-28 16:30',
-    team: 'Kansas City Chiefs',
-    sport: 'NFL',
-    type: 'BUY',
-    quantity: 18,
-    price: 148.9,
-    total: 2680.2,
-  },
-  {
-    id: 12,
-    date: '2025-09-27 11:15',
-    team: 'Golden State Warriors',
-    sport: 'NBA',
-    type: 'SELL',
-    quantity: 7,
-    price: 179.6,
-    total: 1257.2,
-  },
-  {
-    id: 13,
-    date: '2025-09-26 13:40',
-    team: 'Boston Bruins',
-    sport: 'NHL',
-    type: 'BUY',
-    quantity: 15,
-    price: 88.3,
-    total: 1324.5,
-  },
-  {
-    id: 14,
-    date: '2025-09-25 10:05',
-    team: 'San Francisco 49ers',
-    sport: 'NFL',
-    type: 'BUY',
-    quantity: 12,
-    price: 138.5,
-    total: 1662.0,
-  },
-  {
-    id: 15,
-    date: '2025-09-24 15:50',
-    team: 'Golden State Warriors',
-    sport: 'NBA',
-    type: 'BUY',
-    quantity: 24,
-    price: 179.6,
-    total: 4310.4,
-  },
-]
-
-export function TransactionsTable() {
+export function TransactionsTable({ transactions }: TransactionsTableProps) {
   const [pageIndex, setPageIndex] = useState(0)
   const [pageSize, setPageSize] = useState(10)
 
@@ -217,45 +58,87 @@ export function TransactionsTable() {
           </TableHeader>
           <TableBody>
             {currentPageData.length > 0 ? (
-              currentPageData.map((transaction) => (
-                <TableRow key={transaction.id}>
-                  <TableCell className="tabular-nums">
-                    {transaction.date}
-                  </TableCell>
-                  <TableCell>
-                    <div>
-                      <div className="font-medium">{transaction.team}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {transaction.sport}
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <span
-                      className={`rounded-full px-2 py-1 text-xs font-medium ${
-                        transaction.type === 'BUY'
-                          ? 'bg-primary/10 text-primary'
-                          : 'bg-destructive/10 text-destructive'
-                      }`}
-                    >
-                      {transaction.type}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {transaction.quantity}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    ${transaction.price.toFixed(2)}
-                  </TableCell>
-                  <TableCell className="text-right font-medium tabular-nums">
-                    ${transaction.total.toFixed(2)}
-                  </TableCell>
-                </TableRow>
-              ))
+              currentPageData.map((transaction) => {
+                const isBuyOrSell =
+                  transaction.type === 'BUY' || transaction.type === 'SELL'
+                const formattedDate = new Date(
+                  transaction.createdAt
+                ).toLocaleString('en-US', {
+                  year: 'numeric',
+                  month: '2-digit',
+                  day: '2-digit',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })
+
+                return (
+                  <TableRow key={transaction.id}>
+                    <TableCell className="tabular-nums">
+                      {formattedDate}
+                    </TableCell>
+                    <TableCell>
+                      {transaction.teamName ? (
+                        <div>
+                          <div className="font-medium">
+                            {transaction.teamName}
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {transaction.sport}
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground italic">
+                          {transaction.type}
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={`rounded-full px-2 py-1 text-xs font-medium ${
+                          transaction.type === 'BUY'
+                            ? 'bg-primary/10 text-primary'
+                            : transaction.type === 'SELL'
+                              ? 'bg-destructive/10 text-destructive'
+                              : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
+                        {transaction.type}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {isBuyOrSell && transaction.quantity
+                        ? transaction.quantity
+                        : '-'}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {isBuyOrSell && transaction.pricePerShare
+                        ? `$${transaction.pricePerShare.toFixed(2)}`
+                        : '-'}
+                    </TableCell>
+                    <TableCell className="text-right font-medium tabular-nums">
+                      <span
+                        className={
+                          transaction.amount >= 0
+                            ? 'text-primary'
+                            : 'text-destructive'
+                        }
+                      >
+                        {transaction.amount >= 0 ? '+' : ''}$
+                        {Math.abs(transaction.amount).toFixed(2)}
+                      </span>
+                    </TableCell>
+                  </TableRow>
+                )
+              })
             ) : (
               <TableRow>
                 <TableCell colSpan={6} className="h-24 text-center">
-                  No transactions found.
+                  <div className="text-muted-foreground">
+                    <p className="font-medium">No transactions yet</p>
+                    <p className="text-sm">
+                      Your transaction history will appear here
+                    </p>
+                  </div>
                 </TableCell>
               </TableRow>
             )}

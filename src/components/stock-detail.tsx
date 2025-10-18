@@ -21,6 +21,12 @@ import {
   type PriceHistoryPoint,
   getTeamPriceHistory,
 } from '@/app/market/actions'
+import {
+  getHoldingForTeam,
+  type SerializedHolding,
+} from '@/app/market/trade-actions'
+import { getCurrentUserData } from '@/app/actions/user'
+import { TradeDialog } from '@/components/trade-dialog'
 
 interface StockDetailProps {
   team: TeamWithPricing
@@ -37,6 +43,10 @@ export function StockDetail({ team }: StockDetailProps) {
   const [timeRange, setTimeRange] = React.useState<'7d' | '30d' | '90d'>('30d')
   const [chartData, setChartData] = React.useState<PriceHistoryPoint[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
+  const [tradeDialogOpen, setTradeDialogOpen] = React.useState(false)
+  const [tradeMode, setTradeMode] = React.useState<'buy' | 'sell'>('buy')
+  const [holding, setHolding] = React.useState<SerializedHolding | null>(null)
+  const [userBalance, setUserBalance] = React.useState(0)
 
   // Fetch real historical data when component mounts or timeRange changes
   React.useEffect(() => {
@@ -50,6 +60,30 @@ export function StockDetail({ team }: StockDetailProps) {
 
     fetchData()
   }, [team.id, timeRange])
+
+  // Fetch user's holding and balance
+  React.useEffect(() => {
+    async function fetchUserData() {
+      const [holdingData, userData] = await Promise.all([
+        getHoldingForTeam(team.id),
+        getCurrentUserData(),
+      ])
+      setHolding(holdingData)
+      setUserBalance(userData?.balance ?? 0)
+    }
+
+    fetchUserData()
+  }, [team.id])
+
+  // Handle trade success - refresh holding and balance
+  const handleTradeSuccess = React.useCallback(async () => {
+    const [holdingData, userData] = await Promise.all([
+      getHoldingForTeam(team.id),
+      getCurrentUserData(),
+    ])
+    setHolding(holdingData)
+    setUserBalance(userData?.balance ?? 0)
+  }, [team.id])
 
   // Calculate price change based on time range
   const { priceChange, priceChangePercent, isPositive } = React.useMemo(() => {
@@ -231,6 +265,10 @@ export function StockDetail({ team }: StockDetailProps) {
             size="lg"
             variant="success"
             className="flex-1 h-14 text-lg font-semibold"
+            onClick={() => {
+              setTradeMode('buy')
+              setTradeDialogOpen(true)
+            }}
           >
             Buy
           </Button>
@@ -238,10 +276,26 @@ export function StockDetail({ team }: StockDetailProps) {
             size="lg"
             variant="destructive"
             className="flex-1 h-14 text-lg font-semibold"
+            onClick={() => {
+              setTradeMode('sell')
+              setTradeDialogOpen(true)
+            }}
+            disabled={!holding || holding.quantity === 0}
           >
             Sell
           </Button>
         </div>
+
+        {/* Trade Dialog */}
+        <TradeDialog
+          mode={tradeMode}
+          team={team}
+          currentHolding={holding}
+          userBalance={userBalance}
+          open={tradeDialogOpen}
+          onOpenChange={setTradeDialogOpen}
+          onSuccess={handleTradeSuccess}
+        />
       </div>
     </div>
   )
