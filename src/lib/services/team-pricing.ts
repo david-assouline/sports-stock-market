@@ -2,7 +2,6 @@ import connectDB from '@/lib/db/mongoose'
 import TeamPricingModel from '@/lib/db/models/TeamPrices'
 import TeamModel from '@/lib/db/models/Team'
 import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
-import { scrapeNFLWinTotals } from '@/lib/scripts/expected-wins-scraper'
 
 // Configuration
 const ODDS_API_KEY = process.env.ODDS_API_KEY || ''
@@ -42,52 +41,127 @@ interface OddsResponse {
   }>
 }
 
-/**
- * Converts American odds to implied probability
- * @param odds - American odds string (e.g., "-115" or "+110")
- * @returns Implied probability as a decimal (0-1)
- */
-function americanOddsToImpliedProbability(odds: string): number {
-  const numericOdds = parseFloat(odds)
-  if (isNaN(numericOdds)) return 0.5 // Default to 50% if invalid
+interface ESPNProjection {
+  projectedWins: number
+  projectedLosses: number
+  chanceToWinDivision?: number
+  chanceToWinThisWeek?: number
+}
 
-  if (numericOdds < 0) {
-    // Negative odds: probability = |odds| / (|odds| + 100)
-    return Math.abs(numericOdds) / (Math.abs(numericOdds) + 100)
-  } else {
-    // Positive odds: probability = 100 / (odds + 100)
-    return 100 / (numericOdds + 100)
+interface StandingsStat {
+  name: string
+  value: string
+}
+
+interface StandingsTeamEntry {
+  team: {
+    id: string
+  }
+  stats: StandingsStat[]
+}
+
+interface StandingsGroup {
+  standings: {
+    entries: StandingsTeamEntry[]
+  }
+}
+
+interface ConferenceGroup {
+  groups: StandingsGroup[]
+}
+
+interface StandingsResponse {
+  content: {
+    standings: {
+      groups: ConferenceGroup[]
+    }
   }
 }
 
 /**
- * Calculates market-adjusted expected wins from over/under odds
- * @param line - The over/under line (e.g., 9.5)
- * @param overOdds - American odds for over (e.g., "-115")
- * @param underOdds - American odds for under (e.g., "-105")
- * @returns Adjusted expected wins
+ * Fetches current win totals from ESPN standings
+ * @returns Map of ESPN team ID to current wins
  */
-function calculateExpectedWins(
-  line: number,
-  overOdds?: string,
-  underOdds?: string
-): number {
-  if (!overOdds || !underOdds) {
-    return line // If no odds available, use the line as-is
+async function fetchESPNStandings(): Promise<Map<number, number>> {
+  const winsMap = new Map<number, number>()
+
+  try {
+    const url = 'https://cdn.espn.com/core/nfl/standings?xhr=1'
+    const response = await fetch(url)
+
+    if (!response.ok) {
+      console.error(`[ESPN] Failed to fetch standings: ${response.status}`)
+      return winsMap
+    }
+
+    const data: StandingsResponse = await response.json()
+
+    // Navigate through nested structure: conferences → divisions → teams
+    const conferences = data.content?.standings?.groups
+    if (!conferences) {
+      console.error('[ESPN] Invalid standings structure')
+      return winsMap
+    }
+
+    for (const conference of conferences) {
+      const divisions = conference.groups
+      if (!divisions) continue
+
+      for (const division of divisions) {
+        const entries = division.standings?.entries
+        if (!entries) continue
+
+        for (const entry of entries) {
+          const teamId = parseInt(entry.team.id, 10)
+          const winsStat = entry.stats.find((stat) => stat.name === 'wins')
+
+          if (winsStat) {
+            const wins = parseFloat(winsStat.value)
+            winsMap.set(teamId, wins)
+          }
+        }
+      }
+    }
+
+    console.log(`[ESPN] Fetched current wins for ${winsMap.size} teams`)
+    return winsMap
+  } catch (error) {
+    console.error('[ESPN] Error fetching standings:', error)
+    return winsMap
   }
+}
 
-  const overProb = americanOddsToImpliedProbability(overOdds)
-  const underProb = americanOddsToImpliedProbability(underOdds)
+/**
+ * Fetches team projection data from ESPN API
+ * @param espnId - The ESPN team ID
+ * @returns Projection data including projected wins and losses
+ */
+async function fetchESPNProjection(
+  espnId: number
+): Promise<ESPNProjection | null> {
+  try {
+    const url = `https://sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/2025/teams/${espnId}/projection`
+    const response = await fetch(url)
 
-  // Normalize probabilities to remove vig
-  const total = overProb + underProb
-  const normalizedOverProb = overProb / total
+    if (!response.ok) {
+      console.warn(
+        `[ESPN] Failed to fetch projection for team ${espnId}: ${response.status}`
+      )
+      return null
+    }
 
-  // Adjust expected wins based on which side is favored
-  // If over is > 50%, expect more wins than the line
-  // We use a simple linear adjustment within ±0.5 of the line
-  const adjustment = (normalizedOverProb - 0.5) * 1.0
-  return line + adjustment
+    const data = await response.json()
+
+    return {
+      projectedWins: data.projectedWins ?? 8.5,
+      projectedLosses: data.projectedLosses ?? 8.5,
+      chanceToWinDivision: data.chanceToWinDivision,
+      chanceToWinThisWeek: data.chanceToWinThisWeek,
+    }
+  } catch (error) {
+    console.error(`[ESPN] Error fetching projection for team ${espnId}:`, error)
+    return null
+  }
 }
 
 // Price calculation function
@@ -121,20 +195,18 @@ export async function updateTeamPricingCron(): Promise<{
   try {
     await connectDB()
 
-    // Scrape expected wins data for NFL (once for all sports)
-    console.log('[CRON] Fetching expected wins data...')
-    const expectedWinsData = await scrapeNFLWinTotals()
-    console.log(
-      `[CRON] Scraped ${expectedWinsData.length} teams:`,
-      expectedWinsData.map((d) => d.team).join(', ')
-    )
-    const expectedWinsMap = new Map(
-      expectedWinsData.map((data) => [data.team, data])
-    )
+    console.log('[CRON] Starting team pricing update...')
+
+    // Fetch current standings (wins) for all teams
+    console.log('[CRON] Fetching current standings...')
+    const currentWinsMap = await fetchESPNStandings()
 
     // Iterate through all supported sports
     for (const sportConfig of SUPPORTED_SPORTS) {
       try {
+        console.log(
+          `[CRON] Fetching championship odds for ${sportConfig.sport}...`
+        )
         const response = await fetch(sportConfig.oddsApiUrl)
 
         if (!response.ok) {
@@ -174,7 +246,6 @@ export async function updateTeamPricingCron(): Promise<{
             const normalizedProbability = impliedProbability / totalProbability
 
             // Look up team by matching full_name from championship odds
-            // We'll get the team_name to match with expected wins data
             const team = await TeamModel.findOne({
               full_name: teamFullName,
               sport: sportConfig.sport,
@@ -186,20 +257,35 @@ export async function updateTeamPricingCron(): Promise<{
               )
             }
 
-            // Get expected wins data using team_name (e.g., "Eagles")
-            const teamWinsData = expectedWinsMap.get(team.team_name)
-            if (!teamWinsData) {
+            // Fetch ESPN projection data
+            console.log(
+              `[CRON] Fetching ESPN projection for ${team.full_name} (ESPN ID: ${team.espn_id})`
+            )
+            const projection = await fetchESPNProjection(team.espn_id)
+
+            if (!projection) {
               console.warn(
-                `[CRON] No expected wins data found for ${team.team_name} (${teamFullName})`
+                `[CRON] No ESPN projection data found for ${team.full_name}, skipping`
               )
+              continue
             }
-            const expectedWins = teamWinsData
-              ? calculateExpectedWins(
-                  teamWinsData.expectedWins,
-                  teamWinsData.overOdds,
-                  teamWinsData.underOdds
-                )
-              : 8.0 // Fallback if not found
+
+            // Get current wins from standings
+            const currentWins = currentWinsMap.get(team.espn_id) ?? 0
+
+            // Calculate remaining expected wins
+            // If team already has more wins than projected, use a minimum value
+            const projectedWins = projection.projectedWins
+            const remainingExpectedWins = Math.max(
+              0.5, // Minimum remaining wins
+              projectedWins - currentWins
+            )
+
+            console.log(
+              `[CRON] ${team.full_name}: ${currentWins} current wins, ${projectedWins.toFixed(2)} projected → ${remainingExpectedWins.toFixed(2)} remaining`
+            )
+
+            const expectedWins = remainingExpectedWins
 
             // Calculate current price
             const currentPrice = calculateTeamPrice(
@@ -242,6 +328,9 @@ export async function updateTeamPricingCron(): Promise<{
               { new: true, upsert: true }
             )
 
+            console.log(
+              `[CRON] ✓ Updated ${team.full_name}: $${currentPrice} (${remainingExpectedWins.toFixed(2)} remaining wins)`
+            )
             updated++
           } catch (err) {
             const msg = `Error updating ${outcome.name}: ${err instanceof Error ? err.message : 'Unknown error'}`
@@ -256,6 +345,7 @@ export async function updateTeamPricingCron(): Promise<{
       }
     }
 
+    console.log(`[CRON] Pricing update complete: ${updated} teams updated`)
     return { success: true, updated, errors }
   } catch (err) {
     const msg = `Failed to update team pricing: ${err instanceof Error ? err.message : 'Unknown error'}`

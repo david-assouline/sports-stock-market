@@ -15,7 +15,17 @@
       "Bash(git push:*)",
       "Bash(npm uninstall:*)",
       "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\src\\lib\\db\\indexes.ts\")",
-      "Bash(npm run lint)"
+      "Bash(npm run lint)",
+      "Bash(node scripts/fetch-espn-teams.js)",
+      "Bash(node scripts/test-espn-projection.js)",
+      "Bash(curl -s \"https://cdn.espn.com/core/nfl/standings?xhr=1\")",
+      "Bash(node -e \"const data = JSON.parse(require(''''fs'''').readFileSync(0, ''''utf-8'''')); console.log(JSON.stringify(data.content?.standings?.groups?.[0]?.standings?.entries?.slice(0, 2), null, 2))\")",
+      "Bash(node -e \"const data = JSON.parse(require(''''fs'''').readFileSync(0, ''''utf-8'''')); const keys = Object.keys(data); console.log(''''Top level keys:'''', keys); if (data.content) console.log(''''Content keys:'''', Object.keys(data.content));\")",
+      "Bash(node -e \"const data = JSON.parse(require(''''fs'''').readFileSync(0, ''''utf-8'''')); console.log(JSON.stringify(data.content.standings.groups[0].standings.entries[0], null, 2))\")",
+      "Bash(curl -s \"https://cdn.espn.com/core/nfl/standings?xhr=1\" -o /tmp/standings.json)",
+      "Bash(node -e \"const data = require(''/tmp/standings.json''); console.log(''Standings structure:'', Object.keys(data.content.standings)); console.log(''Groups count:'', data.content.standings.groups?.length)\")",
+      "Bash(node scripts/explore-standings.js)",
+      "Bash(node scripts/test-remaining-wins.js)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

@@ -22,6 +22,10 @@ const TeamSchema = new Schema(
       type: String,
       required: true,
     },
+    espn_id: {
+      type: Number,
+      required: true,
+    },
     sport: {
       type: String,
       required: true,
