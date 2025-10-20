@@ -40,7 +40,7 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function StockDetail({ team }: StockDetailProps) {
-  const [timeRange, setTimeRange] = React.useState<'7d' | '30d' | '90d'>('30d')
+  const [timeRange, setTimeRange] = React.useState<'7d' | '30d' | '90d'>('7d')
   const [chartData, setChartData] = React.useState<PriceHistoryPoint[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [tradeDialogOpen, setTradeDialogOpen] = React.useState(false)

@@ -17,6 +17,7 @@ export interface SerializedPortfolioHolding {
   teamId: string
   teamName: string
   teamAbbreviation: string
+  teamColor: string
   sport: string
   quantity: number
   averageCost: number
@@ -35,6 +36,8 @@ export interface SerializedPortfolioTransaction {
   type: string
   teamId?: string
   teamName?: string
+  teamAbbreviation?: string
+  teamColor?: string
   sport?: string
   quantity?: number
   pricePerShare?: number
@@ -137,6 +140,7 @@ export async function getPortfolioHoldings(): Promise<{
           teamId: teamIdStr,
           teamName: team.full_name,
           teamAbbreviation: team.team_abbreviation,
+          teamColor: team.color,
           sport: holding.sport,
           quantity: holding.quantity,
           averageCost: holding.averageCost,
@@ -247,6 +251,8 @@ export async function getPortfolioTransactions(
           type: txn.type,
           teamId: teamIdStr,
           teamName: team?.full_name,
+          teamAbbreviation: team?.team_abbreviation,
+          teamColor: team?.color,
           sport: team?.sport,
           quantity: txn.quantity ?? undefined,
           pricePerShare: txn.pricePerShare ?? undefined,

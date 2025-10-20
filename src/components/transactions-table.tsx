@@ -7,6 +7,7 @@ import {
   IconChevronsLeft,
   IconChevronsRight,
 } from '@tabler/icons-react'
+import { TeamAvatar } from '@/components/team-avatar'
 import {
   Table,
   TableBody,
@@ -77,13 +78,22 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                       {formattedDate}
                     </TableCell>
                     <TableCell>
-                      {transaction.teamName ? (
-                        <div>
-                          <div className="font-medium">
-                            {transaction.teamName}
-                          </div>
-                          <div className="text-xs text-muted-foreground">
-                            {transaction.sport}
+                      {transaction.teamName &&
+                      transaction.teamAbbreviation &&
+                      transaction.teamColor ? (
+                        <div className="flex items-center gap-3">
+                          <TeamAvatar
+                            ticker={transaction.teamAbbreviation}
+                            color={transaction.teamColor}
+                            size="sm"
+                          />
+                          <div>
+                            <div className="font-medium">
+                              {transaction.teamName}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              {transaction.sport}
+                            </div>
                           </div>
                         </div>
                       ) : (

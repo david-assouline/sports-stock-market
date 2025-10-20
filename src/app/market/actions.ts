@@ -69,9 +69,13 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
           }
         }
 
-        // Get the most recent historical price (before current)
+        // Get the price from 7 days ago to match the expanded view 7D option
+        const sevenDaysAgo = new Date()
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+
         const previousPrice = await TeamPriceHistoryModel.findOne({
           team_id: team._id,
+          timestamp: { $lte: sevenDaysAgo },
         })
           .sort({ timestamp: -1 })
           .limit(1)

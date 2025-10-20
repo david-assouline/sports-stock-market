@@ -1,4 +1,5 @@
 import { ChevronRight, ChevronDown } from 'lucide-react'
+import { TeamAvatar } from '@/components/team-avatar'
 
 interface TeamStockCardProps {
   name: string
@@ -35,12 +36,7 @@ export function TeamStockCard({
       onClick={onClick}
     >
       <div className="flex items-center gap-3 flex-1">
-        <div
-          className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white"
-          style={{ backgroundColor: color }}
-        >
-          {logo || ticker.slice(0, 2)}
-        </div>
+        <TeamAvatar ticker={ticker} color={color} logo={logo} />
         <div className="flex-1">
           <h3 className="font-semibold text-base">{name}</h3>
           <p className="text-sm text-muted-foreground">{ticker}</p>

@@ -8,6 +8,7 @@ import {
   IconChevronDown,
 } from '@tabler/icons-react'
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { TeamAvatar } from '@/components/team-avatar'
 import {
   Table,
   TableBody,
@@ -197,10 +198,19 @@ export function HoldingsTable({
                         </Button>
                       </TableCell>
                       <TableCell>
-                        <div>
-                          <div className="font-medium">{holding.teamName}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {holding.sport} • {holding.teamAbbreviation}
+                        <div className="flex items-center gap-3">
+                          <TeamAvatar
+                            ticker={holding.teamAbbreviation}
+                            color={holding.teamColor}
+                            size="sm"
+                          />
+                          <div>
+                            <div className="font-medium">
+                              {holding.teamName}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              {holding.sport} • {holding.teamAbbreviation}
+                            </div>
                           </div>
                         </div>
                       </TableCell>
