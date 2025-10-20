@@ -20,8 +20,8 @@ export function SiteHeader({ ticker }: SiteHeaderProps) {
   const pageName = pageNames[pathname] || 'Sporty Stocks'
 
   return (
-    <header className="flex shrink-0 flex-col border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">
-      <div className="flex h-(--header-height) w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
+    <header className="flex shrink-0 flex-col border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) min-w-0">
+      <div className="flex h-(--header-height) w-full items-center gap-1 px-4 lg:gap-2 lg:px-6 min-w-0">
         <SidebarTrigger className="-ml-1" />
         <Separator
           orientation="vertical"
@@ -29,7 +29,7 @@ export function SiteHeader({ ticker }: SiteHeaderProps) {
         />
         <h1 className="text-base font-medium">{pageName}</h1>
       </div>
-      {ticker && <div>{ticker}</div>}
+      {ticker && <div className="overflow-hidden w-full">{ticker}</div>}
     </header>
   )
 }

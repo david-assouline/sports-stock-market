@@ -1,9 +1,12 @@
 'use server'
 
+import { auth } from '@clerk/nextjs/server'
 import connectDB from '@/lib/db/mongoose'
 import TeamModel from '@/lib/db/models/Team'
 import TeamPricingModel from '@/lib/db/models/TeamPrices'
 import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
+import UserModel from '@/lib/db/models/User'
+import HoldingModel from '@/lib/db/models/Holding'
 
 export interface TrendingTeam {
   id: string
@@ -106,5 +109,112 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
   } catch (error) {
     console.error('[DASHBOARD] Error fetching trending teams:', error)
     return []
+  }
+}
+
+export interface PortfolioStats {
+  totalValue: number // Cash balance + market value of holdings
+  cashBalance: number
+  holdingsValue: number
+  totalGainLoss: number
+  totalGainLossPercent: number
+  totalCost: number
+  holdingsCount: number
+}
+
+/**
+ * Get portfolio statistics for the dashboard
+ * Calculates total portfolio value (cash + holdings), gains/losses, etc.
+ */
+export async function getPortfolioStats(): Promise<PortfolioStats> {
+  try {
+    await connectDB()
+
+    // Get authenticated user
+    const { userId } = await auth()
+    if (!userId) {
+      return {
+        totalValue: 0,
+        cashBalance: 0,
+        holdingsValue: 0,
+        totalGainLoss: 0,
+        totalGainLossPercent: 0,
+        totalCost: 0,
+        holdingsCount: 0,
+      }
+    }
+
+    // Get user's cash balance and holdings in parallel
+    const [user, holdings] = await Promise.all([
+      UserModel.findOne({ clerkId: userId }).lean(),
+      HoldingModel.find({ userId }).lean(),
+    ])
+
+    const cashBalance = user?.balance ?? 0
+
+    // If no holdings, return cash balance only
+    if (!holdings || holdings.length === 0) {
+      return {
+        totalValue: cashBalance,
+        cashBalance,
+        holdingsValue: 0,
+        totalGainLoss: 0,
+        totalGainLossPercent: 0,
+        totalCost: 0,
+        holdingsCount: 0,
+      }
+    }
+
+    // Get team IDs and fetch current prices
+    const teamIds = holdings.map((h) => h.teamId)
+    const teamPrices = await TeamPricingModel.find({
+      team_id: { $in: teamIds },
+    }).lean()
+
+    // Create price lookup map
+    const priceMap = new Map(
+      teamPrices.map((p) => [p.team_id.toString(), p.current_price])
+    )
+
+    // Calculate holdings value and total cost
+    let holdingsValue = 0
+    let totalCost = 0
+
+    for (const holding of holdings) {
+      const currentPrice = priceMap.get(holding.teamId.toString())
+      if (currentPrice !== undefined) {
+        holdingsValue += holding.quantity * currentPrice
+        totalCost += holding.totalCost
+      }
+    }
+
+    // Calculate total gain/loss
+    const totalGainLoss = holdingsValue - totalCost
+    const totalGainLossPercent =
+      totalCost > 0 ? (totalGainLoss / totalCost) * 100 : 0
+
+    // Calculate total portfolio value
+    const totalValue = cashBalance + holdingsValue
+
+    return {
+      totalValue,
+      cashBalance,
+      holdingsValue,
+      totalGainLoss,
+      totalGainLossPercent,
+      totalCost,
+      holdingsCount: holdings.length,
+    }
+  } catch (error) {
+    console.error('[DASHBOARD] Error fetching portfolio stats:', error)
+    return {
+      totalValue: 0,
+      cashBalance: 0,
+      holdingsValue: 0,
+      totalGainLoss: 0,
+      totalGainLossPercent: 0,
+      totalCost: 0,
+      holdingsCount: 0,
+    }
   }
 }
