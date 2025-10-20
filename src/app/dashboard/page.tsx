@@ -3,6 +3,7 @@ import { ChartAreaInteractive } from '@/components/chart-area-interactive'
 import { HoldingsTable } from '@/components/holdings-table'
 import { SectionCards } from '@/components/section-cards'
 import { SiteHeader } from '@/components/site-header'
+import { TickerBarWrapper } from '@/components/ticker-bar-wrapper'
 import { TrendingCard } from '@/components/trending-card'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { getTrendingTeams } from './actions'
@@ -26,7 +27,7 @@ export default async function DashboardPage() {
     >
       <AppSidebar variant="inset" />
       <SidebarInset>
-        <SiteHeader />
+        <SiteHeader ticker={<TickerBarWrapper />} />
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">

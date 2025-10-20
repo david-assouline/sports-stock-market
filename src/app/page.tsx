@@ -2,6 +2,7 @@ import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { TickerBarWrapper } from '@/components/ticker-bar-wrapper'
 
 export default async function HomePage() {
   const { userId } = await auth()
@@ -16,12 +17,18 @@ export default async function HomePage() {
       <div className="container flex max-w-5xl flex-col items-center gap-12 px-4 text-center">
         {/* Hero Section */}
         <div className="flex flex-col items-center gap-6">
+          {/* Live Market Ticker */}
+          <div className="w-full">
+            <div className="rounded-lg overflow-hidden border border-border shadow-sm">
+              <TickerBarWrapper />
+            </div>
+          </div>
           <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
-            Trade NFL Teams Like Stocks
+            Sporty Stocks
           </h1>
           <p className="text-pretty text-lg text-muted-foreground sm:text-xl max-w-2xl">
             Buy shares in your favorite NFL teams. Earn $2 per regular season
-            win and cash out $100 per share when your team wins the Super Bowl.
+            win and cash out $100 per share when your team wins the Big Game.
           </p>
 
           <div className="flex flex-col gap-4 sm:flex-row">
@@ -39,7 +46,7 @@ export default async function HomePage() {
           <div className="flex flex-col gap-2">
             <div className="text-4xl font-bold">$100</div>
             <div className="text-sm text-muted-foreground">
-              Per Share Super Bowl Payout
+              Per Share Big Game Payout
             </div>
           </div>
           <div className="flex flex-col gap-2">
@@ -82,9 +89,9 @@ export default async function HomePage() {
               </p>
             </div>
             <div className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
-              <div className="text-xl font-semibold">4. Super Bowl Jackpot</div>
+              <div className="text-xl font-semibold">4. Big Game Jackpot</div>
               <p className="text-sm text-muted-foreground">
-                If your team wins the Super Bowl, each share pays out $100. Pick
+                If your team wins the Big Game, each share pays out $100. Pick
                 the champion and maximize your returns.
               </p>
             </div>

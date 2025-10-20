@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { Input } from '@/components/ui/input'
 import { Search } from 'lucide-react'
 import { TeamStockCard } from '@/components/team-stock-card'
@@ -14,9 +15,19 @@ interface MarketContentProps {
 type TabOption = 'all' | 'gainers' | 'losers' | 'alphabetical' | 'price'
 
 export function MarketContent({ teams }: MarketContentProps) {
+  const searchParams = useSearchParams()
+  const teamIdFromUrl = searchParams.get('team')
+
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState<TabOption>('all')
   const [expandedTeamId, setExpandedTeamId] = useState<string | null>(null)
+
+  // Auto-expand team from URL query parameter
+  useEffect(() => {
+    if (teamIdFromUrl) {
+      setExpandedTeamId(teamIdFromUrl)
+    }
+  }, [teamIdFromUrl])
 
   const filteredTeams = teams.filter(
     (team) =>
