@@ -17,8 +17,68 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Sporty Stocks',
-  description: 'Trade stocks of your favorite sports teams',
+  metadataBase: new URL('https://sportystocks.com'),
+  title: {
+    default: 'Sporty Stocks - NFL Stock Market Game | Trade NFL Team Shares',
+    template: '%s | Sporty Stocks',
+  },
+  description:
+    'The sports based stock market for NFL teams. Trade NFL team shares like real stocks. Earn dividends on wins and cash out $100 per share when your team wins the championship. Invest in your favorite teams today.',
+  keywords: [
+    'sports based stock market',
+    'NFL stock market game',
+    'NFL team shares trading',
+    'sports stock market',
+    'NFL fantasy stocks',
+    'trade NFL teams',
+    'NFL shares game',
+    'NFL team investment',
+    'sports trading platform',
+  ],
+  authors: [{ name: 'Sporty Stocks' }],
+  creator: 'Sporty Stocks',
+  publisher: 'Sporty Stocks',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://sportystocks.com',
+    siteName: 'Sporty Stocks',
+    title: 'Sporty Stocks - NFL Stock Market Game | Trade NFL Team Shares',
+    description:
+      'Join the NFL stock market game. Buy and trade shares of your favorite NFL teams. Earn dividends on wins and cash out $100 per share when your team wins the championship.',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'Sporty Stocks - NFL Stock Market Game',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Sporty Stocks - NFL Stock Market Game | Trade NFL Team Shares',
+    description:
+      'Buy and trade shares of NFL teams. Earn dividends on wins and cash out $100 per share when your team wins the championship.',
+    images: ['/og-image.png'],
+    creator: '@sportystocks',
+  },
+  verification: {
+    // Add your verification codes when available
+    // google: 'your-google-verification-code',
+    // yandex: 'your-yandex-verification-code',
+  },
 }
 
 export default function RootLayout({
