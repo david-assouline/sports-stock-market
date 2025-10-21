@@ -76,12 +76,6 @@ export function TickerBar({ teams }: TickerBarProps) {
             transform: translateX(-50%);
           }
         }
-
-        @media (max-width: 768px) {
-          .ticker-track {
-            animation-duration: 40s;
-          }
-        }
       `}</style>
     </div>
   )

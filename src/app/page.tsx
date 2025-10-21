@@ -13,16 +13,17 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 py-12 overflow-x-hidden">
+      {/* Live Market Ticker - Full width */}
+      <div className="w-full mb-6">
+        <div className="overflow-hidden border-y border-border">
+          <TickerBarWrapper />
+        </div>
+      </div>
+
       <div className="container flex max-w-5xl flex-col items-center gap-12 px-4 text-center">
         {/* Hero Section */}
         <div className="flex flex-col items-center gap-6">
-          {/* Live Market Ticker */}
-          <div className="w-full">
-            <div className="rounded-lg overflow-hidden border border-border shadow-sm">
-              <TickerBarWrapper />
-            </div>
-          </div>
           <h1 className="text-balance text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl">
             Sporty Stocks
           </h1>
