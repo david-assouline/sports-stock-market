@@ -108,13 +108,29 @@ export function StockDetail({ team }: StockDetailProps) {
     }
   }, [chartData, team.currentPrice])
 
-  // Calculate Y-axis domain to zoom in on price range
-  const yAxisDomain = React.useMemo((): [number, number] | ['auto', 'auto'] => {
+  // Add current price to chart data
+  const chartDataWithCurrent = React.useMemo(() => {
     if (chartData.length === 0) {
+      return []
+    }
+
+    // Add current price as the latest data point
+    return [
+      ...chartData,
+      {
+        date: new Date().toISOString(),
+        price: team.currentPrice,
+      },
+    ]
+  }, [chartData, team.currentPrice])
+
+  // Calculate Y-axis domain to zoom in on price range (including current price)
+  const yAxisDomain = React.useMemo((): [number, number] | ['auto', 'auto'] => {
+    if (chartDataWithCurrent.length === 0) {
       return ['auto', 'auto']
     }
 
-    const prices = chartData.map((d) => d.price)
+    const prices = chartDataWithCurrent.map((d) => d.price)
     const minPrice = Math.min(...prices)
     const maxPrice = Math.max(...prices)
 
@@ -124,7 +140,7 @@ export function StockDetail({ team }: StockDetailProps) {
     const domainMax = maxPrice + padding
 
     return [domainMin, domainMax]
-  }, [chartData])
+  }, [chartDataWithCurrent])
 
   return (
     <div className="px-2 py-6 border-t border-border">
@@ -191,7 +207,7 @@ export function StockDetail({ team }: StockDetailProps) {
                 config={chartConfig}
                 className="aspect-auto h-[250px] w-full"
               >
-                <AreaChart data={chartData}>
+                <AreaChart data={chartDataWithCurrent}>
                   <defs>
                     <linearGradient id="fillPrice" x1="0" y1="0" x2="0" y2="1">
                       <stop

@@ -79,7 +79,7 @@ export default async function HomePage() {
             name: 'How do I buy team shares?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Purchase shares of NFL teams you believe will perform well during the season. Prices fluctuate based on market demand.',
+              text: 'Purchase shares of NFL teams you believe will perform well during the season. Prices fluctuate based on win probability and market demand.',
             },
           },
           {
