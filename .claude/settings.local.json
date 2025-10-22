@@ -25,7 +25,8 @@
       "Bash(curl -s \"https://cdn.espn.com/core/nfl/standings?xhr=1\" -o /tmp/standings.json)",
       "Bash(node -e \"const data = require(''/tmp/standings.json''); console.log(''Standings structure:'', Object.keys(data.content.standings)); console.log(''Groups count:'', data.content.standings.groups?.length)\")",
       "Bash(node scripts/explore-standings.js)",
-      "Bash(node scripts/test-remaining-wins.js)"
+      "Bash(node scripts/test-remaining-wins.js)",
+      "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\src\\components\\landing-social-proof.tsx\")"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

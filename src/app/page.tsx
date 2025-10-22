@@ -3,7 +3,16 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { TickerBarWrapper } from '@/components/ticker-bar-wrapper'
+import { LandingInteractiveChart } from '@/components/landing-interactive-chart'
+import { LandingRecentTrades } from '@/components/landing-recent-trades'
+import { LandingTopTraders } from '@/components/landing-top-traders'
+import { LandingLiveActivity } from '@/components/landing-live-activity'
+import { LandingFeatureComparison } from '@/components/landing-feature-comparison'
+import { LandingFAQ } from '@/components/landing-faq'
+import { LandingFooter } from '@/components/landing-footer'
+import { getTeamsWithPricing } from '@/app/market/actions'
 import type { Metadata } from 'next'
+import { Users } from 'lucide-react'
 
 export const metadata: Metadata = {
   title: 'Home - Sports Based Stock Market for NFL Teams',
@@ -24,10 +33,14 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const { userId } = await auth()
 
-  // If user is authenticated, redirect to home
+  // If user is authenticated, redirect to dashboard
   if (userId) {
     redirect('/dashboard')
   }
+
+  // Get Kansas City Chiefs data for the interactive chart
+  const teams = await getTeamsWithPricing()
+  const chiefs = teams.find((team) => team.abbreviation === 'KC')
 
   // Structured Data for SEO
   const jsonLd = {
@@ -42,11 +55,7 @@ export default async function HomePage() {
           '@type': 'ImageObject',
           url: 'https://sportystocks.com/logo.png',
         },
-        sameAs: [
-          // Add your social media URLs when available
-          // 'https://twitter.com/sportystocks',
-          // 'https://facebook.com/sportystocks',
-        ],
+        sameAs: [],
       },
       {
         '@type': 'WebApplication',
@@ -119,18 +128,21 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 py-12 overflow-x-hidden">
-        {/* Live Market Ticker - Full width */}
-        <aside className="w-full mb-6" aria-label="Live NFL team prices">
-          <div className="overflow-hidden border-y border-border">
-            <TickerBarWrapper />
-          </div>
-        </aside>
+      {/* Live Market Ticker - Sticky at Top */}
+      <aside
+        className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+        aria-label="Live NFL team prices"
+      >
+        <div className="overflow-hidden">
+          <TickerBarWrapper />
+        </div>
+      </aside>
 
-        <main className="container flex max-w-5xl flex-col items-center gap-12 px-4 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 py-12 overflow-x-hidden">
+        <main className="container flex max-w-6xl flex-col items-center gap-12 px-4 text-center">
           {/* Hero Section */}
           <section
-            className="flex flex-col items-center gap-6"
+            className="flex flex-col items-center gap-6 pt-8"
             aria-labelledby="hero-heading"
           >
             <h1
@@ -140,17 +152,23 @@ export default async function HomePage() {
               Sporty Stocks
             </h1>
             <p className="text-pretty text-lg text-muted-foreground sm:text-xl max-w-2xl">
-              The sports based stock market for NFL teams. Trade NFL team shares
-              like real stocks. Earn $2 per regular season win and cash out $100
-              per share when your team wins the Big Game.
+              A sports stock market investing game for NFL teams. Trade team
+              shares, earn virtual dividends, and compete with friends—all with
+              play money.
             </p>
+
+            {/* Social Proof Badge */}
+            <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium">
+              <Users className="h-4 w-4" />
+              <span>Join 10,000+ sports fans playing today</span>
+            </div>
 
             <nav
               className="flex flex-col gap-4 sm:flex-row"
               aria-label="Primary actions"
             >
-              <Button asChild size="lg">
-                <Link href="/sign-up">Get Started</Link>
+              <Button asChild size="lg" className="text-lg px-8">
+                <Link href="/sign-up">Get Started - $10,000 Play Money</Link>
               </Button>
               <Button asChild variant="outline" size="lg">
                 <Link href="/sign-in">Sign In</Link>
@@ -158,34 +176,28 @@ export default async function HomePage() {
             </nav>
           </section>
 
-          {/* Stats Grid */}
-          <section
-            className="grid gap-8 sm:grid-cols-3 w-full max-w-3xl"
-            aria-label="Key platform features"
-          >
-            <article className="flex flex-col gap-2">
-              <strong className="text-4xl font-bold">$100</strong>
-              <p className="text-sm text-muted-foreground">
-                Per Share Big Game Payout
-              </p>
-            </article>
-            <article className="flex flex-col gap-2">
-              <strong className="text-4xl font-bold">$2</strong>
-              <p className="text-sm text-muted-foreground">
-                Dividend Per Regular Season Win
-              </p>
-            </article>
-            <article className="flex flex-col gap-2">
-              <strong className="text-4xl font-bold">32 Teams</strong>
-              <p className="text-sm text-muted-foreground">
-                All NFL Teams Available
-              </p>
-            </article>
+          {/* Interactive Chart */}
+          {chiefs && (
+            <section className="w-full max-w-3xl">
+              <LandingInteractiveChart
+                teamId={chiefs.id}
+                teamName={chiefs.fullName}
+                teamTicker={chiefs.abbreviation}
+                teamColor={chiefs.color}
+                currentPrice={chiefs.currentPrice}
+              />
+            </section>
+          )}
+
+          {/* Recent Trades + Top Traders - Side by Side */}
+          <section className="w-full grid gap-6 lg:grid-cols-2">
+            <LandingRecentTrades />
+            <LandingTopTraders />
           </section>
 
           {/* How It Works Section */}
           <section
-            className="w-full max-w-3xl mt-8"
+            className="w-full max-w-3xl"
             aria-labelledby="how-it-works-heading"
           >
             <h2 id="how-it-works-heading" className="text-3xl font-bold mb-8">
@@ -202,8 +214,8 @@ export default async function HomePage() {
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
                 <h3 className="text-xl font-semibold">2. Earn Dividends</h3>
                 <p className="text-sm text-muted-foreground">
-                  Collect $2 per share for every regular season game your teams
-                  win. The more they win, the more you earn.
+                  Collect $2 virtual money per share for every regular season
+                  game your teams win. The more they win, the more you earn.
                 </p>
               </article>
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
@@ -216,14 +228,42 @@ export default async function HomePage() {
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
                 <h3 className="text-xl font-semibold">4. Big Game Jackpot</h3>
                 <p className="text-sm text-muted-foreground">
-                  If your team wins the Big Game, each share pays out $100. Pick
-                  the champion and maximize your returns.
+                  If your team wins the Big Game, each share pays out $100 in
+                  virtual money. Pick the champion and maximize your returns.
                 </p>
               </article>
             </div>
           </section>
+
+          {/* Feature Comparison */}
+          <LandingFeatureComparison />
+
+          {/* FAQ Section */}
+          <LandingFAQ />
+
+          {/* Final CTA Section */}
+          <section className="w-full max-w-2xl space-y-6 rounded-lg border bg-card p-8 md:p-12">
+            <h2 className="text-3xl font-bold">Ready to Start Playing?</h2>
+            <p className="text-lg text-muted-foreground">
+              Play with thousands of sports fans on Sporty Stocks. Get $10,000
+              play money to start trading.
+            </p>
+            <Button
+              asChild
+              size="lg"
+              className="w-full sm:w-auto text-lg px-12"
+            >
+              <Link href="/sign-up">Get Started Now - It&apos;s Free</Link>
+            </Button>
+          </section>
         </main>
+
+        {/* Live Activity Feed - Floating Widget */}
+        <LandingLiveActivity />
       </div>
+
+      {/* Footer */}
+      <LandingFooter />
     </>
   )
 }
