@@ -6,16 +6,21 @@ import { SiteHeader } from '@/components/site-header'
 import { TickerBarWrapper } from '@/components/ticker-bar-wrapper'
 import { TrendingCard } from '@/components/trending-card'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
-import { getTrendingTeams, getPortfolioStats } from './actions'
+import {
+  getTrendingTeams,
+  getPortfolioStats,
+  getPortfolioChartData,
+} from './actions'
 import { getPortfolioHoldings } from '@/app/portfolio/actions'
 
 export default async function DashboardPage() {
-  // Fetch trending teams, portfolio holdings, and portfolio stats in parallel
-  const [trendingTeams, { holdings, summary }, portfolioStats] =
+  // Fetch trending teams, portfolio holdings, portfolio stats, and chart data in parallel
+  const [trendingTeams, { holdings, summary }, portfolioStats, chartData] =
     await Promise.all([
       getTrendingTeams(),
       getPortfolioHoldings(),
       getPortfolioStats(),
+      getPortfolioChartData('180d'), // Fetch 180 days of data for client-side filtering
     ])
 
   return (
@@ -35,7 +40,7 @@ export default async function DashboardPage() {
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
               <SectionCards stats={portfolioStats} />
               <div className="grid gap-4 px-4 lg:gap-6 lg:px-6 @3xl/main:grid-cols-[1fr_400px]">
-                <ChartAreaInteractive />
+                <ChartAreaInteractive data={chartData} />
                 <TrendingCard teams={trendingTeams} />
               </div>
               <HoldingsTable

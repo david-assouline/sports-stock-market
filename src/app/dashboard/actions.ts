@@ -7,6 +7,10 @@ import TeamPricingModel from '@/lib/db/models/TeamPrices'
 import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
 import UserModel from '@/lib/db/models/User'
 import HoldingModel from '@/lib/db/models/Holding'
+import {
+  getAuthUserPortfolioHistory,
+  type PortfolioDataPoint,
+} from '@/lib/db/repositories/portfolio-history'
 
 export interface TrendingTeam {
   id: string
@@ -216,5 +220,33 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
       totalCost: 0,
       holdingsCount: 0,
     }
+  }
+}
+
+/**
+ * Get portfolio chart data for the specified time range
+ * Returns historical portfolio value data points for charting
+ */
+export async function getPortfolioChartData(
+  timeRange: '7d' | '30d' | '90d' | '180d' = '90d'
+): Promise<PortfolioDataPoint[]> {
+  try {
+    // Convert time range to days
+    const daysMap = {
+      '7d': 7,
+      '30d': 30,
+      '90d': 90,
+      '180d': 180,
+    }
+
+    const days = daysMap[timeRange]
+
+    // Fetch portfolio history
+    const data = await getAuthUserPortfolioHistory(days)
+
+    return data
+  } catch (error) {
+    console.error('[DASHBOARD] Error fetching portfolio chart data:', error)
+    return []
   }
 }
