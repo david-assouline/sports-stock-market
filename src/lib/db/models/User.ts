@@ -39,6 +39,14 @@ const UserSchema = new Schema(
         default: 'system',
       },
     },
+    lastLoginAt: {
+      type: Date,
+      required: false,
+    },
+    lastTradeAt: {
+      type: Date,
+      required: false,
+    },
   },
   {
     timestamps: true, // Adds createdAt and updatedAt

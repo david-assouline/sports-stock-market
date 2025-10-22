@@ -162,11 +162,11 @@ export async function executeBuyOrder(
         holding = newHolding[0].toObject()
       }
 
-      // Deduct balance from user
+      // Deduct balance from user and update last trade timestamp
       const newBalance = user.balance - totalCost
       await UserModel.updateOne(
         { clerkId },
-        { $set: { balance: newBalance } }
+        { $set: { balance: newBalance, lastTradeAt: new Date() } }
       ).session(session)
 
       // Create transaction record
@@ -310,11 +310,11 @@ export async function executeSellOrder(
         updatedHolding = updated
       }
 
-      // Credit balance to user
+      // Credit balance to user and update last trade timestamp
       const newBalance = user.balance + revenue
       await UserModel.updateOne(
         { clerkId },
-        { $set: { balance: newBalance } }
+        { $set: { balance: newBalance, lastTradeAt: new Date() } }
       ).session(session)
 
       // Create transaction record

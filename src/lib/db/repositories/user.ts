@@ -64,3 +64,33 @@ export async function updateUserBalance(
 
   return result.modifiedCount > 0
 }
+
+/**
+ * Update user's last login timestamp
+ * Called when user accesses the app
+ */
+export async function updateLastLoginAt(clerkId: string): Promise<boolean> {
+  await connectDB()
+
+  const result = await UserModel.updateOne(
+    { clerkId },
+    { $set: { lastLoginAt: new Date() } }
+  )
+
+  return result.modifiedCount > 0
+}
+
+/**
+ * Update user's last trade timestamp
+ * Called when user executes a buy or sell order
+ */
+export async function updateLastTradeAt(clerkId: string): Promise<boolean> {
+  await connectDB()
+
+  const result = await UserModel.updateOne(
+    { clerkId },
+    { $set: { lastTradeAt: new Date() } }
+  )
+
+  return result.modifiedCount > 0
+}
