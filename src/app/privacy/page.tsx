@@ -6,8 +6,7 @@ import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy - Sporty Stocks',
-  description:
-    'Privacy policy for Sporty Stocks fantasy sports stock market game',
+  description: 'Privacy policy for Sporty Stocks sports based stock market',
 }
 
 export default function PrivacyPage() {
@@ -34,7 +33,7 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-semibold mb-3">Introduction</h2>
             <p className="text-muted-foreground">
               This privacy policy outlines how Sporty Stocks collects, uses, and
-              protects your personal information when you use our fantasy sports
+              protects your personal information when you use our sports based
               stock market game.
             </p>
           </section>

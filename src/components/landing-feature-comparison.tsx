@@ -132,7 +132,7 @@ export function LandingFeatureComparison() {
         <p className="text-sm text-muted-foreground max-w-lg text-center">
           Test your sports knowledge with zero risk. Build your portfolio,
           compete with friends, and master market strategy—all with play money.
-          It&apos;s fantasy sports meets the stock market.
+          It&apos;s sports betting meets the stock market.
         </p>
       </div>
     </section>

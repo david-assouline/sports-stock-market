@@ -7,7 +7,7 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'Terms of Service - Sporty Stocks',
   description:
-    'Terms of service for Sporty Stocks fantasy sports stock market game',
+    'Terms of service for Sporty Stocks sports based stock market game',
 }
 
 export default function TermsPage() {
@@ -42,10 +42,10 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold mb-3">Play Money Only</h2>
             <p className="text-muted-foreground">
-              Sporty Stocks is a fantasy sports game that uses virtual currency
-              only. All trades, shares, dividends, and payouts have no real
-              monetary value. This is not gambling and involves no real money
-              transactions.
+              Sporty Stocks is a sports based stock market game that uses
+              virtual currency only. All trades, shares, dividends, and payouts
+              have no real monetary value. This is not gambling and involves no
+              real money transactions.
             </p>
           </section>
 
