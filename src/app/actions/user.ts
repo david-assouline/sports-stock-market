@@ -1,10 +1,7 @@
 'use server'
 
 import { auth, currentUser } from '@clerk/nextjs/server'
-import {
-  getUserWithBalance,
-  updateLastLoginAt,
-} from '@/lib/db/repositories/user'
+import { getUserWithBalance } from '@/lib/db/repositories/user'
 
 export interface UserData {
   name: string
@@ -35,11 +32,6 @@ export async function getCurrentUserData(): Promise<UserData | null> {
 
     // Get user balance from database
     const dbUser = await getUserWithBalance(userId)
-
-    // Update last login timestamp (fire and forget, don't block on errors)
-    updateLastLoginAt(userId).catch((error) => {
-      console.error('Failed to update lastLoginAt:', error)
-    })
 
     // Extract user info
     const name =

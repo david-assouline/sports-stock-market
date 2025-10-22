@@ -2,7 +2,10 @@ import { Webhook } from 'svix'
 import { headers } from 'next/headers'
 import { WebhookEvent } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
-import { createUserWithBalance } from '@/lib/db/repositories/user'
+import {
+  createUserWithBalance,
+  updateLastLoginAt,
+} from '@/lib/db/repositories/user'
 
 export const runtime = 'nodejs'
 
@@ -53,6 +56,35 @@ export async function POST(req: Request) {
 
   // Handle the webhook event
   const eventType = evt.type
+
+  if (eventType === 'session.created') {
+    // Track user login when a new session is created
+    const { user_id } = evt.data
+
+    if (!user_id) {
+      console.error('[WEBHOOK] No user_id found in session.created event')
+      return NextResponse.json({ error: 'Missing user_id' }, { status: 400 })
+    }
+
+    try {
+      const updated = await updateLastLoginAt(user_id)
+      console.log(
+        `[WEBHOOK] lastLoginAt update for ${user_id}: ${updated ? 'SUCCESS' : 'FAILED - user not found'}`
+      )
+
+      return NextResponse.json({
+        success: true,
+        message: 'Login tracked',
+      })
+    } catch (error) {
+      console.error('[WEBHOOK] Error updating lastLoginAt:', error)
+      // Don't fail the webhook if this fails - just log it
+      return NextResponse.json(
+        { success: true, warning: 'Login tracking failed' },
+        { status: 200 }
+      )
+    }
+  }
 
   if (eventType === 'user.created') {
     const { id, email_addresses, username } = evt.data
