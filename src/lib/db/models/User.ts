@@ -10,7 +10,6 @@ const UserSchema = new Schema(
       type: String,
       required: true,
       unique: true,
-      index: true,
     },
     email: {
       type: String,
@@ -53,10 +52,6 @@ const UserSchema = new Schema(
     versionKey: false,
   }
 )
-
-// Indexes
-UserSchema.index({ clerkId: 1 }, { unique: true })
-UserSchema.index({ email: 1 }, { unique: true })
 
 export type User = InferSchemaType<typeof UserSchema>
 

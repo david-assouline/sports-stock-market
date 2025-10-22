@@ -67,10 +67,7 @@ export async function POST(req: Request) {
     }
 
     try {
-      const updated = await updateLastLoginAt(user_id)
-      console.log(
-        `[WEBHOOK] lastLoginAt update for ${user_id}: ${updated ? 'SUCCESS' : 'FAILED - user not found'}`
-      )
+      await updateLastLoginAt(user_id)
 
       return NextResponse.json({
         success: true,
