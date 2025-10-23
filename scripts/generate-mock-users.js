@@ -254,31 +254,74 @@ function shuffleArray(array) {
   return shuffled
 }
 function generateUsername(index) {
-  var prefixes = [
-    'ChiefsFan',
-    'GridironGuru',
-    'StockTrader',
-    'BuffaloBull',
-    'EagleFan',
-    'PackerPro',
-    'CowboysNation',
-    'SteelersStocks',
-    'RavensRich',
-    'NinersInvestor',
-    'PatriotsPlayer',
-    'BengalsBull',
-    'BroncosTrader',
-    'DolphinsDivvy',
-    'VikingsValue',
-    'LionsLong',
-    'BearsBank',
-    'SaintsStocks',
-    'RamsRise',
-    'SeahawksShares',
+  var adjectives = [
+    'Swift',
+    'Bold',
+    'Mighty',
+    'Golden',
+    'Silent',
+    'Cosmic',
+    'Lunar',
+    'Solar',
+    'Thunder',
+    'Shadow',
+    'Crystal',
+    'Phoenix',
+    'Dragon',
+    'Viper',
+    'Falcon',
+    'Wolf',
+    'Tiger',
+    'Bear',
+    'Hawk',
+    'Lion',
+    'Storm',
+    'Frost',
+    'Blaze',
+    'Ocean',
+    'Mountain',
+    'River',
+    'Forest',
+    'Desert',
+    'Arctic',
+    'Jungle',
   ]
-  var prefix = prefixes[index % prefixes.length] || 'Trader'
-  var suffix = index < prefixes.length ? 2020 + (index % 5) : randomInt(1, 9999)
-  return ''.concat(prefix).concat(suffix)
+  var nouns = [
+    'Trader',
+    'Investor',
+    'Player',
+    'Bull',
+    'Bear',
+    'Hunter',
+    'Knight',
+    'Warrior',
+    'Champion',
+    'Master',
+    'King',
+    'Queen',
+    'Ace',
+    'Pro',
+    'Guru',
+    'Wizard',
+    'Legend',
+    'Hero',
+    'Titan',
+    'Giant',
+    'Ranger',
+    'Scout',
+    'Sniper',
+    'Striker',
+    'Guardian',
+    'Phantom',
+    'Maverick',
+    'Nomad',
+    'Vanguard',
+    'Sentinel',
+  ]
+  var adjective = adjectives[randomInt(0, adjectives.length - 1)] || 'Swift'
+  var noun = nouns[randomInt(0, nouns.length - 1)] || 'Trader'
+  var number = randomInt(100, 9999)
+  return ''.concat(adjective).concat(noun).concat(number)
 }
 function generateEmail(index) {
   return 'mockuser'.concat(index + 1, '@sportystocks.test')
@@ -309,22 +352,25 @@ function generateUserData(userIndex, teams, priceMap) {
       : strategy === 'moderate'
         ? randomInt(config.minHoldings + 2, config.maxHoldings - 2)
         : randomInt(config.minHoldings, config.minHoldings + 2)
-  // Trader skill level affects outcomes (range: 0.3 to 1.7)
-  // < 0.7 = poor trader (will lose money), 0.7-1.3 = average, > 1.3 = skilled trader
-  var traderSkill = randomFloat(0.3, 1.7)
-  // Vary starting balance based on trader skill to create portfolio diversity
-  // Poor traders: $4k-$6k starting balance (will end up $4k-$8k with losses)
-  // Average traders: $7k-$11k starting balance (will end up $7k-$14k)
-  // Skilled traders: $10k-$14k starting balance (will end up $12k-$22k with gains)
-  var startingBalance
-  if (traderSkill < 0.7) {
-    startingBalance = randomFloat(4000, 6000)
-  } else if (traderSkill > 1.3) {
-    startingBalance = randomFloat(10000, 14000)
+  // Trader skill level affects outcomes (range: 0.3 to 1.5)
+  // < 0.6 = poor trader (will lose money, end up 5-8k)
+  // 0.6-1.0 = average trader (slight loss to slight gain, end up 8-13k) - most common
+  // > 1.0 = skilled trader (will gain money, end up 13-20k)
+  // Very rarely, some traders can reach up to 25k max
+  var rand = Math.random()
+  var traderSkill
+  if (rand < 0.7) {
+    // 70% of traders are average (0.6-1.0)
+    traderSkill = randomFloat(0.6, 1.0)
+  } else if (rand < 0.85) {
+    // 15% are poor (0.3-0.6)
+    traderSkill = randomFloat(0.3, 0.6)
   } else {
-    startingBalance = randomFloat(7000, 11000)
+    // 15% are skilled (1.0-1.5)
+    traderSkill = randomFloat(1.0, 1.5)
   }
-  startingBalance = Math.round(startingBalance)
+  // Everyone starts with 10k (this is the deposits field)
+  var startingBalance = config.startingBalance
   // Select random teams for this user
   var selectedTeams = shuffleArray(teams).slice(0, numHoldings)
   // Generate transactions over time
@@ -353,28 +399,31 @@ function generateUserData(userIndex, teams, priceMap) {
     var purchaseDate = getDateDaysAgo(daysAgo)
     var historicalPrice = getHistoricalPrice(currentPrice, daysAgo)
     // Adjust purchase price based on trader skill
-    // Poor traders (skill < 0.7) buy at inflated prices (bad timing)
-    // Skilled traders (skill > 1.3) buy at good prices (good timing)
-    if (traderSkill < 0.7) {
-      // Poor trader: buys 10-30% above market
-      historicalPrice *= randomFloat(1.1, 1.3)
-    } else if (traderSkill > 1.3) {
-      // Skilled trader: buys 7-18% below market (smaller advantage)
-      historicalPrice *= randomFloat(0.82, 0.93)
+    // Poor traders (skill < 0.6) buy at inflated prices (bad timing)
+    // Skilled traders (skill > 1.0) buy at good prices (good timing)
+    if (traderSkill < 0.6) {
+      // Poor trader: buys 8-15% above market
+      historicalPrice *= randomFloat(1.08, 1.15)
+    } else if (traderSkill > 1.0) {
+      // Skilled trader: buys 5-12% below market
+      historicalPrice *= randomFloat(0.88, 0.95)
     }
     // Vary share quantity based on trader skill
     // Poor traders buy fewer shares (less capital deployed)
     // Skilled traders buy more shares (more capital deployed)
     var quantity
-    if (traderSkill < 0.7) {
-      quantity = randomInt(config.minShares, Math.floor(config.maxShares * 0.4)) // 5-40 shares
-    } else if (traderSkill > 1.3) {
-      quantity = randomInt(Math.floor(config.maxShares * 0.5), config.maxShares) // 50-100 shares
+    if (traderSkill < 0.6) {
+      quantity = randomInt(config.minShares, Math.floor(config.maxShares * 0.3)) // 5-30 shares
+    } else if (traderSkill > 1.0) {
+      quantity = randomInt(
+        Math.floor(config.maxShares * 0.4),
+        Math.floor(config.maxShares * 0.7)
+      ) // 40-70 shares
     } else {
       quantity = randomInt(
         Math.floor(config.maxShares * 0.2),
-        Math.floor(config.maxShares * 0.7)
-      ) // 20-70 shares
+        Math.floor(config.maxShares * 0.5)
+      ) // 20-50 shares
     }
     var totalCost = quantity * historicalPrice
     balance -= totalCost
@@ -418,10 +467,10 @@ function generateUserData(userIndex, teams, priceMap) {
         // Apply trader skill to sell price (inverse of buy logic)
         // Poor traders sell at bad times (lower prices)
         // Skilled traders sell at good times (higher prices)
-        if (traderSkill < 0.7) {
-          sellPrice *= randomFloat(0.75, 0.9) // Poor trader: sells 10-25% below market
-        } else if (traderSkill > 1.3) {
-          sellPrice *= randomFloat(1.05, 1.15) // Skilled trader: sells 5-15% above market (smaller advantage)
+        if (traderSkill < 0.6) {
+          sellPrice *= randomFloat(0.85, 0.92) // Poor trader: sells 8-15% below market
+        } else if (traderSkill > 1.0) {
+          sellPrice *= randomFloat(1.05, 1.12) // Skilled trader: sells 5-12% above market
         }
         var sellAmount = sellQuantity * sellPrice
         balance += sellAmount
@@ -547,15 +596,23 @@ function generateUserData(userIndex, teams, priceMap) {
         ? relevantTransactions[relevantTransactions.length - 1].balanceAfter
         : startingBalance
     var totalValue = snapshotBalance + holdingsValue
-    var totalGainLoss = totalValue - startingBalance
-    var totalGainLossPercent = (totalGainLoss / startingBalance) * 100
+    // Calculate unrealized gain/loss on current holdings (holdings value vs cost basis)
+    var totalCost = 0
+    holdings.forEach(function (holding) {
+      if (holding.quantity > 0) {
+        totalCost += holding.totalCost
+      }
+    })
+    var unrealizedGainLoss = holdingsValue - totalCost
+    var unrealizedGainLossPercent =
+      totalCost > 0 ? (unrealizedGainLoss / totalCost) * 100 : 0
     portfolioSnapshots.push({
       userId: clerkId,
       totalValue: totalValue,
       cashBalance: snapshotBalance,
       holdingsValue: holdingsValue,
-      totalGainLoss: totalGainLoss,
-      totalGainLossPercent: totalGainLossPercent,
+      unrealizedGainLoss: unrealizedGainLoss,
+      unrealizedGainLossPercent: unrealizedGainLossPercent,
       breakdown: breakdown,
       snapshotAt: snapshotDate,
     })
@@ -574,6 +631,7 @@ function generateUserData(userIndex, teams, priceMap) {
     email: email,
     username: username,
     balance: finalBalance,
+    deposits: startingBalance, // Track total deposits (starts at 10k)
     settings: {
       emailNotifications: Math.random() > 0.3,
       theme: ['light', 'dark', 'system'][randomInt(0, 2)],
@@ -732,26 +790,30 @@ function extendMockUsers() {
       userHoldings_1,
       holding,
       totalValue,
-      totalGainLoss,
-      totalGainLossPercent,
+      totalCost,
+      _b,
+      userHoldings_2,
+      holding,
+      unrealizedGainLoss,
+      unrealizedGainLossPercent,
       error_2
-    return __generator(this, function (_b) {
-      switch (_b.label) {
+    return __generator(this, function (_c) {
+      switch (_c.label) {
         case 0:
-          _b.trys.push([0, 13, 14, 16])
+          _c.trys.push([0, 13, 14, 16])
           console.log('📊 Connecting to MongoDB...')
           return [4 /*yield*/, (0, mongoose_2.default)()]
         case 1:
-          _b.sent()
+          _c.sent()
           console.log('✅ Connected to MongoDB\n')
           // Fetch teams and prices
           console.log('📥 Fetching teams and prices...')
           return [4 /*yield*/, Team_1.default.find({ sport: 'NFL' }).lean()]
         case 2:
-          teams = _b.sent()
+          teams = _c.sent()
           return [4 /*yield*/, TeamPrices_1.default.find({}).lean()]
         case 3:
-          teamPrices = _b.sent()
+          teamPrices = _c.sent()
           if (teams.length === 0) {
             throw new Error(
               'No teams found in database. Please seed teams first.'
@@ -772,7 +834,7 @@ function extendMockUsers() {
               .lean(),
           ]
         case 4:
-          existingUsers = _b.sent()
+          existingUsers = _c.sent()
           if (existingUsers.length === 0) {
             console.log(
               '⚠️  No existing mock users found. Use without --extend to create new users.'
@@ -797,7 +859,7 @@ function extendMockUsers() {
             )
           )
           ;((_i = 0), (existingUsers_1 = existingUsers))
-          _b.label = 5
+          _c.label = 5
         case 5:
           if (!(_i < existingUsers_1.length)) return [3 /*break*/, 12]
           user = existingUsers_1[_i]
@@ -810,7 +872,7 @@ function extendMockUsers() {
               .lean(),
           ]
         case 6:
-          userHoldings = _b.sent()
+          userHoldings = _c.sent()
           if (userHoldings.length === 0) return [3 /*break*/, 11]
           transactions = []
           portfolioSnapshots = []
@@ -912,16 +974,27 @@ function extendMockUsers() {
               _loop_3(holding)
             }
             totalValue = user.balance + holdingsValue
-            totalGainLoss = totalValue - config.startingBalance
-            totalGainLossPercent =
-              (totalGainLoss / config.startingBalance) * 100
+            totalCost = 0
+            for (
+              _b = 0, userHoldings_2 = userHoldings;
+              _b < userHoldings_2.length;
+              _b++
+            ) {
+              holding = userHoldings_2[_b]
+              if (holding.quantity > 0) {
+                totalCost += holding.totalCost
+              }
+            }
+            unrealizedGainLoss = holdingsValue - totalCost
+            unrealizedGainLossPercent =
+              totalCost > 0 ? (unrealizedGainLoss / totalCost) * 100 : 0
             portfolioSnapshots.push({
               userId: user.clerkId,
               totalValue: totalValue,
               cashBalance: user.balance,
               holdingsValue: holdingsValue,
-              totalGainLoss: totalGainLoss,
-              totalGainLossPercent: totalGainLossPercent,
+              unrealizedGainLoss: unrealizedGainLoss,
+              unrealizedGainLossPercent: unrealizedGainLossPercent,
               breakdown: breakdown,
               snapshotAt: snapshotDate,
             })
@@ -933,8 +1006,8 @@ function extendMockUsers() {
             Transaction_1.default.insertMany(transactions, { ordered: false }),
           ]
         case 7:
-          _b.sent()
-          _b.label = 8
+          _c.sent()
+          _c.label = 8
         case 8:
           if (!(portfolioSnapshots.length > 0)) return [3 /*break*/, 10]
           return [
@@ -944,8 +1017,8 @@ function extendMockUsers() {
             }),
           ]
         case 9:
-          _b.sent()
-          _b.label = 10
+          _c.sent()
+          _c.label = 10
         case 10:
           stats.usersProcessed++
           stats.transactionsCreated += transactions.length
@@ -955,7 +1028,7 @@ function extendMockUsers() {
               '  \u2705 Processed '.concat(stats.usersProcessed, ' users...')
             )
           }
-          _b.label = 11
+          _c.label = 11
         case 11:
           _i++
           return [3 /*break*/, 5]
@@ -981,14 +1054,14 @@ function extendMockUsers() {
           console.log('\n✅ Extension complete!\n')
           return [3 /*break*/, 16]
         case 13:
-          error_2 = _b.sent()
+          error_2 = _c.sent()
           console.error('❌ Error extending mock users:', error_2)
           process.exit(1)
           return [3 /*break*/, 16]
         case 14:
           return [4 /*yield*/, mongoose_1.default.disconnect()]
         case 15:
-          _b.sent()
+          _c.sent()
           console.log('👋 Disconnected from MongoDB')
           return [7 /*endfinally*/]
         case 16:
