@@ -79,13 +79,17 @@ export async function createUserSnapshot(
 
     // If no holdings, still create snapshot with cash balance only
     if (!holdings || holdings.length === 0) {
+      // No unrealized gains if no holdings
+      const unrealizedGainLoss = 0
+      const unrealizedGainLossPercent = 0
+
       await PortfolioHistoryModel.create({
         userId,
         totalValue: cashBalance,
         cashBalance,
         holdingsValue: 0,
-        totalGainLoss: 0,
-        totalGainLossPercent: 0,
+        unrealizedGainLoss,
+        unrealizedGainLossPercent,
         breakdown: [],
         snapshotAt: today,
       })
@@ -132,13 +136,13 @@ export async function createUserSnapshot(
       }
     }
 
-    // Calculate total gain/loss
-    const totalGainLoss = holdingsValue - totalCost
-    const totalGainLossPercent =
-      totalCost > 0 ? (totalGainLoss / totalCost) * 100 : 0
-
     // Calculate total portfolio value
     const totalValue = cashBalance + holdingsValue
+
+    // Calculate unrealized gain/loss (current value of holdings vs cost basis)
+    const unrealizedGainLoss = holdingsValue - totalCost
+    const unrealizedGainLossPercent =
+      totalCost > 0 ? (unrealizedGainLoss / totalCost) * 100 : 0
 
     // Save snapshot
     await PortfolioHistoryModel.create({
@@ -146,8 +150,8 @@ export async function createUserSnapshot(
       totalValue,
       cashBalance,
       holdingsValue,
-      totalGainLoss,
-      totalGainLossPercent,
+      unrealizedGainLoss,
+      unrealizedGainLossPercent,
       breakdown,
       snapshotAt: today,
     })

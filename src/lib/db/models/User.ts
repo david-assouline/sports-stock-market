@@ -27,6 +27,12 @@ const UserSchema = new Schema(
       default: 10000, // Starting balance
       min: 0,
     },
+    deposits: {
+      type: Number,
+      required: true,
+      default: 10000, // Total amount deposited (starts with initial balance)
+      min: 0,
+    },
     settings: {
       emailNotifications: {
         type: Boolean,

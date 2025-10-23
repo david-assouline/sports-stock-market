@@ -124,6 +124,7 @@ export interface PortfolioStats {
   totalGainLossPercent: number
   totalCost: number
   holdingsCount: number
+  rank: number | null
 }
 
 /**
@@ -145,6 +146,7 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
         totalGainLossPercent: 0,
         totalCost: 0,
         holdingsCount: 0,
+        rank: null,
       }
     }
 
@@ -155,17 +157,23 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
     ])
 
     const cashBalance = user?.balance ?? 0
+    const deposits = user?.deposits ?? 10000
+    const rank = user?.rank ?? null
 
     // If no holdings, return cash balance only
     if (!holdings || holdings.length === 0) {
+      const totalGainLoss = cashBalance - deposits
+      const totalGainLossPercent = (totalGainLoss / deposits) * 100
+
       return {
         totalValue: cashBalance,
         cashBalance,
         holdingsValue: 0,
-        totalGainLoss: 0,
-        totalGainLossPercent: 0,
+        totalGainLoss,
+        totalGainLossPercent,
         totalCost: 0,
         holdingsCount: 0,
+        rank,
       }
     }
 
@@ -192,13 +200,12 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
       }
     }
 
-    // Calculate total gain/loss
-    const totalGainLoss = holdingsValue - totalCost
-    const totalGainLossPercent =
-      totalCost > 0 ? (totalGainLoss / totalCost) * 100 : 0
-
     // Calculate total portfolio value
     const totalValue = cashBalance + holdingsValue
+
+    // Calculate total gain/loss (portfolio value vs deposits)
+    const totalGainLoss = totalValue - deposits
+    const totalGainLossPercent = (totalGainLoss / deposits) * 100
 
     return {
       totalValue,
@@ -208,6 +215,7 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
       totalGainLossPercent,
       totalCost,
       holdingsCount: holdings.length,
+      rank,
     }
   } catch (error) {
     console.error('[DASHBOARD] Error fetching portfolio stats:', error)
@@ -219,6 +227,7 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
       totalGainLossPercent: 0,
       totalCost: 0,
       holdingsCount: 0,
+      rank: null,
     }
   }
 }

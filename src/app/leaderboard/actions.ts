@@ -14,18 +14,133 @@ export interface LeaderboardEntry {
   clerkId: string
   username: string | null
   portfolioValue: number
-  portfolioGainLoss: number
-  portfolioGainLossPercent: number
+  cashBalance: number
+  holdingsValue: number
+  unrealizedGainLoss: number
+  unrealizedGainLossPercent: number
   snapshotAt: Date | null
 }
 
 export interface CurrentUserRank {
   rank: number
   portfolioValue: number
-  portfolioGainLoss: number
-  portfolioGainLossPercent: number
-  totalUsers: number
+  cashBalance: number
+  holdingsValue: number
+  unrealizedGainLoss: number
+  unrealizedGainLossPercent: number
   snapshotAt: Date | null
+}
+
+export type TimePeriod = 'all-time' | 'month' | 'week'
+
+/**
+ * Get leaderboard for a specific time period (week or month)
+ * Ranks users by gain/loss during that period
+ */
+async function getTimePeriodLeaderboard(
+  limit: number,
+  period: 'week' | 'month'
+): Promise<LeaderboardEntry[]> {
+  const days = period === 'week' ? 7 : 30
+  const startDate = new Date()
+  startDate.setDate(startDate.getDate() - days)
+
+  // Get all users with portfolio snapshots
+  const allUsers = await UserModel.find({})
+    .select('clerkId username deposits')
+    .lean()
+
+  if (allUsers.length === 0) {
+    return []
+  }
+
+  const userIds = allUsers.map((u) => u.clerkId)
+
+  // Get start and end snapshots for each user
+  const startSnapshots = await PortfolioHistoryModel.aggregate([
+    { $match: { userId: { $in: userIds }, snapshotAt: { $lte: startDate } } },
+    { $sort: { userId: 1, snapshotAt: -1 } },
+    {
+      $group: {
+        _id: '$userId',
+        totalValue: { $first: '$totalValue' },
+      },
+    },
+  ])
+
+  const endSnapshots = await PortfolioHistoryModel.aggregate([
+    { $match: { userId: { $in: userIds } } },
+    { $sort: { userId: 1, snapshotAt: -1 } },
+    {
+      $group: {
+        _id: '$userId',
+        totalValue: { $first: '$totalValue' },
+        cashBalance: { $first: '$cashBalance' },
+        holdingsValue: { $first: '$holdingsValue' },
+        unrealizedGainLoss: { $first: '$unrealizedGainLoss' },
+        unrealizedGainLossPercent: { $first: '$unrealizedGainLossPercent' },
+        snapshotAt: { $first: '$snapshotAt' },
+      },
+    },
+  ])
+
+  // Create maps
+  const startMap = new Map(
+    startSnapshots.map((s) => [s._id as string, s.totalValue as number])
+  )
+  const endMap = new Map(
+    endSnapshots.map((s) => [
+      s._id as string,
+      {
+        totalValue: s.totalValue as number,
+        cashBalance: s.cashBalance as number,
+        holdingsValue: s.holdingsValue as number,
+        unrealizedGainLoss: s.unrealizedGainLoss as number,
+        unrealizedGainLossPercent: s.unrealizedGainLossPercent as number,
+        snapshotAt: s.snapshotAt as Date,
+      },
+    ])
+  )
+
+  // Calculate gains for each user
+  const userGains = allUsers
+    .map((user) => {
+      const startValue = startMap.get(user.clerkId) || 0
+      const endData = endMap.get(user.clerkId)
+      const endValue = endData?.totalValue || 0
+
+      const gainLoss = endValue - startValue
+      const gainLossPercent = startValue > 0 ? (gainLoss / startValue) * 100 : 0
+
+      return {
+        clerkId: user.clerkId,
+        username: user.username,
+        portfolioValue: endValue,
+        cashBalance: endData?.cashBalance || 0,
+        holdingsValue: endData?.holdingsValue || 0,
+        unrealizedGainLoss: endData?.unrealizedGainLoss || 0,
+        unrealizedGainLossPercent: endData?.unrealizedGainLossPercent || 0,
+        gainLoss,
+        gainLossPercent,
+        snapshotAt: endData?.snapshotAt || null,
+      }
+    })
+    .filter((u) => u.gainLoss !== 0) // Only include users with gains/losses
+    .sort((a, b) => b.gainLoss - a.gainLoss) // Sort by gain/loss descending
+    .slice(0, limit)
+
+  // Add ranks
+  return userGains.map((user, index) => ({
+    rank: index + 1,
+    clerkId: user.clerkId,
+    username: user.username ?? null,
+    portfolioValue: user.portfolioValue,
+    cashBalance: user.cashBalance,
+    holdingsValue: user.holdingsValue,
+    unrealizedGainLoss: user.unrealizedGainLoss,
+    unrealizedGainLossPercent: user.unrealizedGainLossPercent,
+    snapshotAt: user.snapshotAt,
+  }))
 }
 
 /**
@@ -33,18 +148,24 @@ export interface CurrentUserRank {
  * Uses pre-calculated rankings from User documents + latest portfolio snapshots
  */
 export async function getLeaderboard(
-  limit: number = 50
+  limit: number = 50,
+  period: TimePeriod = 'all-time'
 ): Promise<LeaderboardEntry[]> {
   try {
     await connectDB()
 
-    // Get top users by rank
+    // For time-based periods, calculate rankings based on gain/loss during that period
+    if (period !== 'all-time') {
+      return getTimePeriodLeaderboard(limit, period)
+    }
+
+    // All-time ranking uses pre-calculated ranks
     const users = await UserModel.find({
       rank: { $exists: true, $ne: null },
     })
       .sort({ rank: 1 })
       .limit(limit)
-      .select('clerkId username rank')
+      .select('clerkId username rank deposits')
       .lean()
 
     if (users.length === 0) {
@@ -60,8 +181,10 @@ export async function getLeaderboard(
         $group: {
           _id: '$userId',
           totalValue: { $first: '$totalValue' },
-          totalGainLoss: { $first: '$totalGainLoss' },
-          totalGainLossPercent: { $first: '$totalGainLossPercent' },
+          cashBalance: { $first: '$cashBalance' },
+          holdingsValue: { $first: '$holdingsValue' },
+          unrealizedGainLoss: { $first: '$unrealizedGainLoss' },
+          unrealizedGainLossPercent: { $first: '$unrealizedGainLossPercent' },
           snapshotAt: { $first: '$snapshotAt' },
         },
       },
@@ -73,8 +196,10 @@ export async function getLeaderboard(
         s._id as string,
         {
           totalValue: s.totalValue as number,
-          totalGainLoss: s.totalGainLoss as number,
-          totalGainLossPercent: s.totalGainLossPercent as number,
+          cashBalance: s.cashBalance as number,
+          holdingsValue: s.holdingsValue as number,
+          unrealizedGainLoss: s.unrealizedGainLoss as number,
+          unrealizedGainLossPercent: s.unrealizedGainLossPercent as number,
           snapshotAt: s.snapshotAt as Date,
         },
       ])
@@ -83,13 +208,16 @@ export async function getLeaderboard(
     // Combine user data with snapshot data
     return users.map((user) => {
       const snapshot = snapshotMap.get(user.clerkId)
+
       return {
         rank: user.rank!,
         clerkId: user.clerkId,
         username: user.username ?? null,
         portfolioValue: snapshot?.totalValue ?? 0,
-        portfolioGainLoss: snapshot?.totalGainLoss ?? 0,
-        portfolioGainLossPercent: snapshot?.totalGainLossPercent ?? 0,
+        cashBalance: snapshot?.cashBalance ?? 0,
+        holdingsValue: snapshot?.holdingsValue ?? 0,
+        unrealizedGainLoss: snapshot?.unrealizedGainLoss ?? 0,
+        unrealizedGainLossPercent: snapshot?.unrealizedGainLossPercent ?? 0,
         snapshotAt: snapshot?.snapshotAt ?? null,
       }
     })
@@ -112,31 +240,28 @@ export async function getCurrentUserRank(): Promise<CurrentUserRank | null> {
       return null
     }
 
-    const user = await UserModel.findOne({ clerkId: userId })
-      .select('rank')
-      .lean()
+    // Fetch user and snapshot in parallel
+    const [user, snapshot] = await Promise.all([
+      UserModel.findOne({ clerkId: userId }).select('rank').lean(),
+      PortfolioHistoryModel.findOne({ userId })
+        .sort({ snapshotAt: -1 })
+        .select(
+          'totalValue cashBalance holdingsValue unrealizedGainLoss unrealizedGainLossPercent snapshotAt'
+        )
+        .lean(),
+    ])
 
     if (!user || user.rank == null) {
       return null
     }
 
-    // Get user's latest portfolio snapshot
-    const snapshot = await PortfolioHistoryModel.findOne({ userId })
-      .sort({ snapshotAt: -1 })
-      .select('totalValue totalGainLoss totalGainLossPercent snapshotAt')
-      .lean()
-
-    // Get total number of ranked users
-    const totalUsers = await UserModel.countDocuments({
-      rank: { $exists: true, $ne: null },
-    })
-
     return {
       rank: user.rank,
       portfolioValue: snapshot?.totalValue ?? 0,
-      portfolioGainLoss: snapshot?.totalGainLoss ?? 0,
-      portfolioGainLossPercent: snapshot?.totalGainLossPercent ?? 0,
-      totalUsers,
+      cashBalance: snapshot?.cashBalance ?? 0,
+      holdingsValue: snapshot?.holdingsValue ?? 0,
+      unrealizedGainLoss: snapshot?.unrealizedGainLoss ?? 0,
+      unrealizedGainLossPercent: snapshot?.unrealizedGainLossPercent ?? 0,
       snapshotAt: snapshot?.snapshotAt ?? null,
     }
   } catch (error) {

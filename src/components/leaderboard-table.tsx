@@ -38,10 +38,6 @@ function formatCurrency(value: number): string {
   }).format(value)
 }
 
-function formatPercent(value: number): string {
-  return `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`
-}
-
 export function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
   const { userId } = useAuth()
 
@@ -60,22 +56,23 @@ export function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
   }
 
   return (
-    <Card className="px-4 lg:px-6">
+    <Card className="overflow-hidden pt-0">
       <Table>
         <TableHeader className="bg-muted">
           <TableRow>
             <TableHead className="w-16">Rank</TableHead>
             <TableHead>Username</TableHead>
             <TableHead className="text-right">Portfolio Value</TableHead>
-            <TableHead className="text-right">Gain/Loss</TableHead>
-            <TableHead className="text-right">Gain/Loss %</TableHead>
+            <TableHead className="text-right">Cash</TableHead>
+            <TableHead className="text-right">Investments</TableHead>
+            <TableHead className="text-right">Unrealized Gains</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {leaderboard.map((entry) => {
             const isCurrentUser = userId === entry.clerkId
             const medal = getMedalIcon(entry.rank)
-            const isPositive = entry.portfolioGainLoss >= 0
+            const isPositive = entry.unrealizedGainLoss >= 0
 
             return (
               <TableRow
@@ -103,16 +100,17 @@ export function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
                 <TableCell className="text-right font-medium tabular-nums">
                   {formatCurrency(entry.portfolioValue)}
                 </TableCell>
-                <TableCell
-                  className={`text-right tabular-nums ${isPositive ? 'text-green-600' : 'text-red-600'}`}
-                >
-                  {isPositive ? '+' : ''}
-                  {formatCurrency(entry.portfolioGainLoss)}
+                <TableCell className="text-right font-medium tabular-nums">
+                  {formatCurrency(entry.cashBalance)}
+                </TableCell>
+                <TableCell className="text-right font-medium tabular-nums">
+                  {formatCurrency(entry.holdingsValue)}
                 </TableCell>
                 <TableCell
                   className={`text-right tabular-nums ${isPositive ? 'text-green-600' : 'text-red-600'}`}
                 >
-                  {formatPercent(entry.portfolioGainLossPercent)}
+                  {isPositive ? '+' : ''}
+                  {formatCurrency(entry.unrealizedGainLoss)}
                 </TableCell>
               </TableRow>
             )

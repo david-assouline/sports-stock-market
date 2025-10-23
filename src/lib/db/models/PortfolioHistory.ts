@@ -27,12 +27,12 @@ const PortfolioSnapshotSchema = new Schema(
       required: true,
       min: 0,
     },
-    // Performance metrics
-    totalGainLoss: {
+    // Performance metrics (unrealized gains on current holdings)
+    unrealizedGainLoss: {
       type: Number,
       required: true,
     },
-    totalGainLossPercent: {
+    unrealizedGainLossPercent: {
       type: Number,
       required: true,
     },

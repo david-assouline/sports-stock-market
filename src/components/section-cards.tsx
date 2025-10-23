@@ -65,7 +65,7 @@ export function SectionCards({ stats }: SectionCardsProps) {
       </Card>
       <Card className="@container/card ">
         <CardHeader>
-          <CardDescription>Cash Balance</CardDescription>
+          <CardDescription>Cash</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             $
             {stats.cashBalance.toLocaleString('en-US', {
@@ -127,33 +127,57 @@ export function SectionCards({ stats }: SectionCardsProps) {
           </div>
         </CardFooter>
       </Card>
-      <Card className="@container/card ">
-        <CardHeader>
-          <CardDescription>Teams Owned</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {stats.holdingsCount}
-          </CardTitle>
-          <CardAction>
-            <Badge
-              variant="outline"
-              className="border-muted-foreground/50 text-muted-foreground"
-            >
-              {stats.holdingsCount}{' '}
-              {stats.holdingsCount === 1 ? 'team' : 'teams'}
-            </Badge>
-          </CardAction>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            {stats.holdingsCount > 0 ? 'Active portfolio' : 'No holdings'}
-          </div>
-          <div className="text-muted-foreground">
-            {stats.holdingsCount > 0
-              ? 'Diversified across multiple teams'
-              : 'Start investing to build your portfolio'}
-          </div>
-        </CardFooter>
-      </Card>
+      {stats.rank !== null ? (
+        <Card className="@container/card ">
+          <CardHeader>
+            <CardDescription>Your Rank</CardDescription>
+            <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+              #{stats.rank}
+            </CardTitle>
+            <CardAction>
+              <Badge
+                variant="outline"
+                className="border-primary/50 text-primary"
+              >
+                Ranked
+              </Badge>
+            </CardAction>
+          </CardHeader>
+          <CardFooter className="flex-col items-start gap-1.5 text-sm">
+            <div className="line-clamp-1 flex gap-2 font-medium">
+              Global leaderboard
+            </div>
+            <div className="text-muted-foreground">
+              Keep trading to climb higher
+            </div>
+          </CardFooter>
+        </Card>
+      ) : (
+        <Card className="@container/card ">
+          <CardHeader>
+            <CardDescription>Your Rank</CardDescription>
+            <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
+              --
+            </CardTitle>
+            <CardAction>
+              <Badge
+                variant="outline"
+                className="border-muted-foreground/50 text-muted-foreground"
+              >
+                Unranked
+              </Badge>
+            </CardAction>
+          </CardHeader>
+          <CardFooter className="flex-col items-start gap-1.5 text-sm">
+            <div className="line-clamp-1 flex gap-2 font-medium">
+              Not yet ranked
+            </div>
+            <div className="text-muted-foreground">
+              Start trading to join the leaderboard
+            </div>
+          </CardFooter>
+        </Card>
+      )}
     </div>
   )
 }
