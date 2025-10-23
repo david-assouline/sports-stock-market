@@ -24,7 +24,7 @@ const navItems = [
     icon: IconDashboard,
   },
   {
-    title: 'Market',
+    title: 'Buy & Sell',
     url: '/market',
     icon: IconChartLine,
   },

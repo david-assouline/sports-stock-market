@@ -246,26 +246,31 @@ function generateUserData(
         ? randomInt(config.minHoldings + 2, config.maxHoldings - 2)
         : randomInt(config.minHoldings, config.minHoldings + 2)
 
-  // Trader skill level affects outcomes (range: 0.3 to 1.5)
-  // < 0.6 = poor trader (will lose money, end up 5-8k)
-  // 0.6-1.0 = average trader (slight loss to slight gain, end up 8-13k) - most common
-  // > 1.0 = skilled trader (will gain money, end up 13-20k)
-  // Very rarely, some traders can reach up to 25k max
-  const rand = Math.random()
-  let traderSkill: number
-  if (rand < 0.7) {
-    // 70% of traders are average (0.6-1.0)
-    traderSkill = randomFloat(0.6, 1.0)
-  } else if (rand < 0.85) {
-    // 15% are poor (0.3-0.6)
-    traderSkill = randomFloat(0.3, 0.6)
-  } else {
-    // 15% are skilled (1.0-1.5)
-    traderSkill = randomFloat(1.0, 1.5)
-  }
-
   // Everyone starts with 10k (this is the deposits field)
   const startingBalance = config.startingBalance
+
+  // Determine target portfolio value range based on distribution
+  // 15% poor traders: $4k-$7k (40-70% of starting balance)
+  // 70% average traders: $7k-$13k (70-130% of starting balance)
+  // 15% skilled traders: $13k-$18k (130-180% of starting balance)
+  const rand = Math.random()
+  let targetPortfolioMultiplier: number
+  let traderSkill: number
+  if (rand < 0.15) {
+    // Poor traders - target 40-70% of starting balance
+    targetPortfolioMultiplier = randomFloat(0.4, 0.7)
+    traderSkill = randomFloat(0.5, 0.7)
+  } else if (rand < 0.85) {
+    // Average traders - target 70-130% of starting balance
+    targetPortfolioMultiplier = randomFloat(0.7, 1.3)
+    traderSkill = randomFloat(0.7, 1.0)
+  } else {
+    // Skilled traders - target 130-180% of starting balance
+    targetPortfolioMultiplier = randomFloat(1.3, 1.8)
+    traderSkill = randomFloat(1.0, 1.3)
+  }
+
+  const targetPortfolioValue = startingBalance * targetPortfolioMultiplier
 
   // Select random teams for this user
   const selectedTeams = shuffleArray(teams).slice(0, numHoldings)
@@ -309,27 +314,30 @@ function generateUserData(
     let historicalPrice = getHistoricalPrice(currentPrice, daysAgo)
 
     // Adjust purchase price based on trader skill
-    // Poor traders (skill < 0.6) buy at inflated prices (bad timing)
+    // Poor traders (skill < 0.7) buy at inflated prices (bad timing)
     // Skilled traders (skill > 1.0) buy at good prices (good timing)
-    if (traderSkill < 0.6) {
-      // Poor trader: buys 8-15% above market
-      historicalPrice *= randomFloat(1.08, 1.15)
+    if (traderSkill < 0.7) {
+      // Poor trader: buys 5-10% above market
+      historicalPrice *= randomFloat(1.05, 1.1)
     } else if (traderSkill > 1.0) {
-      // Skilled trader: buys 5-12% below market
-      historicalPrice *= randomFloat(0.88, 0.95)
+      // Skilled trader: buys 3-8% below market
+      historicalPrice *= randomFloat(0.92, 0.97)
     }
 
     // Vary share quantity based on trader skill
     // Poor traders buy fewer shares (less capital deployed)
     // Skilled traders buy more shares (more capital deployed)
     let quantity: number
-    if (traderSkill < 0.6) {
-      quantity = randomInt(config.minShares, Math.floor(config.maxShares * 0.3)) // 5-30 shares
+    if (traderSkill < 0.7) {
+      quantity = randomInt(
+        config.minShares,
+        Math.floor(config.maxShares * 0.35)
+      ) // 5-35 shares
     } else if (traderSkill > 1.0) {
       quantity = randomInt(
-        Math.floor(config.maxShares * 0.4),
-        Math.floor(config.maxShares * 0.7)
-      ) // 40-70 shares
+        Math.floor(config.maxShares * 0.3),
+        Math.floor(config.maxShares * 0.6)
+      ) // 30-60 shares
     } else {
       quantity = randomInt(
         Math.floor(config.maxShares * 0.2),
@@ -384,10 +392,10 @@ function generateUserData(
         // Apply trader skill to sell price (inverse of buy logic)
         // Poor traders sell at bad times (lower prices)
         // Skilled traders sell at good times (higher prices)
-        if (traderSkill < 0.6) {
-          sellPrice *= randomFloat(0.85, 0.92) // Poor trader: sells 8-15% below market
+        if (traderSkill < 0.7) {
+          sellPrice *= randomFloat(0.9, 0.95) // Poor trader: sells 5-10% below market
         } else if (traderSkill > 1.0) {
-          sellPrice *= randomFloat(1.05, 1.12) // Skilled trader: sells 5-12% above market
+          sellPrice *= randomFloat(1.03, 1.08) // Skilled trader: sells 3-8% above market
         }
 
         const sellAmount = sellQuantity * sellPrice
@@ -542,11 +550,42 @@ function generateUserData(
     })
   }
 
-  // Calculate current portfolio value
+  // Calculate current holdings value
+  let currentHoldingsValue = 0
+  holdings.forEach((holding, teamId) => {
+    if (holding.quantity > 0) {
+      const currentPrice = priceMap.get(teamId) || 50
+      currentHoldingsValue += holding.quantity * currentPrice
+    }
+  })
+
+  // Adjust final balance to hit target portfolio value
+  // Target portfolio value = cash balance + holdings value
+  // So: cash balance = target - holdings value
+  const adjustedBalance = targetPortfolioValue - currentHoldingsValue
+
+  // Ensure balance doesn't go negative (minimum $100)
+  finalBalance = Math.max(100, adjustedBalance)
+
+  // Update only the current (last) snapshot with adjusted balance
   const currentSnapshot = portfolioSnapshots[portfolioSnapshots.length - 1]
-  const portfolioValue = currentSnapshot
-    ? currentSnapshot.totalValue
-    : startingBalance
+  if (currentSnapshot) {
+    currentSnapshot.cashBalance = finalBalance
+    currentSnapshot.totalValue = finalBalance + currentHoldingsValue
+
+    // Recalculate unrealized gains with adjusted total
+    const totalCostBasis = currentSnapshot.breakdown.reduce(
+      (sum: number, item: any) => sum + (item.value - item.gainLoss),
+      0
+    )
+    currentSnapshot.unrealizedGainLoss = currentHoldingsValue - totalCostBasis
+    currentSnapshot.unrealizedGainLossPercent =
+      totalCostBasis > 0
+        ? (currentSnapshot.unrealizedGainLoss / totalCostBasis) * 100
+        : 0
+  }
+
+  const portfolioValue = finalBalance + currentHoldingsValue
 
   // Create user document
   const user = {
