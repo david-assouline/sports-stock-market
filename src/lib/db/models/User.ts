@@ -46,6 +46,12 @@ const UserSchema = new Schema(
       type: Date,
       required: false,
     },
+    // Leaderboard ranking (calculated daily by cron)
+    rank: {
+      type: Number,
+      required: false,
+      index: true,
+    },
   },
   {
     timestamps: true, // Adds createdAt and updatedAt

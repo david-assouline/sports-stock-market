@@ -56,10 +56,14 @@ export async function GET(request: NextRequest) {
 
     const response = {
       success: result.success,
-      message: `Created ${result.snapshotsCreated} snapshots for ${result.totalUsers} users`,
+      message: `Created ${result.snapshotsCreated} snapshots for ${result.totalUsers} users${result.rankedUsers ? `, ranked ${result.rankedUsers} users` : ''}`,
       totalUsers: result.totalUsers,
       snapshotsCreated: result.snapshotsCreated,
       skipped: result.skipped,
+      rankedUsers: result.rankedUsers,
+      rankingDuration: result.rankingDuration
+        ? `${result.rankingDuration}ms`
+        : undefined,
       errors: result.errors.length > 0 ? result.errors : undefined,
       duration: `${duration}ms`,
       timestamp: new Date().toISOString(),

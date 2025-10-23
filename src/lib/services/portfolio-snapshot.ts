@@ -22,6 +22,8 @@ interface SnapshotAllResult {
   snapshotsCreated: number
   skipped: number
   errors: SnapshotResult[]
+  rankedUsers?: number
+  rankingDuration?: number
 }
 
 /**
@@ -223,12 +225,30 @@ export async function snapshotAllUsers(
       )
     }
 
+    // Calculate rankings after all snapshots are created
+    console.log('[SNAPSHOT] Calculating user rankings...')
+    const { calculateAllRankings } = await import('./calculate-rankings')
+    const rankingResult = await calculateAllRankings()
+
+    if (rankingResult.success) {
+      console.log(
+        `[SNAPSHOT] Rankings calculated: ${rankingResult.totalRanked} users ranked in ${rankingResult.duration}ms`
+      )
+    } else {
+      console.error(
+        '[SNAPSHOT] Failed to calculate rankings:',
+        rankingResult.error
+      )
+    }
+
     return {
       success: true,
       totalUsers,
       snapshotsCreated,
       skipped,
       errors,
+      rankedUsers: rankingResult.totalRanked,
+      rankingDuration: rankingResult.duration,
     }
   } catch (error) {
     console.error('[SNAPSHOT] Fatal error in snapshotAllUsers:', error)
