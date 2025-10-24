@@ -29,7 +29,9 @@
       "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\src\\components\\landing-social-proof.tsx\")",
       "Bash(node scripts/generate-mock-users.js:*)",
       "Bash(node -e \"require(''dotenv'').config({ path: ''.env.local'' }); console.log(''MONGODB_URI exists:'', !!process.env.MONGODB_URI)\")",
-      "Bash(node -e:*)"
+      "Bash(node -e:*)",
+      "Bash(curl:*)",
+      "Bash(node scripts/sync-espn-games.js:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

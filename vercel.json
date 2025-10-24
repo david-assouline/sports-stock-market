@@ -2,12 +2,16 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
-      "path": "/api/cron/update-prices",
+      "path": "/api/cron/sync-games",
       "schedule": "0 6 * * *"
     },
     {
-      "path": "/api/cron/snapshot-portfolios",
+      "path": "/api/cron/update-prices",
       "schedule": "5 6 * * *"
+    },
+    {
+      "path": "/api/cron/snapshot-portfolios",
+      "schedule": "10 6 * * *"
     }
   ]
 }
