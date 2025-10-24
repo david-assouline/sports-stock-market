@@ -20,135 +20,135 @@ interface Trade {
 const allTrades: Trade[] = [
   {
     id: '1',
-    username: 'BuffaloFan22',
+    username: 'sarah_m',
     action: 'bought',
-    quantity: 50,
+    quantity: 12,
     team: 'Bills',
     teamTicker: 'BUF',
     teamColor: '#00338D',
     price: 86.5,
-    timestamp: '2 minutes ago',
+    timestamp: '2m',
   },
   {
     id: '2',
-    username: 'EagleTrader',
+    username: 'trader_joe',
     action: 'sold',
-    quantity: 25,
+    quantity: 8,
     team: 'Eagles',
     teamTicker: 'PHI',
     teamColor: '#004C54',
     price: 92.3,
-    timestamp: '5 minutes ago',
+    timestamp: '5m',
   },
   {
     id: '3',
-    username: 'ChiefsKingdom',
+    username: 'dannyb',
     action: 'bought',
-    quantity: 100,
+    quantity: 25,
     team: 'Chiefs',
     teamTicker: 'KC',
     teamColor: '#E31837',
     price: 108.0,
-    timestamp: '8 minutes ago',
+    timestamp: '8m',
   },
   {
     id: '4',
-    username: 'GoldRush49',
+    username: 'kim_l',
     action: 'bought',
-    quantity: 75,
+    quantity: 15,
     team: '49ers',
     teamTicker: 'SF',
     teamColor: '#AA0000',
     price: 88.7,
-    timestamp: '12 minutes ago',
+    timestamp: '11m',
   },
   {
     id: '5',
-    username: 'RavensFlock',
+    username: 'mark2024',
     action: 'sold',
-    quantity: 30,
+    quantity: 7,
     team: 'Ravens',
     teamTicker: 'BAL',
     teamColor: '#241773',
     price: 81.2,
-    timestamp: '15 minutes ago',
+    timestamp: '14m',
   },
   {
     id: '6',
-    username: 'DetroitPride',
+    username: 'lisa_w',
     action: 'bought',
-    quantity: 40,
+    quantity: 18,
     team: 'Lions',
     teamTicker: 'DET',
     teamColor: '#0076B6',
     price: 79.4,
-    timestamp: '18 minutes ago',
+    timestamp: '17m',
   },
   {
     id: '7',
-    username: 'PackerBacker',
+    username: 'jrodriguez',
     action: 'bought',
-    quantity: 60,
+    quantity: 22,
     team: 'Packers',
     teamTicker: 'GB',
     teamColor: '#203731',
     price: 75.8,
-    timestamp: '22 minutes ago',
+    timestamp: '21m',
   },
   {
     id: '8',
-    username: 'CowboysNation',
+    username: 'brian_k',
     action: 'sold',
-    quantity: 45,
+    quantity: 10,
     team: 'Cowboys',
     teamTicker: 'DAL',
     teamColor: '#041E42',
     price: 83.1,
-    timestamp: '25 minutes ago',
+    timestamp: '24m',
   },
   {
     id: '9',
-    username: 'WhoDey88',
+    username: 'amy_trades',
     action: 'bought',
-    quantity: 85,
+    quantity: 30,
     team: 'Bengals',
     teamTicker: 'CIN',
     teamColor: '#FB4F14',
     price: 74.2,
-    timestamp: '28 minutes ago',
+    timestamp: '27m',
   },
   {
     id: '10',
-    username: 'FinsUp305',
+    username: 'chris305',
     action: 'sold',
-    quantity: 55,
+    quantity: 14,
     team: 'Dolphins',
     teamTicker: 'MIA',
     teamColor: '#008E97',
     price: 77.9,
-    timestamp: '32 minutes ago',
+    timestamp: '31m',
   },
   {
     id: '11',
-    username: 'SkolVikings',
+    username: 'tyler_r',
     action: 'bought',
-    quantity: 35,
+    quantity: 9,
     team: 'Vikings',
     teamTicker: 'MIN',
     teamColor: '#4F2683',
     price: 72.1,
-    timestamp: '35 minutes ago',
+    timestamp: '34m',
   },
   {
     id: '12',
-    username: 'RamsHouse',
+    username: 'jen_smith',
     action: 'bought',
-    quantity: 90,
+    quantity: 20,
     team: 'Rams',
     teamTicker: 'LAR',
     teamColor: '#003594',
     price: 80.5,
-    timestamp: '38 minutes ago',
+    timestamp: '37m',
   },
 ]
 
@@ -191,7 +191,7 @@ export function LandingRecentTrades() {
   }
 
   return (
-    <Card className="h-full">
+    <Card className="h-full w-full min-w-0">
       <CardHeader>
         <CardTitle>Recent Trades</CardTitle>
       </CardHeader>
@@ -199,7 +199,7 @@ export function LandingRecentTrades() {
         {displayTrades.map((trade, index) => (
           <div
             key={trade.id}
-            className="flex items-start gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 animate-in fade-in slide-in-from-bottom-2"
+            className="flex items-start gap-2 sm:gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 animate-in fade-in slide-in-from-bottom-2 min-w-0"
             style={{
               animationDelay: `${index * 50}ms`,
               animationDuration: '500ms',
@@ -209,29 +209,30 @@ export function LandingRecentTrades() {
             <TeamAvatar
               ticker={trade.teamTicker}
               color={trade.teamColor}
-              size="md"
+              size="sm"
             />
             <div
-              className={`mt-0.5 rounded-full p-1.5 ${
+              className={`mt-0.5 rounded-full p-1 sm:p-1.5 shrink-0 ${
                 trade.action === 'bought'
                   ? 'bg-green-500/10 text-green-500'
                   : 'bg-red-500/10 text-red-500'
               }`}
             >
               {trade.action === 'bought' ? (
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className="h-3 w-3 sm:h-4 sm:w-4" />
               ) : (
-                <ArrowDownRight className="h-4 w-4" />
+                <ArrowDownRight className="h-3 w-3 sm:h-4 sm:w-4" />
               )}
             </div>
-            <div className="flex-1 space-y-1">
-              <p className="text-sm">
+            <div className="flex-1 space-y-1 min-w-0">
+              <p className="text-xs sm:text-sm break-words">
                 <span className="font-medium">{trade.username}</span>{' '}
                 <span className="text-muted-foreground">
-                  {trade.action} {trade.quantity} shares of{' '}
+                  {trade.action} {trade.quantity} of{' '}
                 </span>
                 <span className="font-medium">{trade.team}</span>
               </p>
+              <p className="text-xs text-muted-foreground">{trade.timestamp}</p>
             </div>
           </div>
         ))}

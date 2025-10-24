@@ -139,7 +139,7 @@ export default async function HomePage() {
       </aside>
 
       <div className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-b from-background to-muted/20 py-12 overflow-x-hidden">
-        <main className="container flex max-w-6xl flex-col items-center gap-12 px-4 text-center">
+        <main className="container flex max-w-6xl flex-col items-center gap-12 px-4 text-center w-full min-w-0">
           {/* Hero Section */}
           <section
             className="flex flex-col items-center gap-6 pt-8"
@@ -168,7 +168,7 @@ export default async function HomePage() {
               aria-label="Primary actions"
             >
               <Button asChild size="lg" className="text-lg px-8">
-                <Link href="/sign-up">Get Started - $10,000 Play Money</Link>
+                <Link href="/sign-up">$10,000 Play Money</Link>
               </Button>
               <Button asChild variant="outline" size="lg">
                 <Link href="/sign-in">Sign In</Link>
@@ -181,7 +181,7 @@ export default async function HomePage() {
             <section className="w-full max-w-3xl">
               <LandingInteractiveChart
                 teamId={chiefs.id}
-                teamName={chiefs.fullName}
+                teamName={chiefs.city}
                 teamTicker={chiefs.abbreviation}
                 teamColor={chiefs.color}
                 currentPrice={chiefs.currentPrice}
@@ -190,7 +190,7 @@ export default async function HomePage() {
           )}
 
           {/* Recent Trades + Top Traders - Side by Side */}
-          <section className="w-full grid gap-6 lg:grid-cols-2">
+          <section className="w-full grid gap-6 lg:grid-cols-2 min-w-0">
             <LandingRecentTrades />
             <LandingTopTraders />
           </section>
