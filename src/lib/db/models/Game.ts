@@ -27,6 +27,20 @@ const GameSchema = new Schema(
       required: true,
       index: true,
     },
+    // Season tracking (for ESPN API integration)
+    seasonYear: {
+      type: Number,
+      index: true,
+    },
+    seasonType: {
+      type: Number,
+      index: true,
+      // 1 = Preseason, 2 = Regular Season, 3 = Playoffs, 4 = Off Season
+    },
+    week: {
+      type: Number,
+      index: true,
+    },
     // Home team
     homeTeamId: {
       type: Schema.Types.ObjectId,
@@ -69,7 +83,7 @@ const GameSchema = new Schema(
     // Dividend configuration
     dividendAmount: {
       type: Number,
-      default: 0.5, // Default: $0.50 per share
+      default: 2.0, // Default: $2.00 per share for regular season wins
       min: 0,
     },
     dividendProcessed: {
@@ -109,6 +123,8 @@ GameSchema.index({ homeTeamId: 1, gameDate: -1 }) // Home team schedule
 GameSchema.index({ awayTeamId: 1, gameDate: -1 }) // Away team schedule
 GameSchema.index({ winnerTeamId: 1, dividendProcessed: 1 }) // Winning teams
 GameSchema.index({ gameDate: -1 }) // Recent games
+GameSchema.index({ seasonYear: 1, seasonType: 1, week: 1 }) // Season queries
+GameSchema.index({ seasonType: 1, status: 1, dividendProcessed: 1 }) // Regular season dividends
 
 export type Game = InferSchemaType<typeof GameSchema>
 

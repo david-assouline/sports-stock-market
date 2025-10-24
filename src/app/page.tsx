@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { TickerBarWrapper } from '@/components/ticker-bar-wrapper'
 import { LandingInteractiveChart } from '@/components/landing-interactive-chart'
@@ -147,8 +148,16 @@ export default async function HomePage() {
           >
             <h1
               id="hero-heading"
-              className="text-balance text-5xl font-bold tracking-tight sm:text-6xl lg:text-7xl"
+              className="flex items-center justify-center text-balance text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl"
             >
+              <Image
+                src="/assets/white-logo.svg"
+                alt="Sporty Stocks"
+                width={400}
+                height={100}
+                priority
+                className="h-20 w-auto sm:h-24 lg:h-28 mr-4"
+              />
               Sporty Stocks
             </h1>
             <p className="text-pretty text-lg text-muted-foreground sm:text-xl max-w-2xl">

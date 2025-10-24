@@ -24,7 +24,7 @@ export interface DividendProcessResult {
   success: boolean
   recipients: number
   totalPaid: number
-  reason?: 'tie' | 'no_holders'
+  reason?: 'tie' | 'no_holders' | 'not_regular_season'
 }
 
 export interface DividendGameResult {
@@ -204,6 +204,31 @@ export async function processDividends(
         throw new Error('Dividends already processed for this game')
       }
 
+      // Only pay dividends for regular season games (seasonType === 2)
+      if (game.seasonType && game.seasonType !== 2) {
+        console.log(
+          `Game ${gameId}: Not a regular season game (seasonType: ${game.seasonType}), skipping dividends`
+        )
+        await GameModel.updateOne(
+          { _id: gameId },
+          {
+            $set: {
+              dividendProcessed: true,
+              dividendProcessedAt: new Date(),
+              dividendRecipients: 0,
+              dividendTotalPaid: 0,
+            },
+          }
+        ).session(session)
+        result = {
+          success: true,
+          recipients: 0,
+          totalPaid: 0,
+          reason: 'not_regular_season',
+        }
+        return
+      }
+
       // If no winner (tie game), skip dividend processing
       if (!game.winnerTeamId) {
         console.log(`Game ${gameId}: Tie game, skipping dividends`)
@@ -340,10 +365,16 @@ export async function processDividends(
 export async function processAllPendingDividends(): Promise<BatchDividendProcessResult> {
   await connectDB()
 
-  // Find all final games that haven't processed dividends
+  // Find all final regular season games that haven't processed dividends
+  // seasonType: 2 = Regular Season (pays $2/share dividends)
+  // seasonType: 3 = Playoffs (no dividends except Super Bowl)
   const games = await GameModel.find({
     status: 'FINAL',
     dividendProcessed: false,
+    $or: [
+      { seasonType: { $exists: false } }, // Legacy games without seasonType
+      { seasonType: 2 }, // Regular season games
+    ],
   })
 
   if (games.length === 0) {

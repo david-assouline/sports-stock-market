@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Trophy, TrendingUp, TrendingDown } from 'lucide-react'
+import { TrendingUp, TrendingDown } from 'lucide-react'
+import * as React from 'react'
 
 interface Trader {
   rank: number
@@ -72,11 +73,11 @@ export function LandingTopTraders() {
 
   return (
     <Card className="h-full flex flex-col w-full min-w-0">
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <Trophy className="h-5 w-5 text-yellow-500" />
-          <CardTitle>Top Traders</CardTitle>
-        </div>
+      <CardHeader className="border-b bg-muted/30">
+        <CardTitle className="text-lg flex items-center gap-2">
+          <div className="h-8 w-1 bg-primary rounded-full" />
+          Top Traders
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex-1 space-y-3">
         {mockTraders.map((trader, index) => (
