@@ -110,9 +110,7 @@ export function LandingInteractiveChart({
           <div className="flex items-center gap-3">
             <TeamAvatar ticker={teamTicker} color={teamColor} size="lg" />
             <div>
-              <CardTitle>
-                {teamName} ({teamTicker})
-              </CardTitle>
+              <CardTitle>{teamName}</CardTitle>
             </div>
           </div>
           <div className="flex gap-1">

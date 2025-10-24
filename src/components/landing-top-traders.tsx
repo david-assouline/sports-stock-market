@@ -12,38 +12,38 @@ interface Trader {
 const mockTraders: Trader[] = [
   {
     rank: 1,
-    username: 'ChampionPicker',
-    portfolioValue: 24832.5,
-    gainPercent: 148.3,
-    avatar: 'CP',
+    username: 'mike_d',
+    portfolioValue: 17234.8,
+    gainPercent: 72.3,
+    avatar: 'MD',
   },
   {
     rank: 2,
-    username: 'GridironGuru',
-    portfolioValue: 21541.2,
-    gainPercent: 115.4,
-    avatar: 'GG',
+    username: 'jess92',
+    portfolioValue: 15890.5,
+    gainPercent: 58.9,
+    avatar: 'J9',
   },
   {
     rank: 3,
-    username: 'TradeMaster99',
-    portfolioValue: 19109.8,
-    gainPercent: 91.1,
-    avatar: 'TM',
+    username: 'carlos_trades',
+    portfolioValue: 14521.3,
+    gainPercent: 45.2,
+    avatar: 'CT',
   },
   {
     rank: 4,
-    username: 'WinStreak',
-    portfolioValue: 17265.4,
-    gainPercent: 72.7,
-    avatar: 'WS',
+    username: 'alex_k',
+    portfolioValue: 13182.7,
+    gainPercent: 31.8,
+    avatar: 'AK',
   },
   {
     rank: 5,
-    username: 'DividendKing',
-    portfolioValue: 15932.1,
-    gainPercent: 59.3,
-    avatar: 'DK',
+    username: 'sam_w',
+    portfolioValue: 12456.2,
+    gainPercent: 24.6,
+    avatar: 'SW',
   },
 ]
 
@@ -71,10 +71,10 @@ export function LandingTopTraders() {
   }
 
   return (
-    <Card className="h-full flex flex-col">
+    <Card className="h-full flex flex-col w-full min-w-0">
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Trophy className="h-6 w-6 text-yellow-500" />
+          <Trophy className="h-5 w-5 text-yellow-500" />
           <CardTitle>Top Traders</CardTitle>
         </div>
       </CardHeader>
@@ -82,7 +82,7 @@ export function LandingTopTraders() {
         {mockTraders.map((trader, index) => (
           <div
             key={trader.rank}
-            className="flex items-center gap-4 rounded-lg border p-4 transition-colors hover:bg-muted/50 animate-in fade-in slide-in-from-left-2"
+            className="flex items-center gap-2 sm:gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 animate-in fade-in slide-in-from-left-2 min-w-0"
             style={{
               animationDelay: `${index * 100}ms`,
               animationDuration: '500ms',
@@ -90,37 +90,39 @@ export function LandingTopTraders() {
             }}
           >
             {/* Rank Badge */}
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted font-bold">
+            <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm sm:text-base font-bold">
               #{trader.rank}
             </div>
 
-            {/* Avatar */}
+            {/* Avatar - hide on very small screens */}
             <div
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 font-semibold ${getAvatarColor(trader.rank)}`}
+              className={`hidden xs:flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border-2 text-xs sm:text-sm font-semibold ${getAvatarColor(trader.rank)}`}
             >
               {trader.avatar}
             </div>
 
             {/* Trader Info */}
-            <div className="flex-1 space-y-1">
-              <p className="font-semibold">{trader.username}</p>
-              <p className="text-sm text-muted-foreground">
+            <div className="flex-1 space-y-1 min-w-0">
+              <p className="font-semibold text-sm sm:text-base truncate">
+                {trader.username}
+              </p>
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 {formatCurrency(trader.portfolioValue)}
               </p>
             </div>
 
             {/* Gain % */}
             <div
-              className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold ${
+              className={`flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-xs sm:text-sm font-semibold shrink-0 ${
                 trader.gainPercent > 0
                   ? 'bg-green-500/10 text-green-500'
                   : 'bg-red-500/10 text-red-500'
               }`}
             >
               {trader.gainPercent > 0 ? (
-                <TrendingUp className="h-4 w-4" />
+                <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4" />
               ) : (
-                <TrendingDown className="h-4 w-4" />
+                <TrendingDown className="h-3 w-3 sm:h-4 sm:w-4" />
               )}
               <span>+{trader.gainPercent.toFixed(1)}%</span>
             </div>

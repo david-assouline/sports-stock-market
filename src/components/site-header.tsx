@@ -6,7 +6,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 
 const pageNames: Record<string, string> = {
   '/dashboard': 'Dashboard',
-  '/market': 'Market',
+  '/market': 'Buy & Sell',
   '/portfolio': 'Portfolio',
   '/leaderboard': 'Leaderboard',
 }

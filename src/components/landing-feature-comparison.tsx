@@ -44,11 +44,11 @@ export function LandingFeatureComparison() {
     <section className="w-full space-y-8" aria-label="Feature comparison">
       <div className="text-center space-y-4">
         <h2 className="text-3xl font-bold">
-          Why Sports Stock Market Over Sports Betting?
+          Why Sporty Stock over traditional Sports Betting?
         </h2>
         <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
           A risk-free fantasy game where you build a portfolio, not place bets.
-          All the fun of sports investing with zero financial risk.
+          All the fun of sports investing combined with sports.
         </p>
       </div>
 
