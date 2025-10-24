@@ -172,7 +172,7 @@ export function LandingRecentTrades() {
 
   React.useEffect(() => {
     const shuffled = shuffleArray(allTrades)
-    setDisplayTrades(shuffled.slice(0, 6))
+    setDisplayTrades(shuffled.slice(0, 4))
   }, [])
 
   if (displayTrades.length === 0) {
@@ -191,51 +191,101 @@ export function LandingRecentTrades() {
   }
 
   return (
-    <Card className="h-full w-full min-w-0">
-      <CardHeader>
-        <CardTitle>Recent Trades</CardTitle>
+    <Card className="h-full w-full min-w-0 overflow-hidden">
+      <CardHeader className="border-b bg-muted/30">
+        <CardTitle className="text-lg flex items-center gap-2">
+          <div className="h-8 w-1 bg-primary rounded-full" />
+          Recent Trades
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-3">
-        {displayTrades.map((trade, index) => (
-          <div
-            key={trade.id}
-            className="flex items-start gap-2 sm:gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50 animate-in fade-in slide-in-from-bottom-2 min-w-0"
-            style={{
-              animationDelay: `${index * 50}ms`,
-              animationDuration: '500ms',
-              animationFillMode: 'backwards',
-            }}
-          >
-            <TeamAvatar
-              ticker={trade.teamTicker}
-              color={trade.teamColor}
-              size="sm"
-            />
-            <div
-              className={`mt-0.5 rounded-full p-1 sm:p-1.5 shrink-0 ${
-                trade.action === 'bought'
-                  ? 'bg-green-500/10 text-green-500'
-                  : 'bg-red-500/10 text-red-500'
-              }`}
-            >
-              {trade.action === 'bought' ? (
-                <ArrowUpRight className="h-3 w-3 sm:h-4 sm:w-4" />
-              ) : (
-                <ArrowDownRight className="h-3 w-3 sm:h-4 sm:w-4" />
-              )}
-            </div>
-            <div className="flex-1 space-y-1 min-w-0">
-              <p className="text-xs sm:text-sm break-words">
-                <span className="font-medium">{trade.username}</span>{' '}
-                <span className="text-muted-foreground">
-                  {trade.action} {trade.quantity} of{' '}
-                </span>
-                <span className="font-medium">{trade.team}</span>
-              </p>
-              <p className="text-xs text-muted-foreground">{trade.timestamp}</p>
-            </div>
-          </div>
-        ))}
+      <CardContent className="p-0">
+        <div className="divide-y divide-border">
+          {displayTrades.map((trade, index) => {
+            const totalValue = (trade.quantity * trade.price).toFixed(2)
+            return (
+              <div
+                key={trade.id}
+                className="p-4 transition-all hover:bg-muted/50 hover:shadow-sm animate-in fade-in slide-in-from-bottom-2 min-w-0"
+                style={{
+                  animationDelay: `${index * 50}ms`,
+                  animationDuration: '500ms',
+                  animationFillMode: 'backwards',
+                }}
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  {/* Team Avatar */}
+                  <div className="shrink-0">
+                    <TeamAvatar
+                      ticker={trade.teamTicker}
+                      color={trade.teamColor}
+                      size="sm"
+                    />
+                  </div>
+
+                  {/* Trade Details */}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-semibold text-sm truncate">
+                            {trade.team}
+                          </span>
+                          <span className="text-xs text-muted-foreground font-mono">
+                            {trade.teamTicker}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground truncate">
+                          by {trade.username} • {trade.timestamp}
+                        </p>
+                      </div>
+
+                      {/* Buy/Sell Badge */}
+                      <div
+                        className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                          trade.action === 'bought'
+                            ? 'bg-green-500/10 text-green-600 dark:text-green-500'
+                            : 'bg-red-500/10 text-red-600 dark:text-red-500'
+                        }`}
+                      >
+                        {trade.action === 'bought' ? (
+                          <span className="flex items-center gap-1">
+                            <ArrowUpRight className="h-3 w-3" />
+                            BUY
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-1">
+                            <ArrowDownRight className="h-3 w-3" />
+                            SELL
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Price & Quantity Info */}
+                    <div className="mt-2 flex items-center gap-4 text-xs">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-muted-foreground">Qty:</span>
+                        <span className="font-semibold">{trade.quantity}</span>
+                      </div>
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-muted-foreground">@</span>
+                        <span className="font-mono font-semibold">
+                          ${trade.price.toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex items-baseline gap-1 ml-auto">
+                        <span className="text-muted-foreground">Total:</span>
+                        <span className="font-mono font-bold text-sm">
+                          ${totalValue}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
       </CardContent>
     </Card>
   )

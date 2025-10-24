@@ -38,6 +38,9 @@ export const metadata: Metadata = {
   authors: [{ name: 'Sporty Stocks' }],
   creator: 'Sporty Stocks',
   publisher: 'Sporty Stocks',
+  icons: {
+    icon: '/favicon.ico',
+  },
   robots: {
     index: true,
     follow: true,
