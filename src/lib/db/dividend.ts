@@ -14,6 +14,7 @@ import TransactionModel, {
   type Transaction,
   type TransactionType,
 } from '@/lib/db/models/Transaction'
+import DividendModel, { type Dividend } from '@/lib/db/models/Dividend'
 import type { Sport } from '@/lib/db/types'
 
 // ============================================================================
@@ -324,6 +325,33 @@ export async function processDividends(
           { session }
         )
 
+        // 3c. Create dividend record for dedicated tracking
+        await DividendModel.create(
+          [
+            {
+              userId: holding.userId,
+              gameId: game._id,
+              teamId: game.winnerTeamId,
+              teamName: winningTeamName,
+              sharesHeld: holding.quantity,
+              dividendPerShare: game.dividendAmount,
+              totalAmount: dividendAmount,
+              gameDetails: {
+                homeTeam: game.homeTeamName,
+                awayTeam: game.awayTeamName,
+                homeScore: game.homeScore || 0,
+                awayScore: game.awayScore || 0,
+                gameDate: game.gameDate,
+                week: game.week,
+                seasonYear: game.seasonYear,
+              },
+              processedAt: new Date(),
+              status: 'COMPLETED',
+            },
+          ],
+          { session }
+        )
+
         totalPaid += dividendAmount
         recipientCount++
       }
@@ -429,14 +457,14 @@ export async function getUserDividends(
   userId: string,
   limit = 50,
   skip = 0
-): Promise<Transaction[]> {
+): Promise<Dividend[]> {
   await connectDB()
 
-  return TransactionModel.find({
+  return DividendModel.find({
     userId,
-    type: 'DIVIDEND',
+    status: 'COMPLETED',
   })
-    .sort({ createdAt: -1 })
+    .sort({ processedAt: -1 })
     .limit(limit)
     .skip(skip)
     .lean()
@@ -448,18 +476,17 @@ export async function getUserDividends(
 export async function getUserTotalDividends(userId: string) {
   await connectDB()
 
-  const result = await TransactionModel.aggregate([
+  const result = await DividendModel.aggregate([
     {
       $match: {
         userId,
-        type: 'DIVIDEND',
         status: 'COMPLETED',
       },
     },
     {
       $group: {
         _id: null,
-        totalDividends: { $sum: '$amount' },
+        totalDividends: { $sum: '$totalAmount' },
         count: { $sum: 1 },
       },
     },
@@ -473,46 +500,114 @@ export async function getUserTotalDividends(userId: string) {
 }
 
 /**
+ * Get dividend history for a specific team
+ */
+export async function getTeamDividendHistory(
+  teamId: string,
+  limit = 50,
+  skip = 0
+): Promise<Dividend[]> {
+  await connectDB()
+
+  return DividendModel.find({
+    teamId,
+    status: 'COMPLETED',
+  })
+    .sort({ processedAt: -1 })
+    .limit(limit)
+    .skip(skip)
+    .lean()
+}
+
+/**
  * Get dividend stats for a team
  */
 export async function getTeamDividendStats(teamId: string) {
   await connectDB()
 
-  const games = await GameModel.find({
-    winnerTeamId: teamId,
-    dividendProcessed: true,
-  })
+  const result = await DividendModel.aggregate([
+    {
+      $match: {
+        teamId: new mongoose.Types.ObjectId(teamId),
+        status: 'COMPLETED',
+      },
+    },
+    {
+      $group: {
+        _id: null,
+        totalDividendsPaid: { $sum: '$totalAmount' },
+        totalPayments: { $sum: 1 },
+        totalSharesPaid: { $sum: '$sharesHeld' },
+      },
+    },
+  ])
 
-  const totalGamesWon = games.length
-  const totalDividendsPaid = games.reduce(
-    (sum, game) => sum + (game.dividendTotalPaid || 0),
-    0
-  )
-  const totalRecipients = games.reduce(
-    (sum, game) => sum + (game.dividendRecipients || 0),
-    0
-  )
-
-  return {
-    totalGamesWon,
-    totalDividendsPaid,
-    totalRecipients,
-    averageDividendPerGame:
-      totalGamesWon > 0 ? totalDividendsPaid / totalGamesWon : 0,
+  if (result.length === 0) {
+    return {
+      totalDividendsPaid: 0,
+      totalPayments: 0,
+      totalSharesPaid: 0,
+      averageDividendPerPayment: 0,
+    }
   }
+
+  const stats = result[0]
+  return {
+    totalDividendsPaid: stats.totalDividendsPaid,
+    totalPayments: stats.totalPayments,
+    totalSharesPaid: stats.totalSharesPaid,
+    averageDividendPerPayment:
+      stats.totalPayments > 0
+        ? stats.totalDividendsPaid / stats.totalPayments
+        : 0,
+  }
+}
+
+/**
+ * Get all dividends for a specific game
+ */
+export async function getGameDividends(gameId: string): Promise<Dividend[]> {
+  await connectDB()
+
+  return DividendModel.find({
+    gameId,
+  })
+    .sort({ processedAt: -1 })
+    .lean()
 }
 
 /**
  * Get recent dividend payments across all users (for admin/analytics)
  */
-export async function getRecentDividends(limit = 100): Promise<Transaction[]> {
+export async function getRecentDividends(limit = 100): Promise<Dividend[]> {
   await connectDB()
 
-  return TransactionModel.find({
-    type: 'DIVIDEND',
+  return DividendModel.find({
     status: 'COMPLETED',
   })
-    .sort({ createdAt: -1 })
+    .sort({ processedAt: -1 })
     .limit(limit)
+    .lean()
+}
+
+/**
+ * Get user's dividend history for a specific team
+ */
+export async function getUserTeamDividends(
+  userId: string,
+  teamId: string,
+  limit = 50,
+  skip = 0
+): Promise<Dividend[]> {
+  await connectDB()
+
+  return DividendModel.find({
+    userId,
+    teamId,
+    status: 'COMPLETED',
+  })
+    .sort({ processedAt: -1 })
+    .limit(limit)
+    .skip(skip)
     .lean()
 }

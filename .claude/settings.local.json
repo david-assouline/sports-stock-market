@@ -31,7 +31,8 @@
       "Bash(node -e \"require(''dotenv'').config({ path: ''.env.local'' }); console.log(''MONGODB_URI exists:'', !!process.env.MONGODB_URI)\")",
       "Bash(node -e:*)",
       "Bash(curl:*)",
-      "Bash(node scripts/sync-espn-games.js:*)"
+      "Bash(node scripts/sync-espn-games.js:*)",
+      "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\src\\app\\api\\cron\\sync-games\\route.ts\")"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]
