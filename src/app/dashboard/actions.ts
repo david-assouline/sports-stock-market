@@ -237,7 +237,7 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
  * Returns historical portfolio value data points for charting
  */
 export async function getPortfolioChartData(
-  timeRange: '7d' | '30d' | '90d' | '180d' = '90d'
+  timeRange: '7d' | '30d' | '90d' | '180d' = '30d'
 ): Promise<PortfolioDataPoint[]> {
   try {
     // Convert time range to days
