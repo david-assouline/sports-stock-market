@@ -98,7 +98,7 @@ This application uses **Mongoose** with **5 separate MongoDB collections** to ef
 **Contains**:
 
 - Total portfolio value at a point in time
-- Cash balance + holdings value breakdown
+- Cash balance + holdings breakdown
 - Gain/loss metrics
 - Optional per-player breakdown
 - Snapshot timestamp

@@ -492,7 +492,7 @@ function generateUserData(
   for (let day = config.numDays; day >= 0; day--) {
     const snapshotDate = getDateDaysAgo(day)
 
-    // Calculate holdings value at this point in time
+    // Calculate holdings at this point in time
     let holdingsValue = 0
     const breakdown: any[] = []
 
@@ -527,7 +527,7 @@ function generateUserData(
 
     const totalValue = snapshotBalance + holdingsValue
 
-    // Calculate unrealized gain/loss on current holdings (holdings value vs cost basis)
+    // Calculate unrealized gain/loss on current holdings (holdings vs cost basis)
     let totalCost = 0
     holdings.forEach((holding) => {
       if (holding.quantity > 0) {
@@ -550,7 +550,7 @@ function generateUserData(
     })
   }
 
-  // Calculate current holdings value
+  // Calculate current holdings
   let currentHoldingsValue = 0
   holdings.forEach((holding, teamId) => {
     if (holding.quantity > 0) {
@@ -560,8 +560,8 @@ function generateUserData(
   })
 
   // Adjust final balance to hit target portfolio value
-  // Target portfolio value = cash balance + holdings value
-  // So: cash balance = target - holdings value
+  // Target portfolio value = cash balance + holdings
+  // So: cash balance = target - holdings
   const adjustedBalance = targetPortfolioValue - currentHoldingsValue
 
   // Ensure balance doesn't go negative (minimum $100)

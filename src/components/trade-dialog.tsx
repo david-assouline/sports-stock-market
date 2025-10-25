@@ -57,11 +57,21 @@ export function TradeDialog({
       ? currentHolding && currentHolding.quantity >= parsedQuantity
       : true
 
+  // Check if team is locked for trading
+  const isTeamLocked = team.isLocked || false
+
   const canSubmit =
-    isValidQuantity && !isSubmitting && canAfford && hasEnoughShares
+    isValidQuantity &&
+    !isSubmitting &&
+    canAfford &&
+    hasEnoughShares &&
+    !isTeamLocked
 
   // Error message
   const errorMessage = React.useMemo(() => {
+    if (isTeamLocked) {
+      return team.lockReason || 'Trading is currently locked for this team'
+    }
     if (!isValidQuantity) {
       return 'Quantity must be between 1 and 100 shares'
     }
@@ -73,6 +83,8 @@ export function TradeDialog({
     }
     return null
   }, [
+    isTeamLocked,
+    team.lockReason,
     isValidQuantity,
     mode,
     canAfford,
@@ -142,6 +154,38 @@ export function TradeDialog({
 
         <form onSubmit={handleSubmit}>
           <div className="space-y-4 py-4">
+            {/* Lock Warning - Show prominently at top */}
+            {isTeamLocked && (
+              <div className="rounded-lg border border-amber-500 bg-amber-500/10 p-4">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-full bg-amber-500/20 p-1">
+                    <svg
+                      className="h-5 w-5 text-amber-500"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                      />
+                    </svg>
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-semibold text-amber-500">
+                      Trading Locked
+                    </div>
+                    <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">
+                      {team.lockReason ||
+                        'Trading is currently locked for this team'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Current Holding (for sell) */}
             {mode === 'sell' && currentHolding && (
               <div className="rounded-lg border border-border bg-muted/50 p-3">
@@ -181,6 +225,7 @@ export function TradeDialog({
                 onChange={(e) => setQuantity(e.target.value)}
                 placeholder="Enter number of shares"
                 autoFocus
+                disabled={isTeamLocked}
               />
               <p className="text-xs text-muted-foreground">
                 Maximum 100 shares per order
@@ -206,8 +251,8 @@ export function TradeDialog({
               </div>
             )}
 
-            {/* Error Message */}
-            {errorMessage && (
+            {/* Error Message (only show non-lock errors here since lock is shown prominently above) */}
+            {errorMessage && !isTeamLocked && (
               <div className="rounded-lg border border-destructive bg-destructive/10 p-3">
                 <p className="text-sm text-destructive">{errorMessage}</p>
               </div>

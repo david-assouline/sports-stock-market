@@ -4,8 +4,10 @@ import { auth } from '@clerk/nextjs/server'
 import connectDB from '@/lib/db/mongoose'
 import HoldingModel from '@/lib/db/models/Holding'
 import TransactionModel from '@/lib/db/models/Transaction'
+import DividendModel from '@/lib/db/models/Dividend'
 import TeamModel from '@/lib/db/models/Team'
 import TeamPricesModel from '@/lib/db/models/TeamPrices'
+import UserModel from '@/lib/db/models/User'
 
 // ============================================================================
 // SERIALIZED TYPES - Safe for client components
@@ -55,6 +57,32 @@ export interface PortfolioSummary {
   totalGainLoss: number
   totalGainLossPercent: number
   holdingsCount: number
+  cashBalance: number
+  totalPortfolioValue: number
+  lifetimeDividends: number
+}
+
+export interface SerializedDividend {
+  id: string
+  userId: string
+  teamId: string
+  teamName: string
+  teamAbbreviation: string
+  teamColor: string
+  sport: string
+  sharesHeld: number
+  dividendPerShare: number
+  totalAmount: number
+  gameDetails: {
+    homeTeam: string
+    awayTeam: string
+    homeScore: number
+    awayScore: number
+    gameDate: string
+    week?: number
+    seasonYear?: number
+  }
+  processedAt: string
 }
 
 // ============================================================================
@@ -83,12 +111,39 @@ export async function getPortfolioHoldings(): Promise<{
           totalGainLoss: 0,
           totalGainLossPercent: 0,
           holdingsCount: 0,
+          cashBalance: 0,
+          totalPortfolioValue: 0,
+          lifetimeDividends: 0,
         },
       }
     }
 
-    // Get all user holdings
-    const holdings = await HoldingModel.find({ userId }).lean()
+    // Get user data and holdings in parallel
+    const [user, holdings] = await Promise.all([
+      UserModel.findOne({ clerkId: userId }).lean(),
+      HoldingModel.find({ userId }).lean(),
+    ])
+
+    const cashBalance = user?.balance ?? 0
+
+    // Get total dividends
+    const dividendStats = await DividendModel.aggregate([
+      {
+        $match: {
+          userId,
+          status: 'COMPLETED',
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalDividends: { $sum: '$totalAmount' },
+        },
+      },
+    ])
+
+    const lifetimeDividends =
+      dividendStats.length > 0 ? dividendStats[0].totalDividends : 0
 
     if (holdings.length === 0) {
       return {
@@ -99,6 +154,9 @@ export async function getPortfolioHoldings(): Promise<{
           totalGainLoss: 0,
           totalGainLossPercent: 0,
           holdingsCount: 0,
+          cashBalance,
+          totalPortfolioValue: cashBalance,
+          lifetimeDividends,
         },
       }
     }
@@ -161,22 +219,30 @@ export async function getPortfolioHoldings(): Promise<{
     portfolioHoldings.sort((a, b) => b.marketValue - a.marketValue)
 
     // Calculate portfolio summary
-    const summary: PortfolioSummary = {
-      totalMarketValue: portfolioHoldings.reduce(
-        (sum, h) => sum + h.marketValue,
-        0
-      ),
-      totalBookCost: portfolioHoldings.reduce((sum, h) => sum + h.totalCost, 0),
-      totalGainLoss: portfolioHoldings.reduce((sum, h) => sum + h.gainLoss, 0),
-      totalGainLossPercent: 0, // Will calculate below
-      holdingsCount: portfolioHoldings.length,
-    }
+    const totalMarketValue = portfolioHoldings.reduce(
+      (sum, h) => sum + h.marketValue,
+      0
+    )
+    const totalBookCost = portfolioHoldings.reduce(
+      (sum, h) => sum + h.totalCost,
+      0
+    )
+    const totalGainLoss = portfolioHoldings.reduce(
+      (sum, h) => sum + h.gainLoss,
+      0
+    )
 
-    // Calculate total gain/loss percentage
-    summary.totalGainLossPercent =
-      summary.totalBookCost > 0
-        ? (summary.totalGainLoss / summary.totalBookCost) * 100
-        : 0
+    const summary: PortfolioSummary = {
+      totalMarketValue,
+      totalBookCost,
+      totalGainLoss,
+      totalGainLossPercent:
+        totalBookCost > 0 ? (totalGainLoss / totalBookCost) * 100 : 0,
+      holdingsCount: portfolioHoldings.length,
+      cashBalance,
+      totalPortfolioValue: totalMarketValue + cashBalance,
+      lifetimeDividends,
+    }
 
     return {
       holdings: portfolioHoldings,
@@ -192,8 +258,90 @@ export async function getPortfolioHoldings(): Promise<{
         totalGainLoss: 0,
         totalGainLossPercent: 0,
         holdingsCount: 0,
+        cashBalance: 0,
+        totalPortfolioValue: 0,
+        lifetimeDividends: 0,
       },
     }
+  }
+}
+
+/**
+ * Get user's dividend history
+ * Returns dividends sorted by date (newest first)
+ * @param limit - Maximum number of dividends to return (default: 100)
+ */
+export async function getPortfolioDividends(
+  limit: number = 100
+): Promise<SerializedDividend[]> {
+  try {
+    await connectDB()
+
+    // Get authenticated user
+    const { userId } = await auth()
+    if (!userId) {
+      return []
+    }
+
+    // Get dividends
+    const dividends = await DividendModel.find({
+      userId,
+      status: 'COMPLETED',
+    })
+      .sort({ processedAt: -1 }) // Newest first
+      .limit(limit)
+      .lean()
+
+    if (dividends.length === 0) {
+      return []
+    }
+
+    // Get unique team IDs
+    const teamIds = dividends
+      .map((d) => d.teamId)
+      .filter((id, index, self) => self.indexOf(id) === index) // Unique
+
+    // Fetch team details
+    const teams = await TeamModel.find({ _id: { $in: teamIds } }).lean()
+
+    // Create team lookup map
+    const teamMap = new Map(teams.map((t) => [t._id!.toString(), t]))
+
+    // Serialize dividends
+    const serializedDividends: SerializedDividend[] = dividends.map((div) => {
+      const teamIdStr = div.teamId.toString()
+      const team = teamMap.get(teamIdStr)
+
+      return {
+        id: div._id?.toString() ?? '',
+        userId: div.userId,
+        teamId: teamIdStr,
+        teamName: team?.full_name ?? div.teamName,
+        teamAbbreviation: team?.team_abbreviation ?? '',
+        teamColor: team?.color ?? '',
+        sport: team?.sport ?? 'NFL',
+        sharesHeld: div.sharesHeld,
+        dividendPerShare: div.dividendPerShare,
+        totalAmount: div.totalAmount,
+        gameDetails: {
+          homeTeam: div.gameDetails?.homeTeam ?? '',
+          awayTeam: div.gameDetails?.awayTeam ?? '',
+          homeScore: div.gameDetails?.homeScore ?? 0,
+          awayScore: div.gameDetails?.awayScore ?? 0,
+          gameDate:
+            div.gameDetails?.gameDate?.toISOString() ??
+            new Date().toISOString(),
+          week: div.gameDetails?.week ?? undefined,
+          seasonYear: div.gameDetails?.seasonYear ?? undefined,
+        },
+        processedAt: div.processedAt?.toISOString() ?? new Date().toISOString(),
+      }
+    })
+
+    return serializedDividends
+  } catch (error) {
+    console.error('[PORTFOLIO] Get dividends failed:', error)
+    return []
   }
 }
 

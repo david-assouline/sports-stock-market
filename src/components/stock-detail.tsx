@@ -275,6 +275,38 @@ export function StockDetail({ team }: StockDetailProps) {
           </CardContent>
         </Card>
 
+        {/* Lock Notice */}
+        {team.isLocked && (
+          <div className="rounded-lg border border-yellow-500 bg-amber-500/10 p-4">
+            <div className="flex items-start gap-3">
+              <div className="rounded-full bg-amber-500/20 p-1">
+                <svg
+                  className="h-5 w-5 text-amber-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                  />
+                </svg>
+              </div>
+              <div className="flex-1">
+                <div className="font-semibold text-amber-500">
+                  Trading Locked
+                </div>
+                <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">
+                  {team.lockReason ||
+                    'Trading is currently locked for this team'}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Buy/Sell Buttons */}
         <div className="flex gap-4">
           <Button
@@ -285,6 +317,7 @@ export function StockDetail({ team }: StockDetailProps) {
               setTradeMode('buy')
               setTradeDialogOpen(true)
             }}
+            disabled={team.isLocked}
           >
             Buy
           </Button>
@@ -296,7 +329,7 @@ export function StockDetail({ team }: StockDetailProps) {
               setTradeMode('sell')
               setTradeDialogOpen(true)
             }}
-            disabled={!holding || holding.quantity === 0}
+            disabled={team.isLocked || !holding || holding.quantity === 0}
           >
             Sell
           </Button>

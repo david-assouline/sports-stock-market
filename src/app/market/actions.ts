@@ -19,6 +19,9 @@ export interface TeamWithPricing {
   championshipProbability: number
   expectedWins: number
   lastUpdated: Date
+  isLocked: boolean
+  lockReason?: string
+  lockedUntil?: Date
 }
 
 export interface PriceHistoryPoint {
@@ -66,6 +69,9 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
             championshipProbability: 0,
             expectedWins: 0,
             lastUpdated: new Date(),
+            isLocked: team.isLocked || false,
+            lockReason: team.lockReason || undefined,
+            lockedUntil: team.lockedUntil || undefined,
           }
         }
 
@@ -103,6 +109,9 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
           championshipProbability: pricing.championship_win_probability,
           expectedWins: pricing.expected_wins,
           lastUpdated: pricing.last_updated,
+          isLocked: team.isLocked || false,
+          lockReason: team.lockReason || undefined,
+          lockedUntil: team.lockedUntil || undefined,
         }
       })
     )

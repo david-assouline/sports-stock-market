@@ -110,7 +110,7 @@ export async function createUserSnapshot(
       teamPrices.map((p) => [p.team_id.toString(), p.current_price])
     )
 
-    // Calculate holdings value and build breakdown
+    // Calculate holdings and build breakdown
     let holdingsValue = 0
     let totalCost = 0
     const breakdown = []

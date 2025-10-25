@@ -572,7 +572,7 @@ function generateUserData(userIndex, teams, priceMap) {
   var portfolioSnapshots = []
   var _loop_2 = function (day) {
     var snapshotDate = getDateDaysAgo(day)
-    // Calculate holdings value at this point in time
+    // Calculate holdings at this point in time
     var holdingsValue = 0
     var breakdown = []
     holdings.forEach(function (holding, teamId) {
@@ -603,7 +603,7 @@ function generateUserData(userIndex, teams, priceMap) {
         ? relevantTransactions[relevantTransactions.length - 1].balanceAfter
         : startingBalance
     var totalValue = snapshotBalance + holdingsValue
-    // Calculate unrealized gain/loss on current holdings (holdings value vs cost basis)
+    // Calculate unrealized gain/loss on current holdings (holdings vs cost basis)
     var totalCost = 0
     holdings.forEach(function (holding) {
       if (holding.quantity > 0) {
@@ -627,7 +627,7 @@ function generateUserData(userIndex, teams, priceMap) {
   for (var day = config.numDays; day >= 0; day--) {
     _loop_2(day)
   }
-  // Calculate current holdings value
+  // Calculate current holdings
   var currentHoldingsValue = 0
   holdings.forEach(function (holding, teamId) {
     if (holding.quantity > 0) {
@@ -636,8 +636,8 @@ function generateUserData(userIndex, teams, priceMap) {
     }
   })
   // Adjust final balance to hit target portfolio value
-  // Target portfolio value = cash balance + holdings value
-  // So: cash balance = target - holdings value
+  // Target portfolio value = cash balance + holdings
+  // So: cash balance = target - holdings
   var adjustedBalance = targetPortfolioValue - currentHoldingsValue
   // Ensure balance doesn't go negative (minimum $100)
   finalBalance = Math.max(100, adjustedBalance)

@@ -88,7 +88,7 @@ Generated mock users have:
 **Portfolio Tracking:**
 
 - Daily snapshots showing portfolio value over time
-- Cash balance + holdings value
+- Cash balance + holdings
 - Gain/loss metrics
 - Breakdown by team
 
