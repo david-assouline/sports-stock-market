@@ -188,8 +188,11 @@ export async function processDividends(
       totalPaid: 0,
     }
 
-    // Track the game for unlocking teams after transaction
-    let gameForUnlock: Game | null = null
+    // Track team IDs for unlocking after transaction
+    let homeTeamIdStr: string | undefined
+    let awayTeamIdStr: string | undefined
+    let homeTeamName: string | undefined
+    let awayTeamName: string | undefined
 
     await session.withTransaction(async () => {
       // 1. Get game details
@@ -199,8 +202,11 @@ export async function processDividends(
         throw new Error('Game not found')
       }
 
-      // Store game for later unlock
-      gameForUnlock = game
+      // Store team info for later unlock
+      homeTeamIdStr = game.homeTeamId.toString()
+      awayTeamIdStr = game.awayTeamId.toString()
+      homeTeamName = game.homeTeamName
+      awayTeamName = game.awayTeamName
 
       if (game.status !== 'FINAL') {
         throw new Error('Game is not final yet')
@@ -383,16 +389,11 @@ export async function processDividends(
     })
 
     // 5. Unlock both teams now that dividends are processed
-    if (gameForUnlock) {
+    if (homeTeamIdStr && awayTeamIdStr) {
       try {
         const { unlockTeams } = await import('@/lib/db/team-lock')
-        await unlockTeams([
-          gameForUnlock.homeTeamId.toString(),
-          gameForUnlock.awayTeamId.toString(),
-        ])
-        console.log(
-          `   Unlocked teams: ${gameForUnlock.homeTeamName}, ${gameForUnlock.awayTeamName}`
-        )
+        await unlockTeams([homeTeamIdStr, awayTeamIdStr])
+        console.log(`   Unlocked teams: ${homeTeamName}, ${awayTeamName}`)
       } catch (unlockError) {
         // Log error but don't fail the dividend processing
         console.error(
