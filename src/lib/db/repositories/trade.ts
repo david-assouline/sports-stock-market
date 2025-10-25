@@ -93,6 +93,18 @@ export async function executeBuyOrder(
     let result: TradeResult = { success: false }
 
     await session.withTransaction(async () => {
+      // Check if team is locked for trading
+      const team = await TeamModel.findById(teamId).session(session)
+      if (!team) {
+        throw new Error('Team not found')
+      }
+
+      if (team.isLocked) {
+        throw new Error(
+          `Trading is currently locked for this team. ${team.lockReason || 'Game in progress or upcoming.'}`
+        )
+      }
+
       // Get current team price
       const { price, sport, teamName } = await getCurrentTeamPrice(teamId)
       const totalCost = price * quantity
@@ -251,6 +263,18 @@ export async function executeSellOrder(
     let result: TradeResult = { success: false }
 
     await session.withTransaction(async () => {
+      // Check if team is locked for trading
+      const team = await TeamModel.findById(teamId).session(session)
+      if (!team) {
+        throw new Error('Team not found')
+      }
+
+      if (team.isLocked) {
+        throw new Error(
+          `Trading is currently locked for this team. ${team.lockReason || 'Game in progress or upcoming.'}`
+        )
+      }
+
       // Get current team price
       const { price, teamName } = await getCurrentTeamPrice(teamId)
       const revenue = price * quantity
