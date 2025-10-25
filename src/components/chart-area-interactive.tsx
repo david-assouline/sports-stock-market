@@ -46,7 +46,7 @@ const chartConfig = {
 
 export function ChartAreaInteractive({
   data = [],
-  defaultTimeRange = '90d',
+  defaultTimeRange = '30d',
 }: ChartAreaInteractiveProps) {
   const isMobile = useIsMobile()
   const [timeRange, setTimeRange] = React.useState<
