@@ -1,6 +1,7 @@
 'use client'
 
 import { useAuth } from '@clerk/nextjs'
+import { useRouter } from 'next/navigation'
 import {
   Table,
   TableBody,
@@ -40,6 +41,7 @@ function formatCurrency(value: number): string {
 
 export function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
   const { userId } = useAuth()
+  const router = useRouter()
 
   if (leaderboard.length === 0) {
     return (
@@ -77,11 +79,14 @@ export function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
             return (
               <TableRow
                 key={entry.clerkId}
-                className={
-                  isCurrentUser
-                    ? 'bg-muted/30 border-l-4 border-l-primary'
-                    : undefined
-                }
+                onClick={() => {
+                  if (entry.username) {
+                    router.push(`/portfolio/${entry.username}`)
+                  }
+                }}
+                className={`cursor-pointer transition-colors hover:bg-muted/50 ${
+                  isCurrentUser ? 'bg-muted/30 border-l-4 border-l-primary' : ''
+                }`}
               >
                 <TableCell className="font-medium tabular-nums">
                   <span className="flex items-center gap-1">

@@ -17,7 +17,20 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ ticker }: SiteHeaderProps) {
   const pathname = usePathname()
-  const pageName = pageNames[pathname] || 'Sporty Stocks'
+
+  // Check for dynamic routes
+  let pageName = pageNames[pathname]
+
+  if (!pageName) {
+    // Handle dynamic portfolio routes like /portfolio/username
+    if (pathname.startsWith('/portfolio/')) {
+      pageName = 'Portfolio'
+    } else {
+      pageName = 'Sporty Stocks'
+    }
+  }
+
+  console.log(pathname)
 
   return (
     <header className="flex shrink-0 flex-col border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) min-w-0">

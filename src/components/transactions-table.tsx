@@ -35,10 +35,15 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
   const [pageIndex, setPageIndex] = useState(0)
   const [pageSize, setPageSize] = useState(10)
 
-  const totalPages = Math.ceil(transactions.length / pageSize)
+  // Filter out dividend transactions
+  const filteredTransactions = transactions.filter(
+    (transaction) => transaction.type !== 'DIVIDEND'
+  )
+
+  const totalPages = Math.ceil(filteredTransactions.length / pageSize)
   const startIndex = pageIndex * pageSize
   const endIndex = startIndex + pageSize
-  const currentPageData = transactions.slice(startIndex, endIndex)
+  const currentPageData = filteredTransactions.slice(startIndex, endIndex)
 
   const canPreviousPage = pageIndex > 0
   const canNextPage = pageIndex < totalPages - 1
@@ -157,8 +162,9 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
       </div>
       <div className="flex items-center justify-between px-4 py-4">
         <div className="text-sm text-muted-foreground">
-          Showing {startIndex + 1} to {Math.min(endIndex, transactions.length)}{' '}
-          of {transactions.length} transactions
+          Showing {startIndex + 1} to{' '}
+          {Math.min(endIndex, filteredTransactions.length)} of{' '}
+          {filteredTransactions.length} transactions
         </div>
         <div className="flex w-full items-center gap-8 lg:w-fit">
           <div className="hidden items-center gap-2 lg:flex">

@@ -92,30 +92,55 @@ export interface SerializedDividend {
 /**
  * Get user's portfolio holdings with current prices and team details
  * Returns holdings sorted by market value (largest positions first)
+ * @param username - Optional username to view another user's portfolio
  */
-export async function getPortfolioHoldings(): Promise<{
+export async function getPortfolioHoldings(username?: string): Promise<{
   holdings: SerializedPortfolioHolding[]
   summary: PortfolioSummary
 }> {
   try {
     await connectDB()
 
-    // Get authenticated user
-    const { userId } = await auth()
-    if (!userId) {
-      return {
-        holdings: [],
-        summary: {
-          totalMarketValue: 0,
-          totalBookCost: 0,
-          totalGainLoss: 0,
-          totalGainLossPercent: 0,
-          holdingsCount: 0,
-          cashBalance: 0,
-          totalPortfolioValue: 0,
-          lifetimeDividends: 0,
-        },
+    let userId: string
+
+    if (username) {
+      // Look up user by username
+      const user = await UserModel.findOne({ username }).lean()
+      if (!user) {
+        return {
+          holdings: [],
+          summary: {
+            totalMarketValue: 0,
+            totalBookCost: 0,
+            totalGainLoss: 0,
+            totalGainLossPercent: 0,
+            holdingsCount: 0,
+            cashBalance: 0,
+            totalPortfolioValue: 0,
+            lifetimeDividends: 0,
+          },
+        }
       }
+      userId = user.clerkId
+    } else {
+      // Get authenticated user
+      const authResult = await auth()
+      if (!authResult.userId) {
+        return {
+          holdings: [],
+          summary: {
+            totalMarketValue: 0,
+            totalBookCost: 0,
+            totalGainLoss: 0,
+            totalGainLossPercent: 0,
+            holdingsCount: 0,
+            cashBalance: 0,
+            totalPortfolioValue: 0,
+            lifetimeDividends: 0,
+          },
+        }
+      }
+      userId = authResult.userId
     }
 
     // Get user data and holdings in parallel
@@ -270,17 +295,31 @@ export async function getPortfolioHoldings(): Promise<{
  * Get user's dividend history
  * Returns dividends sorted by date (newest first)
  * @param limit - Maximum number of dividends to return (default: 100)
+ * @param username - Optional username to view another user's dividends
  */
 export async function getPortfolioDividends(
-  limit: number = 100
+  limit: number = 100,
+  username?: string
 ): Promise<SerializedDividend[]> {
   try {
     await connectDB()
 
-    // Get authenticated user
-    const { userId } = await auth()
-    if (!userId) {
-      return []
+    let userId: string
+
+    if (username) {
+      // Look up user by username
+      const user = await UserModel.findOne({ username }).lean()
+      if (!user) {
+        return []
+      }
+      userId = user.clerkId
+    } else {
+      // Get authenticated user
+      const authResult = await auth()
+      if (!authResult.userId) {
+        return []
+      }
+      userId = authResult.userId
     }
 
     // Get dividends
@@ -349,17 +388,31 @@ export async function getPortfolioDividends(
  * Get user's transaction history
  * Returns transactions sorted by date (newest first)
  * @param limit - Maximum number of transactions to return (default: 50)
+ * @param username - Optional username to view another user's transactions
  */
 export async function getPortfolioTransactions(
-  limit: number = 50
+  limit: number = 50,
+  username?: string
 ): Promise<SerializedPortfolioTransaction[]> {
   try {
     await connectDB()
 
-    // Get authenticated user
-    const { userId } = await auth()
-    if (!userId) {
-      return []
+    let userId: string
+
+    if (username) {
+      // Look up user by username
+      const user = await UserModel.findOne({ username }).lean()
+      if (!user) {
+        return []
+      }
+      userId = user.clerkId
+    } else {
+      // Get authenticated user
+      const authResult = await auth()
+      if (!authResult.userId) {
+        return []
+      }
+      userId = authResult.userId
     }
 
     // Get transactions

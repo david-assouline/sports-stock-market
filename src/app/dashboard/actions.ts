@@ -8,7 +8,7 @@ import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
 import UserModel from '@/lib/db/models/User'
 import HoldingModel from '@/lib/db/models/Holding'
 import {
-  getAuthUserPortfolioHistory,
+  getPortfolioHistory,
   type PortfolioDataPoint,
 } from '@/lib/db/repositories/portfolio-history'
 
@@ -235,11 +235,16 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
 /**
  * Get portfolio chart data for the specified time range
  * Returns historical portfolio value data points for charting
+ * @param timeRange - Time range for the chart data
+ * @param username - Optional username to view another user's chart data
  */
 export async function getPortfolioChartData(
-  timeRange: '7d' | '30d' | '90d' | '180d' = '30d'
+  timeRange: '7d' | '30d' | '90d' | '180d' = '30d',
+  username?: string
 ): Promise<PortfolioDataPoint[]> {
   try {
+    await connectDB()
+
     // Convert time range to days
     const daysMap = {
       '7d': 7,
@@ -250,8 +255,26 @@ export async function getPortfolioChartData(
 
     const days = daysMap[timeRange]
 
+    let userId: string
+
+    if (username) {
+      // Look up user by username
+      const user = await UserModel.findOne({ username }).lean()
+      if (!user) {
+        return []
+      }
+      userId = user.clerkId
+    } else {
+      // Get authenticated user
+      const authResult = await auth()
+      if (!authResult.userId) {
+        return []
+      }
+      userId = authResult.userId
+    }
+
     // Fetch portfolio history
-    const data = await getAuthUserPortfolioHistory(days)
+    const data = await getPortfolioHistory(userId, days)
 
     return data
   } catch (error) {

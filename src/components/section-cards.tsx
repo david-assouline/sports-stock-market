@@ -44,24 +44,24 @@ export function SectionCards({ stats }: SectionCardsProps) {
             </Badge>
           </CardAction>
         </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            {isPositive ? 'All time gain' : 'All time loss'}{' '}
-            {isPositive ? (
-              <IconTrendingUp className="size-4 text-primary" />
-            ) : (
-              <IconTrendingDown className="size-4 text-destructive" />
-            )}
-          </div>
-          <div className="text-muted-foreground">
-            {isPositive ? '+' : ''}$
-            {stats.totalGainLoss.toLocaleString('en-US', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}{' '}
-            since inception
-          </div>
-        </CardFooter>
+        {/*<CardFooter className="flex-col items-start gap-1.5 text-sm">*/}
+        {/*  <div className="line-clamp-1 flex gap-2 font-medium">*/}
+        {/*    {isPositive ? 'All time gain' : 'All time loss'}{' '}*/}
+        {/*    {isPositive ? (*/}
+        {/*      <IconTrendingUp className="size-4 text-primary" />*/}
+        {/*    ) : (*/}
+        {/*      <IconTrendingDown className="size-4 text-destructive" />*/}
+        {/*    )}*/}
+        {/*  </div>*/}
+        {/*  <div className="text-muted-foreground">*/}
+        {/*    {isPositive ? '+' : ''}$*/}
+        {/*    {stats.totalGainLoss.toLocaleString('en-US', {*/}
+        {/*      minimumFractionDigits: 2,*/}
+        {/*      maximumFractionDigits: 2,*/}
+        {/*    })}{' '}*/}
+        {/*    since inception*/}
+        {/*  </div>*/}
+        {/*</CardFooter>*/}
       </Card>
       <Card className="@container/card ">
         <CardHeader>
@@ -82,14 +82,14 @@ export function SectionCards({ stats }: SectionCardsProps) {
             </Badge>
           </CardAction>
         </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Buying power
-          </div>
-          <div className="text-muted-foreground">
-            Cash available for trading
-          </div>
-        </CardFooter>
+        {/*<CardFooter className="flex-col items-start gap-1.5 text-sm">*/}
+        {/*  <div className="line-clamp-1 flex gap-2 font-medium">*/}
+        {/*    Buying power*/}
+        {/*  </div>*/}
+        {/*  <div className="text-muted-foreground">*/}
+        {/*    Cash available for trading*/}
+        {/*  </div>*/}
+        {/*</CardFooter>*/}
       </Card>
       <Card className="@container/card ">
         <CardHeader>
@@ -116,16 +116,16 @@ export function SectionCards({ stats }: SectionCardsProps) {
             </Badge>
           </CardAction>
         </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 flex gap-2 font-medium">
-            Market value of stocks
-          </div>
-          <div className="text-muted-foreground">
-            {stats.holdingsCount > 0
-              ? `${stats.holdingsCount} ${stats.holdingsCount === 1 ? 'position' : 'positions'} held`
-              : 'No positions held'}
-          </div>
-        </CardFooter>
+        {/*<CardFooter className="flex-col items-start gap-1.5 text-sm">*/}
+        {/*  <div className="line-clamp-1 flex gap-2 font-medium">*/}
+        {/*    Market value of stocks*/}
+        {/*  </div>*/}
+        {/*  <div className="text-muted-foreground">*/}
+        {/*    {stats.holdingsCount > 0*/}
+        {/*      ? `${stats.holdingsCount} ${stats.holdingsCount === 1 ? 'position' : 'positions'} held`*/}
+        {/*      : 'No positions held'}*/}
+        {/*  </div>*/}
+        {/*</CardFooter>*/}
       </Card>
       {stats.rank !== null ? (
         <Card className="@container/card ">
@@ -143,14 +143,14 @@ export function SectionCards({ stats }: SectionCardsProps) {
               </Badge>
             </CardAction>
           </CardHeader>
-          <CardFooter className="flex-col items-start gap-1.5 text-sm">
-            <div className="line-clamp-1 flex gap-2 font-medium">
-              Global leaderboard
-            </div>
-            <div className="text-muted-foreground">
-              Keep trading to climb higher
-            </div>
-          </CardFooter>
+          {/*<CardFooter className="flex-col items-start gap-1.5 text-sm">*/}
+          {/*  <div className="line-clamp-1 flex gap-2 font-medium">*/}
+          {/*    Global leaderboard*/}
+          {/*  </div>*/}
+          {/*  <div className="text-muted-foreground">*/}
+          {/*    Keep trading to climb higher*/}
+          {/*  </div>*/}
+          {/*</CardFooter>*/}
         </Card>
       ) : (
         <Card className="@container/card ">
@@ -168,14 +168,14 @@ export function SectionCards({ stats }: SectionCardsProps) {
               </Badge>
             </CardAction>
           </CardHeader>
-          <CardFooter className="flex-col items-start gap-1.5 text-sm">
-            <div className="line-clamp-1 flex gap-2 font-medium">
-              Not yet ranked
-            </div>
-            <div className="text-muted-foreground">
-              Start trading to join the leaderboard
-            </div>
-          </CardFooter>
+          {/*<CardFooter className="flex-col items-start gap-1.5 text-sm">*/}
+          {/*  <div className="line-clamp-1 flex gap-2 font-medium">*/}
+          {/*    Not yet ranked*/}
+          {/*  </div>*/}
+          {/*  <div className="text-muted-foreground">*/}
+          {/*    Start trading to join the leaderboard*/}
+          {/*  </div>*/}
+          {/*</CardFooter>*/}
         </Card>
       )}
     </div>
