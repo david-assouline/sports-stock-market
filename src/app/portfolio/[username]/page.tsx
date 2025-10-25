@@ -5,6 +5,7 @@ import { SiteHeader } from '@/components/site-header'
 import { TransactionsTable } from '@/components/transactions-table'
 import { DividendsTable } from '@/components/dividends-table'
 import { PortfolioCompositionChart } from '@/components/portfolio-composition-chart'
+import { SocialStats } from '@/components/social-stats'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -12,6 +13,7 @@ import {
   getPortfolioTransactions,
   getPortfolioDividends,
 } from '../actions'
+import { getUserSocialStats } from '../social-actions'
 import { getPortfolioChartData } from '@/app/dashboard/actions'
 import { auth } from '@clerk/nextjs/server'
 import connectDB from '@/lib/db/mongoose'
@@ -40,13 +42,19 @@ export default async function PortfolioPage({ params }: PortfolioPageProps) {
   const isOwnPortfolio = userId === user.clerkId
 
   // Fetch portfolio data in parallel
-  const [{ holdings, summary }, transactions, dividends, chartData] =
-    await Promise.all([
-      getPortfolioHoldings(username),
-      getPortfolioTransactions(100, username), // Fetch last 100 transactions
-      getPortfolioDividends(100, username), // Fetch last 100 dividends
-      getPortfolioChartData('30d', username), // Fetch 30 days of data for client-side filtering
-    ])
+  const [
+    { holdings, summary },
+    transactions,
+    dividends,
+    chartData,
+    socialStats,
+  ] = await Promise.all([
+    getPortfolioHoldings(username),
+    getPortfolioTransactions(100, username), // Fetch last 100 transactions
+    getPortfolioDividends(100, username), // Fetch last 100 dividends
+    getPortfolioChartData('30d', username), // Fetch 30 days of data for client-side filtering
+    getUserSocialStats(username), // Fetch social stats
+  ])
 
   return (
     <SidebarProvider
@@ -63,11 +71,16 @@ export default async function PortfolioPage({ params }: PortfolioPageProps) {
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-              {/* Portfolio Header */}
+              {/* Social Stats Header */}
               <div className="px-4 lg:px-6">
-                <div className="flex items-center gap-3">
-                  <h1 className="text-3xl font-bold">{username}</h1>
-                </div>
+                <SocialStats
+                  username={username}
+                  followers={socialStats.followers}
+                  following={socialStats.following}
+                  rank={socialStats.rank}
+                  isFollowing={socialStats.isFollowing}
+                  isOwnProfile={isOwnPortfolio}
+                />
               </div>
 
               {/* Summary Stats */}
