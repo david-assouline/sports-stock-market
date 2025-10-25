@@ -606,6 +606,7 @@ export function HoldingsTable({
             championshipProbability: 0,
             expectedWins: 0,
             lastUpdated: new Date(),
+            isLocked: false, // Holdings table doesn't track lock status
           }
 
           const currentHolding = holdingData[tradeDialogState.holdingId]
