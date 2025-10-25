@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { IconInnerShadowTop } from '@tabler/icons-react'
+import Image from 'next/image'
 
 import { NavMain } from '@/components/nav-main'
 import { NavUser } from '@/components/nav-user'
@@ -24,6 +24,7 @@ export async function AppSidebar({
   // Default user data if not authenticated
   const user = userData || {
     name: 'Guest',
+    username: 'guest',
     email: 'guest@example.com',
     avatar: '/avatars/default.jpg',
     balance: 0,
@@ -39,7 +40,13 @@ export async function AppSidebar({
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <Link href="/">
-                <IconInnerShadowTop className="!size-5" />
+                <Image
+                  src="/assets/white-logo.svg"
+                  alt="Sporty Stocks"
+                  width={20}
+                  height={20}
+                  className="!size-5"
+                />
                 <span className="text-base font-semibold">Sporty Stocks</span>
               </Link>
             </SidebarMenuButton>

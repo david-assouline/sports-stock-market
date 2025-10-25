@@ -60,6 +60,7 @@ interface HoldingsTableProps {
   className?: string
   holdings: SerializedPortfolioHolding[]
   summary: PortfolioSummary
+  viewOnly?: boolean
 }
 
 export function HoldingsTable({
@@ -67,6 +68,7 @@ export function HoldingsTable({
   className = '',
   holdings,
   summary,
+  viewOnly = false,
 }: HoldingsTableProps) {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
   const [timePeriods, setTimePeriods] = useState<
@@ -590,38 +592,40 @@ export function HoldingsTable({
                                   )
                                 })()}
 
-                                {/* Buy/Sell Buttons */}
-                                <div className="flex gap-4">
-                                  <Button
-                                    size="lg"
-                                    variant="success"
-                                    className="flex-1 h-14 text-lg font-semibold"
-                                    onClick={() =>
-                                      openTradeDialog(holding.id, 'buy')
-                                    }
-                                    disabled={
-                                      teamLockStatus[holding.id]?.isLocked ||
-                                      false
-                                    }
-                                  >
-                                    Buy
-                                  </Button>
-                                  <Button
-                                    size="lg"
-                                    variant="destructive"
-                                    className="flex-1 h-14 text-lg font-semibold"
-                                    onClick={() =>
-                                      openTradeDialog(holding.id, 'sell')
-                                    }
-                                    disabled={
-                                      teamLockStatus[holding.id]?.isLocked ||
-                                      !currentHolding ||
-                                      currentHolding.quantity === 0
-                                    }
-                                  >
-                                    Sell
-                                  </Button>
-                                </div>
+                                {/* Buy/Sell Buttons - Only show when not in view-only mode */}
+                                {!viewOnly && (
+                                  <div className="flex gap-4">
+                                    <Button
+                                      size="lg"
+                                      variant="success"
+                                      className="flex-1 h-14 text-lg font-semibold"
+                                      onClick={() =>
+                                        openTradeDialog(holding.id, 'buy')
+                                      }
+                                      disabled={
+                                        teamLockStatus[holding.id]?.isLocked ||
+                                        false
+                                      }
+                                    >
+                                      Buy
+                                    </Button>
+                                    <Button
+                                      size="lg"
+                                      variant="destructive"
+                                      className="flex-1 h-14 text-lg font-semibold"
+                                      onClick={() =>
+                                        openTradeDialog(holding.id, 'sell')
+                                      }
+                                      disabled={
+                                        teamLockStatus[holding.id]?.isLocked ||
+                                        !currentHolding ||
+                                        currentHolding.quantity === 0
+                                      }
+                                    >
+                                      Sell
+                                    </Button>
+                                  </div>
+                                )}
                               </div>
                             </TableCell>
                           </TableRow>

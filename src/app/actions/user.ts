@@ -5,6 +5,7 @@ import { getUserWithBalance } from '@/lib/db/repositories/user'
 
 export interface UserData {
   name: string
+  username: string
   email: string
   avatar: string
   balance: number
@@ -41,6 +42,8 @@ export async function getCurrentUserData(): Promise<UserData | null> {
           clerkUser.emailAddresses[0]?.emailAddress ||
           'User'
 
+    const username = dbUser?.username || clerkUser.username || 'user'
+
     const email =
       clerkUser.emailAddresses[0]?.emailAddress || 'no-email@example.com'
 
@@ -50,6 +53,7 @@ export async function getCurrentUserData(): Promise<UserData | null> {
 
     return {
       name,
+      username,
       email,
       avatar,
       balance,

@@ -45,43 +45,43 @@ export function PortfolioCompositionChart({
   }
 
   // Custom label renderer
-  const renderCustomLabel = ({
-    cx,
-    cy,
-    midAngle,
-    innerRadius,
-    outerRadius,
-    percent,
-  }: {
-    cx: number
-    cy: number
-    midAngle: number
-    innerRadius: number
-    outerRadius: number
-    percent: number
-  }) => {
-    // Only show label if percentage is >= 5%
-    if (percent < 0.05) return null
-
-    const RADIAN = Math.PI / 180
-    const radius = innerRadius + (outerRadius - innerRadius) * 0.5
-    const x = cx + radius * Math.cos(-midAngle * RADIAN)
-    const y = cy + radius * Math.sin(-midAngle * RADIAN)
-
-    return (
-      <text
-        x={x}
-        y={y}
-        fill="white"
-        textAnchor={x > cx ? 'start' : 'end'}
-        dominantBaseline="central"
-        className="text-xs font-semibold"
-        style={{ textShadow: '0 0 3px rgba(0,0,0,0.8)' }}
-      >
-        {`${(percent * 100).toFixed(0)}%`}
-      </text>
-    )
-  }
+  // const renderCustomLabel = ({
+  //   cx,
+  //   cy,
+  //   midAngle,
+  //   innerRadius,
+  //   outerRadius,
+  //   percent,
+  // }: {
+  //   cx: number
+  //   cy: number
+  //   midAngle: number
+  //   innerRadius: number
+  //   outerRadius: number
+  //   percent: number
+  // }) => {
+  //   // Only show label if percentage is >= 5%
+  //   if (percent < 0.05) return null
+  //
+  //   const RADIAN = Math.PI / 180
+  //   const radius = innerRadius + (outerRadius - innerRadius) * 0.5
+  //   const x = cx + radius * Math.cos(-midAngle * RADIAN)
+  //   const y = cy + radius * Math.sin(-midAngle * RADIAN)
+  //
+  //   return (
+  //     <text
+  //       x={x}
+  //       y={y}
+  //       fill="white"
+  //       textAnchor={x > cx ? 'start' : 'end'}
+  //       dominantBaseline="central"
+  //       className="text-xs font-semibold"
+  //       style={{ textShadow: '0 0 3px rgba(0,0,0,0.8)' }}
+  //     >
+  //       {`${(percent * 100).toFixed(0)}%`}
+  //     </text>
+  //   )
+  // }
 
   // Custom legend renderer
   const renderLegend = (props: { payload?: Array<{ value: string }> }) => {
@@ -127,9 +127,9 @@ export function PortfolioCompositionChart({
       <CardHeader>
         <CardTitle>Composition</CardTitle>
       </CardHeader>
-      <CardContent className="px-2 sm:px-6">
-        <ChartContainer config={{}} className="mx-auto h-[280px] w-full">
-          <PieChart width={280} height={280}>
+      <CardContent className="px-2 pt-6 sm:px-6">
+        <ChartContainer config={{}} className="mx-auto min-h-[300px] w-full">
+          <PieChart>
             <ChartTooltip
               content={({ active, payload }) => {
                 if (!active || !payload || !payload[0]) return null
@@ -157,10 +157,9 @@ export function PortfolioCompositionChart({
             <Pie
               data={chartData}
               cx="50%"
-              cy="50%"
+              cy="45%"
               labelLine={false}
-              label={renderCustomLabel}
-              outerRadius={90}
+              outerRadius={80}
               fill="#8884d8"
               dataKey="value"
             >

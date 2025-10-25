@@ -28,6 +28,21 @@ export const metadata: Metadata = {
       'Trade NFL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
     url: 'https://sportystocks.com',
     type: 'website',
+    images: [
+      {
+        url: '/assets/meta-img.png',
+        width: 1200,
+        height: 630,
+        alt: 'Sporty Stocks - Sports Based Stock Market for NFL Teams',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Sporty Stocks - Sports Based Stock Market for NFL Teams',
+    description:
+      'Trade NFL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
+    images: ['/assets/meta-img.png'],
   },
 }
 
