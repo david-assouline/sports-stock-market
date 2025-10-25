@@ -290,3 +290,32 @@ export async function getHoldingForTeam(
     return null
   }
 }
+
+/**
+ * Get team lock status
+ * Used by UI to disable trade buttons and show lock information
+ * @param teamId - MongoDB ObjectId of the team
+ */
+export async function getTeamLockStatus(teamId: string): Promise<{
+  isLocked: boolean
+  lockReason?: string
+  lockedUntil?: string
+} | null> {
+  try {
+    if (!teamId) {
+      return null
+    }
+
+    const { isTeamLocked } = await import('@/lib/db/team-lock')
+    const lockStatus = await isTeamLocked(teamId)
+
+    return {
+      isLocked: lockStatus.locked,
+      lockReason: lockStatus.reason,
+      lockedUntil: lockStatus.gameDate?.toISOString(),
+    }
+  } catch (error) {
+    console.error('[TRADE_ACTIONS] Get team lock status failed:', error)
+    return null
+  }
+}

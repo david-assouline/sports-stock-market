@@ -35,6 +35,26 @@ const TeamSchema = new Schema(
       type: String,
       required: true,
     },
+    // Trading lock status
+    isLocked: {
+      type: Boolean,
+      required: true,
+      default: false,
+      index: true,
+    },
+    lockReason: {
+      type: String,
+      required: false,
+    },
+    nextGameId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Game',
+      required: false,
+    },
+    lockedUntil: {
+      type: Date,
+      required: false,
+    },
   },
   {
     timestamps: false,

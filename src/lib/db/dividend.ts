@@ -189,9 +189,23 @@ export async function processDividends(
       totalPaid: 0,
     }
 
+    // Track team IDs for unlocking after transaction
+    let homeTeamId: mongoose.Types.ObjectId | null = null
+    let awayTeamId: mongoose.Types.ObjectId | null = null
+    let homeTeamName = ''
+    let awayTeamName = ''
+
     await session.withTransaction(async () => {
       // 1. Get game details
       const game = await GameModel.findById(gameId).session(session)
+
+      // Store team IDs for later unlock
+      if (game) {
+        homeTeamId = game.homeTeamId
+        awayTeamId = game.awayTeamId
+        homeTeamName = game.homeTeamName
+        awayTeamName = game.awayTeamName
+      }
 
       if (!game) {
         throw new Error('Game not found')
@@ -376,6 +390,21 @@ export async function processDividends(
 
       result = { success: true, recipients: recipientCount, totalPaid }
     })
+
+    // 5. Unlock both teams now that dividends are processed
+    if (homeTeamId && awayTeamId) {
+      try {
+        const { unlockTeams } = await import('@/lib/db/team-lock')
+        await unlockTeams([homeTeamId.toString(), awayTeamId.toString()])
+        console.log(`   Unlocked teams: ${homeTeamName}, ${awayTeamName}`)
+      } catch (unlockError) {
+        // Log error but don't fail the dividend processing
+        console.error(
+          `   Warning: Failed to unlock teams after dividend processing:`,
+          unlockError
+        )
+      }
+    }
 
     return result
   } catch (error) {
