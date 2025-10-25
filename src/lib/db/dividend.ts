@@ -11,7 +11,6 @@ import GameModel, { type Game, type GameStatus } from '@/lib/db/models/Game'
 import HoldingModel from '@/lib/db/models/Holding'
 import UserModel from '@/lib/db/models/User'
 import TransactionModel, {
-  type Transaction,
   type TransactionType,
 } from '@/lib/db/models/Transaction'
 import DividendModel, { type Dividend } from '@/lib/db/models/Dividend'
@@ -189,27 +188,19 @@ export async function processDividends(
       totalPaid: 0,
     }
 
-    // Track team IDs for unlocking after transaction
-    let homeTeamId: mongoose.Types.ObjectId | null = null
-    let awayTeamId: mongoose.Types.ObjectId | null = null
-    let homeTeamName = ''
-    let awayTeamName = ''
+    // Track the game for unlocking teams after transaction
+    let gameForUnlock: Game | null = null
 
     await session.withTransaction(async () => {
       // 1. Get game details
       const game = await GameModel.findById(gameId).session(session)
 
-      // Store team IDs for later unlock
-      if (game) {
-        homeTeamId = game.homeTeamId
-        awayTeamId = game.awayTeamId
-        homeTeamName = game.homeTeamName
-        awayTeamName = game.awayTeamName
-      }
-
       if (!game) {
         throw new Error('Game not found')
       }
+
+      // Store game for later unlock
+      gameForUnlock = game
 
       if (game.status !== 'FINAL') {
         throw new Error('Game is not final yet')
@@ -392,11 +383,16 @@ export async function processDividends(
     })
 
     // 5. Unlock both teams now that dividends are processed
-    if (homeTeamId && awayTeamId) {
+    if (gameForUnlock) {
       try {
         const { unlockTeams } = await import('@/lib/db/team-lock')
-        await unlockTeams([homeTeamId.toString(), awayTeamId.toString()])
-        console.log(`   Unlocked teams: ${homeTeamName}, ${awayTeamName}`)
+        await unlockTeams([
+          gameForUnlock.homeTeamId.toString(),
+          gameForUnlock.awayTeamId.toString(),
+        ])
+        console.log(
+          `   Unlocked teams: ${gameForUnlock.homeTeamName}, ${gameForUnlock.awayTeamName}`
+        )
       } catch (unlockError) {
         // Log error but don't fail the dividend processing
         console.error(
