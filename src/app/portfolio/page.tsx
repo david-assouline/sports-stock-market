@@ -4,6 +4,7 @@ import { HoldingsTable } from '@/components/holdings-table'
 import { SiteHeader } from '@/components/site-header'
 import { TransactionsTable } from '@/components/transactions-table'
 import { DividendsTable } from '@/components/dividends-table'
+import { PortfolioCompositionChart } from '@/components/portfolio-composition-chart'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -114,9 +115,10 @@ export default async function PortfolioPage() {
                 </div>
               </div>
 
-              {/* Chart */}
-              <div className="px-4 lg:px-6">
+              {/* Charts */}
+              <div className="grid gap-4 px-4 lg:gap-6 lg:px-6 @3xl/main:grid-cols-2">
                 <ChartAreaInteractive data={chartData} />
+                <PortfolioCompositionChart holdings={holdings} />
               </div>
 
               {/* Tabs */}
