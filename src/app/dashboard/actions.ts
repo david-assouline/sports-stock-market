@@ -188,7 +188,7 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
       teamPrices.map((p) => [p.team_id.toString(), p.current_price])
     )
 
-    // Calculate holdings value and total cost
+    // Calculate holdings and total cost
     let holdingsValue = 0
     let totalCost = 0
 

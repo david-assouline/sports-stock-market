@@ -20,7 +20,7 @@ export default async function DashboardPage() {
       getTrendingTeams(),
       getPortfolioHoldings(),
       getPortfolioStats(),
-      getPortfolioChartData('180d'), // Fetch 180 days of data for client-side filtering
+      getPortfolioChartData('30d'), // Fetch 30 days of data for client-side filtering
     ])
 
   return (

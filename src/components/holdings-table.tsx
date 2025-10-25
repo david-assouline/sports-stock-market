@@ -43,6 +43,7 @@ import {
 } from '@/app/market/actions'
 import {
   getHoldingForTeam,
+  getTeamLockStatus,
   type SerializedHolding,
 } from '@/app/market/trade-actions'
 import { getCurrentUserData } from '@/app/actions/user'
@@ -83,6 +84,12 @@ export function HoldingsTable({
   const [holdingData, setHoldingData] = useState<
     Record<string, SerializedHolding | null>
   >({})
+  const [teamLockStatus, setTeamLockStatus] = useState<
+    Record<
+      string,
+      { isLocked: boolean; lockReason?: string; lockedUntil?: string } | null
+    >
+  >({})
   const [userBalance, setUserBalance] = useState(0)
 
   // Fetch user balance on mount
@@ -120,14 +127,16 @@ export function HoldingsTable({
       }
       const days = periodToDays[period] || 7
 
-      // Fetch price history and holding data
+      // Fetch price history, holding data, and lock status
       Promise.all([
         getTeamPriceHistory(holding.teamId, days),
         getHoldingForTeam(holding.teamId),
+        getTeamLockStatus(holding.teamId),
       ])
-        .then(([data, holdingInfo]) => {
+        .then(([data, holdingInfo, lockStatus]) => {
           setChartData((prev) => ({ ...prev, [cacheKey]: data }))
           setHoldingData((prev) => ({ ...prev, [holdingId]: holdingInfo }))
+          setTeamLockStatus((prev) => ({ ...prev, [holdingId]: lockStatus }))
           setLoadingCharts((prev) => {
             const next = new Set(prev)
             next.delete(cacheKey)
@@ -544,6 +553,43 @@ export function HoldingsTable({
                                   </CardContent>
                                 </Card>
 
+                                {/* Lock Notice */}
+                                {(() => {
+                                  const lockStatus = teamLockStatus[holding.id]
+                                  if (!lockStatus?.isLocked) return null
+
+                                  return (
+                                    <div className="rounded-lg border border-yellow-500 bg-amber-500/10 p-4">
+                                      <div className="flex items-start gap-3">
+                                        <div className="rounded-full bg-amber-500/20 p-1">
+                                          <svg
+                                            className="h-5 w-5 text-amber-500"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            viewBox="0 0 24 24"
+                                          >
+                                            <path
+                                              strokeLinecap="round"
+                                              strokeLinejoin="round"
+                                              strokeWidth={2}
+                                              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                                            />
+                                          </svg>
+                                        </div>
+                                        <div className="flex-1">
+                                          <div className="font-semibold text-amber-500">
+                                            Trading Locked
+                                          </div>
+                                          <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">
+                                            {lockStatus.lockReason ||
+                                              'Trading is currently locked for this team'}
+                                          </p>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )
+                                })()}
+
                                 {/* Buy/Sell Buttons */}
                                 <div className="flex gap-4">
                                   <Button
@@ -552,6 +598,10 @@ export function HoldingsTable({
                                     className="flex-1 h-14 text-lg font-semibold"
                                     onClick={() =>
                                       openTradeDialog(holding.id, 'buy')
+                                    }
+                                    disabled={
+                                      teamLockStatus[holding.id]?.isLocked ||
+                                      false
                                     }
                                   >
                                     Buy
@@ -564,6 +614,7 @@ export function HoldingsTable({
                                       openTradeDialog(holding.id, 'sell')
                                     }
                                     disabled={
+                                      teamLockStatus[holding.id]?.isLocked ||
                                       !currentHolding ||
                                       currentHolding.quantity === 0
                                     }
@@ -592,6 +643,8 @@ export function HoldingsTable({
           )
           if (!holding) return null
 
+          const lockStatus = teamLockStatus[tradeDialogState.holdingId]
+
           const teamForTrade: TeamWithPricing = {
             id: holding.teamId,
             sport: holding.sport,
@@ -606,7 +659,11 @@ export function HoldingsTable({
             championshipProbability: 0,
             expectedWins: 0,
             lastUpdated: new Date(),
-            isLocked: false, // Holdings table doesn't track lock status
+            isLocked: lockStatus?.isLocked || false,
+            lockReason: lockStatus?.lockReason,
+            lockedUntil: lockStatus?.lockedUntil
+              ? new Date(lockStatus.lockedUntil)
+              : undefined,
           }
 
           const currentHolding = holdingData[tradeDialogState.holdingId]

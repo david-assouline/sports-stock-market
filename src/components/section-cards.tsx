@@ -93,7 +93,7 @@ export function SectionCards({ stats }: SectionCardsProps) {
       </Card>
       <Card className="@container/card ">
         <CardHeader>
-          <CardDescription>Holdings Value</CardDescription>
+          <CardDescription>Holdings</CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             $
             {stats.holdingsValue.toLocaleString('en-US', {
