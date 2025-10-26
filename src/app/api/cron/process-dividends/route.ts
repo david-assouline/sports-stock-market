@@ -241,26 +241,19 @@ export async function GET(request: NextRequest) {
       `[CRON] Sync complete: ${syncResult.created} created, ${syncResult.updated} updated, ${syncResult.skipped} skipped`
     )
 
-    // Step 2: Update team locks based on upcoming/ongoing games
-    console.log('[CRON] Updating team lock statuses...')
-    const { updateTeamLocks } = await import('@/lib/db/team-lock')
-    const lockResult1 = await updateTeamLocks()
-    console.log(
-      `[CRON] Team locks updated: ${lockResult1.teamsLocked} locked, ${lockResult1.teamsUnlocked} unlocked`
-    )
-
-    // Step 3: Process dividends for newly completed games
+    // Step 2: Process dividends for newly completed games
     console.log('[CRON] Processing dividends for completed games...')
     const { processAllPendingDividends } = await import('@/lib/db/dividend')
     const dividendResult = await processAllPendingDividends()
 
     console.log(`[CRON] Dividends processed: ${dividendResult.processed} games`)
 
-    // Step 4: Update team locks again (unlock teams whose dividends were just processed)
+    // Step 3: Update team locks (unlock teams whose dividends were just processed)
     console.log('[CRON] Updating team locks after dividend processing...')
-    const lockResult2 = await updateTeamLocks()
+    const { updateTeamLocks } = await import('@/lib/db/team-lock')
+    const lockResult = await updateTeamLocks()
     console.log(
-      `[CRON] Final lock update: ${lockResult2.teamsLocked} locked, ${lockResult2.teamsUnlocked} unlocked`
+      `[CRON] Team locks updated: ${lockResult.teamsLocked} locked, ${lockResult.teamsUnlocked} unlocked`
     )
 
     if (dividendResult.errors && dividendResult.errors > 0) {
@@ -285,15 +278,9 @@ export async function GET(request: NextRequest) {
         errors: syncResult.errors,
       },
       teamLocks: {
-        beforeDividends: {
-          locked: lockResult1.teamsLocked,
-          unlocked: lockResult1.teamsUnlocked,
-        },
-        afterDividends: {
-          locked: lockResult2.teamsLocked,
-          unlocked: lockResult2.teamsUnlocked,
-        },
-        errors: [...lockResult1.errors, ...lockResult2.errors],
+        locked: lockResult.teamsLocked,
+        unlocked: lockResult.teamsUnlocked,
+        errors: lockResult.errors,
       },
       dividends: {
         processed: dividendResult.processed,

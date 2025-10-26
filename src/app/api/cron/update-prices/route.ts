@@ -40,23 +40,48 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    // Step 1: Update team pricing
+    console.log('[CRON] Updating team pricing...')
     const { updateTeamPricingCron } = await import(
       '@/lib/services/team-pricing'
     )
-    const result = await updateTeamPricingCron()
+    const pricingResult = await updateTeamPricingCron()
 
-    const duration = Date.now() - startTime
-    console.log(`[CRON] Completed: ${result.updated} teams in ${duration}ms`)
+    console.log(
+      `[CRON] Pricing updated: ${pricingResult.updated} teams processed`
+    )
 
-    if (!result.success || result.errors.length > 0) {
-      console.error('[CRON] Errors:', result.errors)
+    if (!pricingResult.success || pricingResult.errors.length > 0) {
+      console.error('[CRON] Pricing errors:', pricingResult.errors)
     }
 
+    // Step 2: Lock teams with upcoming or in-progress games
+    console.log('[CRON] Locking teams with upcoming games...')
+    const { lockUpcomingTeams } = await import('@/lib/db/team-lock')
+    const lockResult = await lockUpcomingTeams()
+
+    console.log(`[CRON] Team locks: ${lockResult.teamsLocked} teams locked`)
+
+    if (lockResult.errors.length > 0) {
+      console.error('[CRON] Lock errors:', lockResult.errors)
+    }
+
+    const duration = Date.now() - startTime
+    const allErrors = [...pricingResult.errors, ...lockResult.errors]
+
     const response = {
-      success: result.success,
-      message: `Updated ${result.updated} teams`,
-      updated: result.updated,
-      errors: result.errors.length > 0 ? result.errors : undefined,
+      success: pricingResult.success && lockResult.errors.length === 0,
+      message: `Updated ${pricingResult.updated} teams, locked ${lockResult.teamsLocked} teams`,
+      pricing: {
+        updated: pricingResult.updated,
+        errors:
+          pricingResult.errors.length > 0 ? pricingResult.errors : undefined,
+      },
+      teamLocks: {
+        locked: lockResult.teamsLocked,
+        errors: lockResult.errors.length > 0 ? lockResult.errors : undefined,
+      },
+      errors: allErrors.length > 0 ? allErrors : undefined,
       duration: `${duration}ms`,
       timestamp: new Date().toISOString(),
     }

@@ -28,6 +28,131 @@ export interface TeamLockUpdate {
 // ============================================================================
 
 /**
+ * Lock teams with upcoming or in-progress games (does NOT unlock teams)
+ * Called frequently by update-prices cron to ensure teams get locked as games approach
+ */
+export async function lockUpcomingTeams(): Promise<{
+  teamsLocked: number
+  errors: string[]
+}> {
+  await connectDB()
+
+  try {
+    const now = new Date()
+    const sixHoursFromNow = new Date(now.getTime() + 6 * 60 * 60 * 1000)
+
+    // Find games that should trigger a lock:
+    // 1. Games starting within 6 hours (status = SCHEDULED, gameDate <= 6 hours from now)
+    // 2. Games in progress (status = IN_PROGRESS)
+    // Note: We do NOT lock for FINAL games here - that's handled by process-dividends
+    const lockingGames = await GameModel.find({
+      $or: [
+        {
+          status: 'SCHEDULED',
+          gameDate: { $lte: sixHoursFromNow },
+        },
+        {
+          status: 'IN_PROGRESS',
+        },
+      ],
+    }).lean()
+
+    console.log(
+      `[TEAM_LOCK] Found ${lockingGames.length} upcoming/in-progress games requiring locks`
+    )
+
+    // Collect all team IDs that should be locked
+    const teamIdsToLock = new Set<string>()
+    const teamLockInfo = new Map<
+      string,
+      { reason: string; gameId: string; gameDate: Date }
+    >()
+
+    for (const game of lockingGames) {
+      const homeTeamId = game.homeTeamId.toString()
+      const awayTeamId = game.awayTeamId.toString()
+
+      // Determine lock reason based on game status
+      let homeReason = ''
+      let awayReason = ''
+      if (game.status === 'SCHEDULED') {
+        const gameTime = new Date(game.gameDate).toLocaleString('en-US', {
+          weekday: 'short',
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZone: 'America/New_York',
+        })
+        homeReason = `Upcoming game vs ${game.awayTeamName} on ${gameTime} ET`
+        awayReason = `Upcoming game vs ${game.homeTeamName} on ${gameTime} ET`
+      } else if (game.status === 'IN_PROGRESS') {
+        homeReason = `Game in progress vs ${game.awayTeamName}`
+        awayReason = `Game in progress vs ${game.homeTeamName}`
+      }
+
+      // Lock home team
+      teamIdsToLock.add(homeTeamId)
+      teamLockInfo.set(homeTeamId, {
+        reason: homeReason,
+        gameId: game._id.toString(),
+        gameDate: game.gameDate,
+      })
+
+      // Lock away team
+      teamIdsToLock.add(awayTeamId)
+      teamLockInfo.set(awayTeamId, {
+        reason: awayReason,
+        gameId: game._id.toString(),
+        gameDate: game.gameDate,
+      })
+    }
+
+    const errors: string[] = []
+    let teamsLocked = 0
+
+    // Lock teams that should be locked (but don't unlock any teams)
+    for (const teamId of teamIdsToLock) {
+      const lockInfo = teamLockInfo.get(teamId)
+      if (!lockInfo) continue
+
+      try {
+        const result = await TeamModel.updateOne(
+          { _id: new mongoose.Types.ObjectId(teamId) },
+          {
+            $set: {
+              isLocked: true,
+              lockReason: lockInfo.reason,
+              nextGameId: new mongoose.Types.ObjectId(lockInfo.gameId),
+              lockedUntil: lockInfo.gameDate,
+            },
+          }
+        )
+
+        if (result.modifiedCount > 0) {
+          teamsLocked++
+        }
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'Unknown error'
+        errors.push(`Failed to lock team ${teamId}: ${msg}`)
+      }
+    }
+
+    console.log(`[TEAM_LOCK] Locked ${teamsLocked} teams (upcoming games only)`)
+
+    if (errors.length > 0) {
+      console.error('[TEAM_LOCK] Errors:', errors)
+    }
+
+    return {
+      teamsLocked,
+      errors,
+    }
+  } catch (error) {
+    console.error('[TEAM_LOCK] Failed to lock upcoming teams:', error)
+    throw error
+  }
+}
+
+/**
  * Update all team lock statuses based on current game schedule
  * Called by cron after syncing games and after processing dividends
  */
