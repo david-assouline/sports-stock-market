@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef } from 'react'
 import {
   IconCreditCard,
   IconDotsVertical,
@@ -8,7 +9,7 @@ import {
   IconUserCircle,
   IconWallet,
 } from '@tabler/icons-react'
-import { useClerk } from '@clerk/nextjs'
+import { useClerk, UserButton } from '@clerk/nextjs'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -41,6 +42,7 @@ export function NavUser({
 }) {
   const { isMobile } = useSidebar()
   const { signOut } = useClerk()
+  const userButtonRef = useRef<HTMLDivElement>(null)
 
   // Format balance as currency
   const formattedBalance = new Intl.NumberFormat('en-US', {
@@ -52,6 +54,12 @@ export function NavUser({
 
   // Get user initials for avatar fallback from username
   const initials = user.username.slice(0, 2).toUpperCase()
+
+  // Trigger Clerk's UserButton to open settings
+  const handleSettingsClick = () => {
+    const button = userButtonRef.current?.querySelector('button')
+    button?.click()
+  }
 
   return (
     <SidebarMenu>
@@ -116,9 +124,9 @@ export function NavUser({
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={handleSettingsClick}>
                 <IconUserCircle />
-                Account
+                Settings
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <IconCreditCard />
@@ -141,6 +149,10 @@ export function NavUser({
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>
+      {/* Hidden UserButton - provides Clerk's built-in Settings modal */}
+      <div ref={userButtonRef} className="hidden">
+        <UserButton userProfileMode="modal" />
+      </div>
     </SidebarMenu>
   )
 }
