@@ -63,7 +63,7 @@ export const metadata: Metadata = {
       'Join the NFL stock market game. Buy and trade shares of your favorite NFL teams. Earn dividends on wins and cash out $100 per share when your team wins the championship.',
     images: [
       {
-        url: '/og-image.png',
+        url: '/assets/meta-img.png',
         width: 1200,
         height: 630,
         alt: 'Sporty Stocks - NFL Stock Market Game',
@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     title: 'Sporty Stocks - NFL Stock Market Game | Trade NFL Team Shares',
     description:
       'Buy and trade shares of NFL teams. Earn dividends on wins and cash out $100 per share when your team wins the championship.',
-    images: ['/og-image.png'],
+    images: ['/assets/meta-img.png'],
     creator: '@sportystocks',
   },
   verification: {
