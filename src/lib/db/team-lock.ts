@@ -14,16 +14,6 @@ import GameModel from '@/lib/db/models/Game'
 import TeamModel from '@/lib/db/models/Team'
 
 // ============================================================================
-// TYPE DEFINITIONS
-// ============================================================================
-
-export interface TeamLockUpdate {
-  teamsLocked: number
-  teamsUnlocked: number
-  errors: string[]
-}
-
-// ============================================================================
 // LOCK MANAGEMENT
 // ============================================================================
 
@@ -191,61 +181,38 @@ export async function lockUpcomingTeams(): Promise<{
 }
 
 /**
- * Update all team lock statuses based on current game schedule
- * Called by cron after syncing games and after processing dividends
+ * Unlock teams whose dividends have been processed (does NOT lock any teams)
+ * Called by process-dividends cron after processing dividends
  */
-export async function updateTeamLocks(): Promise<TeamLockUpdate> {
+export async function unlockTeamsAfterDividends(): Promise<{
+  teamsUnlocked: number
+  errors: string[]
+}> {
   await connectDB()
 
   try {
-    // Get teams to lock (2 hour window, including FINAL games with unprocessed dividends)
-    const { teamIdsToLock, teamLockInfo, gamesCount } = await getTeamsToLock({
+    // Get teams that should still be locked (2 hour window, including FINAL games with unprocessed dividends)
+    const { teamIdsToLock, gamesCount } = await getTeamsToLock({
       timeWindowHours: 2,
       includeFinalGames: true,
     })
 
-    console.log(`[TEAM_LOCK] Found ${gamesCount} games requiring team locks`)
+    console.log(
+      `[TEAM_LOCK] Found ${gamesCount} games that should keep teams locked`
+    )
 
     const errors: string[] = []
-    let teamsLocked = 0
     let teamsUnlocked = 0
-
-    // Lock teams that should be locked
-    for (const teamId of teamIdsToLock) {
-      const lockInfo = teamLockInfo.get(teamId)
-      if (!lockInfo) continue
-
-      try {
-        const result = await TeamModel.updateOne(
-          { _id: new mongoose.Types.ObjectId(teamId) },
-          {
-            $set: {
-              isLocked: true,
-              lockReason: lockInfo.reason,
-              nextGameId: new mongoose.Types.ObjectId(lockInfo.gameId),
-              lockedUntil: lockInfo.gameDate,
-            },
-          }
-        )
-
-        if (result.modifiedCount > 0) {
-          teamsLocked++
-        }
-      } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Unknown error'
-        errors.push(`Failed to lock team ${teamId}: ${msg}`)
-      }
-    }
 
     // Unlock all teams NOT in the locked set
     try {
-      const unlockedTeamIds = Array.from(teamIdsToLock).map(
+      const lockedTeamIds = Array.from(teamIdsToLock).map(
         (id) => new mongoose.Types.ObjectId(id)
       )
 
       const unlockResult = await TeamModel.updateMany(
         {
-          _id: { $nin: unlockedTeamIds },
+          _id: { $nin: lockedTeamIds },
           isLocked: true, // Only update teams that are currently locked
         },
         {
@@ -264,21 +231,18 @@ export async function updateTeamLocks(): Promise<TeamLockUpdate> {
       errors.push(`Failed to unlock teams: ${msg}`)
     }
 
-    console.log(
-      `[TEAM_LOCK] Locked: ${teamsLocked}, Unlocked: ${teamsUnlocked}`
-    )
+    console.log(`[TEAM_LOCK] Unlocked ${teamsUnlocked} teams`)
 
     if (errors.length > 0) {
       console.error('[TEAM_LOCK] Errors:', errors)
     }
 
     return {
-      teamsLocked,
       teamsUnlocked,
       errors,
     }
   } catch (error) {
-    console.error('[TEAM_LOCK] Failed to update team locks:', error)
+    console.error('[TEAM_LOCK] Failed to unlock teams:', error)
     throw error
   }
 }

@@ -45,13 +45,11 @@ export async function GET(request: NextRequest) {
 
     console.log(`[CRON] Dividends processed: ${dividendResult.processed} games`)
 
-    // Step 3: Update team locks (unlock teams whose dividends were just processed)
-    console.log('[CRON] Updating team locks after dividend processing...')
-    const { updateTeamLocks } = await import('@/lib/db/team-lock')
-    const lockResult = await updateTeamLocks()
-    console.log(
-      `[CRON] Team locks updated: ${lockResult.teamsLocked} locked, ${lockResult.teamsUnlocked} unlocked`
-    )
+    // Step 3: Unlock teams whose dividends were just processed
+    console.log('[CRON] Unlocking teams after dividend processing...')
+    const { unlockTeamsAfterDividends } = await import('@/lib/db/team-lock')
+    const unlockResult = await unlockTeamsAfterDividends()
+    console.log(`[CRON] Teams unlocked: ${unlockResult.teamsUnlocked}`)
 
     if (dividendResult.errors && dividendResult.errors > 0) {
       console.error(`[CRON] ${dividendResult.errors} games failed to process`)
@@ -66,7 +64,7 @@ export async function GET(request: NextRequest) {
     const hasErrors =
       syncResult.errors.length > 0 ||
       (dividendResult.errors || 0) > 0 ||
-      lockResult.errors.length > 0
+      unlockResult.errors.length > 0
 
     const response = {
       success: !hasErrors,
@@ -78,10 +76,9 @@ export async function GET(request: NextRequest) {
         total: syncResult.created + syncResult.updated + syncResult.unchanged,
         errors: syncResult.errors,
       },
-      teamLocks: {
-        locked: lockResult.teamsLocked,
-        unlocked: lockResult.teamsUnlocked,
-        errors: lockResult.errors,
+      teamUnlocks: {
+        unlocked: unlockResult.teamsUnlocked,
+        errors: unlockResult.errors,
       },
       dividends: {
         processed: dividendResult.processed,
