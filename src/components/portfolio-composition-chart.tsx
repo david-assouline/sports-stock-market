@@ -127,7 +127,7 @@ export function PortfolioCompositionChart({
       <CardHeader>
         <CardTitle>Composition</CardTitle>
       </CardHeader>
-      <CardContent className="px-2 pt-6 sm:px-6">
+      <CardContent className="px-2 sm:px-6">
         <ChartContainer config={{}} className="mx-auto min-h-[300px] w-full">
           <PieChart>
             <ChartTooltip
