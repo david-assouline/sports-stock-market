@@ -32,7 +32,8 @@
       "Bash(node -e:*)",
       "Bash(curl:*)",
       "Bash(node scripts/sync-espn-games.js:*)",
-      "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\src\\app\\api\\cron\\sync-games\\route.ts\")"
+      "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\src\\app\\api\\cron\\sync-games\\route.ts\")",
+      "WebSearch"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

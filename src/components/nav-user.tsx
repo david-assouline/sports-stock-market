@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  IconCreditCard,
   IconDotsVertical,
   IconLogout,
   IconNotification,
@@ -40,7 +39,7 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
-  const { signOut } = useClerk()
+  const { signOut, openUserProfile } = useClerk()
 
   // Format balance as currency
   const formattedBalance = new Intl.NumberFormat('en-US', {
@@ -52,6 +51,11 @@ export function NavUser({
 
   // Get user initials for avatar fallback from username
   const initials = user.username.slice(0, 2).toUpperCase()
+
+  // Open Clerk's user profile modal directly
+  const handleSettingsClick = () => {
+    openUserProfile()
+  }
 
   return (
     <SidebarMenu>
@@ -116,13 +120,9 @@ export function NavUser({
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={handleSettingsClick}>
                 <IconUserCircle />
-                Account
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <IconCreditCard />
-                Billing
+                Settings
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <IconNotification />

@@ -58,6 +58,15 @@ const UserSchema = new Schema(
       required: false,
       index: true,
     },
+    // Social features
+    followers: {
+      type: [String], // Array of clerkIds who follow this user
+      default: [],
+    },
+    following: {
+      type: [String], // Array of clerkIds this user follows
+      default: [],
+    },
   },
   {
     timestamps: true, // Adds createdAt and updatedAt
