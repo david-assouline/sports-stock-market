@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  IconCreditCard,
   IconDotsVertical,
   IconLogout,
   IconNotification,
@@ -124,10 +123,6 @@ export function NavUser({
               <DropdownMenuItem onClick={handleSettingsClick}>
                 <IconUserCircle />
                 Settings
-              </DropdownMenuItem>
-              <DropdownMenuItem>
-                <IconCreditCard />
-                Billing
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <IconNotification />

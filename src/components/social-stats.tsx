@@ -71,7 +71,7 @@ export function SocialStats({
 
   return (
     <Card className="bg-card border-border p-4">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4">
         <Avatar className="w-16 h-16">
           <AvatarImage src={avatar} />
           <AvatarFallback className="bg-primary text-primary-foreground text-lg font-bold">
@@ -79,7 +79,7 @@ export function SocialStats({
           </AvatarFallback>
         </Avatar>
 
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <h2 className="text-lg font-bold text-foreground mb-1">
             @{username}
           </h2>
@@ -101,7 +101,7 @@ export function SocialStats({
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 w-full justify-center sm:w-auto sm:justify-start">
           {!isOwnProfile && (
             <Button
               variant={isFollowing ? 'outline' : 'default'}
