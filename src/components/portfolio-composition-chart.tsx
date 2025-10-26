@@ -88,7 +88,7 @@ export function PortfolioCompositionChart({
     if (!props.payload) return null
 
     return (
-      <div className="mt-4 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+      <div className="mt-0 grid grid-cols-2 gap-2 text-sm">
         {chartData.map((entry, index) => (
           <div key={`legend-${index}`} className="flex items-center gap-2">
             <div
@@ -128,7 +128,10 @@ export function PortfolioCompositionChart({
         <CardTitle>Composition</CardTitle>
       </CardHeader>
       <CardContent className="px-2 sm:px-6">
-        <ChartContainer config={{}} className="mx-auto min-h-[300px] w-full">
+        <ChartContainer
+          config={{}}
+          className="mx-auto aspect-square w-full max-h-[450px]"
+        >
           <PieChart>
             <ChartTooltip
               content={({ active, payload }) => {
@@ -157,9 +160,9 @@ export function PortfolioCompositionChart({
             <Pie
               data={chartData}
               cx="50%"
-              cy="45%"
+              cy="35%"
               labelLine={false}
-              outerRadius={80}
+              outerRadius="75%"
               fill="#8884d8"
               dataKey="value"
             >
