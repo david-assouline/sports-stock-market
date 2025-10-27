@@ -125,13 +125,13 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <div className="rounded-lg bg-muted/50 p-4 mt-6">
-            <p className="text-sm text-muted-foreground italic">
-              This is a placeholder terms of service. Please consult with legal
-              counsel to create comprehensive terms that comply with applicable
-              laws and regulations.
-            </p>
-          </div>
+          {/*<div className="rounded-lg bg-muted/50 p-4 mt-6">*/}
+          {/*  <p className="text-sm text-muted-foreground italic">*/}
+          {/*    This is a placeholder terms of service. Please consult with legal*/}
+          {/*    counsel to create comprehensive terms that comply with applicable*/}
+          {/*    laws and regulations.*/}
+          {/*  </p>*/}
+          {/*</div>*/}
         </CardContent>
       </Card>
     </div>

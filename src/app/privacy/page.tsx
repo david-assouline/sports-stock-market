@@ -98,13 +98,13 @@ export default function PrivacyPage() {
             </p>
           </section>
 
-          <div className="rounded-lg bg-muted/50 p-4 mt-6">
-            <p className="text-sm text-muted-foreground italic">
-              This is a placeholder privacy policy. Please consult with legal
-              counsel to create a comprehensive privacy policy that complies
-              with applicable laws and regulations.
-            </p>
-          </div>
+          {/*<div className="rounded-lg bg-muted/50 p-4 mt-6">*/}
+          {/*  <p className="text-sm text-muted-foreground italic">*/}
+          {/*    This is a placeholder privacy policy. Please consult with legal*/}
+          {/*    counsel to create a comprehensive privacy policy that complies*/}
+          {/*    with applicable laws and regulations.*/}
+          {/*  </p>*/}
+          {/*</div>*/}
         </CardContent>
       </Card>
     </div>
