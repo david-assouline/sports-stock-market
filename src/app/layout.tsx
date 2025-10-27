@@ -6,6 +6,7 @@ import { Suspense } from 'react'
 import { ClerkProvider } from '@clerk/nextjs'
 import { dark } from '@clerk/themes'
 import { Toaster } from '@/components/ui/sonner'
+import { LoadingSpinner } from '@/components/loading-spinner'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -101,7 +102,7 @@ export default function RootLayout({
         <body
           className={`font-sans ${geistSans.variable} ${geistMono.variable}`}
         >
-          <Suspense fallback={<div>Loading...</div>}>
+          <Suspense fallback={<LoadingSpinner />}>
             {children}
             <Analytics />
           </Suspense>
