@@ -16,8 +16,7 @@ export function TrendingCard({ teams }: TrendingCardProps) {
         <div className="space-y-3">
           {teams.length === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
-              No trending data available yet. Run the pricing cron to populate
-              historical data.
+              No trending data available yet.
             </div>
           ) : (
             teams.map((team, index) => (
