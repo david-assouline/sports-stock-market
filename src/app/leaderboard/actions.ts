@@ -33,6 +33,13 @@ export interface CurrentUserRank {
 
 export type TimePeriod = 'all-time' | 'month' | 'week'
 
+export interface UserSearchResult {
+  clerkId: string
+  username: string
+  rank: number | null
+  portfolioValue: number
+}
+
 /**
  * Get leaderboard for a specific time period (week or month)
  * Ranks users by gain/loss during that period
@@ -267,5 +274,64 @@ export async function getCurrentUserRank(): Promise<CurrentUserRank | null> {
   } catch (error) {
     console.error('[LEADERBOARD] Error fetching user rank:', error)
     return null
+  }
+}
+
+/**
+ * Search for users by username (autocomplete)
+ * Returns up to 3 matching users with their rank and portfolio value
+ */
+export async function searchUsersByUsername(
+  query: string
+): Promise<UserSearchResult[]> {
+  try {
+    // Require at least 3 characters
+    if (query.length < 3) {
+      return []
+    }
+
+    await connectDB()
+
+    // Search for users with matching username (case-insensitive)
+    const users = await UserModel.find({
+      username: { $regex: query, $options: 'i', $ne: null },
+    })
+      .select('clerkId username rank')
+      .sort({ rank: 1 }) // Sort by rank (best first)
+      .limit(3)
+      .lean()
+
+    if (users.length === 0) {
+      return []
+    }
+
+    // Get latest portfolio values for these users
+    const userIds = users.map((u) => u.clerkId)
+    const snapshots = await PortfolioHistoryModel.aggregate([
+      { $match: { userId: { $in: userIds } } },
+      { $sort: { userId: 1, snapshotAt: -1 } },
+      {
+        $group: {
+          _id: '$userId',
+          totalValue: { $first: '$totalValue' },
+        },
+      },
+    ])
+
+    // Create map of userId to portfolio value
+    const portfolioMap = new Map(
+      snapshots.map((s) => [s._id as string, s.totalValue as number])
+    )
+
+    // Combine data
+    return users.map((user) => ({
+      clerkId: user.clerkId,
+      username: user.username!,
+      rank: user.rank ?? null,
+      portfolioValue: portfolioMap.get(user.clerkId) ?? 0,
+    }))
+  } catch (error) {
+    console.error('[LEADERBOARD] Error searching users:', error)
+    return []
   }
 }
