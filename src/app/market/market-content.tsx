@@ -139,7 +139,7 @@ export function MarketContent({ teams }: MarketContentProps) {
           {tabTeams.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">
               {teams.length === 0
-                ? 'No teams available. Run the pricing cron to populate data.'
+                ? 'No teams available.'
                 : 'No teams found matching your search.'}
             </div>
           ) : (
