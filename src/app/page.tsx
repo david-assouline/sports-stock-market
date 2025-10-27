@@ -13,7 +13,7 @@ import { LandingFAQ } from '@/components/landing-faq'
 import { LandingFooter } from '@/components/landing-footer'
 import { getTeamsWithPricing } from '@/app/market/actions'
 import type { Metadata } from 'next'
-import { Users } from 'lucide-react'
+import { Gift } from 'lucide-react'
 
 export const metadata: Metadata = {
   title: 'Home - Sports Based Stock Market for NFL Teams',
@@ -183,8 +183,8 @@ export default async function HomePage() {
 
             {/* Social Proof Badge */}
             <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium">
-              <Users className="h-4 w-4" />
-              <span>Get started with $10,000 play money</span>
+              <Gift className="h-4 w-4" />
+              <span>$10,000 Play Money For New Accounts</span>
             </div>
 
             <nav
@@ -192,7 +192,7 @@ export default async function HomePage() {
               aria-label="Primary actions"
             >
               <Button asChild size="lg" className="text-lg px-8">
-                <Link href="/sign-up">Get Started Now</Link>
+                <Link href="/sign-up">Get Started Now - It&apos;s Free</Link>
               </Button>
               <Button asChild variant="outline" size="lg">
                 <Link href="/sign-in">Sign In</Link>
