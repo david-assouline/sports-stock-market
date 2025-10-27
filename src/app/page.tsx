@@ -184,7 +184,7 @@ export default async function HomePage() {
             {/* Social Proof Badge */}
             <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium">
               <Users className="h-4 w-4" />
-              <span>Join 10,000+ sports fans playing today</span>
+              <span>Get started with $10,000 play money</span>
             </div>
 
             <nav
@@ -192,7 +192,7 @@ export default async function HomePage() {
               aria-label="Primary actions"
             >
               <Button asChild size="lg" className="text-lg px-8">
-                <Link href="/sign-up">$10,000 Play Money</Link>
+                <Link href="/sign-up">Get Started Now</Link>
               </Button>
               <Button asChild variant="outline" size="lg">
                 <Link href="/sign-in">Sign In</Link>
