@@ -15,7 +15,7 @@ Sporty Stocks - A Next.js 15 application using MongoDB, Clerk authentication, an
 - **Styling**: Tailwind CSS v4
 - **UI Components**: shadcn/ui
 - **Type Safety**: TypeScript with strict null checks and noUncheckedIndexedAccess
-- **Analytics**: Vercel Analytics
+- **Analytics**: Vercel Analytics + Google Analytics 4
 - **Architecture Pattern**: Server Actions (no explicit API routes)
 
 ## Development Commands
@@ -90,6 +90,37 @@ CLERK_SECRET_KEY=sk_test_...
 - `src/app/sign-up/[[...sign-up]]/page.tsx` - Sign-up page with Clerk UI
 - `src/app/market/page.tsx` - Protected market page for authenticated users
 - `src/app/layout.tsx` - Root layout with ClerkProvider
+
+## Analytics Setup
+
+This app uses both Vercel Analytics and Google Analytics 4 for comprehensive tracking.
+
+### Environment Variables Required
+
+Add your Google Analytics Measurement ID to `.env.local`:
+
+```bash
+NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
+```
+
+Get your Measurement ID from [Google Analytics](https://analytics.google.com/):
+
+1. Create a GA4 property if you haven't already
+2. Navigate to Admin > Data Streams > Your Web Stream
+3. Copy the Measurement ID (format: G-XXXXXXXXXX)
+
+### Key Files
+
+- `src/components/google-analytics.tsx` - Google Analytics component with gtag.js integration
+- `src/app/layout.tsx` - Root layout includes both Analytics providers
+
+### How It Works
+
+- **Google Analytics**: Tracks page views, events, and user behavior automatically via gtag.js
+- **Vercel Analytics**: Tracks page views and Web Vitals metrics automatically
+- Both analytics solutions work together without conflicts
+- GA script loads using Next.js `Script` component with `afterInteractive` strategy for optimal performance
+- If `NEXT_PUBLIC_GA_MEASUREMENT_ID` is not set, Google Analytics is disabled (useful for local development)
 
 ## Code Quality & Pre-commit
 

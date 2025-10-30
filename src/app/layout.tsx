@@ -7,6 +7,7 @@ import { ClerkProvider } from '@clerk/nextjs'
 import { dark } from '@clerk/themes'
 import { Toaster } from '@/components/ui/sonner'
 import { LoadingSpinner } from '@/components/loading-spinner'
+import { GoogleAnalytics } from '@/components/google-analytics'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -102,6 +103,7 @@ export default function RootLayout({
         <body
           className={`font-sans ${geistSans.variable} ${geistMono.variable}`}
         >
+          <GoogleAnalytics />
           <Suspense fallback={<LoadingSpinner />}>
             {children}
             <Analytics />
