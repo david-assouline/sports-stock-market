@@ -22,20 +22,21 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL('https://sportystocks.com'),
   title: {
-    default: 'Sporty Stocks - NFL Stock Market Game | Trade NFL Team Shares',
+    default:
+      'Sporty Stocks - Sports Stock Market Game | Trade Sports Team Shares',
     template: '%s | Sporty Stocks',
   },
   description:
-    'The sports based stock market for NFL teams. Trade NFL team shares like real stocks. Earn dividends on wins and cash out $100 per share when your team wins the championship. Invest in your favorite teams today.',
+    'The sports based stock market for Sports teams. Trade Sports team shares like real stocks. Earn dividends on wins and cash out $100 per share when your team wins the championship. Invest in your favorite teams today.',
   keywords: [
     'sports based stock market',
-    'NFL stock market game',
-    'NFL team shares trading',
+    'Sports stock market game',
+    'Sports team shares trading',
     'sports stock market',
-    'NFL fantasy stocks',
-    'trade NFL teams',
-    'NFL shares game',
-    'NFL team investment',
+    'Sports fantasy stocks',
+    'trade Sports teams',
+    'Sports shares game',
+    'Sports team investment',
     'sports trading platform',
   ],
   authors: [{ name: 'Sporty Stocks' }],
@@ -60,23 +61,25 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: 'https://sportystocks.com',
     siteName: 'Sporty Stocks',
-    title: 'Sporty Stocks - NFL Stock Market Game | Trade NFL Team Shares',
+    title:
+      'Sporty Stocks - Sports Stock Market Game | Trade Sports Team Shares',
     description:
-      'Join the NFL stock market game. Buy and trade shares of your favorite NFL teams. Earn dividends on wins and cash out $100 per share when your team wins the championship.',
+      'Join the Sports stock market game. Buy and trade shares of your favorite Sports teams. Earn dividends on wins and cash out $100 per share when your team wins the championship.',
     images: [
       {
         url: '/assets/meta-img.png',
         width: 1200,
         height: 630,
-        alt: 'Sporty Stocks - NFL Stock Market Game',
+        alt: 'Sporty Stocks - Sports Stock Market Game',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Sporty Stocks - NFL Stock Market Game | Trade NFL Team Shares',
+    title:
+      'Sporty Stocks - Sports Stock Market Game | Trade Sports Team Shares',
     description:
-      'Buy and trade shares of NFL teams. Earn dividends on wins and cash out $100 per share when your team wins the championship.',
+      'Buy and trade shares of Sports teams. Earn dividends on wins and cash out $100 per share when your team wins the championship.',
     images: ['/assets/meta-img.png'],
     creator: '@sportystocks',
   },
