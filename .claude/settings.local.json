@@ -33,7 +33,14 @@
       "Bash(curl:*)",
       "Bash(node scripts/sync-espn-games.js:*)",
       "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\src\\app\\api\\cron\\sync-games\\route.ts\")",
-      "WebSearch"
+      "WebSearch",
+      "WebFetch(domain:www.hockey-reference.com)",
+      "Bash(node scripts/test-hockey-reference.js:*)",
+      "Bash(node scripts/test-hockey-reference-debug.js:*)",
+      "Bash(node scripts/test-hockey-reference-debug2.js:*)",
+      "Bash(node scripts/test-nhl-standings.js:*)",
+      "Bash(node scripts/test-nhl-remaining-wins.js:*)",
+      "Bash(node scripts/test-team-name-spellings.js:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

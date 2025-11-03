@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { Input } from '@/components/ui/input'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Search } from 'lucide-react'
 import { TeamStockCard } from '@/components/team-stock-card'
 import { StockDetail } from '@/components/stock-detail'
@@ -13,6 +14,7 @@ interface MarketContentProps {
 }
 
 type TabOption = 'all' | 'gainers' | 'losers' | 'alphabetical' | 'price'
+type SportFilter = 'all' | 'NFL' | 'NHL'
 
 export function MarketContent({ teams }: MarketContentProps) {
   const searchParams = useSearchParams()
@@ -20,6 +22,7 @@ export function MarketContent({ teams }: MarketContentProps) {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState<TabOption>('all')
+  const [sportFilter, setSportFilter] = useState<SportFilter>('all')
   const [expandedTeamId, setExpandedTeamId] = useState<string | null>(null)
 
   // Auto-expand team from URL query parameter
@@ -29,12 +32,18 @@ export function MarketContent({ teams }: MarketContentProps) {
     }
   }, [teamIdFromUrl])
 
-  const filteredTeams = teams.filter(
-    (team) =>
+  const filteredTeams = teams.filter((team) => {
+    // Filter by search query
+    const matchesSearch =
       team.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       team.teamName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       team.abbreviation.toLowerCase().includes(searchQuery.toLowerCase())
-  )
+
+    // Filter by sport
+    const matchesSport = sportFilter === 'all' || team.sport === sportFilter
+
+    return matchesSearch && matchesSport
+  })
 
   const getTabTeams = () => {
     const result = [...filteredTeams]
@@ -69,6 +78,19 @@ export function MarketContent({ teams }: MarketContentProps) {
   return (
     <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
       <div className="max-w-3xl mx-auto px-4 w-full space-y-6">
+        {/* Sport Filter Tabs */}
+        <Tabs
+          value={sportFilter}
+          onValueChange={(value) => setSportFilter(value as SportFilter)}
+          className="w-full"
+        >
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="all">All Sports</TabsTrigger>
+            <TabsTrigger value="NFL">🏈 NFL</TabsTrigger>
+            <TabsTrigger value="NHL">🏒 NHL</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
         {/* Search Bar */}
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
