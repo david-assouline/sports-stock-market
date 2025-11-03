@@ -16,16 +16,16 @@ import type { Metadata } from 'next'
 import { Gift } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Home - Sports Based Stock Market for NFL Teams',
+  title: 'Home - Sports Based Stock Market for NFL & NHL Teams',
   description:
-    'The sports based stock market where you trade NFL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
+    'The sports based stock market where you trade NFL and NHL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
   alternates: {
     canonical: 'https://sportystocks.com',
   },
   openGraph: {
-    title: 'Sporty Stocks - Sports Based Stock Market for NFL Teams',
+    title: 'Sporty Stocks - Sports Based Stock Market for NFL & NHL Teams',
     description:
-      'Trade NFL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
+      'Trade NFL and NHL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
     url: 'https://sportystocks.com',
     type: 'website',
     images: [
@@ -33,15 +33,15 @@ export const metadata: Metadata = {
         url: '/assets/meta-img.png',
         width: 1200,
         height: 630,
-        alt: 'Sporty Stocks - Sports Based Stock Market for NFL Teams',
+        alt: 'Sporty Stocks - Sports Based Stock Market for NFL & NHL Teams',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Sporty Stocks - Sports Based Stock Market for NFL Teams',
+    title: 'Sporty Stocks - Sports Based Stock Market for NFL & NHL Teams',
     description:
-      'Trade NFL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
+      'Trade NFL and NHL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
     images: ['/assets/meta-img.png'],
   },
 }
@@ -79,7 +79,7 @@ export default async function HomePage() {
         name: 'Sporty Stocks',
         url: 'https://sportystocks.com',
         description:
-          'The sports based stock market for NFL teams. Trade NFL team shares like real stocks, earn dividends on wins, and cash out when your team wins the championship. Invest in your favorite teams today.',
+          'The sports based stock market for NFL and NHL teams. Trade team shares like real stocks, earn dividends on wins, and cash out when your team wins the championship. Invest in your favorite teams today.',
         applicationCategory: 'GameApplication',
         operatingSystem: 'Web',
         offers: {
@@ -88,11 +88,11 @@ export default async function HomePage() {
           priceCurrency: 'USD',
         },
         featureList: [
-          'Trade NFL team shares like real stocks',
-          'Earn $2 dividends per regular season win',
+          'Trade NFL and NHL team shares like real stocks',
+          'Earn dividends per regular season win (NFL: $2.00, NHL: $0.35)',
           '$100 payout per share for championship winners',
           'Real-time market prices',
-          'All 32 NFL teams available',
+          'All 32 NFL teams and 32 NHL teams available',
         ],
       },
       {
@@ -104,7 +104,7 @@ export default async function HomePage() {
             name: 'How do I buy team shares?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Purchase shares of NFL teams you believe will perform well during the season. Prices fluctuate based on win probability and market demand.',
+              text: 'Purchase shares of NFL and NHL teams you believe will perform well during the season. Prices fluctuate based on win probability and market demand.',
             },
           },
           {
@@ -112,7 +112,7 @@ export default async function HomePage() {
             name: 'How do I earn dividends?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'Collect $2 per share for every regular season game your teams win. The more they win, the more you earn.',
+              text: 'Earn dividends per share for every regular season game your teams win. NFL teams pay $2.00 per win, NHL teams pay $0.35 per win. The more they win, the more you earn.',
             },
           },
           {
@@ -147,7 +147,7 @@ export default async function HomePage() {
       {/* Live Market Ticker - Sticky at Top */}
       <aside
         className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60"
-        aria-label="Live NFL team prices"
+        aria-label="Live NFL and NHL team prices"
       >
         <div className="overflow-hidden">
           <TickerBarWrapper />
@@ -176,9 +176,8 @@ export default async function HomePage() {
               Sporty Stocks
             </h1>
             <p className="text-pretty text-lg text-muted-foreground sm:text-xl max-w-2xl">
-              A sports stock market investing game for NFL teams. Trade team
-              shares, earn virtual dividends, and compete with friends—all with
-              play money.
+              Sports stock market investing game for sports teams. Trade team
+              shares, earn virtual dividends, and compete with friends.
             </p>
 
             {/* Social Proof Badge */}
@@ -231,16 +230,45 @@ export default async function HomePage() {
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
                 <h3 className="text-xl font-semibold">1. Buy Team Shares</h3>
                 <p className="text-sm text-muted-foreground">
-                  Purchase shares of NFL teams you believe will perform well
-                  during the season. Prices fluctuate based on market demand.
+                  Purchase shares of NFL and NHL teams you believe will perform
+                  well during the season. Prices fluctuate based on market
+                  demand.
                 </p>
               </article>
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
                 <h3 className="text-xl font-semibold">2. Earn Dividends</h3>
-                <p className="text-sm text-muted-foreground">
-                  Collect $2 virtual money per share for every regular season
-                  game your teams win. The more they win, the more you earn.
-                </p>
+                <div className="rounded-md border">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b bg-muted/50">
+                        <th className="px-3 py-2 text-left font-semibold">
+                          Sport
+                        </th>
+                        <th className="px-3 py-2 text-right font-semibold">
+                          Per Win
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr className="border-b">
+                        <td className="px-3 py-2 text-muted-foreground">
+                          🏈 NFL
+                        </td>
+                        <td className="px-3 py-2 text-right font-medium">
+                          $2.00
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="px-3 py-2 text-muted-foreground">
+                          🏒 NHL
+                        </td>
+                        <td className="px-3 py-2 text-right font-medium">
+                          $0.35
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </article>
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
                 <h3 className="text-xl font-semibold">3. Trade Anytime</h3>
@@ -250,10 +278,13 @@ export default async function HomePage() {
                 </p>
               </article>
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
-                <h3 className="text-xl font-semibold">4. Big Game Jackpot</h3>
+                <h3 className="text-xl font-semibold">
+                  4. Championship Jackpot
+                </h3>
                 <p className="text-sm text-muted-foreground">
-                  If your team wins the Big Game, each share pays out $100 in
-                  virtual money. Pick the champion and maximize your returns.
+                  If your team wins their league&#39;s championship, cash out
+                  $100 in virtual money. Pick the champion and maximize your
+                  returns.
                 </p>
               </article>
             </div>
