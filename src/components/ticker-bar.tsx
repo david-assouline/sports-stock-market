@@ -33,12 +33,14 @@ export function TickerBar({ teams }: TickerBarProps) {
               onClick={() => handleTickerClick(team.id)}
               className="ticker-item inline-flex items-center gap-2 px-4 py-1 hover:bg-accent/50 rounded transition-colors cursor-pointer"
             >
+              <span className="text-xs">
+                {team.sport === 'NFL' ? '🏈' : '🏒'}
+              </span>
               <TeamAvatar
                 ticker={team.abbreviation}
                 color={team.color}
                 size="sm"
               />
-              <span className="font-semibold text-sm">{team.abbreviation}</span>
               <span className="font-bold text-sm tabular-nums">
                 ${team.currentPrice.toFixed(2)}
               </span>
@@ -55,7 +57,7 @@ export function TickerBar({ teams }: TickerBarProps) {
       <style jsx>{`
         .ticker-track {
           display: inline-flex;
-          animation: scroll 180s linear infinite;
+          animation: scroll 240s linear infinite;
           will-change: transform;
         }
 

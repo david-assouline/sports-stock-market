@@ -12,7 +12,7 @@ export function TeamAvatar({
   size = 'md',
 }: TeamAvatarProps) {
   const sizeClasses = {
-    sm: 'w-8 h-8 text-xs',
+    sm: 'w-8 h-8 text-[11px]',
     md: 'w-10 h-10 text-sm',
     lg: 'w-12 h-12 text-base',
   }
@@ -22,7 +22,7 @@ export function TeamAvatar({
       className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-bold text-white`}
       style={{ backgroundColor: color }}
     >
-      {logo || ticker.slice(0, 2)}
+      {logo || ticker.slice(0, 3)}
     </div>
   )
 }

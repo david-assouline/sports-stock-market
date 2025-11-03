@@ -1,7 +1,7 @@
 import mongoose, { Schema, InferSchemaType } from 'mongoose'
 import type { Sport } from '@/lib/db/types'
 
-const SUPPORTED_SPORTS: Sport[] = ['NFL']
+const SUPPORTED_SPORTS: Sport[] = ['NFL', 'NHL']
 
 const TeamSchema = new Schema(
   {
