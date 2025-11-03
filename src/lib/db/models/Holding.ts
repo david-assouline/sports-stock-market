@@ -21,7 +21,7 @@ const HoldingSchema = new Schema(
     sport: {
       type: String,
       required: true,
-      enum: ['NFL'] as Sport[],
+      enum: ['NFL', 'NHL'] as Sport[],
     },
     // Position details
     quantity: {
