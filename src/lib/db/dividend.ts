@@ -420,14 +420,15 @@ export async function processAllPendingDividends(): Promise<BatchDividendProcess
   await connectDB()
 
   // Find all final regular season games that haven't processed dividends
-  // seasonType: 2 = Regular Season (pays $2/share dividends)
-  // seasonType: 3 = Playoffs (no dividends except Super Bowl)
+  // For NFL: seasonType: 2 = Regular Season, 3 = Playoffs (no dividends)
+  // For NHL: seasonType: 2 = Regular Season (all pay dividends)
+  // Legacy games without seasonType also qualify (backward compatibility)
   const games = await GameModel.find({
     status: 'FINAL',
     dividendProcessed: false,
     $or: [
       { seasonType: { $exists: false } }, // Legacy games without seasonType
-      { seasonType: 2 }, // Regular season games
+      { seasonType: 2 }, // Regular season games (NFL/NHL)
     ],
   })
 

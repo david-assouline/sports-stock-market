@@ -1,17 +1,12 @@
 /**
  * ESPN API SYNC SERVICE
  *
- * Handles syncing game data from ESPN API to MongoDB
+ * Handles syncing game data from ESPN API to MongoDB for multiple sports
  */
 
 import { MongoClient, type ObjectId } from 'mongodb'
-
-// ============================================================================
-// CONSTANTS
-// ============================================================================
-
-const ESPN_API_BASE =
-  'http://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard'
+import { getSportConfig } from '@/lib/config/sports'
+import type { Sport } from '@/lib/db/types'
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -30,14 +25,16 @@ export interface ESPNSyncResult {
 // ============================================================================
 
 /**
- * Sync games from ESPN API for specified season, season type, and weeks
+ * Sync games from ESPN API for specified sport, season, season type, and weeks
  * Uses direct MongoDB client connection to upsert game data
  */
 export async function syncGamesFromESPN(
+  sport: Sport,
   season: number,
   seasonType: number,
   weeks: number[]
 ): Promise<ESPNSyncResult> {
+  const sportConfig = getSportConfig(sport)
   const MONGODB_URI = process.env.MONGODB_URI
   if (!MONGODB_URI) {
     throw new Error('MONGODB_URI not configured')
@@ -69,8 +66,8 @@ export async function syncGamesFromESPN(
 
     for (const week of weeks) {
       try {
-        const url = `${ESPN_API_BASE}?dates=${season}&seasontype=${seasonType}&week=${week}`
-        console.log(`[ESPN_SYNC] Fetching week ${week}: ${url}`)
+        const url = `http://site.api.espn.com/apis/site/v2/sports/${sportConfig.espnApiPath}/scoreboard?dates=${season}&seasontype=${seasonType}&week=${week}`
+        console.log(`[ESPN_SYNC] [${sport}] Fetching week ${week}: ${url}`)
 
         const response = await fetch(url)
         if (!response.ok) {
@@ -135,7 +132,7 @@ export async function syncGamesFromESPN(
               { externalGameId: event.id },
               {
                 $set: {
-                  sport: 'NFL',
+                  sport: sport,
                   externalGameId: event.id,
                   seasonYear: event.season?.year || season,
                   seasonType: event.season?.type || seasonType,
@@ -149,7 +146,7 @@ export async function syncGamesFromESPN(
                   awayScore: parseInt(awayTeam.score || 0),
                   winnerTeamId: winnerTeamId,
                   status: status,
-                  dividendAmount: 2.0,
+                  dividendAmount: sportConfig.dividend_per_win,
                   updatedAt: new Date(),
                 },
                 $setOnInsert: {

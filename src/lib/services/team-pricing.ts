@@ -3,38 +3,7 @@ import TeamPricingModel from '@/lib/db/models/TeamPrices'
 import TeamModel from '@/lib/db/models/Team'
 import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
 import * as cheerio from 'cheerio'
-
-// Configuration
-const ODDS_API_KEY = process.env.ODDS_API_KEY || ''
-
-// Supported sports configuration
-interface SportConfig {
-  sport: string
-  oddsApiKey: string
-  oddsApiUrl: string
-  dividend_per_win: number
-  championship_payout: number
-  house_edge: number
-}
-
-const SUPPORTED_SPORTS: SportConfig[] = [
-  {
-    sport: 'NFL',
-    oddsApiKey: 'americanfootball_nfl_super_bowl_winner',
-    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/americanfootball_nfl_super_bowl_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
-    dividend_per_win: 2.0,
-    championship_payout: 100.0,
-    house_edge: 0.95,
-  },
-  {
-    sport: 'NHL',
-    oddsApiKey: 'icehockey_nhl_championship_winner',
-    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/icehockey_nhl_championship_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
-    dividend_per_win: 0.35,
-    championship_payout: 100.0,
-    house_edge: 0.95,
-  },
-]
+import { getActiveSportConfigs } from '@/lib/config/sports'
 
 interface OddsOutcome {
   name: string
@@ -352,8 +321,9 @@ export async function updateTeamPricingCron(): Promise<{
 
     console.log('[CRON] Starting team pricing update...')
 
-    // Iterate through all supported sports
-    for (const sportConfig of SUPPORTED_SPORTS) {
+    // Iterate through all active sports (uses global config)
+    const activeSports = getActiveSportConfigs()
+    for (const sportConfig of activeSports) {
       // Fetch sport-specific projection data
       let nflCurrentWinsMap: Map<number, number> | undefined
       let nhlCurrentWinsMap: Map<string, number> | undefined

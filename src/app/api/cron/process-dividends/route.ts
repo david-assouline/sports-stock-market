@@ -23,20 +23,51 @@ export async function GET(request: NextRequest) {
   try {
     console.log('[CRON] Starting game sync and dividend processing...')
 
-    // Step 1: Sync games from ESPN
-    const season = 2025
+    // Step 1: Sync games from ESPN for both NFL and NHL
     const seasonType = 2 // Regular season
-    const weeks = Array.from({ length: 18 }, (_, i) => i + 1)
+
+    // NFL: 2025 season, 18 weeks
+    const nflSeason = 2025
+    const nflWeeks = Array.from({ length: 18 }, (_, i) => i + 1)
 
     console.log(
-      `[CRON] Syncing season ${season}, type ${seasonType}, weeks: ${weeks.join(', ')}`
+      `[CRON] Syncing NFL season ${nflSeason}, type ${seasonType}, weeks: ${nflWeeks.join(', ')}`
+    )
+    const nflSyncResult = await syncGamesFromESPN(
+      'NFL',
+      nflSeason,
+      seasonType,
+      nflWeeks
+    )
+    console.log(
+      `[CRON] NFL sync complete: ${nflSyncResult.created} created, ${nflSyncResult.updated} updated, ${nflSyncResult.skipped} skipped`
     )
 
-    const syncResult = await syncGamesFromESPN(season, seasonType, weeks)
+    // NHL: 2026 season (2025-26), weeks not relevant for hockey but ESPN API uses them
+    const nhlSeason = 2026
+    const nhlWeeks = Array.from({ length: 27 }, (_, i) => i + 1) // NHL has ~27 weeks in regular season
 
     console.log(
-      `[CRON] Sync complete: ${syncResult.created} created, ${syncResult.updated} updated, ${syncResult.skipped} skipped`
+      `[CRON] Syncing NHL season ${nhlSeason}, type ${seasonType}, weeks: ${nhlWeeks.join(', ')}`
     )
+    const nhlSyncResult = await syncGamesFromESPN(
+      'NHL',
+      nhlSeason,
+      seasonType,
+      nhlWeeks
+    )
+    console.log(
+      `[CRON] NHL sync complete: ${nhlSyncResult.created} created, ${nhlSyncResult.updated} updated, ${nhlSyncResult.skipped} skipped`
+    )
+
+    // Combine sync results
+    const syncResult = {
+      created: nflSyncResult.created + nhlSyncResult.created,
+      updated: nflSyncResult.updated + nhlSyncResult.updated,
+      unchanged: nflSyncResult.unchanged + nhlSyncResult.unchanged,
+      skipped: nflSyncResult.skipped + nhlSyncResult.skipped,
+      errors: [...nflSyncResult.errors, ...nhlSyncResult.errors],
+    }
 
     // Step 2: Process dividends for newly completed games
     console.log('[CRON] Processing dividends for completed games...')
