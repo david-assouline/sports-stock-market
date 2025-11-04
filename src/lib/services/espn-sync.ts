@@ -50,7 +50,8 @@ export async function syncGamesFromESPN(
     const db = client.db(dbName)
 
     // Build team mapping (ESPN ID -> MongoDB ObjectId)
-    const teams = await db.collection('teams').find({}).toArray()
+    // IMPORTANT: Filter by sport since ESPN IDs are only unique within a sport
+    const teams = await db.collection('teams').find({ sport }).toArray()
     const teamMapping: Record<number, ObjectId> = {}
     for (const team of teams) {
       if (team.espn_id) {
