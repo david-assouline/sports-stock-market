@@ -67,6 +67,25 @@ const UserSchema = new Schema(
       type: [String], // Array of clerkIds this user follows
       default: [],
     },
+    // Referral system
+    referredBy: {
+      type: String, // ClerkId of the user who referred this user
+      required: false,
+    },
+    referralCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    referralEarnings: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    hasCompletedFirstTrade: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true, // Adds createdAt and updatedAt

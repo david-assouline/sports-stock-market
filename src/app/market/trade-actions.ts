@@ -1,11 +1,71 @@
 'use server'
 
-import { auth } from '@clerk/nextjs/server'
+import { auth, currentUser } from '@clerk/nextjs/server'
 import {
   executeBuyOrder,
   executeSellOrder,
   getUserHolding,
 } from '@/lib/db/repositories/trade'
+import { completeReferral } from '@/lib/db/repositories/referral'
+import { sendBonusAwardedEmail } from '@/lib/email/resend'
+import { getUserByClerkId } from '@/lib/db/repositories/user'
+
+// ============================================================================
+// HELPER FUNCTIONS
+// ============================================================================
+
+/**
+ * Check if this is user's first trade and award referral bonus if applicable
+ * Called after successful buy or sell transaction
+ */
+async function handleFirstTradeReferralBonus(userId: string): Promise<void> {
+  try {
+    // Attempt to complete referral (will fail gracefully if not applicable)
+    const referralResult = await completeReferral(userId)
+
+    if (referralResult.success && referralResult.bonusAwarded) {
+      console.log('[REFERRAL] ✅ Bonus awarded:', {
+        referredUser: userId,
+        amount: referralResult.bonusAwarded,
+      })
+
+      // Get user details to send notification email
+      const clerkUserPromise = currentUser()
+      const referredUser = await getUserByClerkId(userId)
+
+      if (referredUser && referredUser.referredBy) {
+        // Get referrer details
+        const referrer = await getUserByClerkId(referredUser.referredBy)
+        const clerkUser = await clerkUserPromise
+
+        if (referrer && clerkUser) {
+          // Send notification email to referrer
+          const referredUserName =
+            clerkUser.username ||
+            `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() ||
+            referredUser.email
+
+          await sendBonusAwardedEmail(
+            referrer.email,
+            referrer.username || 'there',
+            referralResult.bonusAwarded,
+            referredUserName
+          ).catch((err) => {
+            console.error('[REFERRAL] Failed to send bonus email:', err)
+            // Don't throw - email failure shouldn't affect trade
+          })
+        }
+      }
+    }
+  } catch (error) {
+    console.error('[REFERRAL] Error handling first trade bonus:', error)
+    // Don't throw - referral errors shouldn't affect trade
+  }
+}
+
+// ============================================================================
+// SERIALIZED TYPES
+// ============================================================================
 
 // Serialized types safe for client components
 export interface SerializedHolding {
@@ -87,6 +147,14 @@ export async function buyShares(
 
     // Execute buy order
     const result = await executeBuyOrder(userId, teamId, quantity)
+
+    // If trade was successful, check for first trade referral bonus
+    if (result.success) {
+      // Run in background - don't wait for it
+      handleFirstTradeReferralBonus(userId).catch((err) => {
+        console.error('[TRADE_ACTIONS] First trade bonus check failed:', err)
+      })
+    }
 
     // Serialize the result for client components
     if (!result.success || !result.transaction || !result.holding) {
@@ -187,6 +255,14 @@ export async function sellShares(
 
     // Execute sell order
     const result = await executeSellOrder(userId, teamId, quantity)
+
+    // If trade was successful, check for first trade referral bonus
+    if (result.success) {
+      // Run in background - don't wait for it
+      handleFirstTradeReferralBonus(userId).catch((err) => {
+        console.error('[TRADE_ACTIONS] First trade bonus check failed:', err)
+      })
+    }
 
     // Serialize the result for client components
     if (!result.success || !result.transaction) {
