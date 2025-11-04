@@ -40,7 +40,9 @@
       "Bash(node scripts/test-hockey-reference-debug2.js:*)",
       "Bash(node scripts/test-nhl-standings.js:*)",
       "Bash(node scripts/test-nhl-remaining-wins.js:*)",
-      "Bash(node scripts/test-team-name-spellings.js:*)"
+      "Bash(node scripts/test-team-name-spellings.js:*)",
+      "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\scripts\\fix-referral.js\")",
+      "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\scripts\\test-referral-fix.js\")"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

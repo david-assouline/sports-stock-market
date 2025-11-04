@@ -12,16 +12,24 @@ import {
   getPortfolioChartData,
 } from './actions'
 import { getPortfolioHoldings } from '@/app/portfolio/actions'
+import { getReferralStats } from '@/app/actions/referral'
+import { ReferralCard } from '@/components/referral-card'
 
 export default async function DashboardPage() {
-  // Fetch trending teams, portfolio holdings, portfolio stats, and chart data in parallel
-  const [trendingTeams, { holdings, summary }, portfolioStats, chartData] =
-    await Promise.all([
-      getTrendingTeams(),
-      getPortfolioHoldings(),
-      getPortfolioStats(),
-      getPortfolioChartData('30d'), // Fetch 30 days of data for client-side filtering
-    ])
+  // Fetch trending teams, portfolio holdings, portfolio stats, chart data, and referral stats in parallel
+  const [
+    trendingTeams,
+    { holdings, summary },
+    portfolioStats,
+    chartData,
+    referralStats,
+  ] = await Promise.all([
+    getTrendingTeams(),
+    getPortfolioHoldings(),
+    getPortfolioStats(),
+    getPortfolioChartData('30d'), // Fetch 30 days of data for client-side filtering
+    getReferralStats(),
+  ])
 
   return (
     <SidebarProvider
@@ -48,6 +56,11 @@ export default async function DashboardPage() {
                 holdings={holdings}
                 summary={summary}
               />
+              {referralStats && (
+                <div className="px-4 lg:px-6">
+                  <ReferralCard stats={referralStats} />
+                </div>
+              )}
             </div>
           </div>
         </div>
