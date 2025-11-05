@@ -11,6 +11,7 @@ Sporty Stocks - A Next.js 15 application using MongoDB, Clerk authentication, an
 - **Framework**: Next.js 15 with App Router and Turbopack
 - **Database**: MongoDB (no ORM, direct driver usage)
 - **Authentication**: Clerk
+- **Email**: Resend
 - **Validation**: Zod
 - **Styling**: Tailwind CSS v4
 - **UI Components**: shadcn/ui
@@ -121,6 +122,88 @@ Get your Measurement ID from [Google Analytics](https://analytics.google.com/):
 - Both analytics solutions work together without conflicts
 - GA script loads using Next.js `Script` component with `afterInteractive` strategy for optimal performance
 - If `NEXT_PUBLIC_GA_MEASUREMENT_ID` is not set, Google Analytics is disabled (useful for local development)
+
+## Email Service (Resend)
+
+This app uses Resend for transactional emails including user signup notifications and referral emails.
+
+### Environment Variables Required
+
+Add your Resend API key to `.env.local`:
+
+```bash
+RESEND_API_KEY=re_...
+```
+
+Get your API key from [Resend Dashboard](https://resend.com/api-keys):
+
+1. Sign up or log in to Resend
+2. Navigate to API Keys section
+3. Create a new API key
+4. Copy the key (it starts with `re_`)
+
+### Email Functionality
+
+The app sends emails in the following scenarios:
+
+1. **New User Signup**: Admin receives notification email when a new user signs up
+   - Sent to: `david.raphael.assouline@gmail.com`
+   - Includes: user email, username, Clerk ID, starting balance, signup time
+   - Triggered in: `src/app/api/webhooks/clerk/route.ts` (user.created event)
+
+2. **Referral Invitations**: Users can invite friends via email
+   - Sent to: Invitee's email address
+   - Includes: Referrer's name, invitation link, app overview
+   - Function: `sendReferralInvitationEmail` in `src/lib/email/resend.ts`
+
+3. **Referral Bonus Notifications**: Referrer receives email when their invitee makes first trade
+   - Sent to: Referrer's email address
+   - Includes: Bonus amount, referred user's name
+   - Function: `sendBonusAwardedEmail` in `src/lib/email/resend.ts`
+
+### Key Files
+
+- `src/lib/email/resend.ts` - Email utility functions and Resend client initialization
+- `src/app/api/webhooks/clerk/route.ts` - Clerk webhook handling (includes new user email notification)
+
+### How It Works
+
+- **Resend Client**: Initialized once in `src/lib/email/resend.ts` using the API key
+- **New User Emails**: Triggered automatically via Clerk webhook when `user.created` event fires
+- **Error Handling**: Email failures don't block user creation - errors are logged but webhook succeeds
+- **Email Templates**: All emails use HTML templates with inline CSS for consistent styling
+- If `RESEND_API_KEY` is not set, email functions return error but don't crash the application
+
+### Email Sending Pattern
+
+All email functions follow this pattern:
+
+```typescript
+export async function sendEmailFunction(
+  params
+): Promise<{ success: boolean; error?: string }> {
+  if (!process.env.RESEND_API_KEY) {
+    return { success: false, error: 'Email service not configured' }
+  }
+
+  try {
+    const { error } = await resend.emails.send({
+      from: 'Sporty Stocks <domain@resend.dev>',
+      to: ['recipient@example.com'],
+      subject: 'Email Subject',
+      html: '...', // HTML template
+    })
+
+    if (error) {
+      return { success: false, error: error.message }
+    }
+
+    return { success: true }
+  } catch (error) {
+    return { success: false, error: 'Failed to send email' }
+  }
+}
+```
 
 ## Code Quality & Pre-commit
 

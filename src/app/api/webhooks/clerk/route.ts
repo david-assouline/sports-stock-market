@@ -6,6 +6,7 @@ import {
   createUserWithBalance,
   updateLastLoginAt,
 } from '@/lib/db/repositories/user'
+import { sendNewUserNotification } from '@/lib/email/resend'
 
 export const runtime = 'nodejs'
 
@@ -116,6 +117,22 @@ export async function POST(req: Request) {
         dbUserId: userId,
         balance: 10000,
       })
+
+      // Send email notification to admin (don't fail webhook if email fails)
+      try {
+        await sendNewUserNotification({
+          email: primaryEmail.email_address,
+          username: username || undefined,
+          clerkId: id,
+        })
+        console.log('[WEBHOOK] ✅ Email notification sent to admin')
+      } catch (emailError) {
+        console.error(
+          '[WEBHOOK] ⚠️ Failed to send email notification:',
+          emailError
+        )
+        // Don't fail the webhook if email fails
+      }
 
       return NextResponse.json({
         success: true,
