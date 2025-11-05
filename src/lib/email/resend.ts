@@ -257,3 +257,144 @@ export async function sendBonusAwardedEmail(
     }
   }
 }
+
+/**
+ * Send notification email to admin when a new user signs up
+ */
+export async function sendNewUserNotification({
+  email,
+  username,
+  clerkId,
+}: {
+  email: string
+  username?: string
+  clerkId: string
+}): Promise<{ success: boolean; error?: string }> {
+  if (!process.env.RESEND_API_KEY) {
+    console.error('RESEND_API_KEY is not set')
+    return {
+      success: false,
+      error: 'Email service not configured',
+    }
+  }
+
+  try {
+    const { error } = await resend.emails.send({
+      from: 'Sporty Stocks <notifications@sportystocks.com>',
+      to: ['david.raphael.assouline@gmail.com'],
+      subject: 'New User Signup - Sporty Stocks',
+      html: `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <style>
+              body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+                line-height: 1.6;
+                color: #333;
+                max-width: 600px;
+                margin: 0 auto;
+                padding: 20px;
+              }
+              .container {
+                background-color: #ffffff;
+                border-radius: 8px;
+                padding: 40px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+              }
+              h2 {
+                color: #1a1a1a;
+                font-size: 24px;
+                margin-bottom: 20px;
+              }
+              p {
+                margin-bottom: 16px;
+                color: #4a4a4a;
+              }
+              .info-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin: 20px 0;
+              }
+              .info-table td {
+                padding: 12px;
+                border-bottom: 1px solid #e5e5e5;
+              }
+              .info-table td:first-child {
+                font-weight: 600;
+                color: #1a1a1a;
+                width: 40%;
+              }
+              .info-table td:last-child {
+                color: #4a4a4a;
+              }
+              .footer {
+                margin-top: 32px;
+                padding-top: 24px;
+                border-top: 1px solid #e5e5e5;
+                font-size: 14px;
+                color: #6b7280;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <h2>New User Signup 🎉</h2>
+              <p>A new user has signed up for Sporty Stocks:</p>
+
+              <table class="info-table">
+                <tr>
+                  <td>Email:</td>
+                  <td>${email}</td>
+                </tr>
+                <tr>
+                  <td>Username:</td>
+                  <td>${username || 'Not provided'}</td>
+                </tr>
+                <tr>
+                  <td>Clerk ID:</td>
+                  <td>${clerkId}</td>
+                </tr>
+                <tr>
+                  <td>Starting Balance:</td>
+                  <td>$10,000</td>
+                </tr>
+                <tr>
+                  <td>Signup Time:</td>
+                  <td>${new Date().toLocaleString('en-US', {
+                    timeZone: 'America/New_York',
+                    dateStyle: 'full',
+                    timeStyle: 'long',
+                  })}</td>
+                </tr>
+              </table>
+
+              <div class="footer">
+                <p>This is an automated notification from Sporty Stocks.</p>
+              </div>
+            </div>
+          </body>
+        </html>
+      `,
+    })
+
+    if (error) {
+      console.error('[RESEND] Error sending new user notification:', error)
+      return {
+        success: false,
+        error: error.message,
+      }
+    }
+
+    console.log('[RESEND] New user notification sent successfully')
+    return { success: true }
+  } catch (error) {
+    console.error('[RESEND] Error sending new user notification:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to send email',
+    }
+  }
+}
