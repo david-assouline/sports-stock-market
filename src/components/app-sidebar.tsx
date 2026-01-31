@@ -37,17 +37,17 @@ export async function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:!p-1.5"
+              className="data-[slot=sidebar-menu-button]:!p-2 h-12"
             >
               <Link href="/">
                 <Image
                   src="/assets/white-logo.svg"
                   alt="Sporty Stocks"
-                  width={20}
-                  height={20}
-                  className="!size-5"
+                  width={28}
+                  height={28}
+                  className="!size-7"
                 />
-                <span className="text-base font-semibold">Sporty Stocks</span>
+                <span className="text-xl font-semibold">Sporty Stocks</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

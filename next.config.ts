@@ -5,10 +5,6 @@ const nextConfig: NextConfig = {
     // Show type errors during development and fail build on errors
     ignoreBuildErrors: false,
   },
-  eslint: {
-    // Also fail on ESLint errors during build
-    ignoreDuringBuilds: false,
-  },
 }
 
 export default nextConfig

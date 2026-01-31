@@ -45,7 +45,7 @@ export function NavMain() {
 
   return (
     <SidebarGroup>
-      <SidebarGroupContent className="flex flex-col gap-2">
+      <SidebarGroupContent className="flex flex-col gap-3">
         <SidebarMenu>
           {navItems.map((item) => {
             const isActive = pathname === item.url
@@ -55,10 +55,11 @@ export function NavMain() {
                   tooltip={item.title}
                   asChild
                   isActive={isActive}
+                  className="h-12 px-4"
                 >
                   <Link href={item.url}>
-                    {item.icon && <item.icon />}
-                    <span>{item.title}</span>
+                    {item.icon && <item.icon className="!size-6" />}
+                    <span className="text-lg font-medium">{item.title}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

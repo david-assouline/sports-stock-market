@@ -42,7 +42,8 @@
       "Bash(node scripts/test-nhl-remaining-wins.js:*)",
       "Bash(node scripts/test-team-name-spellings.js:*)",
       "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\scripts\\fix-referral.js\")",
-      "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\scripts\\test-referral-fix.js\")"
+      "Bash(del \"C:\\Users\\david\\WebstormProjects\\sports-stock-market\\scripts\\test-referral-fix.js\")",
+      "Bash(npm info:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]
