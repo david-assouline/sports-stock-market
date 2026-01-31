@@ -147,12 +147,10 @@ export async function syncGamesFromESPN(
                   awayScore: parseInt(awayTeam.score || 0),
                   winnerTeamId: winnerTeamId,
                   status: status,
-                  dividendAmount: sportConfig.dividend_per_win,
                   updatedAt: new Date(),
                 },
                 $setOnInsert: {
                   createdAt: new Date(),
-                  dividendProcessed: false,
                 },
               },
               { upsert: true }

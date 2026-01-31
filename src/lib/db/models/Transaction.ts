@@ -9,7 +9,6 @@ export const TRANSACTION_TYPES = [
   'SELL',
   'DEPOSIT',
   'WITHDRAWAL',
-  'DIVIDEND',
   'BONUS',
 ] as const
 

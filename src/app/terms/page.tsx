@@ -43,9 +43,9 @@ export default function TermsPage() {
             <h2 className="text-xl font-semibold mb-3">Play Money Only</h2>
             <p className="text-muted-foreground">
               Sporty Stocks is a sports based stock market game that uses
-              virtual currency only. All trades, shares, dividends, and payouts
-              have no real monetary value. This is not gambling and involves no
-              real money transactions.
+              virtual currency only. All trades, shares, and payouts have no
+              real monetary value. This is not gambling and involves no real
+              money transactions.
             </p>
           </section>
 

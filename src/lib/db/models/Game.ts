@@ -2,7 +2,7 @@ import mongoose, { Schema, InferSchemaType } from 'mongoose'
 import type { Sport } from '@/lib/db/types'
 
 // ============================================================================
-// GAME MODEL - Game results and dividend tracking
+// GAME MODEL - Game results tracking
 // ============================================================================
 
 export const GAME_STATUSES = [
@@ -80,30 +80,6 @@ const GameSchema = new Schema(
       default: 'SCHEDULED',
       index: true,
     },
-    // Dividend configuration
-    dividendAmount: {
-      type: Number,
-      default: 2.0, // Default: $2.00 per share for regular season wins
-      min: 0,
-    },
-    dividendProcessed: {
-      type: Boolean,
-      default: false,
-      index: true,
-    },
-    dividendProcessedAt: {
-      type: Date,
-    },
-    dividendRecipients: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-    dividendTotalPaid: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
     // External data integration
     externalGameId: {
       type: String,
@@ -118,13 +94,11 @@ const GameSchema = new Schema(
 )
 
 // Compound indexes for efficient queries
-GameSchema.index({ status: 1, dividendProcessed: 1 }) // Find unprocessed finals
 GameSchema.index({ homeTeamId: 1, gameDate: -1 }) // Home team schedule
 GameSchema.index({ awayTeamId: 1, gameDate: -1 }) // Away team schedule
-GameSchema.index({ winnerTeamId: 1, dividendProcessed: 1 }) // Winning teams
+GameSchema.index({ winnerTeamId: 1, status: 1 }) // Winning teams
 GameSchema.index({ gameDate: -1 }) // Recent games
 GameSchema.index({ seasonYear: 1, seasonType: 1, week: 1 }) // Season queries
-GameSchema.index({ seasonType: 1, status: 1, dividendProcessed: 1 }) // Regular season dividends
 
 export type Game = InferSchemaType<typeof GameSchema>
 

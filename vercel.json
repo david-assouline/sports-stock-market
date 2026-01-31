@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
-      "path": "/api/cron/process-dividends",
+      "path": "/api/cron/sync-games",
       "schedule": "5 6 * * *"
     },
     {

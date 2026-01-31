@@ -14,12 +14,7 @@ const faqData: FAQItem[] = [
   {
     question: 'How do I buy team shares?',
     answer:
-      'Purchase shares of NFL teams you believe will perform well during the season. Simply browse the market, select a team, choose how many shares you want to buy, and confirm your order. Prices fluctuate based on win probability and market demand.',
-  },
-  {
-    question: 'How do I earn dividends?',
-    answer:
-      'Collect $2 per share for every regular season game your teams win. Dividends are automatically credited to your account after each game. The more shares you own and the more games your teams win, the more you earn in passive income.',
+      'Purchase shares of NFL and NHL teams you believe will perform well during the season. Simply browse the market, select a team, choose how many shares you want to buy, and confirm your order. Prices fluctuate based on win probability and market demand.',
   },
   {
     question: 'Can I trade shares anytime?',
@@ -29,7 +24,7 @@ const faqData: FAQItem[] = [
   {
     question: 'What happens if my team wins the championship?',
     answer:
-      'If your team wins the Big Game, each share pays out $100. This is in addition to all the dividends you earned during the season. Pick the champion early and maximize your returns throughout the entire season.',
+      'If your team wins the Big Game, each share pays out $100. Pick the champion early and maximize your returns throughout the entire season.',
   },
   {
     question: 'Is this real money or just a game?',
@@ -39,17 +34,17 @@ const faqData: FAQItem[] = [
   {
     question: 'How are team prices determined?',
     answer:
-      'Team prices are determined by market supply and demand, similar to real stock markets. Factors include team performance, win probability, playoff chances, injuries, and trading activity. The market adjusts prices in real-time based on all these factors.',
+      'Team prices are determined by championship odds from sportsbooks. Factors include team performance, win probability, playoff chances, injuries, and more. The market adjusts prices in real-time based on all these factors.',
   },
   {
     question: 'Can I lose money?',
     answer:
-      "Since you're trading with virtual money, there's no real financial risk. However, in the simulation, yes - if you buy high and sell low, or if your teams lose consistently, your virtual portfolio value can decrease. This mirrors real market dynamics and helps you learn smart trading strategies.",
+      "Since you're trading with virtual money, there's no real financial risk. However, in the simulation, yes - if you buy high and sell low, or if your teams perform poorly, your virtual portfolio value can decrease. This mirrors real market dynamics and helps you learn smart trading strategies.",
   },
   {
     question: 'Do I need a credit card to sign up?',
     answer:
-      "No! Sign up is completely free and requires no credit card. You'll get $10,000 in virtual trading money immediately upon registration. Start trading, earning dividends, and competing on the leaderboard right away with zero financial commitment.",
+      "No! Sign up is completely free and requires no credit card. You'll get $10,000 in virtual trading money immediately upon registration. Start trading and competing on the leaderboard right away with zero financial commitment.",
   },
 ]
 

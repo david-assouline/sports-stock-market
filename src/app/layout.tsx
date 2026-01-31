@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     template: '%s | Sporty Stocks',
   },
   description:
-    'The sports based stock market for Sports teams. Trade Sports team shares like real stocks. Earn dividends on wins and cash out $100 per share when your team wins the championship. Invest in your favorite teams today.',
+    'The sports based stock market for Sports teams. Trade Sports team shares like real stocks. Cash out $100 per share when your team wins the championship. Invest in your favorite teams today.',
   keywords: [
     'sports based stock market',
     'Sports stock market game',
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     title:
       'Sporty Stocks - Sports Stock Market Game | Trade Sports Team Shares',
     description:
-      'Join the Sports stock market game. Buy and trade shares of your favorite Sports teams. Earn dividends on wins and cash out $100 per share when your team wins the championship.',
+      'Join the Sports stock market game. Buy and trade shares of your favorite Sports teams. Cash out $100 per share when your team wins the championship.',
     images: [
       {
         url: '/assets/meta-img.png',
@@ -79,7 +79,7 @@ export const metadata: Metadata = {
     title:
       'Sporty Stocks - Sports Stock Market Game | Trade Sports Team Shares',
     description:
-      'Buy and trade shares of Sports teams. Earn dividends on wins and cash out $100 per share when your team wins the championship.',
+      'Buy and trade shares of Sports teams. Cash out $100 per share when your team wins the championship.',
     images: ['/assets/meta-img.png'],
     creator: '@sportystocks',
   },

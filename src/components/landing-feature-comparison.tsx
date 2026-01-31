@@ -28,13 +28,13 @@ const comparisonData: ComparisonRow[] = [
     sportsBetting: false,
   },
   {
-    feature: 'Earn Virtual Dividends',
+    feature: '$100 Championship Payout',
     sportyStocks: true,
     sportsBetting: false,
   },
   {
     feature: 'Ways to Win',
-    sportyStocks: 'Trading + Dividends + Championships',
+    sportyStocks: 'Trading + Championships',
     sportsBetting: 'Single Bet Outcome',
   },
 ]

@@ -291,18 +291,15 @@ async function fetchESPNProjection(
 // Price calculation function
 function calculateTeamPrice(
   championshipWinProbability: number,
-  expectedWins: number,
   settings: {
-    dividend_per_win: number
     championship_payout: number
     house_edge: number
   }
 ): number {
-  const dividendValue = expectedWins * settings.dividend_per_win
   const championshipValue =
     championshipWinProbability * settings.championship_payout
 
-  const price = (championshipValue + dividendValue) * settings.house_edge
+  const price = championshipValue * settings.house_edge
 
   // Round to 2 decimal places
   return Math.round(price * 100) / 100
@@ -479,15 +476,10 @@ export async function updateTeamPricingCron(): Promise<{
             }
 
             // Calculate current price
-            const currentPrice = calculateTeamPrice(
-              normalizedProbability,
-              expectedWins,
-              {
-                dividend_per_win: sportConfig.dividend_per_win,
-                championship_payout: sportConfig.championship_payout,
-                house_edge: sportConfig.house_edge,
-              }
-            )
+            const currentPrice = calculateTeamPrice(normalizedProbability, {
+              championship_payout: sportConfig.championship_payout,
+              house_edge: sportConfig.house_edge,
+            })
 
             // Save existing price to history before updating
             const existingPrice = await TeamPricingModel.findOne({

@@ -2,14 +2,12 @@
  * GLOBAL SPORT CONFIGURATION
  *
  * Central configuration for all sport-specific settings including:
- * - Dividend amounts per win
  * - Championship payouts
  * - House edge for pricing
  * - API endpoints for odds
  *
  * This configuration is used by:
  * - Team pricing service (src/lib/services/team-pricing.ts)
- * - Dividend processing (src/lib/db/dividend.ts)
  * - Game sync (src/lib/services/espn-sync.ts)
  */
 
@@ -17,8 +15,6 @@ import type { Sport } from '@/lib/db/types'
 
 export interface SportConfig {
   sport: Sport
-  // Dividend settings
-  dividend_per_win: number // Amount paid per win to shareholders
   championship_payout: number // Payout if team wins championship
   house_edge: number // Multiplier for pricing calculations (0.95 = 5% house edge)
   // API endpoints
@@ -32,7 +28,6 @@ const ODDS_API_KEY = process.env.ODDS_API_KEY || ''
 export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
   NFL: {
     sport: 'NFL',
-    dividend_per_win: 2.0,
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'americanfootball_nfl_super_bowl_winner',
@@ -41,7 +36,6 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
   },
   NHL: {
     sport: 'NHL',
-    dividend_per_win: 0.35,
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'icehockey_nhl_championship_winner',
@@ -50,7 +44,6 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
   },
   NBA: {
     sport: 'NBA',
-    dividend_per_win: 0.5,
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'basketball_nba_championship_winner',

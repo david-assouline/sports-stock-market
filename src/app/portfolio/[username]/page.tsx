@@ -3,16 +3,11 @@ import { ChartAreaInteractive } from '@/components/chart-area-interactive'
 import { HoldingsTable } from '@/components/holdings-table'
 import { SiteHeader } from '@/components/site-header'
 import { TransactionsTable } from '@/components/transactions-table'
-import { DividendsTable } from '@/components/dividends-table'
 import { PortfolioCompositionChart } from '@/components/portfolio-composition-chart'
 import { SocialStats } from '@/components/social-stats'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import {
-  getPortfolioHoldings,
-  getPortfolioTransactions,
-  getPortfolioDividends,
-} from '../actions'
+import { getPortfolioHoldings, getPortfolioTransactions } from '../actions'
 import { getUserSocialStats } from '../social-actions'
 import { getPortfolioChartData } from '@/app/dashboard/actions'
 import { auth } from '@clerk/nextjs/server'
@@ -42,19 +37,13 @@ export default async function PortfolioPage({ params }: PortfolioPageProps) {
   const isOwnPortfolio = userId === user.clerkId
 
   // Fetch portfolio data in parallel
-  const [
-    { holdings, summary },
-    transactions,
-    dividends,
-    chartData,
-    socialStats,
-  ] = await Promise.all([
-    getPortfolioHoldings(username),
-    getPortfolioTransactions(100, username), // Fetch last 100 transactions
-    getPortfolioDividends(100, username), // Fetch last 100 dividends
-    getPortfolioChartData('30d', username), // Fetch 30 days of data for client-side filtering
-    getUserSocialStats(username), // Fetch social stats
-  ])
+  const [{ holdings, summary }, transactions, chartData, socialStats] =
+    await Promise.all([
+      getPortfolioHoldings(username),
+      getPortfolioTransactions(100, username), // Fetch last 100 transactions
+      getPortfolioChartData('30d', username), // Fetch 30 days of data for client-side filtering
+      getUserSocialStats(username), // Fetch social stats
+    ])
 
   return (
     <SidebarProvider
@@ -141,20 +130,6 @@ export default async function PortfolioPage({ params }: PortfolioPageProps) {
                       {/*  </div>*/}
                       {/*)}*/}
                     </div>
-
-                    {/* Lifetime Dividends */}
-                    <div>
-                      <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                        Dividends
-                      </div>
-                      <div className="mt-1.5 text-xl font-bold text-success">
-                        $
-                        {summary.lifetimeDividends.toLocaleString('en-US', {
-                          minimumFractionDigits: 2,
-                          maximumFractionDigits: 2,
-                        })}
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -170,7 +145,6 @@ export default async function PortfolioPage({ params }: PortfolioPageProps) {
                 <TabsList>
                   <TabsTrigger value="holdings">Holdings</TabsTrigger>
                   <TabsTrigger value="transactions">Transactions</TabsTrigger>
-                  <TabsTrigger value="dividends">Dividends</TabsTrigger>
                 </TabsList>
                 <TabsContent value="holdings" className="mt-6">
                   <HoldingsTable
@@ -182,9 +156,6 @@ export default async function PortfolioPage({ params }: PortfolioPageProps) {
                 </TabsContent>
                 <TabsContent value="transactions" className="mt-6">
                   <TransactionsTable transactions={transactions} />
-                </TabsContent>
-                <TabsContent value="dividends" className="mt-6">
-                  <DividendsTable showHeader={false} dividends={dividends} />
                 </TabsContent>
               </Tabs>
             </div>

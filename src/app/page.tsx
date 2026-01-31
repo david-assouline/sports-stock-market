@@ -18,14 +18,14 @@ import { Gift } from 'lucide-react'
 export const metadata: Metadata = {
   title: 'Home - Sports Based Stock Market for NFL & NHL Teams',
   description:
-    'The sports based stock market where you trade NFL and NHL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
+    'The sports based stock market where you trade NFL and NHL team shares like real stocks. Invest in your favorite teams and cash out $100 per share when your team wins the championship.',
   alternates: {
     canonical: 'https://sportystocks.com',
   },
   openGraph: {
     title: 'Sporty Stocks - Sports Based Stock Market for NFL & NHL Teams',
     description:
-      'Trade NFL and NHL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
+      'Trade NFL and NHL team shares like real stocks. Invest in your favorite teams and cash out $100 per share when your team wins the championship.',
     url: 'https://sportystocks.com',
     type: 'website',
     images: [
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Sporty Stocks - Sports Based Stock Market for NFL & NHL Teams',
     description:
-      'Trade NFL and NHL team shares like real stocks. Invest in your favorite teams, earn dividends on wins, and cash out $100 per share when your team wins the championship.',
+      'Trade NFL and NHL team shares like real stocks. Invest in your favorite teams and cash out $100 per share when your team wins the championship.',
     images: ['/assets/meta-img.png'],
   },
 }
@@ -54,9 +54,9 @@ export default async function HomePage() {
     redirect('/dashboard')
   }
 
-  // Get Kansas City Chiefs data for the interactive chart
+  // Get Montreal Canadiens data for the interactive chart
   const teams = await getTeamsWithPricing()
-  const chiefs = teams.find((team) => team.abbreviation === 'KC')
+  const canadiens = teams.find((team) => team.abbreviation === 'MTL')
 
   // Structured Data for SEO
   const jsonLd = {
@@ -79,7 +79,7 @@ export default async function HomePage() {
         name: 'Sporty Stocks',
         url: 'https://sportystocks.com',
         description:
-          'The sports based stock market for NFL and NHL teams. Trade team shares like real stocks, earn dividends on wins, and cash out when your team wins the championship. Invest in your favorite teams today.',
+          'The sports based stock market for NFL and NHL teams. Trade team shares like real stocks and cash out $100 per share when your team wins the championship. Invest in your favorite teams today.',
         applicationCategory: 'GameApplication',
         operatingSystem: 'Web',
         offers: {
@@ -89,7 +89,6 @@ export default async function HomePage() {
         },
         featureList: [
           'Trade NFL and NHL team shares like real stocks',
-          'Earn dividends per regular season win (NFL: $2.00, NHL: $0.35)',
           '$100 payout per share for championship winners',
           'Real-time market prices',
           'All 32 NFL teams and 32 NHL teams available',
@@ -105,14 +104,6 @@ export default async function HomePage() {
             acceptedAnswer: {
               '@type': 'Answer',
               text: 'Purchase shares of NFL and NHL teams you believe will perform well during the season. Prices fluctuate based on win probability and market demand.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'How do I earn dividends?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Earn dividends per share for every regular season game your teams win. NFL teams pay $2.00 per win, NHL teams pay $0.35 per win. The more they win, the more you earn.',
             },
           },
           {
@@ -177,7 +168,7 @@ export default async function HomePage() {
             </h1>
             <p className="text-pretty text-lg text-muted-foreground sm:text-xl max-w-2xl">
               Sports stock market investing game for sports teams. Trade team
-              shares, earn virtual dividends, and compete with friends.
+              shares, win big on championships, and compete with friends.
             </p>
 
             {/* Social Proof Badge */}
@@ -200,14 +191,14 @@ export default async function HomePage() {
           </section>
 
           {/* Interactive Chart */}
-          {chiefs && (
+          {canadiens && (
             <section className="w-full max-w-3xl">
               <LandingInteractiveChart
-                teamId={chiefs.id}
-                teamName={chiefs.city}
-                teamTicker={chiefs.abbreviation}
-                teamColor={chiefs.color}
-                currentPrice={chiefs.currentPrice}
+                teamId={canadiens.id}
+                teamName={canadiens.city}
+                teamTicker={canadiens.abbreviation}
+                teamColor={canadiens.color}
+                currentPrice={canadiens.currentPrice}
               />
             </section>
           )}
@@ -226,7 +217,7 @@ export default async function HomePage() {
             <h2 id="how-it-works-heading" className="text-3xl font-bold mb-8">
               How It Works
             </h2>
-            <div className="grid gap-6 sm:grid-cols-2 text-left">
+            <div className="grid gap-6 sm:grid-cols-3 text-left">
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
                 <h3 className="text-xl font-semibold">1. Buy Team Shares</h3>
                 <p className="text-sm text-muted-foreground">
@@ -236,42 +227,7 @@ export default async function HomePage() {
                 </p>
               </article>
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
-                <h3 className="text-xl font-semibold">2. Earn Dividends</h3>
-                <div className="rounded-md border">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="border-b bg-muted/50">
-                        <th className="px-3 py-2 text-left font-semibold">
-                          Sport
-                        </th>
-                        <th className="px-3 py-2 text-right font-semibold">
-                          Per Win
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr className="border-b">
-                        <td className="px-3 py-2 text-muted-foreground">
-                          🏈 NFL
-                        </td>
-                        <td className="px-3 py-2 text-right font-medium">
-                          $2.00
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="px-3 py-2 text-muted-foreground">
-                          🏒 NHL
-                        </td>
-                        <td className="px-3 py-2 text-right font-medium">
-                          $0.35
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </article>
-              <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
-                <h3 className="text-xl font-semibold">3. Trade Anytime</h3>
+                <h3 className="text-xl font-semibold">2. Trade Anytime</h3>
                 <p className="text-sm text-muted-foreground">
                   Buy and sell shares throughout the season. Profit from price
                   movements as team performance changes.
@@ -279,12 +235,11 @@ export default async function HomePage() {
               </article>
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
                 <h3 className="text-xl font-semibold">
-                  4. Championship Jackpot
+                  3. Championship Jackpot
                 </h3>
                 <p className="text-sm text-muted-foreground">
                   If your team wins their league&#39;s championship, cash out
-                  $100 in virtual money. Pick the champion and maximize your
-                  returns.
+                  $100 per share. Pick the champion and maximize your returns.
                 </p>
               </article>
             </div>

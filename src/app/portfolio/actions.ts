@@ -4,7 +4,6 @@ import { auth } from '@clerk/nextjs/server'
 import connectDB from '@/lib/db/mongoose'
 import HoldingModel from '@/lib/db/models/Holding'
 import TransactionModel from '@/lib/db/models/Transaction'
-import DividendModel from '@/lib/db/models/Dividend'
 import TeamModel from '@/lib/db/models/Team'
 import TeamPricesModel from '@/lib/db/models/TeamPrices'
 import UserModel from '@/lib/db/models/User'
@@ -59,30 +58,6 @@ export interface PortfolioSummary {
   holdingsCount: number
   cashBalance: number
   totalPortfolioValue: number
-  lifetimeDividends: number
-}
-
-export interface SerializedDividend {
-  id: string
-  userId: string
-  teamId: string
-  teamName: string
-  teamAbbreviation: string
-  teamColor: string
-  sport: string
-  sharesHeld: number
-  dividendPerShare: number
-  totalAmount: number
-  gameDetails: {
-    homeTeam: string
-    awayTeam: string
-    homeScore: number
-    awayScore: number
-    gameDate: string
-    week?: number
-    seasonYear?: number
-  }
-  processedAt: string
 }
 
 // ============================================================================
@@ -117,7 +92,6 @@ export async function getPortfolioHoldings(username?: string): Promise<{
             holdingsCount: 0,
             cashBalance: 0,
             totalPortfolioValue: 0,
-            lifetimeDividends: 0,
           },
         }
       }
@@ -136,7 +110,6 @@ export async function getPortfolioHoldings(username?: string): Promise<{
             holdingsCount: 0,
             cashBalance: 0,
             totalPortfolioValue: 0,
-            lifetimeDividends: 0,
           },
         }
       }
@@ -151,25 +124,6 @@ export async function getPortfolioHoldings(username?: string): Promise<{
 
     const cashBalance = user?.balance ?? 0
 
-    // Get total dividends
-    const dividendStats = await DividendModel.aggregate([
-      {
-        $match: {
-          userId,
-          status: 'COMPLETED',
-        },
-      },
-      {
-        $group: {
-          _id: null,
-          totalDividends: { $sum: '$totalAmount' },
-        },
-      },
-    ])
-
-    const lifetimeDividends =
-      dividendStats.length > 0 ? dividendStats[0].totalDividends : 0
-
     if (holdings.length === 0) {
       return {
         holdings: [],
@@ -181,7 +135,6 @@ export async function getPortfolioHoldings(username?: string): Promise<{
           holdingsCount: 0,
           cashBalance,
           totalPortfolioValue: cashBalance,
-          lifetimeDividends,
         },
       }
     }
@@ -266,7 +219,6 @@ export async function getPortfolioHoldings(username?: string): Promise<{
       holdingsCount: portfolioHoldings.length,
       cashBalance,
       totalPortfolioValue: totalMarketValue + cashBalance,
-      lifetimeDividends,
     }
 
     return {
@@ -285,102 +237,8 @@ export async function getPortfolioHoldings(username?: string): Promise<{
         holdingsCount: 0,
         cashBalance: 0,
         totalPortfolioValue: 0,
-        lifetimeDividends: 0,
       },
     }
-  }
-}
-
-/**
- * Get user's dividend history
- * Returns dividends sorted by date (newest first)
- * @param limit - Maximum number of dividends to return (default: 100)
- * @param username - Optional username to view another user's dividends
- */
-export async function getPortfolioDividends(
-  limit: number = 100,
-  username?: string
-): Promise<SerializedDividend[]> {
-  try {
-    await connectDB()
-
-    let userId: string
-
-    if (username) {
-      // Look up user by username
-      const user = await UserModel.findOne({ username }).lean()
-      if (!user) {
-        return []
-      }
-      userId = user.clerkId
-    } else {
-      // Get authenticated user
-      const authResult = await auth()
-      if (!authResult.userId) {
-        return []
-      }
-      userId = authResult.userId
-    }
-
-    // Get dividends
-    const dividends = await DividendModel.find({
-      userId,
-      status: 'COMPLETED',
-    })
-      .sort({ processedAt: -1 }) // Newest first
-      .limit(limit)
-      .lean()
-
-    if (dividends.length === 0) {
-      return []
-    }
-
-    // Get unique team IDs
-    const teamIds = dividends
-      .map((d) => d.teamId)
-      .filter((id, index, self) => self.indexOf(id) === index) // Unique
-
-    // Fetch team details
-    const teams = await TeamModel.find({ _id: { $in: teamIds } }).lean()
-
-    // Create team lookup map
-    const teamMap = new Map(teams.map((t) => [t._id!.toString(), t]))
-
-    // Serialize dividends
-    const serializedDividends: SerializedDividend[] = dividends.map((div) => {
-      const teamIdStr = div.teamId.toString()
-      const team = teamMap.get(teamIdStr)
-
-      return {
-        id: div._id?.toString() ?? '',
-        userId: div.userId,
-        teamId: teamIdStr,
-        teamName: team?.full_name ?? div.teamName,
-        teamAbbreviation: team?.team_abbreviation ?? '',
-        teamColor: team?.color ?? '',
-        sport: team?.sport ?? 'NFL',
-        sharesHeld: div.sharesHeld,
-        dividendPerShare: div.dividendPerShare,
-        totalAmount: div.totalAmount,
-        gameDetails: {
-          homeTeam: div.gameDetails?.homeTeam ?? '',
-          awayTeam: div.gameDetails?.awayTeam ?? '',
-          homeScore: div.gameDetails?.homeScore ?? 0,
-          awayScore: div.gameDetails?.awayScore ?? 0,
-          gameDate:
-            div.gameDetails?.gameDate?.toISOString() ??
-            new Date().toISOString(),
-          week: div.gameDetails?.week ?? undefined,
-          seasonYear: div.gameDetails?.seasonYear ?? undefined,
-        },
-        processedAt: div.processedAt?.toISOString() ?? new Date().toISOString(),
-      }
-    })
-
-    return serializedDividends
-  } catch (error) {
-    console.error('[PORTFOLIO] Get dividends failed:', error)
-    return []
   }
 }
 

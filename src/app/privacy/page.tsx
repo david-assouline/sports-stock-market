@@ -70,8 +70,8 @@ export default function PrivacyPage() {
             <h2 className="text-xl font-semibold mb-3">Play Money Game</h2>
             <p className="text-muted-foreground">
               Sporty Stocks is a fantasy game using virtual currency only. No
-              real money transactions occur on our platform. All trades,
-              dividends, and payouts are in play money with no cash value.
+              real money transactions occur on our platform. All trades and
+              payouts are in play money with no cash value.
             </p>
           </section>
 
