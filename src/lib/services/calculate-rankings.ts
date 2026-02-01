@@ -1,140 +1,105 @@
-import connectDB from '@/lib/db/mongoose'
-import UserModel from '@/lib/db/models/User'
-import PortfolioHistoryModel from '@/lib/db/models/PortfolioHistory'
+/**
+ * RANKINGS CALCULATION SERVICE
+ *
+ * Calculates user rankings based on portfolio value
+ */
 
-// ============================================================================
-// RANKING CALCULATION SERVICE
-// Calculates user rankings based on portfolio values and updates User documents
-// ============================================================================
+import { createClient } from '@supabase/supabase-js'
+import type { User, PortfolioHistory } from '@/lib/supabase/types'
 
-interface RankingResult {
-  success: boolean
-  totalRanked: number
-  duration: number
-  error?: string
-}
-
-interface UserRankingData {
-  userId: string
-  totalValue: number
-  totalGainLoss: number
-  totalGainLossPercent: number
+export interface RankingsResult {
+  totalUsers: number
+  ranked: number
+  errors: string[]
 }
 
 /**
- * Calculate rankings for all users based on their most recent portfolio snapshot
- * Updates User documents with rank, portfolioValue, and related stats
+ * Calculate and update rankings for all users
+ * Rankings are based on the latest portfolio snapshot total value
  */
-export async function calculateAllRankings(): Promise<RankingResult> {
-  const startTime = Date.now()
+export async function calculateRankings(): Promise<RankingsResult> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseServiceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  if (!supabaseUrl || !supabaseServiceKey) {
+    throw new Error('Supabase configuration not found')
+  }
+
+  const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
+  const result: RankingsResult = {
+    totalUsers: 0,
+    ranked: 0,
+    errors: [],
+  }
 
   try {
-    await connectDB()
+    // Get all users
+    const { data: usersData, error: usersError } = await supabase
+      .from('users')
+      .select('id')
 
-    console.log('[RANKINGS] Starting ranking calculation...')
-
-    // Get the most recent portfolio snapshot for each user using aggregation
-    const latestSnapshots = await PortfolioHistoryModel.aggregate([
-      // Sort by userId and snapshotAt (newest first)
-      { $sort: { userId: 1, snapshotAt: -1 } },
-
-      // Group by userId and take the first (most recent) snapshot
-      {
-        $group: {
-          _id: '$userId',
-          totalValue: { $first: '$totalValue' },
-          totalGainLoss: { $first: '$totalGainLoss' },
-          totalGainLossPercent: { $first: '$totalGainLossPercent' },
-          snapshotAt: { $first: '$snapshotAt' },
-        },
-      },
-
-      // Sort by totalValue descending for ranking
-      { $sort: { totalValue: -1 } },
-
-      // Project fields we need
-      {
-        $project: {
-          _id: 0,
-          userId: '$_id',
-          totalValue: 1,
-          totalGainLoss: 1,
-          totalGainLossPercent: 1,
-        },
-      },
-    ])
-
-    if (latestSnapshots.length === 0) {
-      console.log('[RANKINGS] No portfolio snapshots found, skipping ranking')
-      return {
-        success: true,
-        totalRanked: 0,
-        duration: Date.now() - startTime,
-      }
+    if (usersError) {
+      throw new Error(`Failed to fetch users: ${usersError.message}`)
     }
 
-    console.log(
-      `[RANKINGS] Found ${latestSnapshots.length} users with portfolio snapshots`
-    )
+    const users = usersData as Pick<User, 'id'>[]
+    result.totalUsers = users.length
 
-    // Assign ranks (1, 2, 3, etc.)
-    // Handle ties by giving same rank to users with same portfolio value
-    const rankedUsers: Array<UserRankingData & { rank: number }> = []
-    let currentRank = 1
+    // Get latest snapshot for each user
+    const userValues: { userId: string; totalValue: number }[] = []
 
-    for (let i = 0; i < latestSnapshots.length; i++) {
-      const user = latestSnapshots[i]
-      const prevUser = latestSnapshots[i - 1]
+    for (const user of users) {
+      const { data: snapshotData } = await supabase
+        .from('portfolio_history')
+        .select('total_value')
+        .eq('user_id', user.id)
+        .order('snapshot_at', { ascending: false })
+        .limit(1)
+        .single()
 
-      // If portfolio value is same as previous user, use same rank
-      // Otherwise, use position (accounting for skipped ranks due to ties)
-      if (prevUser && user!.totalValue === prevUser.totalValue) {
-        rankedUsers.push({
-          ...(user as UserRankingData),
-          rank: rankedUsers[rankedUsers.length - 1]!.rank,
+      const snapshot = snapshotData as Pick<
+        PortfolioHistory,
+        'total_value'
+      > | null
+
+      if (snapshot) {
+        userValues.push({
+          userId: user.id,
+          totalValue: snapshot.total_value,
         })
-      } else {
-        rankedUsers.push({ ...(user as UserRankingData), rank: currentRank })
       }
-
-      currentRank++
     }
 
-    // Build bulk update operations for all users
-    const bulkOps = rankedUsers.map((user) => ({
-      updateOne: {
-        filter: { clerkId: user.userId },
-        update: {
-          $set: {
-            rank: user.rank,
-          },
-        },
-      },
-    }))
+    // Sort by total value descending
+    userValues.sort((a, b) => b.totalValue - a.totalValue)
 
-    // Execute bulk update
-    const result = await UserModel.bulkWrite(bulkOps)
+    // Update ranks
+    for (let i = 0; i < userValues.length; i++) {
+      const userValue = userValues[i]
+      if (!userValue) continue
 
-    const duration = Date.now() - startTime
+      const rank = i + 1
+      const { error: updateError } = await supabase
+        .from('users')
+        .update({ rank })
+        .eq('id', userValue.userId)
 
-    console.log(
-      `[RANKINGS] Ranked ${result.modifiedCount} users in ${duration}ms`
+      if (updateError) {
+        result.errors.push(
+          `Failed to update rank for user ${userValue.userId}: ${updateError.message}`
+        )
+      } else {
+        result.ranked++
+      }
+    }
+  } catch (err) {
+    result.errors.push(
+      `Rankings calculation failed: ${err instanceof Error ? err.message : 'Unknown error'}`
     )
-
-    return {
-      success: true,
-      totalRanked: result.modifiedCount,
-      duration,
-    }
-  } catch (error) {
-    const duration = Date.now() - startTime
-    console.error('[RANKINGS] Error calculating rankings:', error)
-
-    return {
-      success: false,
-      totalRanked: 0,
-      duration,
-      error: error instanceof Error ? error.message : 'Unknown error',
-    }
   }
+
+  return result
 }

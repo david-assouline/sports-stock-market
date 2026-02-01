@@ -1,7 +1,8 @@
 'use client'
 
-import { useAuth } from '@clerk/nextjs'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 import {
   Table,
   TableBody,
@@ -40,8 +41,15 @@ function formatCurrency(value: number): string {
 }
 
 export function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
-  const { userId } = useAuth()
   const router = useRouter()
+  const [userId, setUserId] = useState<string | null>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      setUserId(user?.id ?? null)
+    })
+  }, [])
 
   if (leaderboard.length === 0) {
     return (
@@ -72,13 +80,13 @@ export function LeaderboardTable({ leaderboard }: LeaderboardTableProps) {
         </TableHeader>
         <TableBody>
           {leaderboard.map((entry) => {
-            const isCurrentUser = userId === entry.clerkId
+            const isCurrentUser = userId === entry.odbyId
             const medal = getMedalIcon(entry.rank)
             const isPositive = entry.unrealizedGainLoss >= 0
 
             return (
               <TableRow
-                key={entry.clerkId}
+                key={entry.odbyId}
                 onClick={() => {
                   if (entry.username) {
                     router.push(`/portfolio/${entry.username}`)

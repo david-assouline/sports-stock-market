@@ -1,4 +1,4 @@
-import { auth } from '@clerk/nextjs/server'
+import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -47,10 +47,13 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const { userId } = await auth()
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
   // If user is authenticated, redirect to dashboard
-  if (userId) {
+  if (user) {
     redirect('/dashboard')
   }
 

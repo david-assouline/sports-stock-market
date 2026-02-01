@@ -1,9 +1,17 @@
-import connectDB from '@/lib/db/mongoose'
-import TeamPricingModel from '@/lib/db/models/TeamPrices'
-import TeamModel from '@/lib/db/models/Team'
-import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
+/**
+ * TEAM PRICING SERVICE
+ *
+ * Updates team prices based on championship odds and projections
+ */
+
+import { createClient } from '@supabase/supabase-js'
 import * as cheerio from 'cheerio'
 import { getActiveSportConfigs } from '@/lib/config/sports'
+import type {
+  Team,
+  TeamPrice,
+  TeamPriceHistoryInsert,
+} from '@/lib/supabase/types'
 
 interface OddsOutcome {
   name: string
@@ -57,7 +65,6 @@ interface StandingsResponse {
 
 /**
  * Fetches current win totals from ESPN standings
- * @returns Map of ESPN team ID to current wins
  */
 async function fetchESPNStandings(): Promise<Map<number, number>> {
   const winsMap = new Map<number, number>()
@@ -73,7 +80,6 @@ async function fetchESPNStandings(): Promise<Map<number, number>> {
 
     const data: StandingsResponse = await response.json()
 
-    // Navigate through nested structure: conferences → divisions → teams
     const conferences = data.content?.standings?.groups
     if (!conferences) {
       console.error('[ESPN] Invalid standings structure')
@@ -108,39 +114,20 @@ async function fetchESPNStandings(): Promise<Map<number, number>> {
   }
 }
 
-/**
- * Normalizes NHL team names from Hockey Reference to match database format
- * Handles alternate spellings and formatting differences that may appear
- *
- * Note: As of November 2025, Hockey Reference returns names in the correct format,
- * but this function serves as a safeguard for potential future changes.
- */
 function normalizeNHLTeamName(teamName: string): string {
-  // Map of potential alternate spellings to database names
   const nameMap: Record<string, string> = {
-    'Montréal Canadiens': 'Montreal Canadiens', // Accent in Montreal (if ever used)
-    'St Louis Blues': 'St. Louis Blues', // Missing period (if ever used)
+    'Montréal Canadiens': 'Montreal Canadiens',
+    'St Louis Blues': 'St. Louis Blues',
   }
 
-  // Check if we have a direct mapping
-  if (nameMap[teamName]) {
-    return nameMap[teamName]
-  }
-
-  // Default: return as-is
-  return teamName
+  return nameMap[teamName] || teamName
 }
 
-/**
- * Fetches NHL current wins from Hockey Reference standings
- * @returns Map of team full name to current wins
- */
 async function fetchNHLCurrentWins(): Promise<Map<string, number>> {
   const winsMap = new Map<string, number>()
 
   try {
     const url = 'https://www.hockey-reference.com/leagues/NHL_2026.html'
-    console.log('[HOCKEY_REF] Fetching NHL current standings...')
     const response = await fetch(url)
 
     if (!response.ok) {
@@ -153,28 +140,22 @@ async function fetchNHLCurrentWins(): Promise<Map<string, number>> {
     const html = await response.text()
     const $ = cheerio.load(html)
 
-    // Find all standings tables (one per division)
     $('table').each((_, table) => {
       $(table)
         .find('tbody tr')
         .each((_, row) => {
           const $row = $(row)
-
-          // Skip header rows
           if ($row.hasClass('thead')) return
 
-          // Extract team name (in th element, not td)
           let teamName = $row.find('th[data-stat="team_name"]').text().trim()
           if (!teamName) {
             teamName = $row.find('td[data-stat="team_name"]').text().trim()
           }
 
-          // Extract current wins
           const winsCell = $row.find('td[data-stat="wins"]')
           const currentWins = parseInt(winsCell.text().trim())
 
           if (teamName && !isNaN(currentWins)) {
-            // Normalize team name to match database format
             const normalizedName = normalizeNHLTeamName(teamName)
             winsMap.set(normalizedName, currentWins)
           }
@@ -191,16 +172,11 @@ async function fetchNHLCurrentWins(): Promise<Map<string, number>> {
   }
 }
 
-/**
- * Fetches NHL team projections from Hockey Reference
- * @returns Map of team full name to projected wins
- */
 async function fetchHockeyReferenceProjections(): Promise<Map<string, number>> {
   const projectionsMap = new Map<string, number>()
 
   try {
     const url = 'https://www.hockey-reference.com/friv/playoff_prob.fcgi'
-    console.log('[HOCKEY_REF] Fetching NHL projections...')
     const response = await fetch(url)
 
     if (!response.ok) {
@@ -213,26 +189,20 @@ async function fetchHockeyReferenceProjections(): Promise<Map<string, number>> {
     const html = await response.text()
     const $ = cheerio.load(html)
 
-    // Find all playoff probability tables (one per division)
     $('table.stats_table').each((_, table) => {
       $(table)
         .find('tbody tr')
         .each((_, row) => {
           const $row = $(row)
-
-          // Skip header rows
           if ($row.hasClass('thead')) return
 
-          // Extract team name from the Team column
           const teamCell = $row.find('td[data-stat="team_name"]')
           const teamName = teamCell.text().trim()
 
-          // Extract projected wins from W column (wins_avg)
           const winsCell = $row.find('td[data-stat="wins_avg"]')
           const projectedWins = parseFloat(winsCell.text().trim())
 
           if (teamName && !isNaN(projectedWins)) {
-            // Normalize team name to match database format
             const normalizedName = normalizeNHLTeamName(teamName)
             projectionsMap.set(normalizedName, projectedWins)
           }
@@ -249,17 +219,10 @@ async function fetchHockeyReferenceProjections(): Promise<Map<string, number>> {
   }
 }
 
-/**
- * Fetches team projection data from ESPN API
- * @param espnId - The ESPN team ID (null for teams without ESPN integration)
- * @returns Projection data including projected wins and losses
- */
 async function fetchESPNProjection(
   espnId: number | null
 ): Promise<ESPNProjection | null> {
-  // Skip ESPN API call if no ESPN ID available (e.g., NHL teams without ESPN integration yet)
   if (espnId === null) {
-    console.warn('[ESPN] Skipping projection fetch: espn_id is null')
     return null
   }
 
@@ -268,9 +231,6 @@ async function fetchESPNProjection(
     const response = await fetch(url)
 
     if (!response.ok) {
-      console.warn(
-        `[ESPN] Failed to fetch projection for team ${espnId}: ${response.status}`
-      )
       return null
     }
 
@@ -288,7 +248,6 @@ async function fetchESPNProjection(
   }
 }
 
-// Price calculation function
 function calculateTeamPrice(
   championshipWinProbability: number,
   settings: {
@@ -298,10 +257,7 @@ function calculateTeamPrice(
 ): number {
   const championshipValue =
     championshipWinProbability * settings.championship_payout
-
   const price = championshipValue * settings.house_edge
-
-  // Round to 2 decimal places
   return Math.round(price * 100) / 100
 }
 
@@ -313,15 +269,22 @@ export async function updateTeamPricingCron(): Promise<{
   const errors: string[] = []
   let updated = 0
 
-  try {
-    await connectDB()
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseServiceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
+  if (!supabaseUrl || !supabaseServiceKey) {
+    return { success: false, updated: 0, errors: ['Supabase not configured'] }
+  }
+
+  const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
+  try {
     console.log('[CRON] Starting team pricing update...')
 
-    // Iterate through all active sports (uses global config)
     const activeSports = getActiveSportConfigs()
     for (const sportConfig of activeSports) {
-      // Fetch sport-specific projection data
       let nflCurrentWinsMap: Map<number, number> | undefined
       let nhlCurrentWinsMap: Map<string, number> | undefined
       let nhlProjectionsMap: Map<string, number> | undefined
@@ -334,6 +297,7 @@ export async function updateTeamPricingCron(): Promise<{
         nhlCurrentWinsMap = await fetchNHLCurrentWins()
         nhlProjectionsMap = await fetchHockeyReferenceProjections()
       }
+
       try {
         console.log(
           `[CRON] Fetching championship odds for ${sportConfig.sport}...`
@@ -341,9 +305,7 @@ export async function updateTeamPricingCron(): Promise<{
         const response = await fetch(sportConfig.oddsApiUrl)
 
         if (!response.ok) {
-          throw new Error(
-            `Championship Odds API returned ${response.status}: ${response.statusText}`
-          )
+          throw new Error(`Championship Odds API returned ${response.status}`)
         }
 
         const data: OddsResponse[] = await response.json()
@@ -361,168 +323,131 @@ export async function updateTeamPricingCron(): Promise<{
 
         const outcomes = market.outcomes
 
-        // Normalize championship win probabilities
         const totalProbability = outcomes.reduce(
           (sum, o) => sum + 1 / o.price,
           0
         )
 
-        const now = new Date()
+        const now = new Date().toISOString()
 
         for (const outcome of outcomes) {
           try {
             const rawTeamName = outcome.name
-            // Normalize team name for NHL teams (handles alternate spellings from Odds API)
             const teamFullName =
               sportConfig.sport === 'NHL'
                 ? normalizeNHLTeamName(rawTeamName)
                 : rawTeamName
 
-            // Log if normalization occurred
-            if (rawTeamName !== teamFullName) {
-              console.log(
-                `[CRON] Normalized team name: "${rawTeamName}" → "${teamFullName}"`
-              )
-            }
-
             const decimalOdds = outcome.price
             const impliedProbability = 1 / decimalOdds
             const normalizedProbability = impliedProbability / totalProbability
 
-            // Look up team by matching full_name from championship odds
-            const team = await TeamModel.findOne({
-              full_name: teamFullName,
-              sport: sportConfig.sport,
-            }).lean()
+            // Look up team
+            const { data: teamData } = await supabase
+              .from('teams')
+              .select('*')
+              .eq('full_name', teamFullName)
+              .eq('sport', sportConfig.sport)
+              .single()
+
+            const team = teamData as Team | null
 
             if (!team) {
-              const errorMsg =
-                rawTeamName !== teamFullName
-                  ? `Team not found in teams collection: "${teamFullName}" (normalized from "${rawTeamName}") (${sportConfig.sport})`
-                  : `Team not found in teams collection: "${teamFullName}" (${sportConfig.sport})`
-              throw new Error(errorMsg)
+              throw new Error(
+                `Team not found: "${teamFullName}" (${sportConfig.sport})`
+              )
             }
 
             // Fetch sport-specific projection data
             let expectedWins: number
 
             if (sportConfig.sport === 'NHL') {
-              // NHL: Calculate remaining expected wins from Hockey Reference data
               const projectedWins = nhlProjectionsMap?.get(team.full_name)
               const currentWins = nhlCurrentWinsMap?.get(team.full_name) ?? 0
 
               if (!projectedWins) {
-                console.warn(
-                  `[CRON] No Hockey Reference projection found for ${team.full_name}, using default`
-                )
-                expectedWins = 10.0 // Default fallback for NHL
+                expectedWins = 10.0
               } else {
-                // Calculate remaining expected wins
-                // If team already has more wins than projected, use a minimum value
-                const remainingExpectedWins = Math.max(
-                  0.5, // Minimum remaining wins
-                  projectedWins - currentWins
-                )
-
-                console.log(
-                  `[CRON] ${team.full_name}: ${currentWins} current wins, ${projectedWins.toFixed(2)} projected → ${remainingExpectedWins.toFixed(2)} remaining`
-                )
-
-                expectedWins = remainingExpectedWins
+                expectedWins = Math.max(0.5, projectedWins - currentWins)
               }
             } else if (sportConfig.sport === 'NFL') {
-              // NFL: Use ESPN projections and calculate remaining wins
               if (team.espn_id === null) {
-                console.log(
-                  `[CRON] ${team.full_name}: No ESPN ID, using default expected wins (8.5)`
-                )
-                expectedWins = 8.5 // Default fallback for NFL
+                expectedWins = 8.5
               } else {
-                console.log(
-                  `[CRON] Fetching ESPN projection for ${team.full_name} (ESPN ID: ${team.espn_id})`
-                )
                 const projection = await fetchESPNProjection(team.espn_id)
 
                 if (!projection) {
-                  console.warn(
-                    `[CRON] No ESPN projection data found for ${team.full_name}, skipping`
-                  )
                   continue
                 }
 
-                // Get current wins from standings
                 const currentWins = nflCurrentWinsMap?.get(team.espn_id) ?? 0
-
-                // Calculate remaining expected wins
-                // If team already has more wins than projected, use a minimum value
-                const projectedWins = projection.projectedWins
-                const remainingExpectedWins = Math.max(
-                  0.5, // Minimum remaining wins
-                  projectedWins - currentWins
+                expectedWins = Math.max(
+                  0.5,
+                  projection.projectedWins - currentWins
                 )
-
-                console.log(
-                  `[CRON] ${team.full_name}: ${currentWins} current wins, ${projectedWins.toFixed(2)} projected → ${remainingExpectedWins.toFixed(2)} remaining`
-                )
-
-                expectedWins = remainingExpectedWins
               }
             } else {
-              // Unknown sport: use generic default
-              console.warn(
-                `[CRON] Unknown sport ${sportConfig.sport} for ${team.full_name}, using default`
-              )
               expectedWins = 8.5
             }
 
-            // Calculate current price
             const currentPrice = calculateTeamPrice(normalizedProbability, {
               championship_payout: sportConfig.championship_payout,
               house_edge: sportConfig.house_edge,
             })
 
-            // Save existing price to history before updating
-            const existingPrice = await TeamPricingModel.findOne({
-              team_id: team._id,
-            }).lean()
+            // Get existing price to save to history
+            const { data: existingPriceData } = await supabase
+              .from('team_prices')
+              .select('*')
+              .eq('team_id', team.id)
+              .single()
+
+            const existingPrice = existingPriceData as TeamPrice | null
 
             if (existingPrice) {
               // Save historical record
-              await TeamPriceHistoryModel.create({
+              const historyRecord: TeamPriceHistoryInsert = {
                 team_id: existingPrice.team_id,
                 championship_win_probability:
                   existingPrice.championship_win_probability,
                 price: existingPrice.current_price,
                 expected_wins: existingPrice.expected_wins,
                 timestamp: existingPrice.last_updated,
-              })
-            }
+              }
 
-            // Update team pricing using team_id
-            await TeamPricingModel.findOneAndUpdate(
-              { team_id: team._id },
-              {
-                team_id: team._id,
+              await supabase.from('team_price_history').insert(historyRecord)
+
+              // Update existing price
+              await supabase
+                .from('team_prices')
+                .update({
+                  championship_win_probability: normalizedProbability,
+                  expected_wins: expectedWins,
+                  current_price: currentPrice,
+                  last_updated: now,
+                })
+                .eq('team_id', team.id)
+            } else {
+              // Create new price record
+              await supabase.from('team_prices').insert({
+                team_id: team.id,
                 championship_win_probability: normalizedProbability,
                 expected_wins: expectedWins,
                 current_price: currentPrice,
                 last_updated: now,
-              },
-              { new: true, upsert: true }
-            )
+              })
+            }
 
-            console.log(
-              `[CRON] ✓ Updated ${team.full_name}: $${currentPrice} (${expectedWins.toFixed(2)} expected wins)`
-            )
+            console.log(`[CRON] Updated ${team.full_name}: $${currentPrice}`)
             updated++
           } catch (err) {
-            const msg = `Error updating ${outcome.name}: ${err instanceof Error ? err.message : 'Unknown error'}`
+            const msg = `Error updating ${outcome.name}: ${err instanceof Error ? err.message : 'Unknown'}`
             console.error(`[CRON] ${msg}`)
             errors.push(msg)
           }
         }
       } catch (err) {
-        const msg = `Failed to update ${sportConfig.sport} pricing: ${err instanceof Error ? err.message : 'Unknown error'}`
+        const msg = `Failed to update ${sportConfig.sport} pricing: ${err instanceof Error ? err.message : 'Unknown'}`
         console.error(`[CRON] ${msg}`)
         errors.push(msg)
       }
@@ -531,7 +456,7 @@ export async function updateTeamPricingCron(): Promise<{
     console.log(`[CRON] Pricing update complete: ${updated} teams updated`)
     return { success: true, updated, errors }
   } catch (err) {
-    const msg = `Failed to update team pricing: ${err instanceof Error ? err.message : 'Unknown error'}`
+    const msg = `Failed to update team pricing: ${err instanceof Error ? err.message : 'Unknown'}`
     console.error(`[CRON] ${msg}`)
     errors.push(msg)
     return { success: false, updated, errors }

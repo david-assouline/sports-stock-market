@@ -1,16 +1,18 @@
 'use server'
 
-import { auth } from '@clerk/nextjs/server'
-import connectDB from '@/lib/db/mongoose'
-import TeamModel from '@/lib/db/models/Team'
-import TeamPricingModel from '@/lib/db/models/TeamPrices'
-import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
-import UserModel from '@/lib/db/models/User'
-import HoldingModel from '@/lib/db/models/Holding'
+import { createClient } from '@/lib/supabase/server'
 import {
   getPortfolioHistory,
   type PortfolioDataPoint,
-} from '@/lib/db/repositories/portfolio-history'
+} from '@/lib/supabase/repositories/portfolio-history'
+import { getUserByUsername } from '@/lib/supabase/repositories/user'
+import type {
+  Team,
+  TeamPrice,
+  TeamPriceHistory,
+  Holding,
+  User,
+} from '@/lib/supabase/types'
 
 export interface TrendingTeam {
   id: string
@@ -27,41 +29,64 @@ export interface TrendingTeam {
  */
 export async function getTrendingTeams(): Promise<TrendingTeam[]> {
   try {
-    await connectDB()
+    const supabase = await createClient()
 
     // Calculate the cutoff date (7 days ago)
     const sevenDaysAgo = new Date()
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
 
     // Fetch all teams
-    const teams = await TeamModel.find({}).lean()
+    const { data: teamsData, error: teamsError } = await supabase
+      .from('teams')
+      .select('*')
+
+    if (teamsError || !teamsData) {
+      console.error('[DASHBOARD] Error fetching teams:', teamsError)
+      return []
+    }
+
+    const teams = teamsData as Team[]
 
     // Fetch current pricing for all teams
-    const teamIds = teams.map((team) => team._id)
-    const pricings = await TeamPricingModel.find({
-      team_id: { $in: teamIds },
-    }).lean()
+    const teamIds = teams.map((team) => team.id)
+    const { data: pricingsData, error: pricingsError } = await supabase
+      .from('team_prices')
+      .select('*')
+      .in('team_id', teamIds)
+
+    if (pricingsError || !pricingsData) {
+      console.error('[DASHBOARD] Error fetching prices:', pricingsError)
+      return []
+    }
+
+    const pricings = pricingsData as TeamPrice[]
 
     // Create a map of team_id to current pricing
-    const pricingMap = new Map(pricings.map((p) => [p.team_id.toString(), p]))
+    const pricingMap = new Map(pricings.map((p) => [p.team_id, p]))
 
     // Calculate 7-day changes for each team
     const teamsWithChanges = await Promise.all(
       teams.map(async (team) => {
-        const currentPricing = pricingMap.get(team._id.toString())
+        const currentPricing = pricingMap.get(team.id)
 
         if (!currentPricing) {
           return null
         }
 
         // Get price from 7 days ago
-        const historicalPrice = await TeamPriceHistoryModel.findOne({
-          team_id: team._id,
-          timestamp: { $lte: sevenDaysAgo },
-        })
-          .sort({ timestamp: -1 })
+        const { data: historicalPriceData } = await supabase
+          .from('team_price_history')
+          .select('price')
+          .eq('team_id', team.id)
+          .lte('timestamp', sevenDaysAgo.toISOString())
+          .order('timestamp', { ascending: false })
           .limit(1)
-          .lean()
+          .single()
+
+        const historicalPrice = historicalPriceData as Pick<
+          TeamPriceHistory,
+          'price'
+        > | null
 
         if (!historicalPrice) {
           return null
@@ -71,7 +96,7 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
         const priceChangePercent = (priceChange / historicalPrice.price) * 100
 
         return {
-          id: team._id.toString(),
+          id: team.id,
           name: team.full_name,
           sport: team.sport,
           currentPrice: currentPricing.current_price,
@@ -133,11 +158,14 @@ export interface PortfolioStats {
  */
 export async function getPortfolioStats(): Promise<PortfolioStats> {
   try {
-    await connectDB()
+    const supabase = await createClient()
 
     // Get authenticated user
-    const { userId } = await auth()
-    if (!userId) {
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+
+    if (!authUser) {
       return {
         totalValue: 0,
         cashBalance: 0,
@@ -151,17 +179,27 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
     }
 
     // Get user's cash balance and holdings in parallel
-    const [user, holdings] = await Promise.all([
-      UserModel.findOne({ clerkId: userId }).lean(),
-      HoldingModel.find({ userId }).lean(),
+    const [userResult, holdingsResult] = await Promise.all([
+      supabase
+        .from('users')
+        .select('balance, deposits, rank')
+        .eq('id', authUser.id)
+        .single(),
+      supabase.from('holdings').select('*').eq('user_id', authUser.id),
     ])
 
-    const cashBalance = user?.balance ?? 0
-    const deposits = user?.deposits ?? 10000
-    const rank = user?.rank ?? null
+    const userData = userResult.data as Pick<
+      User,
+      'balance' | 'deposits' | 'rank'
+    > | null
+    const cashBalance = userData?.balance ?? 0
+    const deposits = userData?.deposits ?? 10000
+    const rank = userData?.rank ?? null
+
+    const holdings = (holdingsResult.data || []) as Holding[]
 
     // If no holdings, return cash balance only
-    if (!holdings || holdings.length === 0) {
+    if (holdings.length === 0) {
       const totalGainLoss = cashBalance - deposits
       const totalGainLossPercent = (totalGainLoss / deposits) * 100
 
@@ -178,14 +216,20 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
     }
 
     // Get team IDs and fetch current prices
-    const teamIds = holdings.map((h) => h.teamId)
-    const teamPrices = await TeamPricingModel.find({
-      team_id: { $in: teamIds },
-    }).lean()
+    const teamIds = holdings.map((h) => h.team_id)
+    const { data: teamPricesData } = await supabase
+      .from('team_prices')
+      .select('team_id, current_price')
+      .in('team_id', teamIds)
+
+    const teamPrices = (teamPricesData || []) as Pick<
+      TeamPrice,
+      'team_id' | 'current_price'
+    >[]
 
     // Create price lookup map
     const priceMap = new Map(
-      teamPrices.map((p) => [p.team_id.toString(), p.current_price])
+      teamPrices.map((p) => [p.team_id, p.current_price])
     )
 
     // Calculate holdings and total cost
@@ -193,10 +237,10 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
     let totalCost = 0
 
     for (const holding of holdings) {
-      const currentPrice = priceMap.get(holding.teamId.toString())
+      const currentPrice = priceMap.get(holding.team_id)
       if (currentPrice !== undefined) {
         holdingsValue += holding.quantity * currentPrice
-        totalCost += holding.totalCost
+        totalCost += holding.total_cost
       }
     }
 
@@ -243,7 +287,7 @@ export async function getPortfolioChartData(
   username?: string
 ): Promise<PortfolioDataPoint[]> {
   try {
-    await connectDB()
+    const supabase = await createClient()
 
     // Convert time range to days
     const daysMap = {
@@ -259,18 +303,21 @@ export async function getPortfolioChartData(
 
     if (username) {
       // Look up user by username
-      const user = await UserModel.findOne({ username }).lean()
+      const user = await getUserByUsername(username)
       if (!user) {
         return []
       }
-      userId = user.clerkId
+      userId = user.id
     } else {
       // Get authenticated user
-      const authResult = await auth()
-      if (!authResult.userId) {
+      const {
+        data: { user: authUser },
+      } = await supabase.auth.getUser()
+
+      if (!authUser) {
         return []
       }
-      userId = authResult.userId
+      userId = authUser.id
     }
 
     // Fetch portfolio history

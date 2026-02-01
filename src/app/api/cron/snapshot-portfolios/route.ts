@@ -40,31 +40,38 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const { snapshotAllUsers } = await import(
+    // Step 1: Create portfolio snapshots
+    const { createPortfolioSnapshots } = await import(
       '@/lib/services/portfolio-snapshot'
     )
-    const result = await snapshotAllUsers(100) // Process 100 users per batch
+    const snapshotResult = await createPortfolioSnapshots()
+
+    // Step 2: Calculate rankings
+    const { calculateRankings } = await import(
+      '@/lib/services/calculate-rankings'
+    )
+    const rankingsResult = await calculateRankings()
 
     const duration = Date.now() - startTime
     console.log(
-      `[CRON] Portfolio snapshots completed: ${result.snapshotsCreated} created, ${result.skipped} skipped, ${result.errors.length} errors in ${duration}ms`
+      `[CRON] Portfolio snapshots completed: ${snapshotResult.snapshotted} created, ${snapshotResult.skipped} skipped, ${snapshotResult.errors.length} errors in ${duration}ms`
     )
 
-    if (result.errors.length > 0) {
-      console.error('[CRON] Snapshot errors:', result.errors)
+    if (snapshotResult.errors.length > 0 || rankingsResult.errors.length > 0) {
+      console.error('[CRON] Snapshot errors:', snapshotResult.errors)
+      console.error('[CRON] Rankings errors:', rankingsResult.errors)
     }
 
+    const allErrors = [...snapshotResult.errors, ...rankingsResult.errors]
+
     const response = {
-      success: result.success,
-      message: `Created ${result.snapshotsCreated} snapshots for ${result.totalUsers} users${result.rankedUsers ? `, ranked ${result.rankedUsers} users` : ''}`,
-      totalUsers: result.totalUsers,
-      snapshotsCreated: result.snapshotsCreated,
-      skipped: result.skipped,
-      rankedUsers: result.rankedUsers,
-      rankingDuration: result.rankingDuration
-        ? `${result.rankingDuration}ms`
-        : undefined,
-      errors: result.errors.length > 0 ? result.errors : undefined,
+      success: allErrors.length === 0,
+      message: `Created ${snapshotResult.snapshotted} snapshots for ${snapshotResult.totalUsers} users, ranked ${rankingsResult.ranked} users`,
+      totalUsers: snapshotResult.totalUsers,
+      snapshotsCreated: snapshotResult.snapshotted,
+      skipped: snapshotResult.skipped,
+      rankedUsers: rankingsResult.ranked,
+      errors: allErrors.length > 0 ? allErrors : undefined,
       duration: `${duration}ms`,
       timestamp: new Date().toISOString(),
     }

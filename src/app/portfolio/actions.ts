@@ -1,12 +1,14 @@
 'use server'
 
-import { auth } from '@clerk/nextjs/server'
-import connectDB from '@/lib/db/mongoose'
-import HoldingModel from '@/lib/db/models/Holding'
-import TransactionModel from '@/lib/db/models/Transaction'
-import TeamModel from '@/lib/db/models/Team'
-import TeamPricesModel from '@/lib/db/models/TeamPrices'
-import UserModel from '@/lib/db/models/User'
+import { createClient } from '@/lib/supabase/server'
+import { getUserByUsername } from '@/lib/supabase/repositories/user'
+import type {
+  Holding,
+  Team,
+  TeamPrice,
+  Transaction,
+  User,
+} from '@/lib/supabase/types'
 
 // ============================================================================
 // SERIALIZED TYPES - Safe for client components
@@ -74,13 +76,13 @@ export async function getPortfolioHoldings(username?: string): Promise<{
   summary: PortfolioSummary
 }> {
   try {
-    await connectDB()
+    const supabase = await createClient()
 
     let userId: string
 
     if (username) {
       // Look up user by username
-      const user = await UserModel.findOne({ username }).lean()
+      const user = await getUserByUsername(username)
       if (!user) {
         return {
           holdings: [],
@@ -95,11 +97,14 @@ export async function getPortfolioHoldings(username?: string): Promise<{
           },
         }
       }
-      userId = user.clerkId
+      userId = user.id
     } else {
       // Get authenticated user
-      const authResult = await auth()
-      if (!authResult.userId) {
+      const {
+        data: { user: authUser },
+      } = await supabase.auth.getUser()
+
+      if (!authUser) {
         return {
           holdings: [],
           summary: {
@@ -113,16 +118,18 @@ export async function getPortfolioHoldings(username?: string): Promise<{
           },
         }
       }
-      userId = authResult.userId
+      userId = authUser.id
     }
 
     // Get user data and holdings in parallel
-    const [user, holdings] = await Promise.all([
-      UserModel.findOne({ clerkId: userId }).lean(),
-      HoldingModel.find({ userId }).lean(),
+    const [userResult, holdingsResult] = await Promise.all([
+      supabase.from('users').select('balance').eq('id', userId).single(),
+      supabase.from('holdings').select('*').eq('user_id', userId),
     ])
 
-    const cashBalance = user?.balance ?? 0
+    const userData = userResult.data as Pick<User, 'balance'> | null
+    const cashBalance = userData?.balance ?? 0
+    const holdings = (holdingsResult.data || []) as Holding[]
 
     if (holdings.length === 0) {
       return {
@@ -140,55 +147,61 @@ export async function getPortfolioHoldings(username?: string): Promise<{
     }
 
     // Get team IDs
-    const teamIds = holdings.map((h) => h.teamId)
+    const teamIds = holdings.map((h) => h.team_id)
 
     // Fetch team details and current prices in parallel
-    const [teams, teamPrices] = await Promise.all([
-      TeamModel.find({ _id: { $in: teamIds } }).lean(),
-      TeamPricesModel.find({ team_id: { $in: teamIds } }).lean(),
+    const [teamsResult, teamPricesResult] = await Promise.all([
+      supabase.from('teams').select('*').in('id', teamIds),
+      supabase
+        .from('team_prices')
+        .select('team_id, current_price')
+        .in('team_id', teamIds),
     ])
 
+    const teams = (teamsResult.data || []) as Team[]
+    const teamPrices = (teamPricesResult.data || []) as Pick<
+      TeamPrice,
+      'team_id' | 'current_price'
+    >[]
+
     // Create lookup maps
-    const teamMap = new Map(teams.map((t) => [t._id!.toString(), t]))
+    const teamMap = new Map(teams.map((t) => [t.id, t]))
     const priceMap = new Map(
-      teamPrices.map((p) => [p.team_id.toString(), p.current_price])
+      teamPrices.map((p) => [p.team_id, p.current_price])
     )
 
     // Build portfolio holdings with calculations
     const portfolioHoldings: SerializedPortfolioHolding[] = holdings
       .map((holding) => {
-        const teamIdStr = holding.teamId.toString()
-        const team = teamMap.get(teamIdStr)
-        const currentPrice = priceMap.get(teamIdStr)
+        const team = teamMap.get(holding.team_id)
+        const currentPrice = priceMap.get(holding.team_id)
 
         if (!team || currentPrice === undefined) {
           return null
         }
 
         const marketValue = holding.quantity * currentPrice
-        const gainLoss = marketValue - holding.totalCost
+        const gainLoss = marketValue - holding.total_cost
         const gainLossPercent =
-          holding.totalCost > 0 ? (gainLoss / holding.totalCost) * 100 : 0
+          holding.total_cost > 0 ? (gainLoss / holding.total_cost) * 100 : 0
 
         return {
-          id: holding._id?.toString() ?? '',
-          userId: holding.userId,
-          teamId: teamIdStr,
+          id: holding.id,
+          userId: holding.user_id,
+          teamId: holding.team_id,
           teamName: team.full_name,
           teamAbbreviation: team.team_abbreviation,
           teamColor: team.color,
           sport: holding.sport,
           quantity: holding.quantity,
-          averageCost: holding.averageCost,
-          totalCost: holding.totalCost,
+          averageCost: holding.average_cost,
+          totalCost: holding.total_cost,
           currentPrice,
           marketValue,
           gainLoss,
           gainLossPercent,
-          firstPurchasedAt:
-            holding.firstPurchasedAt?.toISOString() ?? new Date().toISOString(),
-          lastUpdatedAt:
-            holding.lastUpdatedAt?.toISOString() ?? new Date().toISOString(),
+          firstPurchasedAt: holding.first_purchased_at,
+          lastUpdatedAt: holding.last_updated_at,
         }
       })
       .filter((h) => h !== null) as SerializedPortfolioHolding[]
@@ -253,31 +266,43 @@ export async function getPortfolioTransactions(
   username?: string
 ): Promise<SerializedPortfolioTransaction[]> {
   try {
-    await connectDB()
+    const supabase = await createClient()
 
     let userId: string
 
     if (username) {
       // Look up user by username
-      const user = await UserModel.findOne({ username }).lean()
+      const user = await getUserByUsername(username)
       if (!user) {
         return []
       }
-      userId = user.clerkId
+      userId = user.id
     } else {
       // Get authenticated user
-      const authResult = await auth()
-      if (!authResult.userId) {
+      const {
+        data: { user: authUser },
+      } = await supabase.auth.getUser()
+
+      if (!authUser) {
         return []
       }
-      userId = authResult.userId
+      userId = authUser.id
     }
 
     // Get transactions
-    const transactions = await TransactionModel.find({ userId })
-      .sort({ createdAt: -1 }) // Newest first
+    const { data: transactionsData, error } = await supabase
+      .from('transactions')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
       .limit(limit)
-      .lean()
+
+    if (error || !transactionsData) {
+      console.error('[PORTFOLIO] Error fetching transactions:', error)
+      return []
+    }
+
+    const transactions = transactionsData as Transaction[]
 
     if (transactions.length === 0) {
       return []
@@ -285,42 +310,43 @@ export async function getPortfolioTransactions(
 
     // Get unique team IDs (filter out transactions without teamId)
     const teamIds = transactions
-      .filter((t) => t.teamId)
-      .map((t) => t.teamId!)
+      .filter((t) => t.team_id)
+      .map((t) => t.team_id!)
       .filter((id, index, self) => self.indexOf(id) === index) // Unique
 
     // Fetch team details if we have team IDs
-    const teams =
+    const { data: teamsData } =
       teamIds.length > 0
-        ? await TeamModel.find({ _id: { $in: teamIds } }).lean()
-        : []
+        ? await supabase.from('teams').select('*').in('id', teamIds)
+        : { data: [] }
+
+    const teams = (teamsData || []) as Team[]
 
     // Create team lookup map
-    const teamMap = new Map(teams.map((t) => [t._id!.toString(), t]))
+    const teamMap = new Map(teams.map((t) => [t.id, t]))
 
     // Serialize transactions
     const serializedTransactions: SerializedPortfolioTransaction[] =
       transactions.map((txn) => {
-        const teamIdStr = txn.teamId?.toString()
-        const team = teamIdStr ? teamMap.get(teamIdStr) : undefined
+        const team = txn.team_id ? teamMap.get(txn.team_id) : undefined
 
         return {
-          id: txn._id?.toString() ?? '',
-          userId: txn.userId,
+          id: txn.id,
+          userId: txn.user_id,
           type: txn.type,
-          teamId: teamIdStr,
+          teamId: txn.team_id || undefined,
           teamName: team?.full_name,
           teamAbbreviation: team?.team_abbreviation,
           teamColor: team?.color,
           sport: team?.sport,
           quantity: txn.quantity ?? undefined,
-          pricePerShare: txn.pricePerShare ?? undefined,
+          pricePerShare: txn.price_per_share ?? undefined,
           amount: txn.amount,
-          balanceAfter: txn.balanceAfter,
+          balanceAfter: txn.balance_after,
           fee: txn.fee,
           description: txn.description ?? undefined,
           status: txn.status,
-          createdAt: txn.createdAt?.toISOString() ?? new Date().toISOString(),
+          createdAt: txn.created_at,
         }
       })
 

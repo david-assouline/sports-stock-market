@@ -1,9 +1,9 @@
 'use server'
 
-import { auth } from '@clerk/nextjs/server'
-import connectDB from '@/lib/db/mongoose'
-import UserModel from '@/lib/db/models/User'
+import { createClient } from '@/lib/supabase/server'
+import { getUserByUsername } from '@/lib/supabase/repositories/user'
 import { revalidatePath } from 'next/cache'
+import type { User } from '@/lib/supabase/types'
 
 // ============================================================================
 // TYPES
@@ -29,10 +29,10 @@ export async function getUserSocialStats(
   username: string
 ): Promise<UserSocialStats> {
   try {
-    await connectDB()
+    const supabase = await createClient()
 
     // Get the profile user
-    const profileUser = await UserModel.findOne({ username }).lean()
+    const profileUser = await getUserByUsername(username)
 
     if (!profileUser) {
       return {
@@ -44,12 +44,14 @@ export async function getUserSocialStats(
     }
 
     // Check if current user is authenticated
-    const { userId } = await auth()
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
 
     // Check if current user is following this profile
     let isFollowing = false
-    if (userId && userId !== profileUser.clerkId) {
-      isFollowing = profileUser.followers?.includes(userId) ?? false
+    if (authUser && authUser.id !== profileUser.id) {
+      isFollowing = profileUser.followers?.includes(authUser.id) ?? false
     }
 
     return {
@@ -78,9 +80,13 @@ export async function toggleFollow(
   username: string
 ): Promise<{ success: boolean; isFollowing: boolean; error?: string }> {
   try {
-    const { userId } = await auth()
+    const supabase = await createClient()
 
-    if (!userId) {
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+
+    if (!authUser) {
       return {
         success: false,
         isFollowing: false,
@@ -88,10 +94,8 @@ export async function toggleFollow(
       }
     }
 
-    await connectDB()
-
     // Get the target user
-    const targetUser = await UserModel.findOne({ username })
+    const targetUser = await getUserByUsername(username)
 
     if (!targetUser) {
       return {
@@ -102,7 +106,7 @@ export async function toggleFollow(
     }
 
     // Can't follow yourself
-    if (targetUser.clerkId === userId) {
+    if (targetUser.id === authUser.id) {
       return {
         success: false,
         isFollowing: false,
@@ -110,17 +114,37 @@ export async function toggleFollow(
       }
     }
 
+    // Get current user's data
+    const { data: currentUserData } = await supabase
+      .from('users')
+      .select('following')
+      .eq('id', authUser.id)
+      .single()
+
+    const currentUser = currentUserData as Pick<User, 'following'> | null
+
     // Check current follow status
-    const isCurrentlyFollowing = targetUser.followers?.includes(userId) ?? false
+    const isCurrentlyFollowing =
+      targetUser.followers?.includes(authUser.id) ?? false
 
     if (isCurrentlyFollowing) {
-      // Unfollow: Remove userId from target's followers and target from user's following
+      // Unfollow: Remove authUser.id from target's followers and target from user's following
+      const newTargetFollowers = targetUser.followers.filter(
+        (id) => id !== authUser.id
+      )
+      const newCurrentFollowing = (currentUser?.following || []).filter(
+        (id) => id !== targetUser.id
+      )
+
       await Promise.all([
-        UserModel.updateOne({ username }, { $pull: { followers: userId } }),
-        UserModel.updateOne(
-          { clerkId: userId },
-          { $pull: { following: targetUser.clerkId } }
-        ),
+        supabase
+          .from('users')
+          .update({ followers: newTargetFollowers })
+          .eq('id', targetUser.id),
+        supabase
+          .from('users')
+          .update({ following: newCurrentFollowing })
+          .eq('id', authUser.id),
       ])
 
       // Revalidate the portfolio page
@@ -131,13 +155,22 @@ export async function toggleFollow(
         isFollowing: false,
       }
     } else {
-      // Follow: Add userId to target's followers and target to user's following
+      // Follow: Add authUser.id to target's followers and target to user's following
+      const newTargetFollowers = [...(targetUser.followers || []), authUser.id]
+      const newCurrentFollowing = [
+        ...(currentUser?.following || []),
+        targetUser.id,
+      ]
+
       await Promise.all([
-        UserModel.updateOne({ username }, { $addToSet: { followers: userId } }),
-        UserModel.updateOne(
-          { clerkId: userId },
-          { $addToSet: { following: targetUser.clerkId } }
-        ),
+        supabase
+          .from('users')
+          .update({ followers: newTargetFollowers })
+          .eq('id', targetUser.id),
+        supabase
+          .from('users')
+          .update({ following: newCurrentFollowing })
+          .eq('id', authUser.id),
       ])
 
       // Revalidate the portfolio page

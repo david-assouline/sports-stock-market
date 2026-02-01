@@ -4,13 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Sporty Stocks - A Next.js 15 application using MongoDB, Clerk authentication, and TypeScript with strict type safety.
+Sporty Stocks - A Next.js 15 application using Supabase (PostgreSQL + Auth), and TypeScript with strict type safety.
 
 ## Stack & Architecture
 
 - **Framework**: Next.js 15 with App Router and Turbopack
-- **Database**: MongoDB (no ORM, direct driver usage)
-- **Authentication**: Clerk
+- **Database**: Supabase (PostgreSQL)
+- **Authentication**: Supabase Auth
 - **Email**: Resend
 - **Validation**: Zod
 - **Styling**: Tailwind CSS v4
@@ -66,31 +66,57 @@ Error output includes:
 
 ## Authentication Setup
 
-This app uses Clerk for authentication with the following configuration:
+This app uses Supabase Auth with the following configuration:
 
 ### Environment Variables Required
 
-Copy `.env.example` to `.env.local` and fill in your Clerk credentials from [dashboard.clerk.com](https://dashboard.clerk.com):
+Copy `.env.example` to `.env.local` and fill in your Supabase credentials from [supabase.com](https://supabase.com):
 
 ```bash
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
-CLERK_SECRET_KEY=sk_test_...
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 ```
 
 ### Authentication Flow
 
-- **Public Routes**: `/`, `/sign-in`, `/sign-up`
+- **Public Routes**: `/`, `/sign-in`, `/sign-up`, `/privacy`, `/terms`, `/contact`
 - **Protected Routes**: `/dashboard` and all other routes require authentication
-- **Middleware**: Configured in `src/middleware.ts` using `clerkMiddleware`
+- **Middleware**: Configured in `src/middleware.ts` using Supabase session handling
 - **After Sign-in/Sign-up**: Users redirect to `/dashboard`
 
 ### Key Files
 
 - `src/middleware.ts` - Route protection configuration
-- `src/app/sign-in/[[...sign-in]]/page.tsx` - Sign-in page with Clerk UI
-- `src/app/sign-up/[[...sign-up]]/page.tsx` - Sign-up page with Clerk UI
-- `src/app/market/page.tsx` - Protected market page for authenticated users
-- `src/app/layout.tsx` - Root layout with ClerkProvider
+- `src/lib/supabase/middleware.ts` - Supabase session handling middleware
+- `src/lib/supabase/client.ts` - Browser Supabase client
+- `src/lib/supabase/server.ts` - Server Supabase client
+- `src/app/sign-in/[[...sign-in]]/page.tsx` - Sign-in page
+- `src/app/sign-up/[[...sign-up]]/page.tsx` - Sign-up page
+- `src/app/auth/callback/route.ts` - OAuth callback handler
+- `src/app/layout.tsx` - Root layout
+
+## Database Schema
+
+The PostgreSQL schema is defined in `supabase/migrations/001_initial_schema.sql` and includes:
+
+### Tables
+
+- `users` - User profiles linked to Supabase Auth
+- `teams` - Sports teams (NFL, NHL)
+- `holdings` - User stock holdings
+- `transactions` - Trade history
+- `games` - Game schedule and results
+- `team_prices` - Current team stock prices
+- `team_price_history` - Historical price data
+- `portfolio_history` - Daily portfolio snapshots
+- `referral_invitations` - Referral system
+
+### Key Features
+
+- Row Level Security (RLS) policies for data protection
+- Foreign key relationships
+- Proper indexes for performance
+- Timestamps with triggers
 
 ## Analytics Setup
 
@@ -125,7 +151,7 @@ Get your Measurement ID from [Google Analytics](https://analytics.google.com/):
 
 ## Email Service (Resend)
 
-This app uses Resend for transactional emails including user signup notifications and referral emails.
+This app uses Resend for transactional emails including referral emails.
 
 ### Environment Variables Required
 
@@ -146,17 +172,12 @@ Get your API key from [Resend Dashboard](https://resend.com/api-keys):
 
 The app sends emails in the following scenarios:
 
-1. **New User Signup**: Admin receives notification email when a new user signs up
-   - Sent to: `david.raphael.assouline@gmail.com`
-   - Includes: user email, username, Clerk ID, starting balance, signup time
-   - Triggered in: `src/app/api/webhooks/clerk/route.ts` (user.created event)
-
-2. **Referral Invitations**: Users can invite friends via email
+1. **Referral Invitations**: Users can invite friends via email
    - Sent to: Invitee's email address
    - Includes: Referrer's name, invitation link, app overview
    - Function: `sendReferralInvitationEmail` in `src/lib/email/resend.ts`
 
-3. **Referral Bonus Notifications**: Referrer receives email when their invitee makes first trade
+2. **Referral Bonus Notifications**: Referrer receives email when their invitee makes first trade
    - Sent to: Referrer's email address
    - Includes: Bonus amount, referred user's name
    - Function: `sendBonusAwardedEmail` in `src/lib/email/resend.ts`
@@ -164,15 +185,6 @@ The app sends emails in the following scenarios:
 ### Key Files
 
 - `src/lib/email/resend.ts` - Email utility functions and Resend client initialization
-- `src/app/api/webhooks/clerk/route.ts` - Clerk webhook handling (includes new user email notification)
-
-### How It Works
-
-- **Resend Client**: Initialized once in `src/lib/email/resend.ts` using the API key
-- **New User Emails**: Triggered automatically via Clerk webhook when `user.created` event fires
-- **Error Handling**: Email failures don't block user creation - errors are logged but webhook succeeds
-- **Email Templates**: All emails use HTML templates with inline CSS for consistent styling
-- If `RESEND_API_KEY` is not set, email functions return error but don't crash the application
 
 ### Email Sending Pattern
 
@@ -226,49 +238,42 @@ export async function sendEmailFunction(
 
 ```
 src/
-  app/               # Next.js App Router pages and layouts
-    layout.tsx       # Root layout with Geist fonts and Analytics
-    page.tsx         # Home page
-    globals.css      # Global styles with Tailwind
+  app/                    # Next.js App Router pages and layouts
+    layout.tsx            # Root layout with Geist fonts and Analytics
+    page.tsx              # Home page
+    globals.css           # Global styles with Tailwind
+    auth/callback/        # OAuth callback handler
+    sign-in/              # Sign-in page
+    sign-up/              # Sign-up page
+    dashboard/            # Main dashboard
+    market/               # Stock market view
+    portfolio/            # User portfolio
+    leaderboard/          # Rankings
+  lib/
+    supabase/             # Supabase client utilities
+      client.ts           # Browser client
+      server.ts           # Server client
+      middleware.ts       # Session middleware
+      types.ts            # Database types
+      repositories/       # Data access layer
+    email/                # Email utilities
+    config/               # App configuration
+    services/             # Business logic services
+  components/             # React components
 ```
 
 ## Architecture Notes
 
 - **Server Actions**: Primary data mutation pattern (not API routes)
-- **No ORM**: Direct MongoDB driver usage for database operations
+- **Supabase Client**: Direct Supabase client usage for database operations
 - **Zod Validation**: All data validation uses Zod schemas
 - **Font Loading**: Geist Sans and Geist Mono fonts via next/font/google
-
-## MongoDB MCP Integration
-
-This project has MongoDB MCP (Model Context Protocol) configured for database operations through Claude Code.
-
-### Available MCP Tools
-
-The MongoDB MCP provides direct database access tools:
-
-- `list-databases` / `list-collections` - Explore database structure
-- `collection-schema` / `collection-indexes` - Inspect collection details
-- `find` / `aggregate` - Query data
-- `insert-many` / `update-many` / `delete-many` - Modify data
-- `count` / `db-stats` / `collection-storage-size` - Get statistics
-- `explain` - Analyze query performance
-- `export` - Export data in EJSON format
-- `create-collection` / `drop-collection` / `rename-collection` - Manage collections
-- `create-index` - Optimize queries
-- `mongodb-logs` - View MongoDB server logs
-
-### MCP Usage Guidelines
-
-- Use MCP tools for database exploration, debugging, and data analysis
-- Always validate data with Zod before using MCP insert/update operations
-- Prefer MCP tools for quick database queries during development
-- Application code should still use MongoDB driver directly (not MCP)
-- MCP is for development assistance only - not for production runtime
+- **Row Level Security**: Database-level authorization via Supabase RLS
 
 ## Important Development Patterns
 
 - Always validate user input with Zod before database operations
 - Use Server Actions for data mutations instead of API routes
 - Leverage TypeScript strict mode - handle null/undefined cases explicitly
-- All database operations go through MongoDB driver directly (no ORM abstraction)
+- Use the Supabase repositories in `src/lib/supabase/repositories/` for data access
+- All database operations use the Supabase client (not raw SQL)

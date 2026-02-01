@@ -1,14 +1,14 @@
 'use server'
 
-import { auth, currentUser } from '@clerk/nextjs/server'
+import { createClient } from '@/lib/supabase/server'
 import {
   executeBuyOrder,
   executeSellOrder,
-  getUserHolding,
-} from '@/lib/db/repositories/trade'
-import { completeReferral } from '@/lib/db/repositories/referral'
+} from '@/lib/supabase/repositories/trade'
+import { completeReferral } from '@/lib/supabase/repositories/referral'
+import { getUserById } from '@/lib/supabase/repositories/user'
 import { sendBonusAwardedEmail } from '@/lib/email/resend'
-import { getUserByClerkId } from '@/lib/db/repositories/user'
+import type { Holding, Team } from '@/lib/supabase/types'
 
 // ============================================================================
 // HELPER FUNCTIONS
@@ -24,26 +24,21 @@ async function handleFirstTradeReferralBonus(userId: string): Promise<void> {
     const referralResult = await completeReferral(userId)
 
     if (referralResult.success && referralResult.bonusAwarded) {
-      console.log('[REFERRAL] ✅ Bonus awarded:', {
+      console.log('[REFERRAL] Bonus awarded:', {
         referredUser: userId,
         amount: referralResult.bonusAwarded,
       })
 
       // Get user details to send notification email
-      const clerkUserPromise = currentUser()
-      const referredUser = await getUserByClerkId(userId)
+      const referredUser = await getUserById(userId)
 
-      if (referredUser && referredUser.referredBy) {
+      if (referredUser && referredUser.referred_by) {
         // Get referrer details
-        const referrer = await getUserByClerkId(referredUser.referredBy)
-        const clerkUser = await clerkUserPromise
+        const referrer = await getUserById(referredUser.referred_by)
 
-        if (referrer && clerkUser) {
+        if (referrer) {
           // Send notification email to referrer
-          const referredUserName =
-            clerkUser.username ||
-            `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() ||
-            referredUser.email
+          const referredUserName = referredUser.username || referredUser.email
 
           await sendBonusAwardedEmail(
             referrer.email,
@@ -105,7 +100,7 @@ export interface SerializedTradeResult {
 
 /**
  * Buy shares of a team
- * @param teamId - MongoDB ObjectId of the team
+ * @param teamId - UUID of the team
  * @param quantity - Number of shares to buy (1-100)
  */
 export async function buyShares(
@@ -113,10 +108,14 @@ export async function buyShares(
   quantity: number
 ): Promise<SerializedTradeResult> {
   try {
-    // Get authenticated user
-    const { userId } = await auth()
+    const supabase = await createClient()
 
-    if (!userId) {
+    // Get authenticated user
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+
+    if (!authUser) {
       return {
         success: false,
         error: 'You must be signed in to trade',
@@ -146,12 +145,12 @@ export async function buyShares(
     }
 
     // Execute buy order
-    const result = await executeBuyOrder(userId, teamId, quantity)
+    const result = await executeBuyOrder(authUser.id, teamId, quantity)
 
     // If trade was successful, check for first trade referral bonus
     if (result.success) {
       // Run in background - don't wait for it
-      handleFirstTradeReferralBonus(userId).catch((err) => {
+      handleFirstTradeReferralBonus(authUser.id).catch((err) => {
         console.error('[TRADE_ACTIONS] First trade bonus check failed:', err)
       })
     }
@@ -171,35 +170,29 @@ export async function buyShares(
       success: true,
       balanceAfter: result.balanceAfter,
       transaction: {
-        id: '_id' in txn ? String(txn._id) : '',
-        userId: txn.userId,
+        id: txn.id,
+        userId: txn.user_id,
         type: txn.type,
-        teamId: 'teamId' in txn && txn.teamId ? String(txn.teamId) : undefined,
+        teamId: txn.team_id || undefined,
         quantity: txn.quantity ?? undefined,
-        pricePerShare: txn.pricePerShare ?? undefined,
+        pricePerShare: txn.price_per_share ?? undefined,
         amount: txn.amount,
-        balanceAfter: txn.balanceAfter,
+        balanceAfter: txn.balance_after,
         fee: txn.fee,
         description: txn.description ?? undefined,
         status: txn.status,
-        createdAt: txn.createdAt
-          ? new Date(txn.createdAt).toISOString()
-          : new Date().toISOString(),
+        createdAt: txn.created_at,
       },
       holding: {
-        id: '_id' in holding ? String(holding._id) : '',
-        userId: holding.userId,
-        teamId: String(holding.teamId),
+        id: holding.id,
+        userId: holding.user_id,
+        teamId: holding.team_id,
         sport: holding.sport,
         quantity: holding.quantity,
-        averageCost: holding.averageCost,
-        totalCost: holding.totalCost,
-        firstPurchasedAt: holding.firstPurchasedAt
-          ? new Date(holding.firstPurchasedAt).toISOString()
-          : new Date().toISOString(),
-        lastUpdatedAt: holding.lastUpdatedAt
-          ? new Date(holding.lastUpdatedAt).toISOString()
-          : new Date().toISOString(),
+        averageCost: holding.average_cost,
+        totalCost: holding.total_cost,
+        firstPurchasedAt: holding.first_purchased_at,
+        lastUpdatedAt: holding.last_updated_at,
       },
     }
   } catch (error) {
@@ -213,7 +206,7 @@ export async function buyShares(
 
 /**
  * Sell shares of a team
- * @param teamId - MongoDB ObjectId of the team
+ * @param teamId - UUID of the team
  * @param quantity - Number of shares to sell (1-100)
  */
 export async function sellShares(
@@ -221,10 +214,14 @@ export async function sellShares(
   quantity: number
 ): Promise<SerializedTradeResult> {
   try {
-    // Get authenticated user
-    const { userId } = await auth()
+    const supabase = await createClient()
 
-    if (!userId) {
+    // Get authenticated user
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+
+    if (!authUser) {
       return {
         success: false,
         error: 'You must be signed in to trade',
@@ -254,12 +251,12 @@ export async function sellShares(
     }
 
     // Execute sell order
-    const result = await executeSellOrder(userId, teamId, quantity)
+    const result = await executeSellOrder(authUser.id, teamId, quantity)
 
     // If trade was successful, check for first trade referral bonus
     if (result.success) {
       // Run in background - don't wait for it
-      handleFirstTradeReferralBonus(userId).catch((err) => {
+      handleFirstTradeReferralBonus(authUser.id).catch((err) => {
         console.error('[TRADE_ACTIONS] First trade bonus check failed:', err)
       })
     }
@@ -278,36 +275,30 @@ export async function sellShares(
       success: true,
       balanceAfter: result.balanceAfter,
       transaction: {
-        id: '_id' in txn ? String(txn._id) : '',
-        userId: txn.userId,
+        id: txn.id,
+        userId: txn.user_id,
         type: txn.type,
-        teamId: 'teamId' in txn && txn.teamId ? String(txn.teamId) : undefined,
+        teamId: txn.team_id || undefined,
         quantity: txn.quantity ?? undefined,
-        pricePerShare: txn.pricePerShare ?? undefined,
+        pricePerShare: txn.price_per_share ?? undefined,
         amount: txn.amount,
-        balanceAfter: txn.balanceAfter,
+        balanceAfter: txn.balance_after,
         fee: txn.fee,
         description: txn.description ?? undefined,
         status: txn.status,
-        createdAt: txn.createdAt
-          ? new Date(txn.createdAt).toISOString()
-          : new Date().toISOString(),
+        createdAt: txn.created_at,
       },
       holding: result.holding
         ? {
-            id: '_id' in result.holding ? String(result.holding._id) : '',
-            userId: result.holding.userId,
-            teamId: String(result.holding.teamId),
+            id: result.holding.id,
+            userId: result.holding.user_id,
+            teamId: result.holding.team_id,
             sport: result.holding.sport,
             quantity: result.holding.quantity,
-            averageCost: result.holding.averageCost,
-            totalCost: result.holding.totalCost,
-            firstPurchasedAt: result.holding.firstPurchasedAt
-              ? new Date(result.holding.firstPurchasedAt).toISOString()
-              : new Date().toISOString(),
-            lastUpdatedAt: result.holding.lastUpdatedAt
-              ? new Date(result.holding.lastUpdatedAt).toISOString()
-              : new Date().toISOString(),
+            averageCost: result.holding.average_cost,
+            totalCost: result.holding.total_cost,
+            firstPurchasedAt: result.holding.first_purchased_at,
+            lastUpdatedAt: result.holding.last_updated_at,
           }
         : undefined,
     }
@@ -323,16 +314,20 @@ export async function sellShares(
 /**
  * Get user's current holding for a specific team
  * Returns serialized data safe for client components
- * @param teamId - MongoDB ObjectId of the team
+ * @param teamId - UUID of the team
  */
 export async function getHoldingForTeam(
   teamId: string
 ): Promise<SerializedHolding | null> {
   try {
-    // Get authenticated user
-    const { userId } = await auth()
+    const supabase = await createClient()
 
-    if (!userId) {
+    // Get authenticated user
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+
+    if (!authUser) {
       return null
     }
 
@@ -341,7 +336,14 @@ export async function getHoldingForTeam(
     }
 
     // Get holding
-    const holding = await getUserHolding(userId, teamId)
+    const { data: holdingData } = await supabase
+      .from('holdings')
+      .select('*')
+      .eq('user_id', authUser.id)
+      .eq('team_id', teamId)
+      .single()
+
+    const holding = holdingData as Holding | null
 
     if (!holding) {
       return null
@@ -349,17 +351,15 @@ export async function getHoldingForTeam(
 
     // Serialize to plain object safe for client components
     return {
-      id: holding._id?.toString() ?? '',
-      userId: holding.userId,
-      teamId: holding.teamId.toString(),
+      id: holding.id,
+      userId: holding.user_id,
+      teamId: holding.team_id,
       sport: holding.sport,
       quantity: holding.quantity,
-      averageCost: holding.averageCost,
-      totalCost: holding.totalCost,
-      firstPurchasedAt:
-        holding.firstPurchasedAt?.toISOString() ?? new Date().toISOString(),
-      lastUpdatedAt:
-        holding.lastUpdatedAt?.toISOString() ?? new Date().toISOString(),
+      averageCost: holding.average_cost,
+      totalCost: holding.total_cost,
+      firstPurchasedAt: holding.first_purchased_at,
+      lastUpdatedAt: holding.last_updated_at,
     }
   } catch (error) {
     console.error('[TRADE_ACTIONS] Get holding failed:', error)
@@ -370,7 +370,7 @@ export async function getHoldingForTeam(
 /**
  * Get team lock status
  * Used by UI to disable trade buttons and show lock information
- * @param teamId - MongoDB ObjectId of the team
+ * @param teamId - UUID of the team
  */
 export async function getTeamLockStatus(teamId: string): Promise<{
   isLocked: boolean
@@ -382,13 +382,27 @@ export async function getTeamLockStatus(teamId: string): Promise<{
       return null
     }
 
-    const { isTeamLocked } = await import('@/lib/db/team-lock')
-    const lockStatus = await isTeamLocked(teamId)
+    const supabase = await createClient()
+
+    const { data: teamData } = await supabase
+      .from('teams')
+      .select('is_locked, lock_reason, locked_until')
+      .eq('id', teamId)
+      .single()
+
+    const team = teamData as Pick<
+      Team,
+      'is_locked' | 'lock_reason' | 'locked_until'
+    > | null
+
+    if (!team) {
+      return null
+    }
 
     return {
-      isLocked: lockStatus.locked,
-      lockReason: lockStatus.reason,
-      lockedUntil: lockStatus.gameDate?.toISOString(),
+      isLocked: team.is_locked,
+      lockReason: team.lock_reason || undefined,
+      lockedUntil: team.locked_until || undefined,
     }
   } catch (error) {
     console.error('[TRADE_ACTIONS] Get team lock status failed:', error)

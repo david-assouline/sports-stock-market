@@ -1,9 +1,7 @@
 'use server'
 
-import connectDB from '@/lib/db/mongoose'
-import TeamModel from '@/lib/db/models/Team'
-import TeamPricingModel from '@/lib/db/models/TeamPrices'
-import TeamPriceHistoryModel from '@/lib/db/models/TeamPriceHistory'
+import { createClient } from '@/lib/supabase/server'
+import type { Team, TeamPrice, TeamPriceHistory } from '@/lib/supabase/types'
 
 export interface TeamWithPricing {
   id: string
@@ -34,29 +32,46 @@ export interface PriceHistoryPoint {
  */
 export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
   try {
-    await connectDB()
+    const supabase = await createClient()
 
     // Fetch all teams
-    const teams = await TeamModel.find({}).lean()
+    const { data: teamsData, error: teamsError } = await supabase
+      .from('teams')
+      .select('*')
+
+    if (teamsError || !teamsData) {
+      console.error('[MARKET] Error fetching teams:', teamsError)
+      return []
+    }
+
+    const teams = teamsData as Team[]
 
     // Fetch all current pricing
-    const teamIds = teams.map((team) => team._id)
-    const pricings = await TeamPricingModel.find({
-      team_id: { $in: teamIds },
-    }).lean()
+    const teamIds = teams.map((team) => team.id)
+    const { data: pricingsData, error: pricingsError } = await supabase
+      .from('team_prices')
+      .select('*')
+      .in('team_id', teamIds)
+
+    if (pricingsError) {
+      console.error('[MARKET] Error fetching prices:', pricingsError)
+      return []
+    }
+
+    const pricings = (pricingsData || []) as TeamPrice[]
 
     // Create a map of team_id to pricing
-    const pricingMap = new Map(pricings.map((p) => [p.team_id.toString(), p]))
+    const pricingMap = new Map(pricings.map((p) => [p.team_id, p]))
 
     // For each team, get the most recent historical price to calculate change
     const teamsWithPricing: TeamWithPricing[] = await Promise.all(
       teams.map(async (team) => {
-        const pricing = pricingMap.get(team._id.toString())
+        const pricing = pricingMap.get(team.id)
 
         if (!pricing) {
           // No pricing data available
           return {
-            id: team._id.toString(),
+            id: team.id,
             fullName: team.full_name,
             city: team.city,
             teamName: team.team_name,
@@ -69,9 +84,11 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
             championshipProbability: 0,
             expectedWins: 0,
             lastUpdated: new Date(),
-            isLocked: team.isLocked || false,
-            lockReason: team.lockReason || undefined,
-            lockedUntil: team.lockedUntil || undefined,
+            isLocked: team.is_locked || false,
+            lockReason: team.lock_reason || undefined,
+            lockedUntil: team.locked_until
+              ? new Date(team.locked_until)
+              : undefined,
           }
         }
 
@@ -79,13 +96,19 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
         const oneDayAgo = new Date()
         oneDayAgo.setDate(oneDayAgo.getDate() - 1)
 
-        const previousPrice = await TeamPriceHistoryModel.findOne({
-          team_id: team._id,
-          timestamp: { $lte: oneDayAgo },
-        })
-          .sort({ timestamp: -1 })
+        const { data: previousPriceData } = await supabase
+          .from('team_price_history')
+          .select('price')
+          .eq('team_id', team.id)
+          .lte('timestamp', oneDayAgo.toISOString())
+          .order('timestamp', { ascending: false })
           .limit(1)
-          .lean()
+          .single()
+
+        const previousPrice = previousPriceData as Pick<
+          TeamPriceHistory,
+          'price'
+        > | null
 
         const priceChange = previousPrice
           ? pricing.current_price - previousPrice.price
@@ -96,7 +119,7 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
           : 0
 
         return {
-          id: team._id.toString(),
+          id: team.id,
           fullName: team.full_name,
           city: team.city,
           teamName: team.team_name,
@@ -108,10 +131,12 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
           priceChangePercent,
           championshipProbability: pricing.championship_win_probability,
           expectedWins: pricing.expected_wins,
-          lastUpdated: pricing.last_updated,
-          isLocked: team.isLocked || false,
-          lockReason: team.lockReason || undefined,
-          lockedUntil: team.lockedUntil || undefined,
+          lastUpdated: new Date(pricing.last_updated),
+          isLocked: team.is_locked || false,
+          lockReason: team.lock_reason || undefined,
+          lockedUntil: team.locked_until
+            ? new Date(team.locked_until)
+            : undefined,
         }
       })
     )
@@ -126,7 +151,7 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
 
 /**
  * Fetches historical price data for a specific team
- * @param teamId - The team's MongoDB ObjectId as string
+ * @param teamId - The team's UUID
  * @param days - Number of days of history to fetch (7, 30, or 90)
  */
 export async function getTeamPriceHistory(
@@ -134,19 +159,29 @@ export async function getTeamPriceHistory(
   days: number = 30
 ): Promise<PriceHistoryPoint[]> {
   try {
-    await connectDB()
+    const supabase = await createClient()
 
     // Calculate the cutoff date
     const cutoffDate = new Date()
     cutoffDate.setDate(cutoffDate.getDate() - days)
 
     // Fetch historical prices for this team
-    const history = await TeamPriceHistoryModel.find({
-      team_id: teamId,
-      timestamp: { $gte: cutoffDate },
-    })
-      .sort({ timestamp: 1 }) // Oldest to newest
-      .lean()
+    const { data: historyData, error } = await supabase
+      .from('team_price_history')
+      .select('price, timestamp')
+      .eq('team_id', teamId)
+      .gte('timestamp', cutoffDate.toISOString())
+      .order('timestamp', { ascending: true })
+
+    if (error) {
+      console.error('[MARKET] Error fetching price history:', error)
+      return []
+    }
+
+    const history = (historyData || []) as Pick<
+      TeamPriceHistory,
+      'price' | 'timestamp'
+    >[]
 
     // Transform to chart format
     return history

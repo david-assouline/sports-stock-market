@@ -150,7 +150,7 @@ export function LeaderboardContent({
               <div className="py-1">
                 {searchResults.map((user) => (
                   <button
-                    key={user.clerkId}
+                    key={user.userId}
                     onClick={() => handleUserClick(user.username)}
                     className="flex w-full items-center justify-between px-4 py-2 text-left transition-colors hover:bg-muted"
                   >

@@ -1,12 +1,13 @@
 'use server'
 
-import { auth, currentUser } from '@clerk/nextjs/server'
+import { createClient } from '@/lib/supabase/server'
 import { z } from 'zod'
 import {
   createInvitation,
   getUserReferralStats,
   type ReferralStats,
-} from '@/lib/db/repositories/referral'
+} from '@/lib/supabase/repositories/referral'
+import { getUserById } from '@/lib/supabase/repositories/user'
 import { sendReferralInvitationEmail } from '@/lib/email/resend'
 
 // ============================================================================
@@ -28,10 +29,14 @@ export async function sendReferralInvite(
   email: string
 ): Promise<SendReferralResult> {
   try {
-    // Get authenticated user
-    const { userId } = await auth()
+    const supabase = await createClient()
 
-    if (!userId) {
+    // Get authenticated user
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+
+    if (!authUser) {
       return {
         success: false,
         error: 'You must be logged in to send referrals',
@@ -50,8 +55,8 @@ export async function sendReferralInvite(
     const trimmedEmail = email.trim().toLowerCase()
 
     // Get current user info for email
-    const clerkUser = await currentUser()
-    if (!clerkUser) {
+    const dbUser = await getUserById(authUser.id)
+    if (!dbUser) {
       return {
         success: false,
         error: 'User not found',
@@ -59,15 +64,15 @@ export async function sendReferralInvite(
     }
 
     const referrerName =
-      clerkUser.firstName && clerkUser.lastName
-        ? `${clerkUser.firstName} ${clerkUser.lastName}`
-        : clerkUser.username || 'A friend'
+      authUser.user_metadata?.full_name ||
+      authUser.user_metadata?.name ||
+      dbUser.username ||
+      'A friend'
 
-    const referrerEmail =
-      clerkUser.emailAddresses[0]?.emailAddress || 'no-email@example.com'
+    const referrerEmail = authUser.email || 'no-email@example.com'
 
     // Create invitation in database
-    const invitationResult = await createInvitation(userId, trimmedEmail)
+    const invitationResult = await createInvitation(authUser.id, trimmedEmail)
 
     if (!invitationResult.success) {
       return {
@@ -113,13 +118,17 @@ export async function sendReferralInvite(
  */
 export async function getReferralStats(): Promise<ReferralStats | null> {
   try {
-    const { userId } = await auth()
+    const supabase = await createClient()
 
-    if (!userId) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser()
+
+    if (!user) {
       return null
     }
 
-    const stats = await getUserReferralStats(userId)
+    const stats = await getUserReferralStats(user.id)
     return stats
   } catch (error) {
     console.error('Error fetching referral stats:', error)

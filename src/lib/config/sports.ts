@@ -11,7 +11,7 @@
  * - Game sync (src/lib/services/espn-sync.ts)
  */
 
-import type { Sport } from '@/lib/db/types'
+import type { Sport } from '@/lib/supabase/types'
 
 export interface SportConfig {
   sport: Sport
@@ -75,5 +75,7 @@ export function getSupportedSports(): Sport[] {
  */
 export function getActiveSportConfigs(): SportConfig[] {
   // For now, only NFL and NHL are active
-  return [SPORT_CONFIGS.NFL, SPORT_CONFIGS.NHL]
+  return [SPORT_CONFIGS.NFL, SPORT_CONFIGS.NHL].filter(
+    (config): config is SportConfig => config !== undefined
+  )
 }

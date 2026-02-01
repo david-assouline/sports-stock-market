@@ -10,9 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { getPortfolioHoldings, getPortfolioTransactions } from '../actions'
 import { getUserSocialStats } from '../social-actions'
 import { getPortfolioChartData } from '@/app/dashboard/actions'
-import { auth } from '@clerk/nextjs/server'
-import connectDB from '@/lib/db/mongoose'
-import UserModel from '@/lib/db/models/User'
+import { createClient } from '@/lib/supabase/server'
+import { getUserByUsername } from '@/lib/supabase/repositories/user'
 import { notFound } from 'next/navigation'
 
 interface PortfolioPageProps {
@@ -25,16 +24,18 @@ export default async function PortfolioPage({ params }: PortfolioPageProps) {
   const { username } = await params
 
   // Verify user exists
-  await connectDB()
-  const user = await UserModel.findOne({ username }).lean()
+  const user = await getUserByUsername(username)
 
   if (!user) {
     notFound()
   }
 
   // Check if viewing own portfolio
-  const { userId } = await auth()
-  const isOwnPortfolio = userId === user.clerkId
+  const supabase = await createClient()
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser()
+  const isOwnPortfolio = authUser?.id === user.id
 
   // Fetch portfolio data in parallel
   const [{ holdings, summary }, transactions, chartData, socialStats] =

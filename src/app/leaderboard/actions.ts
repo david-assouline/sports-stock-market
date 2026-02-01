@@ -1,9 +1,11 @@
 'use server'
 
-import { auth } from '@clerk/nextjs/server'
-import connectDB from '@/lib/db/mongoose'
-import UserModel from '@/lib/db/models/User'
-import PortfolioHistoryModel from '@/lib/db/models/PortfolioHistory'
+import { createClient } from '@/lib/supabase/server'
+import {
+  getLatestSnapshots,
+  getSnapshotsAtDate,
+} from '@/lib/supabase/repositories/portfolio-history'
+import { getLatestSnapshot } from '@/lib/supabase/repositories/portfolio-history'
 
 // ============================================================================
 // LEADERBOARD SERVER ACTIONS
@@ -11,7 +13,7 @@ import PortfolioHistoryModel from '@/lib/db/models/PortfolioHistory'
 
 export interface LeaderboardEntry {
   rank: number
-  clerkId: string
+  odbyId: string
   username: string | null
   portfolioValue: number
   cashBalance: number
@@ -34,7 +36,7 @@ export interface CurrentUserRank {
 export type TimePeriod = 'all-time' | 'month' | 'week'
 
 export interface UserSearchResult {
-  clerkId: string
+  userId: string
   username: string
   rank: number | null
   portfolioValue: number
@@ -48,88 +50,50 @@ async function getTimePeriodLeaderboard(
   limit: number,
   period: 'week' | 'month'
 ): Promise<LeaderboardEntry[]> {
+  const supabase = await createClient()
+
   const days = period === 'week' ? 7 : 30
   const startDate = new Date()
   startDate.setDate(startDate.getDate() - days)
 
   // Get all users with portfolio snapshots
-  const allUsers = await UserModel.find({})
-    .select('clerkId username deposits')
-    .lean()
+  const { data: allUsers } = await supabase
+    .from('users')
+    .select('id, username, deposits')
 
-  if (allUsers.length === 0) {
+  if (!allUsers || allUsers.length === 0) {
     return []
   }
 
-  const userIds = allUsers.map((u) => u.clerkId)
+  const userIds = allUsers.map((u) => u.id)
 
   // Get start and end snapshots for each user
-  const startSnapshots = await PortfolioHistoryModel.aggregate([
-    { $match: { userId: { $in: userIds }, snapshotAt: { $lte: startDate } } },
-    { $sort: { userId: 1, snapshotAt: -1 } },
-    {
-      $group: {
-        _id: '$userId',
-        totalValue: { $first: '$totalValue' },
-      },
-    },
+  const [startMap, latestSnapshots] = await Promise.all([
+    getSnapshotsAtDate(userIds, startDate),
+    getLatestSnapshots(userIds),
   ])
-
-  const endSnapshots = await PortfolioHistoryModel.aggregate([
-    { $match: { userId: { $in: userIds } } },
-    { $sort: { userId: 1, snapshotAt: -1 } },
-    {
-      $group: {
-        _id: '$userId',
-        totalValue: { $first: '$totalValue' },
-        cashBalance: { $first: '$cashBalance' },
-        holdingsValue: { $first: '$holdingsValue' },
-        unrealizedGainLoss: { $first: '$unrealizedGainLoss' },
-        unrealizedGainLossPercent: { $first: '$unrealizedGainLossPercent' },
-        snapshotAt: { $first: '$snapshotAt' },
-      },
-    },
-  ])
-
-  // Create maps
-  const startMap = new Map(
-    startSnapshots.map((s) => [s._id as string, s.totalValue as number])
-  )
-  const endMap = new Map(
-    endSnapshots.map((s) => [
-      s._id as string,
-      {
-        totalValue: s.totalValue as number,
-        cashBalance: s.cashBalance as number,
-        holdingsValue: s.holdingsValue as number,
-        unrealizedGainLoss: s.unrealizedGainLoss as number,
-        unrealizedGainLossPercent: s.unrealizedGainLossPercent as number,
-        snapshotAt: s.snapshotAt as Date,
-      },
-    ])
-  )
 
   // Calculate gains for each user
   const userGains = allUsers
     .map((user) => {
-      const startValue = startMap.get(user.clerkId) || 0
-      const endData = endMap.get(user.clerkId)
-      const endValue = endData?.totalValue || 0
+      const startValue = startMap.get(user.id) || 0
+      const endData = latestSnapshots.get(user.id)
+      const endValue = endData?.total_value || 0
 
       const gainLoss = endValue - startValue
       const gainLossPercent = startValue > 0 ? (gainLoss / startValue) * 100 : 0
 
       return {
-        clerkId: user.clerkId,
+        userId: user.id,
         username: user.username,
         portfolioValue: endValue,
-        cashBalance: endData?.cashBalance || 0,
-        holdingsValue: endData?.holdingsValue || 0,
-        unrealizedGainLoss: endData?.unrealizedGainLoss || 0,
-        unrealizedGainLossPercent: endData?.unrealizedGainLossPercent || 0,
+        cashBalance: endData?.cash_balance || 0,
+        holdingsValue: endData?.holdings_value || 0,
+        unrealizedGainLoss: endData?.unrealized_gain_loss || 0,
+        unrealizedGainLossPercent: endData?.unrealized_gain_loss_percent || 0,
         gainLoss,
         gainLossPercent,
-        snapshotAt: endData?.snapshotAt || null,
+        snapshotAt: endData?.snapshot_at ? new Date(endData.snapshot_at) : null,
       }
     })
     .filter((u) => u.gainLoss !== 0) // Only include users with gains/losses
@@ -139,7 +103,7 @@ async function getTimePeriodLeaderboard(
   // Add ranks
   return userGains.map((user, index) => ({
     rank: index + 1,
-    clerkId: user.clerkId,
+    odbyId: user.userId,
     username: user.username ?? null,
     portfolioValue: user.portfolioValue,
     cashBalance: user.cashBalance,
@@ -159,7 +123,7 @@ export async function getLeaderboard(
   period: TimePeriod = 'all-time'
 ): Promise<LeaderboardEntry[]> {
   try {
-    await connectDB()
+    const supabase = await createClient()
 
     // For time-based periods, calculate rankings based on gain/loss during that period
     if (period !== 'all-time') {
@@ -167,65 +131,37 @@ export async function getLeaderboard(
     }
 
     // All-time ranking uses pre-calculated ranks
-    const users = await UserModel.find({
-      rank: { $exists: true, $ne: null },
-    })
-      .sort({ rank: 1 })
+    const { data: users, error } = await supabase
+      .from('users')
+      .select('id, username, rank, deposits')
+      .not('rank', 'is', null)
+      .order('rank', { ascending: true })
       .limit(limit)
-      .select('clerkId username rank deposits')
-      .lean()
 
-    if (users.length === 0) {
+    if (error || !users || users.length === 0) {
       return []
     }
 
     // Get latest portfolio snapshots for these users
-    const userIds = users.map((u) => u.clerkId)
-    const snapshots = await PortfolioHistoryModel.aggregate([
-      { $match: { userId: { $in: userIds } } },
-      { $sort: { userId: 1, snapshotAt: -1 } },
-      {
-        $group: {
-          _id: '$userId',
-          totalValue: { $first: '$totalValue' },
-          cashBalance: { $first: '$cashBalance' },
-          holdingsValue: { $first: '$holdingsValue' },
-          unrealizedGainLoss: { $first: '$unrealizedGainLoss' },
-          unrealizedGainLossPercent: { $first: '$unrealizedGainLossPercent' },
-          snapshotAt: { $first: '$snapshotAt' },
-        },
-      },
-    ])
-
-    // Create a map of userId to snapshot data
-    const snapshotMap = new Map(
-      snapshots.map((s) => [
-        s._id as string,
-        {
-          totalValue: s.totalValue as number,
-          cashBalance: s.cashBalance as number,
-          holdingsValue: s.holdingsValue as number,
-          unrealizedGainLoss: s.unrealizedGainLoss as number,
-          unrealizedGainLossPercent: s.unrealizedGainLossPercent as number,
-          snapshotAt: s.snapshotAt as Date,
-        },
-      ])
-    )
+    const userIds = users.map((u) => u.id)
+    const snapshotMap = await getLatestSnapshots(userIds)
 
     // Combine user data with snapshot data
     return users.map((user) => {
-      const snapshot = snapshotMap.get(user.clerkId)
+      const snapshot = snapshotMap.get(user.id)
 
       return {
         rank: user.rank!,
-        clerkId: user.clerkId,
+        odbyId: user.id,
         username: user.username ?? null,
-        portfolioValue: snapshot?.totalValue ?? 0,
-        cashBalance: snapshot?.cashBalance ?? 0,
-        holdingsValue: snapshot?.holdingsValue ?? 0,
-        unrealizedGainLoss: snapshot?.unrealizedGainLoss ?? 0,
-        unrealizedGainLossPercent: snapshot?.unrealizedGainLossPercent ?? 0,
-        snapshotAt: snapshot?.snapshotAt ?? null,
+        portfolioValue: snapshot?.total_value ?? 0,
+        cashBalance: snapshot?.cash_balance ?? 0,
+        holdingsValue: snapshot?.holdings_value ?? 0,
+        unrealizedGainLoss: snapshot?.unrealized_gain_loss ?? 0,
+        unrealizedGainLossPercent: snapshot?.unrealized_gain_loss_percent ?? 0,
+        snapshotAt: snapshot?.snapshot_at
+          ? new Date(snapshot.snapshot_at)
+          : null,
       }
     })
   } catch (error) {
@@ -240,36 +176,34 @@ export async function getLeaderboard(
  */
 export async function getCurrentUserRank(): Promise<CurrentUserRank | null> {
   try {
-    await connectDB()
+    const supabase = await createClient()
 
-    const { userId } = await auth()
-    if (!userId) {
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+
+    if (!authUser) {
       return null
     }
 
     // Fetch user and snapshot in parallel
-    const [user, snapshot] = await Promise.all([
-      UserModel.findOne({ clerkId: userId }).select('rank').lean(),
-      PortfolioHistoryModel.findOne({ userId })
-        .sort({ snapshotAt: -1 })
-        .select(
-          'totalValue cashBalance holdingsValue unrealizedGainLoss unrealizedGainLossPercent snapshotAt'
-        )
-        .lean(),
+    const [userResult, snapshot] = await Promise.all([
+      supabase.from('users').select('rank').eq('id', authUser.id).single(),
+      getLatestSnapshot(authUser.id),
     ])
 
-    if (!user || user.rank == null) {
+    if (!userResult.data || userResult.data.rank == null) {
       return null
     }
 
     return {
-      rank: user.rank,
-      portfolioValue: snapshot?.totalValue ?? 0,
-      cashBalance: snapshot?.cashBalance ?? 0,
-      holdingsValue: snapshot?.holdingsValue ?? 0,
-      unrealizedGainLoss: snapshot?.unrealizedGainLoss ?? 0,
-      unrealizedGainLossPercent: snapshot?.unrealizedGainLossPercent ?? 0,
-      snapshotAt: snapshot?.snapshotAt ?? null,
+      rank: userResult.data.rank,
+      portfolioValue: snapshot?.total_value ?? 0,
+      cashBalance: snapshot?.cash_balance ?? 0,
+      holdingsValue: snapshot?.holdings_value ?? 0,
+      unrealizedGainLoss: snapshot?.unrealized_gain_loss ?? 0,
+      unrealizedGainLossPercent: snapshot?.unrealized_gain_loss_percent ?? 0,
+      snapshotAt: snapshot?.snapshot_at ? new Date(snapshot.snapshot_at) : null,
     }
   } catch (error) {
     console.error('[LEADERBOARD] Error fetching user rank:', error)
@@ -290,45 +224,31 @@ export async function searchUsersByUsername(
       return []
     }
 
-    await connectDB()
+    const supabase = await createClient()
 
     // Search for users with matching username (case-insensitive)
-    const users = await UserModel.find({
-      username: { $regex: query, $options: 'i', $ne: null },
-    })
-      .select('clerkId username rank')
-      .sort({ rank: 1 }) // Sort by rank (best first)
+    const { data: users, error } = await supabase
+      .from('users')
+      .select('id, username, rank')
+      .ilike('username', `%${query}%`)
+      .not('username', 'is', null)
+      .order('rank', { ascending: true, nullsFirst: false })
       .limit(3)
-      .lean()
 
-    if (users.length === 0) {
+    if (error || !users || users.length === 0) {
       return []
     }
 
     // Get latest portfolio values for these users
-    const userIds = users.map((u) => u.clerkId)
-    const snapshots = await PortfolioHistoryModel.aggregate([
-      { $match: { userId: { $in: userIds } } },
-      { $sort: { userId: 1, snapshotAt: -1 } },
-      {
-        $group: {
-          _id: '$userId',
-          totalValue: { $first: '$totalValue' },
-        },
-      },
-    ])
-
-    // Create map of userId to portfolio value
-    const portfolioMap = new Map(
-      snapshots.map((s) => [s._id as string, s.totalValue as number])
-    )
+    const userIds = users.map((u) => u.id)
+    const snapshotMap = await getLatestSnapshots(userIds)
 
     // Combine data
     return users.map((user) => ({
-      clerkId: user.clerkId,
+      userId: user.id,
       username: user.username!,
       rank: user.rank ?? null,
-      portfolioValue: portfolioMap.get(user.clerkId) ?? 0,
+      portfolioValue: snapshotMap.get(user.id)?.total_value ?? 0,
     }))
   } catch (error) {
     console.error('[LEADERBOARD] Error searching users:', error)

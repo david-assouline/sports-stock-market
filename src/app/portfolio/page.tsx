@@ -1,24 +1,31 @@
-import { auth } from '@clerk/nextjs/server'
+import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
-import connectDB from '@/lib/db/mongoose'
-import UserModel from '@/lib/db/models/User'
+import type { User } from '@/lib/supabase/types'
 
 export default async function PortfolioRedirectPage() {
-  // Get authenticated user
-  const { userId } = await auth()
+  const supabase = await createClient()
 
-  if (!userId) {
+  // Get authenticated user
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser()
+
+  if (!authUser) {
     // Redirect to sign-in if not authenticated
     redirect('/sign-in')
   }
 
   // Get user's username
-  await connectDB()
-  const user = await UserModel.findOne({ clerkId: userId }).lean()
+  const { data: userData } = await supabase
+    .from('users')
+    .select('username')
+    .eq('id', authUser.id)
+    .single()
+
+  const user = userData as Pick<User, 'username'> | null
 
   if (!user?.username) {
-    // If user doesn't have a username (shouldn't happen based on user's input),
-    // redirect to dashboard
+    // If user doesn't have a username, redirect to dashboard
     redirect('/dashboard')
   }
 

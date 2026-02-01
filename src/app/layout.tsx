@@ -3,8 +3,6 @@ import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { Suspense } from 'react'
-import { ClerkProvider } from '@clerk/nextjs'
-import { dark } from '@clerk/themes'
 import { Toaster } from '@/components/ui/sonner'
 import { LoadingSpinner } from '@/components/loading-spinner'
 import { GoogleAnalytics } from '@/components/google-analytics'
@@ -96,24 +94,15 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <ClerkProvider
-      appearance={{
-        baseTheme: dark,
-        variables: { colorPrimary: '#3b82f6' },
-      }}
-    >
-      <html lang="en" className="dark">
-        <body
-          className={`font-sans ${geistSans.variable} ${geistMono.variable}`}
-        >
-          <GoogleAnalytics />
-          <Suspense fallback={<LoadingSpinner />}>
-            {children}
-            <Analytics />
-          </Suspense>
-          <Toaster />
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="en" className="dark">
+      <body className={`font-sans ${geistSans.variable} ${geistMono.variable}`}>
+        <GoogleAnalytics />
+        <Suspense fallback={<LoadingSpinner />}>
+          {children}
+          <Analytics />
+        </Suspense>
+        <Toaster />
+      </body>
+    </html>
   )
 }

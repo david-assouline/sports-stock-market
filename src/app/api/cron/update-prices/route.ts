@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
 
     // Step 2: Lock teams with upcoming or in-progress games
     console.log('[CRON] Locking teams with upcoming games...')
-    const { lockUpcomingTeams } = await import('@/lib/db/team-lock')
+    const { lockUpcomingTeams } = await import('@/lib/services/team-lock')
     const lockResult = await lockUpcomingTeams()
 
     console.log(`[CRON] Team locks: ${lockResult.teamsLocked} teams locked`)

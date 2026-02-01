@@ -9,7 +9,8 @@ import {
   sendReferralInvite,
   type SendReferralResult,
 } from '@/app/actions/referral'
-import type { ReferralStats } from '@/lib/db/repositories/referral'
+import type { ReferralStats } from '@/lib/supabase/repositories/referral'
+import type { ReferralInvitation } from '@/lib/supabase/types'
 import { toast } from 'sonner'
 
 interface ReferralCardProps {
@@ -120,21 +121,17 @@ export function ReferralCard({ stats }: ReferralCardProps) {
           <div className="space-y-2">
             <h4 className="text-sm font-medium">Your Invitations</h4>
             <div className="space-y-2 max-h-64 overflow-y-auto">
-              {stats.invitations.map((invitation) => (
+              {stats.invitations.map((invitation: ReferralInvitation) => (
                 <div
-                  key={
-                    typeof invitation._id === 'string'
-                      ? invitation._id
-                      : invitation._id?.toString()
-                  }
+                  key={invitation.id}
                   className="flex items-center justify-between rounded-lg border p-3"
                 >
                   <div className="flex-1">
                     <p className="text-sm font-medium">
-                      {invitation.invitedEmail}
+                      {invitation.invited_email}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Sent {formatDate(invitation.invitedAt)}
+                      Sent {formatDate(new Date(invitation.invited_at))}
                     </p>
                   </div>
                   <Badge

@@ -7,7 +7,8 @@ import {
   IconUserCircle,
   IconWallet,
 } from '@tabler/icons-react'
-import { useClerk } from '@clerk/nextjs'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
@@ -39,7 +40,8 @@ export function NavUser({
   }
 }) {
   const { isMobile } = useSidebar()
-  const { signOut, openUserProfile } = useClerk()
+  const router = useRouter()
+  const supabase = createClient()
 
   // Format balance as currency
   const formattedBalance = new Intl.NumberFormat('en-US', {
@@ -52,9 +54,10 @@ export function NavUser({
   // Get user initials for avatar fallback from username
   const initials = user.username.slice(0, 2).toUpperCase()
 
-  // Open Clerk's user profile modal directly
-  const handleSettingsClick = () => {
-    openUserProfile()
+  const handleSignOut = async () => {
+    await supabase.auth.signOut()
+    router.push('/')
+    router.refresh()
   }
 
   return (
@@ -120,7 +123,7 @@ export function NavUser({
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={handleSettingsClick}>
+              <DropdownMenuItem>
                 <IconUserCircle />
                 Settings
               </DropdownMenuItem>
@@ -133,7 +136,7 @@ export function NavUser({
             <Button
               variant="destructive"
               className="w-full"
-              onClick={() => signOut()}
+              onClick={handleSignOut}
             >
               <IconLogout />
               Log out

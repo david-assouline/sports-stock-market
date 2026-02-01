@@ -1,0 +1,475 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Sport = 'NFL' | 'NBA' | 'NHL'
+export type GameStatus = 'SCHEDULED' | 'IN_PROGRESS' | 'FINAL' | 'CANCELLED'
+export type TransactionType =
+  | 'BUY'
+  | 'SELL'
+  | 'DEPOSIT'
+  | 'WITHDRAWAL'
+  | 'BONUS'
+export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED' | 'CANCELLED'
+export type ReferralStatus = 'PENDING' | 'COMPLETED' | 'EXPIRED'
+export type Theme = 'light' | 'dark' | 'system'
+
+export type Database = {
+  __InternalSupabase: {
+    PostgrestVersion: '12'
+  }
+  public: {
+    Tables: {
+      users: {
+        Row: {
+          id: string
+          email: string
+          username: string | null
+          balance: number
+          deposits: number
+          email_notifications: boolean
+          theme: Theme
+          last_login_at: string | null
+          last_trade_at: string | null
+          rank: number | null
+          followers: string[]
+          following: string[]
+          referred_by: string | null
+          referral_count: number
+          referral_earnings: number
+          has_completed_first_trade: boolean
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id: string
+          email: string
+          username?: string | null
+          balance?: number
+          deposits?: number
+          email_notifications?: boolean
+          theme?: Theme
+          last_login_at?: string | null
+          last_trade_at?: string | null
+          rank?: number | null
+          followers?: string[]
+          following?: string[]
+          referred_by?: string | null
+          referral_count?: number
+          referral_earnings?: number
+          has_completed_first_trade?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          email?: string
+          username?: string | null
+          balance?: number
+          deposits?: number
+          email_notifications?: boolean
+          theme?: Theme
+          last_login_at?: string | null
+          last_trade_at?: string | null
+          rank?: number | null
+          followers?: string[]
+          following?: string[]
+          referred_by?: string | null
+          referral_count?: number
+          referral_earnings?: number
+          has_completed_first_trade?: boolean
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      teams: {
+        Row: {
+          id: string
+          full_name: string
+          city: string
+          team_name: string
+          team_abbreviation: string
+          espn_id: number
+          sport: Sport
+          color: string
+          is_locked: boolean
+          lock_reason: string | null
+          next_game_id: string | null
+          locked_until: string | null
+        }
+        Insert: {
+          id?: string
+          full_name: string
+          city: string
+          team_name: string
+          team_abbreviation: string
+          espn_id: number
+          sport: Sport
+          color: string
+          is_locked?: boolean
+          lock_reason?: string | null
+          next_game_id?: string | null
+          locked_until?: string | null
+        }
+        Update: {
+          id?: string
+          full_name?: string
+          city?: string
+          team_name?: string
+          team_abbreviation?: string
+          espn_id?: number
+          sport?: Sport
+          color?: string
+          is_locked?: boolean
+          lock_reason?: string | null
+          next_game_id?: string | null
+          locked_until?: string | null
+        }
+        Relationships: []
+      }
+      holdings: {
+        Row: {
+          id: string
+          user_id: string
+          team_id: string
+          sport: Sport
+          quantity: number
+          average_cost: number
+          total_cost: number
+          first_purchased_at: string
+          last_updated_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          team_id: string
+          sport: Sport
+          quantity: number
+          average_cost: number
+          total_cost: number
+          first_purchased_at?: string
+          last_updated_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          team_id?: string
+          sport?: Sport
+          quantity?: number
+          average_cost?: number
+          total_cost?: number
+          first_purchased_at?: string
+          last_updated_at?: string
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          id: string
+          user_id: string
+          type: TransactionType
+          team_id: string | null
+          quantity: number | null
+          price_per_share: number | null
+          amount: number
+          balance_after: number
+          fee: number
+          description: string | null
+          status: TransactionStatus
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          type: TransactionType
+          team_id?: string | null
+          quantity?: number | null
+          price_per_share?: number | null
+          amount: number
+          balance_after: number
+          fee?: number
+          description?: string | null
+          status?: TransactionStatus
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          type?: TransactionType
+          team_id?: string | null
+          quantity?: number | null
+          price_per_share?: number | null
+          amount?: number
+          balance_after?: number
+          fee?: number
+          description?: string | null
+          status?: TransactionStatus
+          created_at?: string
+        }
+        Relationships: []
+      }
+      games: {
+        Row: {
+          id: string
+          sport: Sport
+          game_date: string
+          season_year: number | null
+          season_type: number | null
+          week: number | null
+          home_team_id: string
+          home_team_name: string
+          home_score: number | null
+          away_team_id: string
+          away_team_name: string
+          away_score: number | null
+          winner_team_id: string | null
+          status: GameStatus
+          external_game_id: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          sport: Sport
+          game_date: string
+          season_year?: number | null
+          season_type?: number | null
+          week?: number | null
+          home_team_id: string
+          home_team_name: string
+          home_score?: number | null
+          away_team_id: string
+          away_team_name: string
+          away_score?: number | null
+          winner_team_id?: string | null
+          status?: GameStatus
+          external_game_id?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          sport?: Sport
+          game_date?: string
+          season_year?: number | null
+          season_type?: number | null
+          week?: number | null
+          home_team_id?: string
+          home_team_name?: string
+          home_score?: number | null
+          away_team_id?: string
+          away_team_name?: string
+          away_score?: number | null
+          winner_team_id?: string | null
+          status?: GameStatus
+          external_game_id?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      team_prices: {
+        Row: {
+          id: string
+          team_id: string
+          championship_win_probability: number
+          current_price: number
+          expected_wins: number
+          last_updated: string
+        }
+        Insert: {
+          id?: string
+          team_id: string
+          championship_win_probability: number
+          current_price: number
+          expected_wins: number
+          last_updated?: string
+        }
+        Update: {
+          id?: string
+          team_id?: string
+          championship_win_probability?: number
+          current_price?: number
+          expected_wins?: number
+          last_updated?: string
+        }
+        Relationships: []
+      }
+      team_price_history: {
+        Row: {
+          id: string
+          team_id: string
+          championship_win_probability: number
+          price: number
+          expected_wins: number
+          timestamp: string
+        }
+        Insert: {
+          id?: string
+          team_id: string
+          championship_win_probability: number
+          price: number
+          expected_wins: number
+          timestamp: string
+        }
+        Update: {
+          id?: string
+          team_id?: string
+          championship_win_probability?: number
+          price?: number
+          expected_wins?: number
+          timestamp?: string
+        }
+        Relationships: []
+      }
+      portfolio_history: {
+        Row: {
+          id: string
+          user_id: string
+          total_value: number
+          cash_balance: number
+          holdings_value: number
+          unrealized_gain_loss: number
+          unrealized_gain_loss_percent: number
+          breakdown: PortfolioBreakdownItem[]
+          snapshot_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          total_value: number
+          cash_balance: number
+          holdings_value: number
+          unrealized_gain_loss: number
+          unrealized_gain_loss_percent: number
+          breakdown?: PortfolioBreakdownItem[]
+          snapshot_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          total_value?: number
+          cash_balance?: number
+          holdings_value?: number
+          unrealized_gain_loss?: number
+          unrealized_gain_loss_percent?: number
+          breakdown?: PortfolioBreakdownItem[]
+          snapshot_at?: string
+        }
+        Relationships: []
+      }
+      referral_invitations: {
+        Row: {
+          id: string
+          referrer_id: string
+          invited_email: string
+          status: ReferralStatus
+          referred_user_id: string | null
+          bonus_amount: number
+          invited_at: string
+          completed_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          referrer_id: string
+          invited_email: string
+          status?: ReferralStatus
+          referred_user_id?: string | null
+          bonus_amount?: number
+          invited_at?: string
+          completed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          referrer_id?: string
+          invited_email?: string
+          status?: ReferralStatus
+          referred_user_id?: string | null
+          bonus_amount?: number
+          invited_at?: string
+          completed_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: Record<string, never>
+    Functions: Record<string, never>
+    Enums: {
+      sport: Sport
+      game_status: GameStatus
+      transaction_type: TransactionType
+      transaction_status: TransactionStatus
+      referral_status: ReferralStatus
+      theme: Theme
+    }
+    CompositeTypes: Record<string, never>
+  }
+}
+
+export interface PortfolioBreakdownItem {
+  team_id: string
+  team_name: string
+  value: number
+  gain_loss: number
+}
+
+// Convenience type aliases
+export type User = Database['public']['Tables']['users']['Row']
+export type UserInsert = Database['public']['Tables']['users']['Insert']
+export type UserUpdate = Database['public']['Tables']['users']['Update']
+
+export type Team = Database['public']['Tables']['teams']['Row']
+export type TeamInsert = Database['public']['Tables']['teams']['Insert']
+export type TeamUpdate = Database['public']['Tables']['teams']['Update']
+
+export type Holding = Database['public']['Tables']['holdings']['Row']
+export type HoldingInsert = Database['public']['Tables']['holdings']['Insert']
+export type HoldingUpdate = Database['public']['Tables']['holdings']['Update']
+
+export type Transaction = Database['public']['Tables']['transactions']['Row']
+export type TransactionInsert =
+  Database['public']['Tables']['transactions']['Insert']
+export type TransactionUpdate =
+  Database['public']['Tables']['transactions']['Update']
+
+export type Game = Database['public']['Tables']['games']['Row']
+export type GameInsert = Database['public']['Tables']['games']['Insert']
+export type GameUpdate = Database['public']['Tables']['games']['Update']
+
+export type TeamPrice = Database['public']['Tables']['team_prices']['Row']
+export type TeamPriceInsert =
+  Database['public']['Tables']['team_prices']['Insert']
+export type TeamPriceUpdate =
+  Database['public']['Tables']['team_prices']['Update']
+
+export type TeamPriceHistory =
+  Database['public']['Tables']['team_price_history']['Row']
+export type TeamPriceHistoryInsert =
+  Database['public']['Tables']['team_price_history']['Insert']
+export type TeamPriceHistoryUpdate =
+  Database['public']['Tables']['team_price_history']['Update']
+
+export type PortfolioHistory =
+  Database['public']['Tables']['portfolio_history']['Row']
+export type PortfolioHistoryInsert =
+  Database['public']['Tables']['portfolio_history']['Insert']
+export type PortfolioHistoryUpdate =
+  Database['public']['Tables']['portfolio_history']['Update']
+
+export type ReferralInvitation =
+  Database['public']['Tables']['referral_invitations']['Row']
+export type ReferralInvitationInsert =
+  Database['public']['Tables']['referral_invitations']['Insert']
+export type ReferralInvitationUpdate =
+  Database['public']['Tables']['referral_invitations']['Update']

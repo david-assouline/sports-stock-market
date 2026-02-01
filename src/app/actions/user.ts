@@ -1,7 +1,7 @@
 'use server'
 
-import { auth, currentUser } from '@clerk/nextjs/server'
-import { getUserWithBalance } from '@/lib/db/repositories/user'
+import { createClient } from '@/lib/supabase/server'
+import { getUserById } from '@/lib/supabase/repositories/user'
 
 export interface UserData {
   name: string
@@ -13,41 +13,40 @@ export interface UserData {
 
 /**
  * Get current user's data including balance from database
- * Returns user info from Clerk + balance from MongoDB
+ * Returns user info from Supabase Auth + balance from database
  */
 export async function getCurrentUserData(): Promise<UserData | null> {
   try {
-    // Get authenticated user ID
-    const { userId } = await auth()
+    const supabase = await createClient()
 
-    if (!userId) {
+    // Get authenticated user
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.getUser()
+
+    if (!authUser) {
       return null
     }
 
-    // Get full user data from Clerk
-    const clerkUser = await currentUser()
-
-    if (!clerkUser) {
-      return null
-    }
-
-    // Get user balance from database
-    const dbUser = await getUserWithBalance(userId)
+    // Get user data from database
+    const dbUser = await getUserById(authUser.id)
 
     // Extract user info
     const name =
-      clerkUser.firstName && clerkUser.lastName
-        ? `${clerkUser.firstName} ${clerkUser.lastName}`
-        : clerkUser.username ||
-          clerkUser.emailAddresses[0]?.emailAddress ||
-          'User'
+      authUser.user_metadata?.full_name ||
+      authUser.user_metadata?.name ||
+      dbUser?.username ||
+      authUser.email?.split('@')[0] ||
+      'User'
 
-    const username = dbUser?.username || clerkUser.username || 'user'
+    const username = dbUser?.username || authUser.email?.split('@')[0] || 'user'
 
-    const email =
-      clerkUser.emailAddresses[0]?.emailAddress || 'no-email@example.com'
+    const email = authUser.email || 'no-email@example.com'
 
-    const avatar = clerkUser.imageUrl || '/avatars/default.jpg'
+    const avatar =
+      authUser.user_metadata?.avatar_url ||
+      authUser.user_metadata?.picture ||
+      '/avatars/default.jpg'
 
     const balance = dbUser?.balance ?? 0
 
@@ -62,4 +61,15 @@ export async function getCurrentUserData(): Promise<UserData | null> {
     console.error('Error fetching user data:', error)
     return null
   }
+}
+
+/**
+ * Get current authenticated user ID
+ */
+export async function getCurrentUserId(): Promise<string | null> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  return user?.id || null
 }
