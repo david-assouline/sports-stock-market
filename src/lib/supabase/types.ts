@@ -279,7 +279,6 @@ export type Database = {
           team_id: string
           championship_win_probability: number
           current_price: number
-          expected_wins: number
           last_updated: string
         }
         Insert: {
@@ -287,7 +286,6 @@ export type Database = {
           team_id: string
           championship_win_probability: number
           current_price: number
-          expected_wins: number
           last_updated?: string
         }
         Update: {
@@ -295,7 +293,6 @@ export type Database = {
           team_id?: string
           championship_win_probability?: number
           current_price?: number
-          expected_wins?: number
           last_updated?: string
         }
         Relationships: []
@@ -306,7 +303,6 @@ export type Database = {
           team_id: string
           championship_win_probability: number
           price: number
-          expected_wins: number
           timestamp: string
         }
         Insert: {
@@ -314,7 +310,6 @@ export type Database = {
           team_id: string
           championship_win_probability: number
           price: number
-          expected_wins: number
           timestamp: string
         }
         Update: {
@@ -322,7 +317,6 @@ export type Database = {
           team_id?: string
           championship_win_probability?: number
           price?: number
-          expected_wins?: number
           timestamp?: string
         }
         Relationships: []

@@ -661,7 +661,6 @@ export function HoldingsTable({
             priceChange: 0,
             priceChangePercent: 0,
             championshipProbability: 0,
-            expectedWins: 0,
             lastUpdated: new Date(),
             isLocked: lockStatus?.isLocked || false,
             lockReason: lockStatus?.lockReason,
