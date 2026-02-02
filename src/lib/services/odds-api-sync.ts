@@ -4,7 +4,7 @@
  * Syncs game data from The Odds API to the database
  */
 
-import { upsertGame } from '@/lib/supabase/repositories/game'
+import { createClient } from '@supabase/supabase-js'
 import type { GameInsert, GameScore } from '@/lib/supabase/types'
 
 export interface OddsApiSyncResult {
@@ -57,11 +57,21 @@ export async function syncGamesFromOddsApi(
   }
 
   const apiKey = process.env.ODDS_API_KEY
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!apiKey) {
     result.errors.push('ODDS_API_KEY environment variable not set')
     return result
   }
+
+  if (!supabaseUrl || !supabaseServiceKey) {
+    result.errors.push('Supabase environment variables not set')
+    return result
+  }
+
+  // Use service role key to bypass RLS
+  const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
   try {
     const url = `https://api.the-odds-api.com/v4/sports/${sportKey}/scores/?daysFrom=${daysFrom}&apiKey=${apiKey}`
@@ -103,14 +113,55 @@ export async function syncGamesFromOddsApi(
           last_update: game.last_update,
         }
 
-        const upsertResult = await upsertGame(gameData)
+        // Check if game exists
+        const { data: existing } = await supabase
+          .from('games')
+          .select('id, completed, scores, last_update')
+          .eq('id', game.id)
+          .single()
 
-        if (upsertResult.created) {
-          result.created++
-        } else if (upsertResult.updated) {
-          result.updated++
+        if (existing) {
+          // Check if anything actually changed
+          const hasChanges =
+            existing.completed !== gameData.completed ||
+            existing.last_update !== gameData.last_update ||
+            JSON.stringify(existing.scores) !== JSON.stringify(gameData.scores)
+
+          if (!hasChanges) {
+            result.unchanged++
+            continue
+          }
+
+          // Update existing game
+          const { error } = await supabase
+            .from('games')
+            .update({
+              completed: gameData.completed,
+              scores: gameData.scores,
+              last_update: gameData.last_update,
+            })
+            .eq('id', gameData.id)
+
+          if (error) {
+            console.error('[ODDS-SYNC] Error updating game:', error)
+            result.errors.push(
+              `Error updating game ${game.id}: ${error.message}`
+            )
+          } else {
+            result.updated++
+          }
         } else {
-          result.unchanged++
+          // Create new game
+          const { error } = await supabase.from('games').insert(gameData)
+
+          if (error) {
+            console.error('[ODDS-SYNC] Error creating game:', error)
+            result.errors.push(
+              `Error creating game ${game.id}: ${error.message}`
+            )
+          } else {
+            result.created++
+          }
         }
       } catch (gameError) {
         const errorMessage =
