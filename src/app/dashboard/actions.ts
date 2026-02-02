@@ -13,6 +13,7 @@ import type {
   Holding,
   User,
 } from '@/lib/supabase/types'
+import { getActiveSports } from '@/lib/config/sports'
 
 export interface TrendingTeam {
   id: string
@@ -35,10 +36,12 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
     const sevenDaysAgo = new Date()
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
 
-    // Fetch all teams
+    // Fetch teams for active sports only
+    const activeSports = getActiveSports()
     const { data: teamsData, error: teamsError } = await supabase
       .from('teams')
       .select('*')
+      .in('sport', activeSports)
 
     if (teamsError || !teamsData) {
       console.error('[DASHBOARD] Error fetching teams:', teamsError)
@@ -73,8 +76,8 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
           return null
         }
 
-        // Get price from 7 days ago
-        const { data: historicalPriceData } = await supabase
+        // Get price from 7 days ago (or oldest available if less than 7 days of data)
+        let { data: historicalPriceData } = await supabase
           .from('team_price_history')
           .select('price')
           .eq('team_id', team.id)
@@ -83,17 +86,29 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
           .limit(1)
           .single()
 
+        // If no 7-day-old price, try to get the oldest available price
+        if (!historicalPriceData) {
+          const { data: oldestPriceData } = await supabase
+            .from('team_price_history')
+            .select('price')
+            .eq('team_id', team.id)
+            .order('timestamp', { ascending: true })
+            .limit(1)
+            .single()
+
+          historicalPriceData = oldestPriceData
+        }
+
         const historicalPrice = historicalPriceData as Pick<
           TeamPriceHistory,
           'price'
         > | null
 
-        if (!historicalPrice) {
-          return null
-        }
-
-        const priceChange = currentPricing.current_price - historicalPrice.price
-        const priceChangePercent = (priceChange / historicalPrice.price) * 100
+        // If still no historical price, use current price (0% change)
+        const basePrice = historicalPrice?.price ?? currentPricing.current_price
+        const priceChange = currentPricing.current_price - basePrice
+        const priceChangePercent =
+          basePrice > 0 ? (priceChange / basePrice) * 100 : 0
 
         return {
           id: team.id,

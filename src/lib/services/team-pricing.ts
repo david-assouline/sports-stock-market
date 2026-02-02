@@ -6,6 +6,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { getActiveSportConfigs } from '@/lib/config/sports'
+import { normalizeTeamName } from '@/lib/config/team-name-mapping'
 import type {
   Team,
   TeamPrice,
@@ -23,15 +24,6 @@ interface OddsResponse {
       outcomes: OddsOutcome[]
     }>
   }>
-}
-
-function normalizeNHLTeamName(teamName: string): string {
-  const nameMap: Record<string, string> = {
-    'Montréal Canadiens': 'Montreal Canadiens',
-    'St Louis Blues': 'St. Louis Blues',
-  }
-
-  return nameMap[teamName] || teamName
 }
 
 function calculateTeamPrice(
@@ -106,10 +98,10 @@ export async function updateTeamPricingCron(): Promise<{
         for (const outcome of outcomes) {
           try {
             const rawTeamName = outcome.name
-            const teamFullName =
-              sportConfig.sport === 'NHL'
-                ? normalizeNHLTeamName(rawTeamName)
-                : rawTeamName
+            const teamFullName = normalizeTeamName(
+              rawTeamName,
+              sportConfig.sport
+            )
 
             const decimalOdds = outcome.price
             const impliedProbability = 1 / decimalOdds

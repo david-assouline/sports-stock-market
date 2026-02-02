@@ -46,7 +46,9 @@
       "Bash(npm info:*)",
       "Bash(find:*)",
       "WebFetch(domain:supabase.com)",
-      "Bash(where:*)"
+      "Bash(where:*)",
+      "Bash(timeout /t 10 /nobreak)",
+      "Bash(ping:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

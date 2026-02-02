@@ -8,15 +8,23 @@ import { Search } from 'lucide-react'
 import { TeamStockCard } from '@/components/team-stock-card'
 import { StockDetail } from '@/components/stock-detail'
 import type { TeamWithPricing } from './actions'
+import type { Sport } from '@/lib/supabase/types'
 
 interface MarketContentProps {
   teams: TeamWithPricing[]
+  activeSports: Sport[]
 }
 
 type TabOption = 'all' | 'gainers' | 'losers' | 'alphabetical' | 'price'
-type SportFilter = 'all' | 'NFL' | 'NHL'
+type SportFilter = 'all' | Sport
 
-export function MarketContent({ teams }: MarketContentProps) {
+const SPORT_EMOJI: Record<Sport, string> = {
+  NFL: '🏈',
+  NHL: '🏒',
+  NBA: '🏀',
+}
+
+export function MarketContent({ teams, activeSports }: MarketContentProps) {
   const searchParams = useSearchParams()
   const teamIdFromUrl = searchParams.get('team')
 
@@ -84,10 +92,18 @@ export function MarketContent({ teams }: MarketContentProps) {
           onValueChange={(value) => setSportFilter(value as SportFilter)}
           className="w-full"
         >
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList
+            className="grid w-full"
+            style={{
+              gridTemplateColumns: `repeat(${activeSports.length + 1}, 1fr)`,
+            }}
+          >
             <TabsTrigger value="all">All Sports</TabsTrigger>
-            <TabsTrigger value="NFL">🏈 NFL</TabsTrigger>
-            <TabsTrigger value="NHL">🏒 NHL</TabsTrigger>
+            {activeSports.map((sport) => (
+              <TabsTrigger key={sport} value={sport}>
+                {SPORT_EMOJI[sport]} {sport}
+              </TabsTrigger>
+            ))}
           </TabsList>
         </Tabs>
 

@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import type { Team, TeamPrice, TeamPriceHistory } from '@/lib/supabase/types'
+import { getActiveSports } from '@/lib/config/sports'
 
 export interface TeamWithPricing {
   id: string
@@ -33,10 +34,12 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
   try {
     const supabase = await createClient()
 
-    // Fetch all teams
+    // Fetch teams for active sports only
+    const activeSports = getActiveSports()
     const { data: teamsData, error: teamsError } = await supabase
       .from('teams')
       .select('*')
+      .in('sport', activeSports)
 
     if (teamsError || !teamsData) {
       console.error('[MARKET] Error fetching teams:', teamsError)

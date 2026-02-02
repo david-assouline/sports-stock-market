@@ -66,27 +66,6 @@ export async function getTeamByFullName(
   return data as Team
 }
 
-export async function getTeamByEspnId(
-  espnId: number,
-  sport: Sport
-): Promise<Team | null> {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('teams')
-    .select('*')
-    .eq('espn_id', espnId)
-    .eq('sport', sport)
-    .single()
-
-  if (error) {
-    if (error.code === 'PGRST116') return null
-    console.error('[TEAM] Error fetching team by ESPN ID:', error)
-    return null
-  }
-
-  return data as Team
-}
-
 export async function createTeam(team: TeamInsert): Promise<string | null> {
   const supabase = await createClient()
   const { data, error } = await supabase
@@ -124,8 +103,7 @@ export async function updateTeam(
 export async function lockTeam(
   teamId: string,
   reason: string,
-  lockedUntil?: Date,
-  nextGameId?: string
+  lockedUntil?: Date
 ): Promise<boolean> {
   const supabase = await createClient()
   const { error } = await supabase
@@ -134,7 +112,6 @@ export async function lockTeam(
       is_locked: true,
       lock_reason: reason,
       locked_until: lockedUntil?.toISOString() || null,
-      next_game_id: nextGameId || null,
     })
     .eq('id', teamId)
 
@@ -154,7 +131,6 @@ export async function unlockTeam(teamId: string): Promise<boolean> {
       is_locked: false,
       lock_reason: null,
       locked_until: null,
-      next_game_id: null,
     })
     .eq('id', teamId)
 
@@ -181,21 +157,4 @@ export async function getTeamsByIds(teamIds: string[]): Promise<Team[]> {
   }
 
   return data as Team[]
-}
-
-export async function getEspnTeamMapping(
-  sport: Sport
-): Promise<Map<number, string>> {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('teams')
-    .select('id, espn_id')
-    .eq('sport', sport)
-
-  if (error) {
-    console.error('[TEAM] Error fetching ESPN mapping:', error)
-    return new Map()
-  }
-
-  return new Map(data.map((t) => [t.espn_id, t.id]))
 }

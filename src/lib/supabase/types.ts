@@ -7,7 +7,12 @@ export type Json =
   | Json[]
 
 export type Sport = 'NFL' | 'NBA' | 'NHL'
-export type GameStatus = 'SCHEDULED' | 'IN_PROGRESS' | 'FINAL' | 'CANCELLED'
+
+// Score entry from The Odds API
+export interface GameScore {
+  name: string
+  score: string
+}
 export type TransactionType =
   | 'BUY'
   | 'SELL'
@@ -94,12 +99,10 @@ export type Database = {
           city: string
           team_name: string
           team_abbreviation: string
-          espn_id: number
           sport: Sport
           color: string
           is_locked: boolean
           lock_reason: string | null
-          next_game_id: string | null
           locked_until: string | null
         }
         Insert: {
@@ -108,12 +111,10 @@ export type Database = {
           city: string
           team_name: string
           team_abbreviation: string
-          espn_id: number
           sport: Sport
           color: string
           is_locked?: boolean
           lock_reason?: string | null
-          next_game_id?: string | null
           locked_until?: string | null
         }
         Update: {
@@ -122,12 +123,10 @@ export type Database = {
           city?: string
           team_name?: string
           team_abbreviation?: string
-          espn_id?: number
           sport?: Sport
           color?: string
           is_locked?: boolean
           lock_reason?: string | null
-          next_game_id?: string | null
           locked_until?: string | null
         }
         Relationships: []
@@ -216,58 +215,37 @@ export type Database = {
       games: {
         Row: {
           id: string
-          sport: Sport
-          game_date: string
-          season_year: number | null
-          season_type: number | null
-          week: number | null
-          home_team_id: string
-          home_team_name: string
-          home_score: number | null
-          away_team_id: string
-          away_team_name: string
-          away_score: number | null
-          winner_team_id: string | null
-          status: GameStatus
-          external_game_id: string | null
+          sport_title: string
+          commence_time: string
+          completed: boolean
+          home_team: string
+          away_team: string
+          scores: GameScore[] | null
+          last_update: string | null
           created_at: string
           updated_at: string
         }
         Insert: {
-          id?: string
-          sport: Sport
-          game_date: string
-          season_year?: number | null
-          season_type?: number | null
-          week?: number | null
-          home_team_id: string
-          home_team_name: string
-          home_score?: number | null
-          away_team_id: string
-          away_team_name: string
-          away_score?: number | null
-          winner_team_id?: string | null
-          status?: GameStatus
-          external_game_id?: string | null
+          id: string
+          sport_title: string
+          commence_time: string
+          completed?: boolean
+          home_team: string
+          away_team: string
+          scores?: GameScore[] | null
+          last_update?: string | null
           created_at?: string
           updated_at?: string
         }
         Update: {
           id?: string
-          sport?: Sport
-          game_date?: string
-          season_year?: number | null
-          season_type?: number | null
-          week?: number | null
-          home_team_id?: string
-          home_team_name?: string
-          home_score?: number | null
-          away_team_id?: string
-          away_team_name?: string
-          away_score?: number | null
-          winner_team_id?: string | null
-          status?: GameStatus
-          external_game_id?: string | null
+          sport_title?: string
+          commence_time?: string
+          completed?: boolean
+          home_team?: string
+          away_team?: string
+          scores?: GameScore[] | null
+          last_update?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -401,7 +379,6 @@ export type Database = {
     Functions: Record<string, never>
     Enums: {
       sport: Sport
-      game_status: GameStatus
       transaction_type: TransactionType
       transaction_status: TransactionStatus
       referral_status: ReferralStatus

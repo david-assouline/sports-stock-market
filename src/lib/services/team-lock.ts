@@ -5,6 +5,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
+import { normalizeTeamName } from '@/lib/config/team-name-mapping'
 import type { Team, Game } from '@/lib/supabase/types'
 
 export interface TeamLockResult {
@@ -24,15 +25,13 @@ export interface TeamLockStatus {
  */
 export async function isTeamLocked(teamId: string): Promise<TeamLockStatus> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseServiceKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-  if (!supabaseUrl || !supabaseServiceKey) {
+  if (!supabaseUrl || !supabaseKey) {
     return { locked: false }
   }
 
-  const supabase = createClient(supabaseUrl, supabaseServiceKey)
+  const supabase = createClient(supabaseUrl, supabaseKey)
 
   const { data: teamData } = await supabase
     .from('teams')
@@ -62,16 +61,21 @@ export async function isTeamLocked(teamId: string): Promise<TeamLockStatus> {
 }
 
 /**
+ * Determine if a game is in progress (not completed but has scores)
+ */
+function isGameInProgress(game: Game): boolean {
+  return !game.completed && game.scores !== null && game.scores.length > 0
+}
+
+/**
  * Lock teams that have upcoming or in-progress games
  * Should be called periodically (e.g., every hour)
  */
 export async function lockUpcomingTeams(): Promise<TeamLockResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseServiceKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-  if (!supabaseUrl || !supabaseServiceKey) {
+  if (!supabaseUrl || !supabaseKey) {
     return {
       teamsLocked: 0,
       teamsUnlocked: 0,
@@ -79,7 +83,7 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
     }
   }
 
-  const supabase = createClient(supabaseUrl, supabaseServiceKey)
+  const supabase = createClient(supabaseUrl, supabaseKey)
 
   const result: TeamLockResult = {
     teamsLocked: 0,
@@ -91,13 +95,12 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
     const now = new Date()
     const lockWindow = new Date(now.getTime() + 2 * 60 * 60 * 1000) // 2 hours from now
 
-    // Get games that are upcoming (within 2 hours) or in progress
+    // Get games that are not completed and starting within 2 hours (or already started)
     const { data: gamesData, error: gamesError } = await supabase
       .from('games')
       .select('*')
-      .or(
-        `status.eq.IN_PROGRESS,and(status.eq.SCHEDULED,game_date.lte.${lockWindow.toISOString()})`
-      )
+      .eq('completed', false)
+      .lte('commence_time', lockWindow.toISOString())
 
     if (gamesError) {
       result.errors.push(`Failed to fetch games: ${gamesError.message}`)
@@ -106,21 +109,58 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
 
     const games = gamesData as Game[]
 
-    // Get all team IDs that should be locked
+    // Build a map of team full_name -> team ID
+    const { data: teamsData, error: teamsError } = await supabase
+      .from('teams')
+      .select('id, full_name, sport')
+
+    if (teamsError) {
+      result.errors.push(`Failed to fetch teams: ${teamsError.message}`)
+      return result
+    }
+
+    const teams = teamsData as Pick<Team, 'id' | 'full_name' | 'sport'>[]
+    const teamNameToId = new Map<string, string>()
+    for (const team of teams) {
+      teamNameToId.set(team.full_name, team.id)
+    }
+
+    // Track which teams should be locked
     const teamsToLock = new Set<string>()
     const lockReasons = new Map<string, { reason: string; until: string }>()
 
     for (const game of games) {
-      const isInProgress = game.status === 'IN_PROGRESS'
-      const reason = isInProgress ? 'Game in progress' : 'Game starting soon'
-      const lockUntil = isInProgress
+      const inProgress = isGameInProgress(game)
+      const reason = inProgress ? 'Game in progress' : 'Game starting soon'
+      const lockUntil = inProgress
         ? new Date(now.getTime() + 4 * 60 * 60 * 1000).toISOString() // 4 hours for in-progress
-        : game.game_date
+        : game.commence_time
 
-      teamsToLock.add(game.home_team_id)
-      teamsToLock.add(game.away_team_id)
-      lockReasons.set(game.home_team_id, { reason, until: lockUntil })
-      lockReasons.set(game.away_team_id, { reason, until: lockUntil })
+      // Normalize team names from API to match database
+      const homeTeamName = normalizeTeamName(game.home_team, game.sport_title)
+      const awayTeamName = normalizeTeamName(game.away_team, game.sport_title)
+
+      // Look up team IDs
+      const homeTeamId = teamNameToId.get(homeTeamName)
+      const awayTeamId = teamNameToId.get(awayTeamName)
+
+      if (homeTeamId) {
+        teamsToLock.add(homeTeamId)
+        lockReasons.set(homeTeamId, { reason, until: lockUntil })
+      } else {
+        result.errors.push(
+          `Unknown team: ${game.home_team} (normalized: ${homeTeamName})`
+        )
+      }
+
+      if (awayTeamId) {
+        teamsToLock.add(awayTeamId)
+        lockReasons.set(awayTeamId, { reason, until: lockUntil })
+      } else {
+        result.errors.push(
+          `Unknown team: ${game.away_team} (normalized: ${awayTeamName})`
+        )
+      }
     }
 
     // Lock teams

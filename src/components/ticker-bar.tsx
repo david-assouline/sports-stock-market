@@ -4,6 +4,12 @@ import { TeamAvatar } from '@/components/team-avatar'
 import type { TeamWithPricing } from '@/app/market/actions'
 import { useRouter } from 'next/navigation'
 
+const SPORT_EMOJI: Record<string, string> = {
+  NFL: '🏈',
+  NHL: '🏒',
+  NBA: '🏀',
+}
+
 interface TickerBarProps {
   teams: TeamWithPricing[]
 }
@@ -33,9 +39,7 @@ export function TickerBar({ teams }: TickerBarProps) {
               onClick={() => handleTickerClick(team.id)}
               className="ticker-item inline-flex items-center gap-2 px-4 py-1 hover:bg-accent/50 rounded transition-colors cursor-pointer"
             >
-              <span className="text-xs">
-                {team.sport === 'NFL' ? '🏈' : '🏒'}
-              </span>
+              <span className="text-xs">{SPORT_EMOJI[team.sport] || '⚽'}</span>
               <TeamAvatar
                 ticker={team.abbreviation}
                 color={team.color}

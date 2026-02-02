@@ -3,10 +3,12 @@ import type {
   Game,
   GameInsert,
   GameUpdate,
-  GameStatus,
-  Sport,
+  GameScore,
 } from '@/lib/supabase/types'
 
+/**
+ * Get a game by its ID (The Odds API game ID)
+ */
 export async function getGameById(gameId: string): Promise<Game | null> {
   const supabase = await createClient()
   const { data, error } = await supabase
@@ -24,35 +26,19 @@ export async function getGameById(gameId: string): Promise<Game | null> {
   return data as Game
 }
 
-export async function getGameByExternalId(
-  externalGameId: string
-): Promise<Game | null> {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('games')
-    .select('*')
-    .eq('external_game_id', externalGameId)
-    .single()
-
-  if (error) {
-    if (error.code === 'PGRST116') return null
-    console.error('[GAME] Error fetching game by external ID:', error)
-    return null
-  }
-
-  return data as Game
-}
-
+/**
+ * Get games by sport title (e.g., "NHL", "NFL")
+ */
 export async function getGamesBySport(
-  sport: Sport,
+  sportTitle: string,
   limit: number = 100
 ): Promise<Game[]> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('games')
     .select('*')
-    .eq('sport', sport)
-    .order('game_date', { ascending: false })
+    .eq('sport_title', sportTitle)
+    .order('commence_time', { ascending: false })
     .limit(limit)
 
   if (error) {
@@ -63,16 +49,19 @@ export async function getGamesBySport(
   return data as Game[]
 }
 
+/**
+ * Get games by team name (searches both home and away)
+ */
 export async function getGamesByTeam(
-  teamId: string,
+  teamName: string,
   limit: number = 20
 ): Promise<Game[]> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('games')
     .select('*')
-    .or(`home_team_id.eq.${teamId},away_team_id.eq.${teamId}`)
-    .order('game_date', { ascending: false })
+    .or(`home_team.eq.${teamName},away_team.eq.${teamName}`)
+    .order('commence_time', { ascending: false })
     .limit(limit)
 
   if (error) {
@@ -83,8 +72,11 @@ export async function getGamesByTeam(
   return data as Game[]
 }
 
+/**
+ * Get upcoming games (not completed, ordered by start time)
+ */
 export async function getUpcomingGames(
-  sport: Sport,
+  sportTitle: string,
   limit: number = 10
 ): Promise<Game[]> {
   const supabase = await createClient()
@@ -93,10 +85,10 @@ export async function getUpcomingGames(
   const { data, error } = await supabase
     .from('games')
     .select('*')
-    .eq('sport', sport)
-    .eq('status', 'SCHEDULED')
-    .gte('game_date', now)
-    .order('game_date', { ascending: true })
+    .eq('sport_title', sportTitle)
+    .eq('completed', false)
+    .gte('commence_time', now)
+    .order('commence_time', { ascending: true })
     .limit(limit)
 
   if (error) {
@@ -107,8 +99,11 @@ export async function getUpcomingGames(
   return data as Game[]
 }
 
+/**
+ * Get recent completed games
+ */
 export async function getRecentGames(
-  sport: Sport,
+  sportTitle: string,
   limit: number = 10
 ): Promise<Game[]> {
   const supabase = await createClient()
@@ -116,9 +111,9 @@ export async function getRecentGames(
   const { data, error } = await supabase
     .from('games')
     .select('*')
-    .eq('sport', sport)
-    .eq('status', 'FINAL')
-    .order('game_date', { ascending: false })
+    .eq('sport_title', sportTitle)
+    .eq('completed', true)
+    .order('commence_time', { ascending: false })
     .limit(limit)
 
   if (error) {
@@ -129,6 +124,9 @@ export async function getRecentGames(
   return data as Game[]
 }
 
+/**
+ * Create a new game
+ */
 export async function createGame(game: GameInsert): Promise<string | null> {
   const supabase = await createClient()
   const { data, error } = await supabase
@@ -145,6 +143,9 @@ export async function createGame(game: GameInsert): Promise<string | null> {
   return data.id
 }
 
+/**
+ * Update an existing game
+ */
 export async function updateGame(
   gameId: string,
   updates: GameUpdate
@@ -152,10 +153,7 @@ export async function updateGame(
   const supabase = await createClient()
   const { error } = await supabase
     .from('games')
-    .update({
-      ...updates,
-      updated_at: new Date().toISOString(),
-    })
+    .update(updates)
     .eq('id', gameId)
 
   if (error) {
@@ -166,24 +164,38 @@ export async function updateGame(
   return true
 }
 
+/**
+ * Upsert a game (insert if not exists, update if exists)
+ * Uses the API's game ID as the primary key
+ */
 export async function upsertGame(
-  externalGameId: string,
   gameData: GameInsert
 ): Promise<{ created: boolean; updated: boolean }> {
   const supabase = await createClient()
 
   // Check if game exists
-  const existing = await getGameByExternalId(externalGameId)
+  const existing = await getGameById(gameData.id)
 
   if (existing) {
+    // Check if anything actually changed
+    const hasChanges =
+      existing.completed !== gameData.completed ||
+      existing.last_update !== gameData.last_update ||
+      JSON.stringify(existing.scores) !== JSON.stringify(gameData.scores)
+
+    if (!hasChanges) {
+      return { created: false, updated: false }
+    }
+
     // Update existing game
     const { error } = await supabase
       .from('games')
       .update({
-        ...gameData,
-        updated_at: new Date().toISOString(),
+        completed: gameData.completed,
+        scores: gameData.scores,
+        last_update: gameData.last_update,
       })
-      .eq('external_game_id', externalGameId)
+      .eq('id', gameData.id)
 
     if (error) {
       console.error('[GAME] Error updating game:', error)
@@ -193,10 +205,7 @@ export async function upsertGame(
     return { created: false, updated: true }
   } else {
     // Create new game
-    const { error } = await supabase.from('games').insert({
-      ...gameData,
-      external_game_id: externalGameId,
-    })
+    const { error } = await supabase.from('games').insert(gameData)
 
     if (error) {
       console.error('[GAME] Error creating game:', error)
@@ -207,51 +216,72 @@ export async function upsertGame(
   }
 }
 
-export async function getGamesByStatus(
-  status: GameStatus,
-  sport?: Sport
+/**
+ * Get all games that are in progress or starting soon
+ * Used by team-lock service
+ */
+export async function getActiveAndUpcomingGames(
+  sportTitle: string,
+  withinHours: number = 2
 ): Promise<Game[]> {
   const supabase = await createClient()
-  let query = supabase.from('games').select('*').eq('status', status)
+  const now = new Date()
+  const cutoff = new Date(now.getTime() + withinHours * 60 * 60 * 1000)
 
-  if (sport) {
-    query = query.eq('sport', sport)
-  }
-
-  const { data, error } = await query.order('game_date', { ascending: false })
+  const { data, error } = await supabase
+    .from('games')
+    .select('*')
+    .eq('sport_title', sportTitle)
+    .eq('completed', false)
+    .lte('commence_time', cutoff.toISOString())
 
   if (error) {
-    console.error('[GAME] Error fetching games by status:', error)
+    console.error('[GAME] Error fetching active/upcoming games:', error)
     return []
   }
 
   return data as Game[]
 }
 
-export async function getGamesBySeason(
-  sport: Sport,
-  seasonYear: number,
-  seasonType: number,
-  week?: number
-): Promise<Game[]> {
-  const supabase = await createClient()
-  let query = supabase
-    .from('games')
-    .select('*')
-    .eq('sport', sport)
-    .eq('season_year', seasonYear)
-    .eq('season_type', seasonType)
+// Helper functions to extract scores from the scores array
 
-  if (week !== undefined) {
-    query = query.eq('week', week)
-  }
+/**
+ * Get the score for a specific team from the scores array
+ */
+export function getTeamScore(
+  scores: GameScore[] | null,
+  teamName: string
+): number | null {
+  if (!scores) return null
+  const scoreEntry = scores.find((s) => s.name === teamName)
+  return scoreEntry ? parseInt(scoreEntry.score, 10) : null
+}
 
-  const { data, error } = await query.order('game_date', { ascending: true })
+/**
+ * Get the home team's score
+ */
+export function getHomeScore(game: Game): number | null {
+  return getTeamScore(game.scores, game.home_team)
+}
 
-  if (error) {
-    console.error('[GAME] Error fetching games by season:', error)
-    return []
-  }
+/**
+ * Get the away team's score
+ */
+export function getAwayScore(game: Game): number | null {
+  return getTeamScore(game.scores, game.away_team)
+}
 
-  return data as Game[]
+/**
+ * Determine if a game is currently in progress
+ * (not completed but has scores)
+ */
+export function isGameInProgress(game: Game): boolean {
+  return !game.completed && game.scores !== null && game.scores.length > 0
+}
+
+/**
+ * Determine if a game is scheduled (not started)
+ */
+export function isGameScheduled(game: Game): boolean {
+  return !game.completed && (game.scores === null || game.scores.length === 0)
 }

@@ -86,7 +86,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 
 ### Key Files
 
-- `src/middleware.ts` - Route protection configuration
+- `src/proxy.ts` - Route protection configuration
 - `src/lib/supabase/middleware.ts` - Supabase session handling middleware
 - `src/lib/supabase/client.ts` - Browser Supabase client
 - `src/lib/supabase/server.ts` - Server Supabase client

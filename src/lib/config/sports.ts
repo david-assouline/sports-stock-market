@@ -8,19 +8,20 @@
  *
  * This configuration is used by:
  * - Team pricing service (src/lib/services/team-pricing.ts)
- * - Game sync (src/lib/services/espn-sync.ts)
+ * - Game sync (src/lib/services/odds-api-sync.ts)
  */
 
 import type { Sport } from '@/lib/supabase/types'
 
 export interface SportConfig {
   sport: Sport
+  isActive: boolean // Toggle for off-season management
   championship_payout: number // Payout if team wins championship
   house_edge: number // Multiplier for pricing calculations (0.95 = 5% house edge)
   // API endpoints
-  oddsApiKey: string // The Odds API sport key
+  oddsApiKey: string // The Odds API sport key for championship odds
   oddsApiUrl: string // Full URL for championship odds
-  espnApiPath: string // ESPN API path (e.g., 'football/nfl' or 'hockey/nhl')
+  oddsApiScoresKey: string // The Odds API sport key for scores (e.g., 'icehockey_nhl')
 }
 
 const ODDS_API_KEY = process.env.ODDS_API_KEY || ''
@@ -28,27 +29,30 @@ const ODDS_API_KEY = process.env.ODDS_API_KEY || ''
 export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
   NFL: {
     sport: 'NFL',
+    isActive: false,
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'americanfootball_nfl_super_bowl_winner',
     oddsApiUrl: `https://api.the-odds-api.com/v4/sports/americanfootball_nfl_super_bowl_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
-    espnApiPath: 'football/nfl',
+    oddsApiScoresKey: 'americanfootball_nfl',
   },
   NHL: {
     sport: 'NHL',
+    isActive: true,
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'icehockey_nhl_championship_winner',
     oddsApiUrl: `https://api.the-odds-api.com/v4/sports/icehockey_nhl_championship_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
-    espnApiPath: 'hockey/nhl',
+    oddsApiScoresKey: 'icehockey_nhl',
   },
   NBA: {
     sport: 'NBA',
+    isActive: false,
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'basketball_nba_championship_winner',
     oddsApiUrl: `https://api.the-odds-api.com/v4/sports/basketball_nba_championship_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
-    espnApiPath: 'basketball/nba',
+    oddsApiScoresKey: 'basketball_nba',
   },
 }
 
@@ -71,11 +75,22 @@ export function getSupportedSports(): Sport[] {
 }
 
 /**
- * Get all active sport configurations (currently just NFL and NHL)
+ * Get all active sport configurations based on isActive flag
  */
 export function getActiveSportConfigs(): SportConfig[] {
-  // For now, only NFL and NHL are active
-  return [SPORT_CONFIGS.NFL, SPORT_CONFIGS.NHL].filter(
-    (config): config is SportConfig => config !== undefined
-  )
+  return Object.values(SPORT_CONFIGS).filter((config) => config.isActive)
+}
+
+/**
+ * Get list of active sport names
+ */
+export function getActiveSports(): Sport[] {
+  return getActiveSportConfigs().map((config) => config.sport)
+}
+
+/**
+ * Check if a specific sport is currently active
+ */
+export function isSportActive(sport: Sport): boolean {
+  return SPORT_CONFIGS[sport]?.isActive ?? false
 }

@@ -4,7 +4,11 @@ import {
   createErrorResponse,
   formatDuration,
 } from '@/lib/cron-utils'
-import { syncGamesFromESPN } from '@/lib/services/espn-sync'
+import {
+  syncGamesFromOddsApi,
+  type OddsApiSyncResult,
+} from '@/lib/services/odds-api-sync'
+import { getActiveSportConfigs } from '@/lib/config/sports'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -23,50 +27,35 @@ export async function GET(request: NextRequest) {
   try {
     console.log('[CRON] Starting game sync...')
 
-    // Sync games from ESPN for both NFL and NHL
-    const seasonType = 2 // Regular season
+    const activeSports = getActiveSportConfigs()
+    const results: Record<string, OddsApiSyncResult> = {}
 
-    // NFL: 2025 season, 18 weeks
-    const nflSeason = 2025
-    const nflWeeks = Array.from({ length: 18 }, (_, i) => i + 1)
+    for (const sportConfig of activeSports) {
+      console.log(
+        `[CRON] Syncing ${sportConfig.sport} games from The Odds API...`
+      )
 
-    console.log(
-      `[CRON] Syncing NFL season ${nflSeason}, type ${seasonType}, weeks: ${nflWeeks.join(', ')}`
-    )
-    const nflSyncResult = await syncGamesFromESPN(
-      'NFL',
-      nflSeason,
-      seasonType,
-      nflWeeks
-    )
-    console.log(
-      `[CRON] NFL sync complete: ${nflSyncResult.created} created, ${nflSyncResult.updated} updated, ${nflSyncResult.skipped} skipped`
-    )
+      const syncResult = await syncGamesFromOddsApi(
+        sportConfig.oddsApiScoresKey,
+        1 // Fetch games from the past 1 day
+      )
 
-    // NHL: 2026 season (2025-26), weeks not relevant for hockey but ESPN API uses them
-    const nhlSeason = 2026
-    const nhlWeeks = Array.from({ length: 27 }, (_, i) => i + 1) // NHL has ~27 weeks in regular season
+      results[sportConfig.sport] = syncResult
 
-    console.log(
-      `[CRON] Syncing NHL season ${nhlSeason}, type ${seasonType}, weeks: ${nhlWeeks.join(', ')}`
-    )
-    const nhlSyncResult = await syncGamesFromESPN(
-      'NHL',
-      nhlSeason,
-      seasonType,
-      nhlWeeks
-    )
-    console.log(
-      `[CRON] NHL sync complete: ${nhlSyncResult.created} created, ${nhlSyncResult.updated} updated, ${nhlSyncResult.skipped} skipped`
-    )
+      console.log(
+        `[CRON] ${sportConfig.sport} sync complete: ${syncResult.created} created, ${syncResult.updated} updated, ${syncResult.unchanged} unchanged`
+      )
+    }
 
-    // Combine sync results
+    // Combine sync results from all sports
     const syncResult = {
-      created: nflSyncResult.created + nhlSyncResult.created,
-      updated: nflSyncResult.updated + nhlSyncResult.updated,
-      unchanged: nflSyncResult.unchanged + nhlSyncResult.unchanged,
-      skipped: nflSyncResult.skipped + nhlSyncResult.skipped,
-      errors: [...nflSyncResult.errors, ...nhlSyncResult.errors],
+      created: Object.values(results).reduce((sum, r) => sum + r.created, 0),
+      updated: Object.values(results).reduce((sum, r) => sum + r.updated, 0),
+      unchanged: Object.values(results).reduce(
+        (sum, r) => sum + r.unchanged,
+        0
+      ),
+      errors: Object.values(results).flatMap((r) => r.errors),
     }
 
     const hasErrors = syncResult.errors.length > 0
@@ -77,7 +66,6 @@ export async function GET(request: NextRequest) {
         created: syncResult.created,
         updated: syncResult.updated,
         unchanged: syncResult.unchanged,
-        skipped: syncResult.skipped,
         total: syncResult.created + syncResult.updated + syncResult.unchanged,
         errors: syncResult.errors,
       },
