@@ -6,10 +6,8 @@
  */
 
 // NHL team name mappings (API name -> DB full_name)
-export const NHL_TEAM_NAME_MAP: Record<string, string> = {
-  'Montréal Canadiens': 'Montreal Canadiens',
-  'St Louis Blues': 'St. Louis Blues',
-}
+// Note: DB now matches Odds API exactly, no mappings needed
+export const NHL_TEAM_NAME_MAP: Record<string, string> = {}
 
 // NFL team name mappings (API name -> DB full_name)
 export const NFL_TEAM_NAME_MAP: Record<string, string> = {

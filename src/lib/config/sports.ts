@@ -47,7 +47,7 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
   },
   NBA: {
     sport: 'NBA',
-    isActive: false,
+    isActive: true,
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'basketball_nba_championship_winner',
