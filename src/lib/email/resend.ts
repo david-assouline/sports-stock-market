@@ -388,7 +388,6 @@ export async function sendNewUserNotification({
       }
     }
 
-    console.log('[RESEND] New user notification sent successfully')
     return { success: true }
   } catch (error) {
     console.error('[RESEND] Error sending new user notification:', error)

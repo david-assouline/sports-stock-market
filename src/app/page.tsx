@@ -59,13 +59,7 @@ export default async function HomePage() {
 
   // Get Montreal Canadiens data for the interactive chart
   const teams = await getTeamsWithPricing()
-  console.log('[LANDING] Teams fetched:', teams.length, 'teams')
-  console.log(
-    '[LANDING] NHL teams:',
-    teams.filter((t) => t.sport === 'NHL').map((t) => t.abbreviation)
-  )
   const canadiens = teams.find((team) => team.abbreviation === 'MTL')
-  console.log('[LANDING] Canadiens found:', !!canadiens, canadiens)
 
   // Structured Data for SEO
   const jsonLd = {

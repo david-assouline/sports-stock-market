@@ -76,8 +76,6 @@ export async function syncGamesFromOddsApi(
   try {
     const url = `https://api.the-odds-api.com/v4/sports/${sportKey}/scores/?daysFrom=${daysFrom}&apiKey=${apiKey}`
 
-    console.log(`[ODDS-SYNC] Fetching games from: ${sportKey}`)
-
     const response = await fetch(url)
 
     if (!response.ok) {
@@ -88,16 +86,7 @@ export async function syncGamesFromOddsApi(
       return result
     }
 
-    // Log remaining API requests
-    const remainingRequests = response.headers.get('x-requests-remaining')
-    const usedRequests = response.headers.get('x-requests-used')
-    console.log(
-      `[ODDS-SYNC] API quota: ${remainingRequests} remaining, ${usedRequests} used`
-    )
-
     const games: OddsApiGame[] = await response.json()
-
-    console.log(`[ODDS-SYNC] Received ${games.length} games`)
 
     for (const game of games) {
       try {

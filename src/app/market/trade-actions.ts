@@ -24,11 +24,6 @@ async function handleFirstTradeReferralBonus(userId: string): Promise<void> {
     const referralResult = await completeReferral(userId)
 
     if (referralResult.success && referralResult.bonusAwarded) {
-      console.log('[REFERRAL] Bonus awarded:', {
-        referredUser: userId,
-        amount: referralResult.bonusAwarded,
-      })
-
       // Get user details to send notification email
       const referredUser = await getUserById(userId)
 

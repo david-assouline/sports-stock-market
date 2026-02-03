@@ -59,14 +59,9 @@ export async function updateTeamPricingCron(): Promise<{
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
   try {
-    console.log('[CRON] Starting team pricing update...')
-
     const activeSports = getActiveSportConfigs()
     for (const sportConfig of activeSports) {
       try {
-        console.log(
-          `[CRON] Fetching championship odds for ${sportConfig.sport}...`
-        )
         const response = await fetch(sportConfig.oddsApiUrl)
 
         if (!response.ok) {
@@ -168,7 +163,6 @@ export async function updateTeamPricingCron(): Promise<{
               })
             }
 
-            console.log(`[CRON] Updated ${team.full_name}: $${currentPrice}`)
             updated++
           } catch (err) {
             const msg = `Error updating ${outcome.name}: ${err instanceof Error ? err.message : 'Unknown'}`
@@ -183,7 +177,6 @@ export async function updateTeamPricingCron(): Promise<{
       }
     }
 
-    console.log(`[CRON] Pricing update complete: ${updated} teams updated`)
     return { success: true, updated, errors }
   } catch (err) {
     const msg = `Failed to update team pricing: ${err instanceof Error ? err.message : 'Unknown'}`
