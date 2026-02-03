@@ -107,7 +107,7 @@ export async function sendReferralInvitationEmail(
 
               <div class="footer">
                 <p>If the button doesn't work, copy and paste this link into your browser:</p>
-                <p>${appUrl}/sign-up</p>
+                <p>${appUrl}sign-up</p>
                 <p>If you didn't expect this invitation, you can safely ignore this email.</p>
               </div>
             </div>
