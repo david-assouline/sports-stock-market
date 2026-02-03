@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { headers } from 'next/headers'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
@@ -18,90 +19,98 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
-export const metadata: Metadata = {
-  metadataBase: new URL('https://sportystocks.com'),
-  title: {
-    default:
-      'Sports Stock Market - Trade NFL, NHL & NBA Team Shares | Sporty Stocks',
-    template: '%s | Sports Stock Market',
-  },
-  description:
-    'The #1 sports stock market. Trade NFL, NHL, and NBA team shares like real stocks. Free to play with $10,000 virtual money. Win $100 per share when your team wins the championship.',
-  keywords: [
-    'sports stock market',
-    'sports stocks',
-    'sport stocks',
-    'sports teams stocks',
-    'sport stock',
-    'sporty trader',
-    'sporty trader nhl',
-    'sporty trades',
-    'NFL stock market',
-    'NHL stock market',
-    'NBA stock market',
-    'trade sports teams',
-    'sports team shares',
-    'fantasy stock market',
-  ],
-  authors: [{ name: 'Sporty Stocks' }],
-  creator: 'Sporty Stocks',
-  publisher: 'Sporty Stocks',
-  icons: {
-    icon: [
-      { url: '/favicon.ico' },
-      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
-    ],
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-  },
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'Sporty Stocks',
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+export async function generateMetadata(): Promise<Metadata> {
+  const headersList = await headers()
+  const host = headersList.get('host') || ''
+  const isDevSubdomain = host.startsWith('dev.')
+
+  return {
+    metadataBase: new URL('https://sportystocks.com'),
+    title: {
+      default:
+        'Sports Stock Market - Trade NFL, NHL & NBA Team Shares | Sporty Stocks',
+      template: '%s | Sports Stock Market',
     },
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: 'https://sportystocks.com',
-    siteName: 'Sports Stock Market by Sporty Stocks',
-    title: 'Sports Stock Market - Trade NFL, NHL & NBA Team Shares',
     description:
-      'The sports stock market where you trade team shares like real stocks. Free to play with $10,000 virtual money. Win $100 per share when your team wins.',
-    images: [
-      {
-        url: '/assets/meta-img.png',
-        width: 1200,
-        height: 630,
-        alt: 'Sporty Stocks - Sports Stock Market Game',
-      },
+      'The #1 sports stock market. Trade NFL, NHL, and NBA team shares like real stocks. Free to play with $10,000 virtual money. Win $100 per share when your team wins the championship.',
+    keywords: [
+      'sports stock market',
+      'sports stocks',
+      'sport stocks',
+      'sports teams stocks',
+      'sport stock',
+      'sporty trader',
+      'sporty trader nhl',
+      'sporty trades',
+      'NFL stock market',
+      'NHL stock market',
+      'NBA stock market',
+      'trade sports teams',
+      'sports team shares',
+      'fantasy stock market',
     ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Sports Stock Market - Trade NFL, NHL & NBA Team Shares',
-    description:
-      'The sports stock market where you trade team shares like real stocks. Free to play. Win $100 per share when your team wins.',
-    images: ['/assets/meta-img.png'],
-    creator: '@sportystocks',
-  },
-  verification: {
-    // Add your verification codes when available
-    // google: 'your-google-verification-code',
-    // yandex: 'your-yandex-verification-code',
-  },
+    authors: [{ name: 'Sporty Stocks' }],
+    creator: 'Sporty Stocks',
+    publisher: 'Sporty Stocks',
+    icons: {
+      icon: [
+        { url: '/favicon.ico' },
+        { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+      apple: [
+        { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+      ],
+    },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: 'black-translucent',
+      title: 'Sporty Stocks',
+    },
+    robots: isDevSubdomain
+      ? { index: false, follow: false }
+      : {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            'max-video-preview': -1,
+            'max-image-preview': 'large',
+            'max-snippet': -1,
+          },
+        },
+    openGraph: {
+      type: 'website',
+      locale: 'en_US',
+      url: 'https://sportystocks.com',
+      siteName: 'Sports Stock Market by Sporty Stocks',
+      title: 'Sports Stock Market - Trade NFL, NHL & NBA Team Shares',
+      description:
+        'The sports stock market where you trade team shares like real stocks. Free to play with $10,000 virtual money. Win $100 per share when your team wins.',
+      images: [
+        {
+          url: '/assets/meta-img.png',
+          width: 1200,
+          height: 630,
+          alt: 'Sporty Stocks - Sports Stock Market Game',
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: 'Sports Stock Market - Trade NFL, NHL & NBA Team Shares',
+      description:
+        'The sports stock market where you trade team shares like real stocks. Free to play. Win $100 per share when your team wins.',
+      images: ['/assets/meta-img.png'],
+      creator: '@sportystocks',
+    },
+    verification: {
+      // Add your verification codes when available
+      // google: 'your-google-verification-code',
+      // yandex: 'your-yandex-verification-code',
+    },
+  }
 }
 
 export const viewport: Viewport = {

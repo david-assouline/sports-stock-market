@@ -18,7 +18,7 @@ import { Gift, Gamepad2, ShieldCheck } from 'lucide-react'
 export const metadata: Metadata = {
   title: 'Sports Stock Market Game - Free to Play | NFL, NHL & NBA Teams',
   description:
-    'Free sports stock market game. Trade NFL, NHL, and NBA team shares with $10,000 play money. No real money, safe for all ages. Win $100 per share when your team wins the championship.',
+    'Free sports stock market game. Trade NFL, NHL, and NBA team shares with 10,000 play money. No real money, safe for all ages. Win 100 per share when your team wins the championship.',
   alternates: {
     canonical: 'https://sportystocks.com',
   },
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Sports Stock Market Game - Free to Play | Sporty Stocks',
     description:
-      'Free fantasy game to trade NFL, NHL & NBA team shares. 100% play money, no real money. Safe for all ages. Win $100 per share when your team wins.',
+      'Free fantasy game to trade NFL, NHL & NBA team shares. 100% play money, no real money. Safe for all ages. Win 100 per share when your team wins.',
     images: ['/assets/meta-img.png'],
   },
 }
@@ -126,7 +126,7 @@ export default async function HomePage() {
             '@type': 'HowToStep',
             position: 3,
             name: 'Win Championships',
-            text: 'If your team wins their championship, each share pays out $100.',
+            text: 'If your team wins their championship, each share pays out 100.',
           },
         ],
       },
@@ -137,7 +137,7 @@ export default async function HomePage() {
         alternateName: 'The Sports Stock Market',
         url: 'https://sportystocks.com',
         description:
-          'The sports stock market where you trade NFL, NHL, and NBA team shares like real stocks. Prices based on real championship odds. Free to play with $10,000 virtual money.',
+          'The sports stock market where you trade NFL, NHL, and NBA team shares like real stocks. Prices based on real championship odds. Free to play with 10,000 virtual money.',
         applicationCategory: 'GameApplication',
         operatingSystem: 'Web',
         offers: {
@@ -148,8 +148,8 @@ export default async function HomePage() {
         featureList: [
           'Trade on the sports stock market with 94 NFL, NHL, and NBA teams',
           'Real-time stock prices based on championship odds',
-          '$100 payout per share when your team wins the championship',
-          'Free $10,000 play money - no credit card required',
+          '100 payout per share when your team wins the championship',
+          'Free 10,000 play money - no credit card required',
           'Learn stock trading through sports',
           'Compete on weekly, monthly, and all-time leaderboards',
         ],
@@ -179,7 +179,7 @@ export default async function HomePage() {
             name: 'What happens if my team wins the championship?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'If your team wins their league championship (Super Bowl, Stanley Cup, or NBA Finals), each share pays out $100. Pick the champion early and maximize your returns.',
+              text: 'If your team wins their league championship (Super Bowl, Stanley Cup, or NBA Finals), each share pays out 100. Pick the champion early and maximize your returns.',
             },
           },
           {
@@ -187,7 +187,7 @@ export default async function HomePage() {
             name: 'Is this real money or just a game?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'You start with $10,000 in virtual play money to learn the platform risk-free. This is a fantasy game with no real money involved - perfect for sports fans and students learning about trading.',
+              text: 'You start with 10,000 in virtual play money to learn the platform risk-free. This is a fantasy game with no real money involved - perfect for sports fans and students learning about trading.',
             },
           },
           {
@@ -203,7 +203,7 @@ export default async function HomePage() {
             name: 'Do I need a credit card to sign up?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'No! Sign up is completely free and requires no credit card. You will get $10,000 in virtual play money immediately upon registration. Start trading and competing on the leaderboard right away with zero financial commitment.',
+              text: 'No! Sign up is completely free and requires no credit card. You will get 10,000 in virtual play money immediately upon registration. Start trading and competing on the leaderboard right away with zero financial commitment.',
             },
           },
           {
@@ -227,7 +227,7 @@ export default async function HomePage() {
             name: 'How do I become a sporty trader?',
             acceptedAnswer: {
               '@type': 'Answer',
-              text: 'To become a sporty trader, simply sign up for free and receive $10,000 in play money. Then start making sporty trades by buying and selling sports stocks for NFL, NHL, and NBA teams. Track your performance on the leaderboard and compete with other sporty traders.',
+              text: 'To become a sporty trader, simply sign up for free and receive 10,000 in play money. Then start making sporty trades by buying and selling sports stocks for NFL, NHL, and NBA teams. Track your performance on the leaderboard and compete with other sporty traders.',
             },
           },
         ],
@@ -260,12 +260,6 @@ export default async function HomePage() {
             className="flex flex-col items-center gap-6 pt-8"
             aria-labelledby="hero-heading"
           >
-            {/* Game Badge - Prominent at top */}
-            <div className="flex items-center gap-2 rounded-full border-2 border-green-500/50 bg-green-500/10 px-4 py-2 text-sm font-semibold text-green-400">
-              <Gamepad2 className="h-4 w-4" />
-              <span>FREE GAME - 100% Play Money - No Real Money</span>
-            </div>
-
             {/* Logo */}
             <Image
               src="/assets/white-logo.svg"
@@ -291,15 +285,15 @@ export default async function HomePage() {
 
             {/* Value Proposition */}
             <p className="text-pretty text-lg text-muted-foreground max-w-2xl">
-              Practice trading with $10,000 in virtual play money. No real money
-              involved. Win $100 per share when your team wins the championship.
+              Practice trading with 10,000 in virtual play money. No real money
+              involved. Win 100 per share when your team wins the championship.
               Safe for all ages.
             </p>
 
             {/* Play Money Badge */}
             <div className="flex items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-sm font-medium">
               <Gift className="h-4 w-4" />
-              <span>Get $10,000 Play Money Instantly</span>
+              <span>Get 10,000 Play Money Instantly</span>
             </div>
 
             <nav
@@ -364,10 +358,10 @@ export default async function HomePage() {
                 </p>
               </article>
               <article className="flex flex-col gap-2 p-6 rounded-lg border bg-card">
-                <h3 className="text-xl font-semibold">3. Win $100 Per Share</h3>
+                <h3 className="text-xl font-semibold">3. Win 100 Per Share</h3>
                 <p className="text-sm text-muted-foreground">
                   When your team wins the Super Bowl, Stanley Cup, or NBA
-                  Finals, each share pays out $100. Pick champions early.
+                  Finals, each share pays out 100. Pick champions early.
                 </p>
               </article>
             </div>
@@ -466,7 +460,7 @@ export default async function HomePage() {
                   Zero Risk Sporty Trades
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  Make sporty trades with $10,000 in play money. No credit card
+                  Make sporty trades with 10,000 in play money. No credit card
                   required. Trade sports stocks with no real money at risk. Safe
                   for all ages.
                 </p>
@@ -498,7 +492,7 @@ export default async function HomePage() {
             </div>
             <h2 className="text-3xl font-bold">Start Playing Today</h2>
             <p className="text-lg text-muted-foreground">
-              Get $10,000 in virtual play money instantly. No credit card, no
+              Get 10,000 in virtual play money instantly. No credit card, no
               real money, no risk. Join thousands of players trading team shares
               in this free fantasy sports game.
             </p>
