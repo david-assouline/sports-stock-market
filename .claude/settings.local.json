@@ -43,7 +43,9 @@
       "WebFetch(domain:supabase.com)",
       "Bash(where:*)",
       "Bash(timeout /t 10 /nobreak)",
-      "Bash(ping:*)"
+      "Bash(ping:*)",
+      "Bash(node scripts/generate-pwa-icons.mjs:*)",
+      "Bash(dir /b publicicon*.png publicapple-touch-icon.png)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

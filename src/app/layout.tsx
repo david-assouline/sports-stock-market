@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
@@ -6,6 +6,7 @@ import { Suspense } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { LoadingSpinner } from '@/components/loading-spinner'
 import { GoogleAnalytics } from '@/components/google-analytics'
+import { ServiceWorkerRegister } from '@/components/service-worker-register'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -46,7 +47,19 @@ export const metadata: Metadata = {
   creator: 'Sporty Stocks',
   publisher: 'Sporty Stocks',
   icons: {
-    icon: '/favicon.ico',
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Sporty Stocks',
   },
   robots: {
     index: true,
@@ -91,6 +104,13 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  themeColor: '#000000',
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -99,6 +119,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className={`font-sans ${geistSans.variable} ${geistMono.variable}`}>
+        <ServiceWorkerRegister />
         <GoogleAnalytics />
         <Suspense fallback={<LoadingSpinner />}>
           {children}
