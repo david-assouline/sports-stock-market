@@ -45,6 +45,31 @@ export async function getTeamsBySport(sport: Sport): Promise<Team[]> {
   return data as Team[]
 }
 
+export async function getTeamByAbbreviation(
+  abbreviation: string,
+  sport?: Sport
+): Promise<Team | null> {
+  const supabase = await createClient()
+  let query = supabase
+    .from('teams')
+    .select('*')
+    .ilike('team_abbreviation', abbreviation)
+
+  if (sport) {
+    query = query.eq('sport', sport)
+  }
+
+  const { data, error } = await query.single()
+
+  if (error) {
+    if (error.code === 'PGRST116') return null
+    console.error('[TEAM] Error fetching team by abbreviation:', error)
+    return null
+  }
+
+  return data as Team
+}
+
 export async function getTeamByFullName(
   fullName: string,
   sport: Sport

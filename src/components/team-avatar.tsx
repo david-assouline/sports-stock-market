@@ -3,6 +3,7 @@ interface TeamAvatarProps {
   color: string
   logo?: string
   size?: 'sm' | 'md' | 'lg'
+  alt?: string
 }
 
 export function TeamAvatar({
@@ -10,6 +11,7 @@ export function TeamAvatar({
   color,
   logo,
   size = 'md',
+  alt,
 }: TeamAvatarProps) {
   const sizeClasses = {
     sm: 'w-8 h-8 text-[11px]',
@@ -21,6 +23,8 @@ export function TeamAvatar({
     <div
       className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-bold text-white`}
       style={{ backgroundColor: color }}
+      role="img"
+      aria-label={alt || `${ticker} team logo`}
     >
       {logo || ticker.slice(0, 3)}
     </div>

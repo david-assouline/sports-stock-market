@@ -1,5 +1,6 @@
 'use client'
 
+import * as React from 'react'
 import { TeamAvatar } from '@/components/team-avatar'
 import type { TeamWithPricing } from '@/app/market/actions'
 import { useRouter } from 'next/navigation'
@@ -16,9 +17,14 @@ interface TickerBarProps {
 
 export function TickerBar({ teams }: TickerBarProps) {
   const router = useRouter()
+  const [mounted, setMounted] = React.useState(false)
 
-  if (teams.length === 0) {
-    return null
+  React.useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (teams.length === 0 || !mounted) {
+    return <div className="h-[52px] bg-muted/30 border-t border-border" />
   }
 
   // Duplicate teams array to create seamless infinite loop

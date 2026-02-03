@@ -2,10 +2,10 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Sporty Stocks - NFL Stock Market Game',
+    name: 'Sporty Stocks - Sports Stock Market Game',
     short_name: 'Sporty Stocks',
     description:
-      'The sports based stock market for NFL teams. Trade NFL team shares like real stocks.',
+      'The sports stock market game for NFL, NHL, and NBA teams. Trade team shares like real stocks with play money.',
     start_url: '/',
     display: 'standalone',
     background_color: '#000000',

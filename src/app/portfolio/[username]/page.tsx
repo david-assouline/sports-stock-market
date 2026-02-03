@@ -13,11 +13,42 @@ import { getPortfolioChartData } from '@/app/dashboard/actions'
 import { createClient } from '@/lib/supabase/server'
 import { getUserByUsername } from '@/lib/supabase/repositories/user'
 import { notFound } from 'next/navigation'
+import type { Metadata } from 'next'
 
 interface PortfolioPageProps {
   params: Promise<{
     username: string
   }>
+}
+
+export async function generateMetadata({
+  params,
+}: PortfolioPageProps): Promise<Metadata> {
+  const { username: usernameParam } = await params
+  const user = await getUserByUsername(usernameParam)
+
+  if (!user) {
+    return { title: 'Portfolio Not Found' }
+  }
+
+  const displayName = user.username || usernameParam
+
+  return {
+    title: `${displayName}'s Portfolio - Sports Stock Trader`,
+    description: `View ${displayName}'s sports stock portfolio on Sporty Stocks. See their holdings, trades, and performance on the sports stock market.`,
+    alternates: {
+      canonical: `https://sportystocks.com/portfolio/${usernameParam}`,
+    },
+    openGraph: {
+      title: `${displayName}'s Portfolio | Sporty Stocks`,
+      description: `See what sports stocks ${displayName} is trading on the sports stock market.`,
+      url: `https://sportystocks.com/portfolio/${usernameParam}`,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  }
 }
 
 export default async function PortfolioPage({ params }: PortfolioPageProps) {

@@ -21,21 +21,26 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://sportystocks.com'),
   title: {
     default:
-      'Sporty Stocks - Sports Stock Market Game | Trade Sports Team Shares',
-    template: '%s | Sporty Stocks',
+      'Sports Stock Market - Trade NFL, NHL & NBA Team Shares | Sporty Stocks',
+    template: '%s | Sports Stock Market',
   },
   description:
-    'The sports based stock market for Sports teams. Trade Sports team shares like real stocks. Cash out $100 per share when your team wins the championship. Invest in your favorite teams today.',
+    'The #1 sports stock market. Trade NFL, NHL, and NBA team shares like real stocks. Free to play with $10,000 virtual money. Win $100 per share when your team wins the championship.',
   keywords: [
-    'sports based stock market',
-    'Sports stock market game',
-    'Sports team shares trading',
     'sports stock market',
-    'Sports fantasy stocks',
-    'trade Sports teams',
-    'Sports shares game',
-    'Sports team investment',
-    'sports trading platform',
+    'sports stocks',
+    'sport stocks',
+    'sports teams stocks',
+    'sport stock',
+    'sporty trader',
+    'sporty trader nhl',
+    'sporty trades',
+    'NFL stock market',
+    'NHL stock market',
+    'NBA stock market',
+    'trade sports teams',
+    'sports team shares',
+    'fantasy stock market',
   ],
   authors: [{ name: 'Sporty Stocks' }],
   creator: 'Sporty Stocks',
@@ -58,11 +63,10 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'en_US',
     url: 'https://sportystocks.com',
-    siteName: 'Sporty Stocks',
-    title:
-      'Sporty Stocks - Sports Stock Market Game | Trade Sports Team Shares',
+    siteName: 'Sports Stock Market by Sporty Stocks',
+    title: 'Sports Stock Market - Trade NFL, NHL & NBA Team Shares',
     description:
-      'Join the Sports stock market game. Buy and trade shares of your favorite Sports teams. Cash out $100 per share when your team wins the championship.',
+      'The sports stock market where you trade team shares like real stocks. Free to play with $10,000 virtual money. Win $100 per share when your team wins.',
     images: [
       {
         url: '/assets/meta-img.png',
@@ -74,10 +78,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title:
-      'Sporty Stocks - Sports Stock Market Game | Trade Sports Team Shares',
+    title: 'Sports Stock Market - Trade NFL, NHL & NBA Team Shares',
     description:
-      'Buy and trade shares of Sports teams. Cash out $100 per share when your team wins the championship.',
+      'The sports stock market where you trade team shares like real stocks. Free to play. Win $100 per share when your team wins.',
     images: ['/assets/meta-img.png'],
     creator: '@sportystocks',
   },

@@ -1,8 +1,24 @@
+import type { Metadata } from 'next'
 import { AppSidebar } from '@/components/app-sidebar'
 import { SiteHeader } from '@/components/site-header'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { LeaderboardContent } from '@/components/leaderboard-content'
 import { getLeaderboard, getCurrentUserRank } from './actions'
+
+export const metadata: Metadata = {
+  title: 'Leaderboard - Top Sports Stock Traders',
+  description:
+    'Compete with thousands of sports fans. Weekly, monthly, and all-time rankings. Climb the leaderboard and prove your trading skills.',
+  alternates: {
+    canonical: 'https://sportystocks.com/leaderboard',
+  },
+  openGraph: {
+    title: 'Top Traders Leaderboard | Sporty Stocks',
+    description:
+      'See the top performers in the sports stock market. Weekly, monthly, and all-time rankings.',
+    url: 'https://sportystocks.com/leaderboard',
+  },
+}
 
 export default async function LeaderboardPage() {
   // Fetch initial leaderboard (all-time) and current user rank in parallel

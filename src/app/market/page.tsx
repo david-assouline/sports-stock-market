@@ -1,9 +1,25 @@
+import type { Metadata } from 'next'
 import { AppSidebar } from '@/components/app-sidebar'
 import { SiteHeader } from '@/components/site-header'
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { getTeamsWithPricing } from './actions'
 import { MarketContent } from './market-content'
 import { getActiveSports } from '@/lib/config/sports'
+
+export const metadata: Metadata = {
+  title: 'Stock Market - Trade NFL, NHL & NBA Team Shares',
+  description:
+    'Browse and trade shares of 94 professional sports teams. Real-time prices based on championship odds. Buy low, sell high, win big when your team wins it all.',
+  alternates: {
+    canonical: 'https://sportystocks.com/market',
+  },
+  openGraph: {
+    title: 'Sports Stock Market - Trade Team Shares | Sporty Stocks',
+    description:
+      'Trade shares of NFL, NHL, and NBA teams. Prices update based on real championship odds.',
+    url: 'https://sportystocks.com/market',
+  },
+}
 
 export default async function MarketPage() {
   const teams = await getTeamsWithPricing()

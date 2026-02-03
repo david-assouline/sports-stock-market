@@ -36,10 +36,17 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
 
     // Fetch teams for active sports only
     const activeSports = getActiveSports()
+    console.log('[MARKET] Active sports:', activeSports)
+
     const { data: teamsData, error: teamsError } = await supabase
       .from('teams')
       .select('*')
       .in('sport', activeSports)
+
+    console.log('[MARKET] Teams query result:', {
+      dataLength: teamsData?.length,
+      error: teamsError,
+    })
 
     if (teamsError || !teamsData) {
       console.error('[MARKET] Error fetching teams:', teamsError)
