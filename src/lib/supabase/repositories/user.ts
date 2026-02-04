@@ -37,7 +37,7 @@ export async function createUser(userData: UserInsert): Promise<string | null> {
 export async function createUserWithBalance(userData: {
   id: string
   email: string
-  username?: string
+  username: string
   balance?: number
 }): Promise<string | null> {
   const supabase = await createClient()
@@ -46,7 +46,7 @@ export async function createUserWithBalance(userData: {
     .insert({
       id: userData.id,
       email: userData.email,
-      username: userData.username || null,
+      username: userData.username,
       balance: userData.balance || 10000,
       deposits: userData.balance || 10000,
     })

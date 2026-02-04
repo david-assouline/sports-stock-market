@@ -25,37 +25,32 @@ export async function GET(request: Request) {
 
         // If user doesn't exist, create their profile
         if (!existingUser) {
+          // Generate username from metadata or create a temporary one
+          const providedUsername = user.user_metadata?.username as
+            | string
+            | undefined
+          const needsOnboarding = !providedUsername
+
+          // If no username provided, generate a temporary one from email
+          const username =
+            providedUsername ||
+            `user_${
+              user.email
+                ?.split('@')[0]
+                ?.replace(/[^a-z0-9]/gi, '')
+                .slice(0, 10) || 'new'
+            }_${user.id.slice(0, 6)}`
+
           await supabase.from('users').insert({
             id: user.id,
             email: user.email || '',
-            username: user.user_metadata?.username || null,
+            username,
             balance: 10000,
             deposits: 10000,
           })
 
           // If no username was provided (e.g., Google OAuth), redirect to onboarding
-          if (!user.user_metadata?.username) {
-            const forwardedHost = request.headers.get('x-forwarded-host')
-            const isLocalEnv = process.env.NODE_ENV === 'development'
-            if (isLocalEnv) {
-              return NextResponse.redirect(`${origin}/onboarding`)
-            } else if (forwardedHost) {
-              return NextResponse.redirect(
-                `https://${forwardedHost}/onboarding`
-              )
-            } else {
-              return NextResponse.redirect(`${origin}/onboarding`)
-            }
-          }
-        } else {
-          // User exists, check if they have a username
-          const { data: userData } = await supabase
-            .from('users')
-            .select('username')
-            .eq('id', user.id)
-            .single()
-
-          if (!userData?.username) {
+          if (needsOnboarding) {
             const forwardedHost = request.headers.get('x-forwarded-host')
             const isLocalEnv = process.env.NODE_ENV === 'development'
             if (isLocalEnv) {

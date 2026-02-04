@@ -85,6 +85,27 @@ export default function PrivacyPage() {
           </section>
 
           <section>
+            <h2 className="text-xl font-semibold mb-3">Your Rights</h2>
+            <p className="text-muted-foreground mb-2">You have the right to:</p>
+            <ul className="list-disc list-inside text-muted-foreground space-y-1">
+              <li>Access your personal data</li>
+              <li>Correct inaccurate data</li>
+              <li>Request deletion of your data</li>
+              <li>Export your data</li>
+            </ul>
+            <p className="text-muted-foreground mt-3">
+              To delete your account and all associated data, visit the{' '}
+              <Link
+                href="/account/delete"
+                className="text-primary hover:underline"
+              >
+                account deletion page
+              </Link>
+              .
+            </p>
+          </section>
+
+          <section>
             <h2 className="text-xl font-semibold mb-3">Contact Us</h2>
             <p className="text-muted-foreground">
               If you have questions about this privacy policy, please contact us

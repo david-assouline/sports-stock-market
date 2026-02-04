@@ -33,7 +33,7 @@ export type Database = {
         Row: {
           id: string
           email: string
-          username: string | null
+          username: string
           balance: number
           deposits: number
           email_notifications: boolean
@@ -53,7 +53,7 @@ export type Database = {
         Insert: {
           id: string
           email: string
-          username?: string | null
+          username: string
           balance?: number
           deposits?: number
           email_notifications?: boolean
@@ -73,7 +73,7 @@ export type Database = {
         Update: {
           id?: string
           email?: string
-          username?: string | null
+          username?: string
           balance?: number
           deposits?: number
           email_notifications?: boolean

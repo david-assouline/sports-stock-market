@@ -4,9 +4,11 @@ import {
   IconDotsVertical,
   IconLogout,
   IconNotification,
+  IconTrash,
   IconUserCircle,
   IconWallet,
 } from '@tabler/icons-react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
@@ -132,6 +134,16 @@ export function NavUser({
                 Notifications
               </DropdownMenuItem>
             </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              asChild
+              className="text-destructive focus:text-destructive"
+            >
+              <Link href="/account/delete">
+                <IconTrash />
+                Delete Account
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <Button
               variant="destructive"
