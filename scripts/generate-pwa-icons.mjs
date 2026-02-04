@@ -6,9 +6,8 @@ const SOURCE = './src/app/favicon.ico'
 const PUBLIC = './public'
 
 const icons = [
-  { name: 'icon-192.png', size: 192 },
-  { name: 'icon-512.png', size: 512 },
-  { name: 'icon-512-maskable.png', size: 512, maskable: true },
+  { name: 'android-chrome-192x192.png', size: 192 },
+  { name: 'android-chrome-512x512.png', size: 512 },
   { name: 'apple-touch-icon.png', size: 180 },
 ]
 

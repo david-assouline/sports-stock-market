@@ -1,11 +1,11 @@
-const CACHE_NAME = 'sporty-stocks-v1'
+const CACHE_NAME = 'sporty-stocks-v2'
 const OFFLINE_URL = '/offline'
 
 // Assets to pre-cache for offline experience
 const PRECACHE_ASSETS = [
   '/offline',
-  '/icon-192.png',
-  '/icon-512.png',
+  '/android-chrome-192x192.png',
+  '/android-chrome-512x512.png',
   '/manifest.webmanifest',
 ]
 

@@ -5,7 +5,7 @@ export default function OfflinePage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4 text-center">
       <div className="mb-8">
         <img
-          src="/icon-192.png"
+          src="/android-chrome-192x192.png"
           alt="Sporty Stocks"
           className="mx-auto h-24 w-24"
         />
