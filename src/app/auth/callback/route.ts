@@ -32,6 +32,42 @@ export async function GET(request: Request) {
             balance: 10000,
             deposits: 10000,
           })
+
+          // If no username was provided (e.g., Google OAuth), redirect to onboarding
+          if (!user.user_metadata?.username) {
+            const forwardedHost = request.headers.get('x-forwarded-host')
+            const isLocalEnv = process.env.NODE_ENV === 'development'
+            if (isLocalEnv) {
+              return NextResponse.redirect(`${origin}/onboarding`)
+            } else if (forwardedHost) {
+              return NextResponse.redirect(
+                `https://${forwardedHost}/onboarding`
+              )
+            } else {
+              return NextResponse.redirect(`${origin}/onboarding`)
+            }
+          }
+        } else {
+          // User exists, check if they have a username
+          const { data: userData } = await supabase
+            .from('users')
+            .select('username')
+            .eq('id', user.id)
+            .single()
+
+          if (!userData?.username) {
+            const forwardedHost = request.headers.get('x-forwarded-host')
+            const isLocalEnv = process.env.NODE_ENV === 'development'
+            if (isLocalEnv) {
+              return NextResponse.redirect(`${origin}/onboarding`)
+            } else if (forwardedHost) {
+              return NextResponse.redirect(
+                `https://${forwardedHost}/onboarding`
+              )
+            } else {
+              return NextResponse.redirect(`${origin}/onboarding`)
+            }
+          }
         }
       }
 

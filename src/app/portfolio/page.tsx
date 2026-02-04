@@ -25,8 +25,8 @@ export default async function PortfolioRedirectPage() {
   const user = userData as Pick<User, 'username'> | null
 
   if (!user?.username) {
-    // If user doesn't have a username, redirect to dashboard
-    redirect('/dashboard')
+    // If user doesn't have a username, redirect to onboarding
+    redirect('/onboarding')
   }
 
   // Redirect to the user's portfolio page
