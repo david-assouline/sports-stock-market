@@ -9,6 +9,7 @@ const pageNames: Record<string, string> = {
   '/market': 'Buy & Sell',
   '/portfolio': 'Portfolio',
   '/leaderboard': 'Leaderboard',
+  '/settings': 'Settings',
 }
 
 interface SiteHeaderProps {

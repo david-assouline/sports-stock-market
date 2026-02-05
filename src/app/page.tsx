@@ -57,9 +57,9 @@ export default async function HomePage() {
     redirect('/dashboard')
   }
 
-  // Get Montreal Canadiens data for the interactive chart
+  // Get Oklahoma City Thunder data for the interactive chart
   const teams = await getTeamsWithPricing()
-  const canadiens = teams.find((team) => team.abbreviation === 'MTL')
+  const thunder = teams.find((team) => team.abbreviation === 'OKC')
 
   // Structured Data for SEO
   const jsonLd = {
@@ -310,14 +310,14 @@ export default async function HomePage() {
           </section>
 
           {/* Interactive Chart */}
-          {canadiens && (
+          {thunder && (
             <section className="w-full max-w-3xl">
               <LandingInteractiveChart
-                teamId={canadiens.id}
-                teamName={canadiens.city}
-                teamTicker={canadiens.abbreviation}
-                teamColor={canadiens.color}
-                currentPrice={canadiens.currentPrice}
+                teamId={thunder.id}
+                teamName={thunder.city}
+                teamTicker={thunder.abbreviation}
+                teamColor={thunder.color}
+                currentPrice={thunder.currentPrice}
               />
             </section>
           )}

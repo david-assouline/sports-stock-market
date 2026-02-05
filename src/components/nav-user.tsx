@@ -4,8 +4,7 @@ import {
   IconDotsVertical,
   IconLogout,
   IconNotification,
-  IconTrash,
-  IconUserCircle,
+  IconSettings,
   IconWallet,
 } from '@tabler/icons-react'
 import Link from 'next/link'
@@ -125,25 +124,17 @@ export function NavUser({
             </div>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <IconUserCircle />
-                Settings
+              <DropdownMenuItem asChild>
+                <Link href="/settings">
+                  <IconSettings />
+                  Settings
+                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem>
                 <IconNotification />
                 Notifications
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              asChild
-              className="text-destructive focus:text-destructive"
-            >
-              <Link href="/account/delete">
-                <IconTrash />
-                Delete Account
-              </Link>
-            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <Button
               variant="destructive"

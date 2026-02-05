@@ -45,7 +45,7 @@ export function LandingInteractiveChart({
   teamColor,
   currentPrice,
 }: LandingInteractiveChartProps) {
-  const [timeRange, setTimeRange] = React.useState<'7d' | '30d' | '90d'>('30d')
+  const [timeRange] = React.useState<'7d'>('7d')
   const [chartData, setChartData] = React.useState<PriceHistoryPoint[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
 
@@ -53,7 +53,7 @@ export function LandingInteractiveChart({
   React.useEffect(() => {
     async function fetchData() {
       setIsLoading(true)
-      const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90
+      const days = 7
       const data = await getTeamPriceHistory(teamId, days)
       setChartData(data)
       setIsLoading(false)
@@ -112,29 +112,6 @@ export function LandingInteractiveChart({
             <div>
               <CardTitle>{teamName}</CardTitle>
             </div>
-          </div>
-          <div className="flex gap-1">
-            <Button
-              variant={timeRange === '7d' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setTimeRange('7d')}
-            >
-              7D
-            </Button>
-            <Button
-              variant={timeRange === '30d' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setTimeRange('30d')}
-            >
-              30D
-            </Button>
-            <Button
-              variant={timeRange === '90d' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setTimeRange('90d')}
-            >
-              90D
-            </Button>
           </div>
         </div>
       </CardHeader>

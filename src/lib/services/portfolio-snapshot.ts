@@ -26,13 +26,16 @@ export interface SnapshotResult {
  */
 export async function createPortfolioSnapshots(): Promise<SnapshotResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const supabaseServiceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-  if (!supabaseUrl || !supabaseKey) {
+  if (!supabaseUrl || !supabaseServiceKey) {
     throw new Error('Supabase configuration not found')
   }
 
-  const supabase = createClient(supabaseUrl, supabaseKey)
+  // Use service role key to bypass RLS for cron job access to all users
+  const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
   const result: SnapshotResult = {
     totalUsers: 0,
