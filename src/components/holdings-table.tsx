@@ -241,7 +241,8 @@ export function HoldingsTable({
               </TableRow>
             ) : (
               holdings.map((holding) => {
-                const isGain = holding.gainLoss >= 0
+                const isGain = holding.gainLoss > 0
+                const isLoss = holding.gainLoss < 0
                 const isExpanded = expandedRows.has(holding.id)
                 const period = timePeriods[holding.id] || '7d'
                 const cacheKey = `${holding.id}-${period}`
@@ -306,15 +307,19 @@ export function HoldingsTable({
                       </TableCell>
                       <TableCell
                         className={`text-right font-medium tabular-nums ${
-                          isGain ? 'text-primary' : 'text-destructive'
+                          isGain
+                            ? 'text-primary'
+                            : isLoss
+                              ? 'text-destructive'
+                              : ''
                         }`}
                       >
                         <div className="flex items-center justify-end gap-1">
                           {isGain ? (
                             <IconTrendingUp className="size-4" />
-                          ) : (
+                          ) : isLoss ? (
                             <IconTrendingDown className="size-4" />
-                          )}
+                          ) : null}
                           <span>
                             {isGain ? '+' : ''}${holding.gainLoss.toFixed(2)}
                           </span>
