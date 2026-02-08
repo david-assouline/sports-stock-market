@@ -2,8 +2,11 @@
 
 import * as React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { TeamAvatar } from '@/components/team-avatar'
+import { SPORT_CONFIGS } from '@/lib/config/sports'
+import type { Sport } from '@/lib/supabase/types'
 
 interface Trade {
   id: string
@@ -15,142 +18,213 @@ interface Trade {
   teamColor: string
   price: number
   timestamp: string
+  sport: Sport
 }
 
 const allTrades: Trade[] = [
+  // NHL trades
   {
-    id: '1',
+    id: 'nhl-1',
     username: 'sarah_m',
     action: 'bought',
     quantity: 12,
+    team: 'Oilers',
+    teamTicker: 'EDM',
+    teamColor: '#041E42',
+    price: 86.5,
+    timestamp: '2m',
+    sport: 'NHL',
+  },
+  {
+    id: 'nhl-2',
+    username: 'trader_joe',
+    action: 'sold',
+    quantity: 8,
+    team: 'Panthers',
+    teamTicker: 'FLA',
+    teamColor: '#C8102E',
+    price: 92.3,
+    timestamp: '5m',
+    sport: 'NHL',
+  },
+  {
+    id: 'nhl-3',
+    username: 'dannyb',
+    action: 'bought',
+    quantity: 25,
+    team: 'Avalanche',
+    teamTicker: 'COL',
+    teamColor: '#6F263D',
+    price: 78.0,
+    timestamp: '8m',
+    sport: 'NHL',
+  },
+  {
+    id: 'nhl-4',
+    username: 'kim_l',
+    action: 'bought',
+    quantity: 15,
+    team: 'Maple Leafs',
+    teamTicker: 'TOR',
+    teamColor: '#00205B',
+    price: 88.7,
+    timestamp: '11m',
+    sport: 'NHL',
+  },
+  {
+    id: 'nhl-5',
+    username: 'mark2024',
+    action: 'sold',
+    quantity: 7,
+    team: 'Rangers',
+    teamTicker: 'NYR',
+    teamColor: '#0038A8',
+    price: 81.2,
+    timestamp: '14m',
+    sport: 'NHL',
+  },
+  {
+    id: 'nhl-6',
+    username: 'lisa_w',
+    action: 'bought',
+    quantity: 18,
+    team: 'Stars',
+    teamTicker: 'DAL',
+    teamColor: '#006847',
+    price: 79.4,
+    timestamp: '17m',
+    sport: 'NHL',
+  },
+  // NBA trades
+  {
+    id: 'nba-1',
+    username: 'jrodriguez',
+    action: 'bought',
+    quantity: 22,
+    team: 'Thunder',
+    teamTicker: 'OKC',
+    teamColor: '#007AC1',
+    price: 95.8,
+    timestamp: '3m',
+    sport: 'NBA',
+  },
+  {
+    id: 'nba-2',
+    username: 'brian_k',
+    action: 'sold',
+    quantity: 10,
+    team: 'Celtics',
+    teamTicker: 'BOS',
+    teamColor: '#007A33',
+    price: 83.1,
+    timestamp: '7m',
+    sport: 'NBA',
+  },
+  {
+    id: 'nba-3',
+    username: 'amy_trades',
+    action: 'bought',
+    quantity: 30,
+    team: 'Cavaliers',
+    teamTicker: 'CLE',
+    teamColor: '#860038',
+    price: 74.2,
+    timestamp: '12m',
+    sport: 'NBA',
+  },
+  {
+    id: 'nba-4',
+    username: 'chris305',
+    action: 'sold',
+    quantity: 14,
+    team: 'Knicks',
+    teamTicker: 'NYK',
+    teamColor: '#006BB6',
+    price: 77.9,
+    timestamp: '16m',
+    sport: 'NBA',
+  },
+  {
+    id: 'nba-5',
+    username: 'tyler_r',
+    action: 'bought',
+    quantity: 9,
+    team: 'Nuggets',
+    teamTicker: 'DEN',
+    teamColor: '#0E2240',
+    price: 72.1,
+    timestamp: '20m',
+    sport: 'NBA',
+  },
+  {
+    id: 'nba-6',
+    username: 'jen_smith',
+    action: 'bought',
+    quantity: 20,
+    team: 'Lakers',
+    teamTicker: 'LAL',
+    teamColor: '#552583',
+    price: 80.5,
+    timestamp: '25m',
+    sport: 'NBA',
+  },
+  // NFL trades
+  {
+    id: 'nfl-1',
+    username: 'pat_fan',
+    action: 'bought',
+    quantity: 16,
     team: 'Bills',
     teamTicker: 'BUF',
     teamColor: '#00338D',
     price: 86.5,
-    timestamp: '2m',
+    timestamp: '4m',
+    sport: 'NFL',
   },
   {
-    id: '2',
-    username: 'trader_joe',
+    id: 'nfl-2',
+    username: 'mike_g',
     action: 'sold',
-    quantity: 8,
+    quantity: 11,
     team: 'Eagles',
     teamTicker: 'PHI',
     teamColor: '#004C54',
     price: 92.3,
-    timestamp: '5m',
+    timestamp: '9m',
+    sport: 'NFL',
   },
   {
-    id: '3',
-    username: 'dannyb',
+    id: 'nfl-3',
+    username: 'alexr',
     action: 'bought',
-    quantity: 25,
+    quantity: 19,
     team: 'Chiefs',
     teamTicker: 'KC',
     teamColor: '#E31837',
     price: 108.0,
-    timestamp: '8m',
+    timestamp: '15m',
+    sport: 'NFL',
   },
   {
-    id: '4',
-    username: 'kim_l',
+    id: 'nfl-4',
+    username: 'dana_w',
     action: 'bought',
-    quantity: 15,
+    quantity: 13,
     team: '49ers',
     teamTicker: 'SF',
     teamColor: '#AA0000',
     price: 88.7,
-    timestamp: '11m',
-  },
-  {
-    id: '5',
-    username: 'mark2024',
-    action: 'sold',
-    quantity: 7,
-    team: 'Ravens',
-    teamTicker: 'BAL',
-    teamColor: '#241773',
-    price: 81.2,
-    timestamp: '14m',
-  },
-  {
-    id: '6',
-    username: 'lisa_w',
-    action: 'bought',
-    quantity: 18,
-    team: 'Lions',
-    teamTicker: 'DET',
-    teamColor: '#0076B6',
-    price: 79.4,
-    timestamp: '17m',
-  },
-  {
-    id: '7',
-    username: 'jrodriguez',
-    action: 'bought',
-    quantity: 22,
-    team: 'Packers',
-    teamTicker: 'GB',
-    teamColor: '#203731',
-    price: 75.8,
-    timestamp: '21m',
-  },
-  {
-    id: '8',
-    username: 'brian_k',
-    action: 'sold',
-    quantity: 10,
-    team: 'Cowboys',
-    teamTicker: 'DAL',
-    teamColor: '#041E42',
-    price: 83.1,
-    timestamp: '24m',
-  },
-  {
-    id: '9',
-    username: 'amy_trades',
-    action: 'bought',
-    quantity: 30,
-    team: 'Bengals',
-    teamTicker: 'CIN',
-    teamColor: '#FB4F14',
-    price: 74.2,
-    timestamp: '27m',
-  },
-  {
-    id: '10',
-    username: 'chris305',
-    action: 'sold',
-    quantity: 14,
-    team: 'Dolphins',
-    teamTicker: 'MIA',
-    teamColor: '#008E97',
-    price: 77.9,
-    timestamp: '31m',
-  },
-  {
-    id: '11',
-    username: 'tyler_r',
-    action: 'bought',
-    quantity: 9,
-    team: 'Vikings',
-    teamTicker: 'MIN',
-    teamColor: '#4F2683',
-    price: 72.1,
-    timestamp: '34m',
-  },
-  {
-    id: '12',
-    username: 'jen_smith',
-    action: 'bought',
-    quantity: 20,
-    team: 'Rams',
-    teamTicker: 'LAR',
-    teamColor: '#003594',
-    price: 80.5,
-    timestamp: '37m',
+    timestamp: '22m',
+    sport: 'NFL',
   },
 ]
+
+// Get active sports from config
+const activeSports = new Set(
+  Object.values(SPORT_CONFIGS)
+    .filter((c) => c.isActive)
+    .map((c) => c.sport)
+)
 
 // Shuffle array using Fisher-Yates algorithm
 function shuffleArray<T>(array: T[]): T[] {
@@ -171,7 +245,8 @@ export function LandingRecentTrades() {
   const [displayTrades, setDisplayTrades] = React.useState<Trade[]>([])
 
   React.useEffect(() => {
-    const shuffled = shuffleArray(allTrades)
+    const filtered = allTrades.filter((t) => activeSports.has(t.sport))
+    const shuffled = shuffleArray(filtered)
     setDisplayTrades(shuffled.slice(0, 4))
   }, [])
 
@@ -230,9 +305,18 @@ export function LandingRecentTrades() {
                           <span className="font-semibold text-sm truncate">
                             {trade.team}
                           </span>
-                          <span className="text-xs text-muted-foreground font-mono">
+                          <Badge
+                            variant="outline"
+                            className="text-[10px] px-1.5 py-0 font-mono"
+                          >
                             {trade.teamTicker}
-                          </span>
+                          </Badge>
+                          <Badge
+                            variant="secondary"
+                            className="text-[10px] px-1.5 py-0"
+                          >
+                            {trade.sport}
+                          </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground truncate">
                           by {trade.username} • {trade.timestamp}
@@ -240,25 +324,20 @@ export function LandingRecentTrades() {
                       </div>
 
                       {/* Buy/Sell Badge */}
-                      <div
-                        className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold ${
+                      <Badge
+                        className={
                           trade.action === 'bought'
-                            ? 'bg-green-500/10 text-green-600 dark:text-green-500'
-                            : 'bg-red-500/10 text-red-600 dark:text-red-500'
-                        }`}
+                            ? 'bg-green-500/15 text-green-600 border-green-500/30 dark:text-green-400'
+                            : 'bg-red-500/15 text-red-600 border-red-500/30 dark:text-red-400'
+                        }
                       >
                         {trade.action === 'bought' ? (
-                          <span className="flex items-center gap-1">
-                            <ArrowUpRight className="h-3 w-3" />
-                            BUY
-                          </span>
+                          <ArrowUpRight className="h-3 w-3" />
                         ) : (
-                          <span className="flex items-center gap-1">
-                            <ArrowDownRight className="h-3 w-3" />
-                            SELL
-                          </span>
+                          <ArrowDownRight className="h-3 w-3" />
                         )}
-                      </div>
+                        {trade.action === 'bought' ? 'BUY' : 'SELL'}
+                      </Badge>
                     </div>
 
                     {/* Price & Quantity Info */}

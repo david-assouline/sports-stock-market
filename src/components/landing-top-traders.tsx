@@ -1,4 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Badge } from '@/components/ui/badge'
 import { TrendingUp, TrendingDown } from 'lucide-react'
 
 interface Trader {
@@ -112,11 +113,11 @@ export function LandingTopTraders() {
             </div>
 
             {/* Gain % */}
-            <div
-              className={`flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-xs sm:text-sm font-semibold shrink-0 ${
+            <Badge
+              className={`text-xs sm:text-sm shrink-0 ${
                 trader.gainPercent > 0
-                  ? 'bg-green-500/10 text-green-500'
-                  : 'bg-red-500/10 text-red-500'
+                  ? 'bg-green-500/15 text-green-600 border-green-500/30 dark:text-green-400'
+                  : 'bg-red-500/15 text-red-600 border-red-500/30 dark:text-red-400'
               }`}
             >
               {trader.gainPercent > 0 ? (
@@ -124,8 +125,8 @@ export function LandingTopTraders() {
               ) : (
                 <TrendingDown className="h-3 w-3 sm:h-4 sm:w-4" />
               )}
-              <span>+{trader.gainPercent.toFixed(1)}%</span>
-            </div>
+              +{trader.gainPercent.toFixed(1)}%
+            </Badge>
           </div>
         ))}
       </CardContent>
