@@ -4,7 +4,9 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.sportystocks.app",
-      "sha256_cert_fingerprints": ["YOUR_SHA256_FINGERPRINT_HERE"]
+      "sha256_cert_fingerprints": [
+        "D8:49:01:B0:C7:64:CA:D9:40:CE:09:F8:C5:BD:E0:02:AD:F0:76:F1:06:6A:15:41:15:E5:AA:33:B2:85:16:76"
+      ]
     }
   }
 ]
