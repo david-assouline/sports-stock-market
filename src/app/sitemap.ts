@@ -11,40 +11,24 @@ function createStaticClient() {
   )
 }
 
-export async function generateSitemaps() {
-  return [
-    { id: 0 }, // static
-    { id: 1 }, // teams
-    { id: 2 }, // glossary
-    { id: 3 }, // compare-nfl
-    { id: 4 }, // compare-nhl
-    { id: 5 }, // compare-nba
-  ]
-}
-
-export default async function sitemap({
-  id,
-}: {
-  id: number
-}): Promise<MetadataRoute.Sitemap> {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://sportystocks.com'
 
-  switch (id) {
-    case 0:
-      return staticPages(baseUrl)
-    case 1:
-      return teamPages(baseUrl)
-    case 2:
-      return glossaryPages(baseUrl)
-    case 3:
-      return comparePages(baseUrl, 'NFL')
-    case 4:
-      return comparePages(baseUrl, 'NHL')
-    case 5:
-      return comparePages(baseUrl, 'NBA')
-    default:
-      return []
-  }
+  const [teamEntries, nflCompare, nhlCompare, nbaCompare] = await Promise.all([
+    teamPages(baseUrl),
+    comparePages(baseUrl, 'NFL'),
+    comparePages(baseUrl, 'NHL'),
+    comparePages(baseUrl, 'NBA'),
+  ])
+
+  return [
+    ...staticPages(baseUrl),
+    ...teamEntries,
+    ...glossaryPages(baseUrl),
+    ...nflCompare,
+    ...nhlCompare,
+    ...nbaCompare,
+  ]
 }
 
 function staticPages(baseUrl: string): MetadataRoute.Sitemap {
@@ -145,7 +129,6 @@ function staticPages(baseUrl: string): MetadataRoute.Sitemap {
 async function teamPages(baseUrl: string): Promise<MetadataRoute.Sitemap> {
   const supabase = createStaticClient()
 
-  // Sport listing pages
   const sportPages: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}/teams/nfl`,
@@ -167,7 +150,6 @@ async function teamPages(baseUrl: string): Promise<MetadataRoute.Sitemap> {
     },
   ]
 
-  // All team pages (94 teams)
   const { data: teams } = await supabase
     .from('teams')
     .select('team_abbreviation, sport')
