@@ -13,34 +13,34 @@ function createStaticClient() {
 
 export async function generateSitemaps() {
   return [
-    { id: 'static' },
-    { id: 'teams' },
-    { id: 'glossary' },
-    { id: 'compare-nfl' },
-    { id: 'compare-nhl' },
-    { id: 'compare-nba' },
+    { id: 0 }, // static
+    { id: 1 }, // teams
+    { id: 2 }, // glossary
+    { id: 3 }, // compare-nfl
+    { id: 4 }, // compare-nhl
+    { id: 5 }, // compare-nba
   ]
 }
 
 export default async function sitemap({
   id,
 }: {
-  id: string
+  id: number
 }): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://sportystocks.com'
 
   switch (id) {
-    case 'static':
+    case 0:
       return staticPages(baseUrl)
-    case 'teams':
+    case 1:
       return teamPages(baseUrl)
-    case 'glossary':
+    case 2:
       return glossaryPages(baseUrl)
-    case 'compare-nfl':
+    case 3:
       return comparePages(baseUrl, 'NFL')
-    case 'compare-nhl':
+    case 4:
       return comparePages(baseUrl, 'NHL')
-    case 'compare-nba':
+    case 5:
       return comparePages(baseUrl, 'NBA')
     default:
       return []
