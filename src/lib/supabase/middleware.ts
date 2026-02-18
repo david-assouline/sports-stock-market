@@ -64,6 +64,8 @@ export async function updateSession(request: NextRequest) {
     '/offline',
     '/api/cron',
     '/api/webhooks',
+    '/sitemap',
+    '/robots',
   ]
 
   const isPublicRoute =
