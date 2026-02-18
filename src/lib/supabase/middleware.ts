@@ -47,15 +47,28 @@ export async function updateSession(request: NextRequest) {
     '/terms',
     '/contact',
   ]
+
+  // Public route prefixes accessible without authentication (SEO-critical pages)
+  const publicPrefixes = [
+    '/sign-in',
+    '/sign-up',
+    '/teams',
+    '/market',
+    '/leaderboard',
+    '/about',
+    '/how-to-play',
+    '/learn',
+    '/glossary',
+    '/compare',
+    '/portfolio/',
+    '/offline',
+    '/api/cron',
+    '/api/webhooks',
+  ]
+
   const isPublicRoute =
-    publicRoutes.some(
-      (route) =>
-        request.nextUrl.pathname === route ||
-        request.nextUrl.pathname.startsWith('/sign-in') ||
-        request.nextUrl.pathname.startsWith('/sign-up')
-    ) ||
-    request.nextUrl.pathname.startsWith('/api/cron') ||
-    request.nextUrl.pathname.startsWith('/api/webhooks')
+    publicRoutes.includes(request.nextUrl.pathname) ||
+    publicPrefixes.some((prefix) => request.nextUrl.pathname.startsWith(prefix))
 
   if (!user && !isPublicRoute) {
     // No user and trying to access protected route, redirect to sign-in

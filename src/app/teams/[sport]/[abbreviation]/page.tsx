@@ -103,6 +103,12 @@ export async function generateMetadata({
         },
       ],
     },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${team.full_name} Stock | Sporty Stocks`,
+      description: `Trade ${team.full_name} shares. Current ${config.championship} odds and price history.`,
+      images: ['/assets/meta-img.png'],
+    },
   }
 }
 

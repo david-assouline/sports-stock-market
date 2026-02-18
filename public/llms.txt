@@ -74,6 +74,20 @@ Unlike sports betting, sports stocks:
 - NHL stock market
 - NBA stock market
 
+## Glossary
+Sporty Stocks has a comprehensive glossary at /glossary with 25+ trading terms
+explained in the context of sports stock trading. Topics include sports stocks,
+championship probability, buy low sell high, portfolio diversification, risk
+management, momentum trading, value investing, and more.
+
+## Team Comparisons
+Compare any two teams side by side at /compare. Over 1,400 team comparison
+pages across NFL, NHL, and NBA. Each comparison shows current prices,
+championship odds, 24h changes, implied ROI, and investment analysis.
+- /compare/nfl - All NFL team comparisons
+- /compare/nhl - All NHL team comparisons
+- /compare/nba - All NBA team comparisons
+
 ## Website
 https://sportystocks.com - The Sports Stock Market
 

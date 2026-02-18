@@ -22,6 +22,21 @@ export const metadata: Metadata = {
     description:
       'Learn about Sporty Stocks - the free fantasy sports game where you trade NFL, NHL, and NBA team shares with play money.',
     url: 'https://sportystocks.com/about',
+    images: [
+      {
+        url: '/assets/meta-img.png',
+        width: 1200,
+        height: 630,
+        alt: 'About Sporty Stocks',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'About Sporty Stocks | Sports Stock Market Game',
+    description:
+      'Learn about Sporty Stocks - the free fantasy sports game where you trade NFL, NHL, and NBA team shares with play money.',
+    images: ['/assets/meta-img.png'],
   },
 }
 

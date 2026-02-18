@@ -112,6 +112,12 @@ export async function generateMetadata({
         },
       ],
     },
+    twitter: {
+      card: 'summary_large_image',
+      title: seoConfig.title,
+      description: seoConfig.description,
+      images: ['/assets/meta-img.png'],
+    },
   }
 }
 
@@ -160,62 +166,108 @@ export default async function SportPage({ params }: SportPageProps) {
     a.full_name.localeCompare(b.full_name)
   )
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://sportystocks.com',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Teams',
+            item: 'https://sportystocks.com/teams',
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: config.name,
+            item: `https://sportystocks.com/teams/${sport.toLowerCase()}`,
+          },
+        ],
+      },
+      {
+        '@type': 'ItemList',
+        name: `${config.name} Teams`,
+        numberOfItems: sortedTeams.length,
+        itemListElement: sortedTeams.map((team, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: team.full_name,
+          url: `https://sportystocks.com/teams/${sport.toLowerCase()}/${team.team_abbreviation.toLowerCase()}`,
+        })),
+      },
+    ],
+  }
+
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-12">
-      <div className="mb-6">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/teams">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            All Teams
-          </Link>
-        </Button>
-      </div>
-
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">{pageContent.h1}</h1>
-        <p className="text-muted-foreground">{pageContent.subtitle}</p>
-      </div>
-
-      {/* Teams Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
-        {sortedTeams.map((team) => (
-          <Link
-            key={team.id}
-            href={`/teams/${sport.toLowerCase()}/${team.team_abbreviation.toLowerCase()}`}
-          >
-            <Card className="hover:bg-muted/50 transition-colors h-full">
-              <CardContent className="p-4 flex items-center gap-4">
-                <TeamAvatar
-                  ticker={team.team_abbreviation}
-                  color={team.color}
-                  size="md"
-                  alt={`${team.full_name} logo`}
-                />
-                <div>
-                  <p className="font-semibold">{team.full_name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {team.team_abbreviation}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </div>
-
-      {/* CTA */}
-      <Card className="text-center p-8">
-        <h2 className="text-2xl font-bold mb-4">{pageContent.ctaTitle}</h2>
-        <p className="text-muted-foreground mb-6">{pageContent.ctaText}</p>
-        <div className="flex gap-4 justify-center flex-wrap">
-          <Button asChild size="lg">
-            <Link href="/sign-up">Start Trading Free</Link>
-          </Button>
-          <Button asChild variant="outline" size="lg">
-            <Link href="/market">View Live Market</Link>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <div className="container mx-auto max-w-6xl px-4 py-12">
+        <div className="mb-6">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/teams">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              All Teams
+            </Link>
           </Button>
         </div>
-      </Card>
-    </div>
+
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-2">{pageContent.h1}</h1>
+          <p className="text-muted-foreground">{pageContent.subtitle}</p>
+        </div>
+
+        {/* Teams Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+          {sortedTeams.map((team) => (
+            <Link
+              key={team.id}
+              href={`/teams/${sport.toLowerCase()}/${team.team_abbreviation.toLowerCase()}`}
+            >
+              <Card className="hover:bg-muted/50 transition-colors h-full">
+                <CardContent className="p-4 flex items-center gap-4">
+                  <TeamAvatar
+                    ticker={team.team_abbreviation}
+                    color={team.color}
+                    size="md"
+                    alt={`${team.full_name} logo`}
+                  />
+                  <div>
+                    <p className="font-semibold">{team.full_name}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {team.team_abbreviation}
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          ))}
+        </div>
+
+        {/* CTA */}
+        <Card className="text-center p-8">
+          <h2 className="text-2xl font-bold mb-4">{pageContent.ctaTitle}</h2>
+          <p className="text-muted-foreground mb-6">{pageContent.ctaText}</p>
+          <div className="flex gap-4 justify-center flex-wrap">
+            <Button asChild size="lg">
+              <Link href="/sign-up">Start Trading Free</Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/market">View Live Market</Link>
+            </Button>
+          </div>
+        </Card>
+      </div>
+    </>
   )
 }
