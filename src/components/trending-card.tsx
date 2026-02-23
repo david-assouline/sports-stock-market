@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { IconTrendingUp, IconTrendingDown } from '@tabler/icons-react'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import type { TrendingTeam } from '@/app/dashboard/actions'
@@ -20,9 +21,10 @@ export function TrendingCard({ teams }: TrendingCardProps) {
             </div>
           ) : (
             teams.map((team, index) => (
-              <div
+              <Link
                 key={team.name}
-                className="flex items-center justify-between border-b border-border pb-3 last:border-0 last:pb-0"
+                href={`/teams/${team.sport.toLowerCase()}/${team.abbreviation.toLowerCase()}`}
+                className="flex items-center justify-between border-b border-border pb-3 transition-colors hover:opacity-70 last:border-0 last:pb-0"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex size-8 items-center justify-center rounded-full bg-muted text-sm font-medium">
@@ -57,7 +59,7 @@ export function TrendingCard({ teams }: TrendingCardProps) {
                     </div>
                   </div>
                 </div>
-              </div>
+              </Link>
             ))
           )}
         </div>

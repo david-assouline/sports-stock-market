@@ -18,6 +18,7 @@ import { getActiveSports } from '@/lib/config/sports'
 export interface TrendingTeam {
   id: string
   name: string
+  abbreviation: string
   sport: string
   currentPrice: number
   priceChange: number
@@ -113,6 +114,7 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
         return {
           id: team.id,
           name: team.full_name,
+          abbreviation: team.team_abbreviation,
           sport: team.sport,
           currentPrice: currentPricing.current_price,
           priceChange,
@@ -135,6 +137,7 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
         ({
           id,
           name,
+          abbreviation,
           sport,
           currentPrice,
           priceChange,
@@ -142,6 +145,7 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
         }) => ({
           id,
           name,
+          abbreviation,
           sport,
           currentPrice,
           priceChange,
