@@ -262,7 +262,7 @@ export default async function HomePage() {
           >
             {/* Logo */}
             <Image
-              src="/assets/white-logo.svg"
+              src="/assets/green-logo.svg"
               alt="Sporty Stocks Logo"
               width={300}
               height={75}

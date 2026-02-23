@@ -41,7 +41,7 @@ export async function AppSidebar({
             >
               <Link href="/">
                 <Image
-                  src="/assets/white-logo.svg"
+                  src="/assets/green-logo.svg"
                   alt="Sporty Stocks"
                   width={28}
                   height={28}

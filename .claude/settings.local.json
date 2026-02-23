@@ -46,7 +46,8 @@
       "Bash(ping:*)",
       "Bash(node scripts/generate-pwa-icons.mjs:*)",
       "Bash(dir /b publicicon*.png publicapple-touch-icon.png)",
-      "Bash(ls:*)"
+      "Bash(ls:*)",
+      "Bash(cd:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]
