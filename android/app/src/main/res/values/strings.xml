@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sporty Stocks</string>
+    <string name="title_activity_main">Sporty Stocks</string>
+    <string name="package_name">com.sportystocks.app</string>
+    <string name="custom_url_scheme">com.sportystocks.app</string>
+</resources>

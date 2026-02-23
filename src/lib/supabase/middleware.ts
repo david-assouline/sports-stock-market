@@ -66,6 +66,7 @@ export async function updateSession(request: NextRequest) {
     '/api/webhooks',
     '/sitemap',
     '/robots',
+    '/.well-known',
   ]
 
   const isPublicRoute =
