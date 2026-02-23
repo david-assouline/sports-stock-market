@@ -91,6 +91,17 @@ export function ChartAreaInteractive({
     })
   }, [data, timeRange])
 
+  // Compute Y-axis domain scaled to actual data range
+  const yDomain = React.useMemo<[number, number]>(() => {
+    if (filteredData.length === 0) return [0, 0]
+    const values = filteredData.map((d) => d.value)
+    const min = Math.min(...values)
+    const max = Math.max(...values)
+    const range = max - min
+    const padding = Math.max(range * 0.1, max * 0.001)
+    return [Math.max(0, min - padding), max + padding]
+  }, [filteredData])
+
   // Get time range label
   const getTimeRangeLabel = () => {
     switch (timeRange) {
@@ -206,10 +217,15 @@ export function ChartAreaInteractive({
                 }}
               />
               <YAxis
+                domain={yDomain}
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                tickFormatter={(value) => `$${(value / 1000).toFixed(0)}k`}
+                tickFormatter={(value) =>
+                  value >= 1000
+                    ? `$${(value / 1000).toFixed(1)}k`
+                    : `$${value.toFixed(0)}`
+                }
               />
               <ChartTooltip
                 cursor={false}

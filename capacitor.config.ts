@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'com.sportystocks.app',
+  appId: 'com.sportystocks.twa',
   appName: 'Sporty Stocks',
   server: {
     url: 'https://sportystocks.com',

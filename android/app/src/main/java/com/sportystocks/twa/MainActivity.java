@@ -1,4 +1,4 @@
-package com.sportystocks.app;
+package com.sportystocks.twa;
 
 import com.getcapacitor.BridgeActivity;
 
