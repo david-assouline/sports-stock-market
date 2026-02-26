@@ -7,7 +7,7 @@
     },
     {
       "path": "/api/cron/update-prices",
-      "schedule": "0 */2 * * *"
+      "schedule": "0 3,6,9,12,15,18,21 * * *"
     },
     {
       "path": "/api/cron/snapshot-portfolios",
