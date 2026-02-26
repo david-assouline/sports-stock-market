@@ -1,7 +1,7 @@
 import { AppSidebar } from '@/components/app-sidebar'
 import { ChartAreaInteractive } from '@/components/chart-area-interactive'
 import { HoldingsTable } from '@/components/holdings-table'
-import { SectionCards } from '@/components/section-cards'
+import { PortfolioHero } from '@/components/portfolio-hero'
 import { SiteHeader } from '@/components/site-header'
 import { TickerBarWrapper } from '@/components/ticker-bar-wrapper'
 import { TrendingCard } from '@/components/trending-card'
@@ -10,13 +10,13 @@ import {
   getTrendingTeams,
   getPortfolioStats,
   getPortfolioChartData,
+  getHoldingsSparklineData,
 } from './actions'
 import { getPortfolioHoldings } from '@/app/portfolio/actions'
 import { getReferralStats } from '@/app/actions/referral'
 import { ReferralCard } from '@/components/referral-card'
 
 export default async function DashboardPage() {
-  // Fetch trending teams, portfolio holdings, portfolio stats, chart data, and referral stats in parallel
   const [
     trendingTeams,
     { holdings, summary },
@@ -27,9 +27,13 @@ export default async function DashboardPage() {
     getTrendingTeams(),
     getPortfolioHoldings(),
     getPortfolioStats(),
-    getPortfolioChartData('30d'), // Fetch 30 days of data for client-side filtering
+    getPortfolioChartData('180d'),
     getReferralStats(),
   ])
+
+  const teamIds = holdings.map((h) => h.teamId)
+  const sparklineData =
+    teamIds.length > 0 ? await getHoldingsSparklineData(teamIds) : {}
 
   return (
     <SidebarProvider
@@ -46,7 +50,7 @@ export default async function DashboardPage() {
         <div className="flex flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
-              <SectionCards stats={portfolioStats} />
+              <PortfolioHero stats={portfolioStats} />
               <div className="grid gap-4 px-4 lg:gap-6 lg:px-6 @3xl/main:grid-cols-[1fr_400px]">
                 <ChartAreaInteractive data={chartData} />
                 <TrendingCard teams={trendingTeams} />
@@ -55,6 +59,7 @@ export default async function DashboardPage() {
                 className="px-4 lg:px-6"
                 holdings={holdings}
                 summary={summary}
+                sparklineData={sparklineData}
               />
               {referralStats && (
                 <div className="px-4 lg:px-6">

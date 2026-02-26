@@ -36,6 +36,7 @@ import type {
   SerializedPortfolioHolding,
   PortfolioSummary,
 } from '@/app/portfolio/actions'
+import type { SparklineData } from '@/app/dashboard/actions'
 import {
   getTeamPriceHistory,
   type PriceHistoryPoint,
@@ -55,12 +56,41 @@ const chartConfig = {
   },
 } satisfies ChartConfig
 
+function Sparkline({ prices, isUp }: { prices: number[]; isUp: boolean }) {
+  if (prices.length < 2) return <div className="w-20 h-8" />
+  const min = Math.min(...prices)
+  const max = Math.max(...prices)
+  const range = max - min || 1
+  const w = 80
+  const h = 32
+  const pts = prices
+    .map((v, i) => {
+      const x = (i / (prices.length - 1)) * w
+      const y = h - ((v - min) / range) * (h - 4) - 2
+      return `${x},${y}`
+    })
+    .join(' ')
+  return (
+    <svg width={w} height={h} className="overflow-visible">
+      <polyline
+        points={pts}
+        fill="none"
+        stroke={isUp ? 'var(--primary)' : 'var(--destructive)'}
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 interface HoldingsTableProps {
   showHeader?: boolean
   className?: string
   holdings: SerializedPortfolioHolding[]
   summary: PortfolioSummary
   viewOnly?: boolean
+  sparklineData?: SparklineData
 }
 
 export function HoldingsTable({
@@ -69,6 +99,7 @@ export function HoldingsTable({
   holdings,
   summary,
   viewOnly = false,
+  sparklineData,
 }: HoldingsTableProps) {
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
   const [timePeriods, setTimePeriods] = useState<
@@ -220,6 +251,7 @@ export function HoldingsTable({
               <TableHead>Team</TableHead>
               <TableHead className="text-right">Quantity</TableHead>
               <TableHead className="text-right">Current Price</TableHead>
+              <TableHead className="hidden md:table-cell">7D</TableHead>
               <TableHead className="text-right">Avg Cost</TableHead>
               <TableHead className="text-right">Market Value</TableHead>
               <TableHead className="text-right">Book Cost</TableHead>
@@ -230,7 +262,7 @@ export function HoldingsTable({
           <TableBody>
             {holdings.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={9} className="h-24 text-center">
+                <TableCell colSpan={10} className="h-24 text-center">
                   <div className="text-muted-foreground">
                     <p className="font-medium">No holdings yet</p>
                     <p className="text-sm">
@@ -295,6 +327,17 @@ export function HoldingsTable({
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         ${holding.currentPrice.toFixed(2)}
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">
+                        {(() => {
+                          const prices = sparklineData?.[holding.teamId]
+                          if (!prices || prices.length < 2) return null
+                          const first = prices[0] ?? 0
+                          const last = prices[prices.length - 1] ?? 0
+                          return (
+                            <Sparkline prices={prices} isUp={last >= first} />
+                          )
+                        })()}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         ${holding.averageCost.toFixed(2)}
@@ -387,7 +430,7 @@ export function HoldingsTable({
 
                         return (
                           <TableRow>
-                            <TableCell colSpan={9} className="bg-muted/30 p-6">
+                            <TableCell colSpan={10} className="bg-muted/30 p-6">
                               <div className="space-y-6">
                                 <Card>
                                   <CardHeader className="pb-4">

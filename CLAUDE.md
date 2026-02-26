@@ -4,6 +4,10 @@
 
 Sporty Stocks - A sports stock market application where users buy and sell team stocks based on championship probabilities.
 
+## Product Vision
+
+Sporty Stocks targets the Robinhood/Wealthsimple aesthetic — clean, minimal, emotionally resonant — layered with social mechanics and game loops. See `docs/product-vision.md` for the full design direction and feature backlog.
+
 ## Stack & Architecture
 
 - **Framework**: Next.js 16 with App Router and Turbopack

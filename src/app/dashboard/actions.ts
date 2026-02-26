@@ -169,7 +169,11 @@ export interface PortfolioStats {
   totalCost: number
   holdingsCount: number
   rank: number | null
+  dailyGainLoss: number
+  dailyGainLossPercent: number
 }
+
+export type SparklineData = Record<string, number[]> // teamId -> prices[] asc
 
 /**
  * Get portfolio statistics for the dashboard
@@ -194,6 +198,8 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
         totalCost: 0,
         holdingsCount: 0,
         rank: null,
+        dailyGainLoss: 0,
+        dailyGainLossPercent: 0,
       }
     }
 
@@ -217,10 +223,26 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
 
     const holdings = (holdingsResult.data || []) as Holding[]
 
+    // Fetch yesterday's portfolio value for daily gain/loss
+    const startOfToday = new Date()
+    startOfToday.setHours(0, 0, 0, 0)
+    const { data: yesterdaySnap } = await supabase
+      .from('portfolio_history')
+      .select('total_value')
+      .eq('user_id', authUser.id)
+      .lt('snapshot_at', startOfToday.toISOString())
+      .order('snapshot_at', { ascending: false })
+      .limit(1)
+      .single()
+
     // If no holdings, return cash balance only
     if (holdings.length === 0) {
       const totalGainLoss = cashBalance - deposits
       const totalGainLossPercent = (totalGainLoss / deposits) * 100
+      const yesterdayValue = yesterdaySnap?.total_value ?? cashBalance
+      const dailyGainLoss = cashBalance - yesterdayValue
+      const dailyGainLossPercent =
+        yesterdayValue > 0 ? (dailyGainLoss / yesterdayValue) * 100 : 0
 
       return {
         totalValue: cashBalance,
@@ -231,6 +253,8 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
         totalCost: 0,
         holdingsCount: 0,
         rank,
+        dailyGainLoss,
+        dailyGainLossPercent,
       }
     }
 
@@ -270,6 +294,11 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
     const totalGainLoss = totalValue - deposits
     const totalGainLossPercent = (totalGainLoss / deposits) * 100
 
+    const yesterdayValue = yesterdaySnap?.total_value ?? totalValue
+    const dailyGainLoss = totalValue - yesterdayValue
+    const dailyGainLossPercent =
+      yesterdayValue > 0 ? (dailyGainLoss / yesterdayValue) * 100 : 0
+
     return {
       totalValue,
       cashBalance,
@@ -279,6 +308,8 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
       totalCost,
       holdingsCount: holdings.length,
       rank,
+      dailyGainLoss,
+      dailyGainLossPercent,
     }
   } catch (error) {
     console.error('[DASHBOARD] Error fetching portfolio stats:', error)
@@ -291,7 +322,43 @@ export async function getPortfolioStats(): Promise<PortfolioStats> {
       totalCost: 0,
       holdingsCount: 0,
       rank: null,
+      dailyGainLoss: 0,
+      dailyGainLossPercent: 0,
     }
+  }
+}
+
+/**
+ * Fetch 7-day price history for multiple teams in a single query.
+ * Returns a map of teamId -> prices[] (ascending).
+ */
+export async function getHoldingsSparklineData(
+  teamIds: string[]
+): Promise<SparklineData> {
+  if (teamIds.length === 0) return {}
+  try {
+    const supabase = await createClient()
+    const cutoff = new Date()
+    cutoff.setDate(cutoff.getDate() - 7)
+
+    const { data, error } = await supabase
+      .from('team_price_history')
+      .select('team_id, price')
+      .in('team_id', teamIds)
+      .gte('timestamp', cutoff.toISOString())
+      .order('timestamp', { ascending: true })
+
+    if (error || !data) return {}
+
+    const result: SparklineData = {}
+    for (const row of data) {
+      if (!result[row.team_id]) result[row.team_id] = []
+      result[row.team_id]!.push(row.price)
+    }
+    return result
+  } catch (error) {
+    console.error('[DASHBOARD] Error fetching sparkline data:', error)
+    return {}
   }
 }
 

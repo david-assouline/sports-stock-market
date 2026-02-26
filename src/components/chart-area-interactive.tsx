@@ -1,7 +1,14 @@
 'use client'
 
 import * as React from 'react'
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceLine,
+  XAxis,
+  YAxis,
+} from 'recharts'
 
 import { useIsMobile } from '@/hooks/use-mobile'
 import {
@@ -32,9 +39,11 @@ export interface PortfolioChartData {
   value: number
 }
 
+type TimeRange = '1d' | '7d' | '30d' | '90d' | '180d'
+
 interface ChartAreaInteractiveProps {
   data?: PortfolioChartData[]
-  defaultTimeRange?: '7d' | '30d' | '90d' | '180d'
+  defaultTimeRange?: TimeRange
 }
 
 const chartConfig = {
@@ -49,9 +58,7 @@ export function ChartAreaInteractive({
   defaultTimeRange = '30d',
 }: ChartAreaInteractiveProps) {
   const isMobile = useIsMobile()
-  const [timeRange, setTimeRange] = React.useState<
-    '7d' | '30d' | '90d' | '180d'
-  >(defaultTimeRange)
+  const [timeRange, setTimeRange] = React.useState<TimeRange>(defaultTimeRange)
 
   React.useEffect(() => {
     if (isMobile) {
@@ -61,6 +68,7 @@ export function ChartAreaInteractive({
 
   const handleTimeRangeChange = (value: string) => {
     if (
+      value === '1d' ||
       value === '7d' ||
       value === '30d' ||
       value === '90d' ||
@@ -75,7 +83,8 @@ export function ChartAreaInteractive({
     if (data.length === 0) return []
 
     const now = new Date()
-    const daysMap = {
+    const daysMap: Record<TimeRange, number> = {
+      '1d': 1,
       '7d': 7,
       '30d': 30,
       '90d': 90,
@@ -91,6 +100,17 @@ export function ChartAreaInteractive({
     })
   }, [data, timeRange])
 
+  // Dynamic chart color: green when current >= period open, red otherwise
+  const chartColor = React.useMemo(() => {
+    if (filteredData.length < 2) return 'var(--primary)'
+    const first = filteredData[0]?.value ?? 0
+    const last = filteredData[filteredData.length - 1]?.value ?? 0
+    return last >= first ? 'var(--primary)' : 'var(--destructive)'
+  }, [filteredData])
+
+  // Period-open baseline value for the dotted reference line
+  const baselineValue = filteredData[0]?.value
+
   // Compute Y-axis domain scaled to actual data range
   const yDomain = React.useMemo<[number, number]>(() => {
     if (filteredData.length === 0) return [0, 0]
@@ -105,6 +125,8 @@ export function ChartAreaInteractive({
   // Get time range label
   const getTimeRangeLabel = () => {
     switch (timeRange) {
+      case '1d':
+        return 'Today'
       case '7d':
         return 'Last 7 days'
       case '30d':
@@ -113,8 +135,6 @@ export function ChartAreaInteractive({
         return 'Last 90 days'
       case '180d':
         return 'Last 6 months'
-      default:
-        return 'Last 90 days'
     }
   }
 
@@ -146,10 +166,11 @@ export function ChartAreaInteractive({
             variant="outline"
             className="hidden *:data-[slot=toggle-group-item]:!px-4 @[767px]/card:flex"
           >
-            <ToggleGroupItem value="7d">Last 7 days</ToggleGroupItem>
-            <ToggleGroupItem value="30d">Last 30 days</ToggleGroupItem>
-            <ToggleGroupItem value="90d">Last 90 days</ToggleGroupItem>
-            <ToggleGroupItem value="180d">Last 6 months</ToggleGroupItem>
+            <ToggleGroupItem value="1d">Today</ToggleGroupItem>
+            <ToggleGroupItem value="7d">7D</ToggleGroupItem>
+            <ToggleGroupItem value="30d">30D</ToggleGroupItem>
+            <ToggleGroupItem value="90d">90D</ToggleGroupItem>
+            <ToggleGroupItem value="180d">6M</ToggleGroupItem>
           </ToggleGroup>
           <Select value={timeRange} onValueChange={handleTimeRangeChange}>
             <SelectTrigger
@@ -157,9 +178,12 @@ export function ChartAreaInteractive({
               size="sm"
               aria-label="Select a value"
             >
-              <SelectValue placeholder="Last 90 days" />
+              <SelectValue placeholder="Last 30 days" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
+              <SelectItem value="1d" className="rounded-lg">
+                Today
+              </SelectItem>
               <SelectItem value="7d" className="rounded-lg">
                 Last 7 days
               </SelectItem>
@@ -189,15 +213,11 @@ export function ChartAreaInteractive({
             <AreaChart data={filteredData}>
               <defs>
                 <linearGradient id="fillValue" x1="0" y1="0" x2="0" y2="1">
-                  <stop
-                    offset="5%"
-                    stopColor="var(--color-value)"
-                    stopOpacity={1.0}
-                  />
+                  <stop offset="5%" stopColor={chartColor} stopOpacity={0.8} />
                   <stop
                     offset="95%"
-                    stopColor="var(--color-value)"
-                    stopOpacity={0.1}
+                    stopColor={chartColor}
+                    stopOpacity={0.05}
                   />
                 </linearGradient>
               </defs>
@@ -243,11 +263,19 @@ export function ChartAreaInteractive({
                   />
                 }
               />
+              {baselineValue !== undefined && (
+                <ReferenceLine
+                  y={baselineValue}
+                  stroke="var(--muted-foreground)"
+                  strokeDasharray="4 4"
+                  strokeOpacity={0.4}
+                />
+              )}
               <Area
                 dataKey="value"
                 type="monotone"
                 fill="url(#fillValue)"
-                stroke="var(--color-value)"
+                stroke={chartColor}
                 strokeWidth={2}
               />
             </AreaChart>
