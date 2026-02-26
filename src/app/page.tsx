@@ -257,7 +257,7 @@ export default async function HomePage() {
         <main className="container flex max-w-6xl flex-col items-center gap-12 px-4 text-center w-full min-w-0">
           {/* Hero Section */}
           <section
-            className="flex flex-col items-center gap-6 pt-8"
+            className="flex flex-col items-center gap-6 pt-4"
             aria-labelledby="hero-heading"
           >
             {/* Logo */}
@@ -267,7 +267,7 @@ export default async function HomePage() {
               width={300}
               height={75}
               priority
-              className="h-16 w-auto sm:h-20"
+              className="h-24 w-auto sm:h-32"
             />
 
             {/* Primary H1 - Optimized for "sports stock market" */}
