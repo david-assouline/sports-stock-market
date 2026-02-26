@@ -8,6 +8,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { LoadingSpinner } from '@/components/loading-spinner'
 import { GoogleAnalytics } from '@/components/google-analytics'
 import { CapacitorAuthListener } from '@/components/capacitor-auth-listener'
+import { CapacitorLinkHandler } from '@/components/capacitor-link-handler'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -109,7 +110,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  themeColor: '#000000',
+  themeColor: '#ffffff',
 }
 
 export default function RootLayout({
@@ -127,6 +128,7 @@ export default function RootLayout({
         </Suspense>
         <Toaster />
         <CapacitorAuthListener />
+        <CapacitorLinkHandler />
       </body>
     </html>
   )

@@ -17,21 +17,35 @@ export function CapacitorAuthListener() {
       const { Browser } = await import('@capacitor/browser')
       const { createClient } = await import('@/lib/supabase/client')
 
-      const listener = await App.addListener('appUrlOpen', async ({ url }) => {
-        if (!url.includes('/auth/callback')) return
+      // Close any browser left open from a previous session
+      await Browser.close().catch(() => {})
 
-        await Browser.close()
+      const urlListener = await App.addListener(
+        'appUrlOpen',
+        async ({ url }) => {
+          if (!url.includes('auth/callback')) return
 
-        const code = new URL(url).searchParams.get('code')
-        if (code) {
-          const supabase = createClient()
-          await supabase.auth.exchangeCodeForSession(code)
-          router.push('/dashboard')
-          router.refresh()
+          await Browser.close()
+
+          const urlObj = new URL(url)
+          const code = urlObj.searchParams.get('code')
+          const error = urlObj.searchParams.get('error')
+
+          if (error) {
+            router.push('/sign-in?error=auth_callback_error')
+            return
+          }
+
+          if (code) {
+            const supabase = createClient()
+            await supabase.auth.exchangeCodeForSession(code)
+            router.push('/dashboard')
+            router.refresh()
+          }
         }
-      })
+      )
 
-      cleanup = () => listener.remove()
+      cleanup = () => urlListener.remove()
     }
 
     setup()

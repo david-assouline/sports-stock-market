@@ -25,6 +25,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="sportystocks.com" />
+                <data android:scheme="https" android:host="www.sportystocks.com" />
             </intent-filter>
 
             <!-- Custom scheme: OAuth callback deep link -->

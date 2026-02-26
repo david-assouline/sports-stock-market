@@ -60,7 +60,9 @@
       "WebFetch(domain:capacitorjs.com)",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:forum.ionicframework.com)",
-      "WebFetch(domain:ionic.io)"
+      "WebFetch(domain:ionic.io)",
+      "Bash(unzip:*)",
+      "Bash(python3:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

@@ -4,9 +4,9 @@ const config: CapacitorConfig = {
   appId: 'com.sportystocks.twa',
   appName: 'Sporty Stocks',
   server: {
-    url: 'https://sportystocks.com',
+    url: 'https://www.sportystocks.com',
     cleartext: false,
-    allowNavigation: ['sportystocks.com'],
+    allowNavigation: ['sportystocks.com', 'www.sportystocks.com'],
     androidScheme: 'https',
   },
   ios: {
@@ -14,6 +14,16 @@ const config: CapacitorConfig = {
   },
   android: {
     allowMixedContent: false,
+  },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 2000,
+      backgroundColor: '#ffffff',
+      showSpinner: false,
+      androidScaleType: 'CENTER_CROP',
+      splashFullScreen: true,
+      splashImmersive: true,
+    },
   },
 }
 
