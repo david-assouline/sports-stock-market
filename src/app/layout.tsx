@@ -7,7 +7,6 @@ import { Suspense } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { LoadingSpinner } from '@/components/loading-spinner'
 import { GoogleAnalytics } from '@/components/google-analytics'
-import { ServiceWorkerRegister } from '@/components/service-worker-register'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -57,25 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
         { url: '/favicon.ico' },
         { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
         { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-        {
-          url: '/android-chrome-192x192.png',
-          sizes: '192x192',
-          type: 'image/png',
-        },
-        {
-          url: '/android-chrome-512x512.png',
-          sizes: '512x512',
-          type: 'image/png',
-        },
       ],
-      apple: [
-        { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-      ],
-    },
-    appleWebApp: {
-      capable: true,
-      statusBarStyle: 'black-translucent',
-      title: 'Sporty Stocks',
     },
     robots: isDevSubdomain
       ? { index: false, follow: false }
@@ -138,7 +119,6 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className={`font-sans ${geistSans.variable} ${geistMono.variable}`}>
-        <ServiceWorkerRegister />
         <GoogleAnalytics />
         <Suspense fallback={<LoadingSpinner />}>
           {children}

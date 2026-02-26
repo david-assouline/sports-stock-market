@@ -55,7 +55,8 @@
       "Bash(tail:*)",
       "Bash(export ANDROID_HOME=/c/Users/david/Android/Sdk && /c/Users/david/Android/Sdk/cmdline-tools/latest/bin/sdkmanager.bat \"platforms;android-36\" \"build-tools;36.0.0\" \"platform-tools\" 2>&1)",
       "Bash(/c/Users/david/Android/Sdk/build-tools/36.0.0/apksigner.bat verify:*)",
-      "Bash(cd /c/Users/david/WebstormProjects/sports-stock-market/android && ./gradlew bundleRelease 2>&1)"
+      "Bash(cd /c/Users/david/WebstormProjects/sports-stock-market/android && ./gradlew bundleRelease 2>&1)",
+      "Bash(xargs grep:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]
