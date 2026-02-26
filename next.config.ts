@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: '/.well-known/assetlinks.json',
+        headers: [{ key: 'Content-Type', value: 'application/json' }],
+      },
+      {
         source: '/teams/:path*',
         headers: [
           {

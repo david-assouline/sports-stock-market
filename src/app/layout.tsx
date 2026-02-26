@@ -7,6 +7,7 @@ import { Suspense } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { LoadingSpinner } from '@/components/loading-spinner'
 import { GoogleAnalytics } from '@/components/google-analytics'
+import { CapacitorAuthListener } from '@/components/capacitor-auth-listener'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -125,6 +126,7 @@ export default function RootLayout({
           <Analytics />
         </Suspense>
         <Toaster />
+        <CapacitorAuthListener />
       </body>
     </html>
   )

@@ -6,6 +6,8 @@ const config: CapacitorConfig = {
   server: {
     url: 'https://sportystocks.com',
     cleartext: false,
+    allowNavigation: ['sportystocks.com'],
+    androidScheme: 'https',
   },
   ios: {
     scheme: 'Sporty Stocks',
