@@ -79,7 +79,7 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background to-muted/20 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background to-muted/20 p-4 pt-(--safe-area-top)">
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">Welcome back</CardTitle>

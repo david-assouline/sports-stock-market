@@ -42,7 +42,7 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-12">
+    <div className="container mx-auto max-w-4xl px-4 py-12 pt-[calc(3rem+var(--safe-area-top))] md:pt-12">
       <div className="mb-6">
         <Button asChild variant="ghost" size="sm">
           <Link href="/">

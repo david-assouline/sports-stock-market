@@ -32,7 +32,7 @@ export function SiteHeader({ ticker }: SiteHeaderProps) {
   }
 
   return (
-    <header className="flex shrink-0 flex-col border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) min-w-0">
+    <header className="flex shrink-0 flex-col border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) min-w-0 pt-(--safe-area-top)">
       <div className="flex h-(--header-height) w-full items-center gap-1 px-4 lg:gap-2 lg:px-6 min-w-0">
         <SidebarTrigger className="-ml-1" />
         <Separator
