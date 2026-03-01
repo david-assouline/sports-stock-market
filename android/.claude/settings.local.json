@@ -3,7 +3,8 @@
     "allow": [
       "WebFetch(domain:sportystocks.com)",
       "Bash(keytool:*)",
-      "Bash(xargs grep:*)"
+      "Bash(xargs grep:*)",
+      "Bash(cat:*)"
     ]
   }
 }

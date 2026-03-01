@@ -16,6 +16,11 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
   },
   plugins: {
+    StatusBar: {
+      style: 'DARK',
+      backgroundColor: '#000000',
+      overlay: false,
+    },
     SplashScreen: {
       launchShowDuration: 2000,
       backgroundColor: '#ffffff',

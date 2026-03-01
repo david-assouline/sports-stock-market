@@ -111,7 +111,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
-  themeColor: '#ffffff',
+  themeColor: '#000000',
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
 }
@@ -123,6 +123,34 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                if (navigator.userAgent.indexOf('Android') > -1) {
+                   document.documentElement.classList.add('android-native');
+                   
+                   var setSafeArea = function() {
+                     var root = document.documentElement;
+                     var top = getComputedStyle(root).getPropertyValue('--safe-area-inset-top');
+                     if (!top || top === '0px' || top === '') {
+                        root.style.setProperty('--safe-area-top', '32px');
+                     }
+                   };
+                   
+                   if (document.readyState === 'complete') {
+                     setSafeArea();
+                   } else {
+                     window.addEventListener('load', setSafeArea);
+                   }
+                   setTimeout(setSafeArea, 500);
+                }
+              })();
+            `,
+          }}
+        />
+      </head>
       <body className={`font-sans ${geistSans.variable} ${geistMono.variable}`}>
         <GoogleAnalytics />
         <Suspense fallback={<LoadingSpinner />}>
