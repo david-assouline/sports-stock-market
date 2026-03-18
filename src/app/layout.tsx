@@ -129,22 +129,7 @@ export default function RootLayout({
             __html: `
               (function() {
                 if (navigator.userAgent.indexOf('Android') > -1) {
-                   document.documentElement.classList.add('android-native');
-                   
-                   var setSafeArea = function() {
-                     var root = document.documentElement;
-                     var top = getComputedStyle(root).getPropertyValue('--safe-area-inset-top');
-                     if (!top || top === '0px' || top === '') {
-                        root.style.setProperty('--safe-area-top', '32px');
-                     }
-                   };
-                   
-                   if (document.readyState === 'complete') {
-                     setSafeArea();
-                   } else {
-                     window.addEventListener('load', setSafeArea);
-                   }
-                   setTimeout(setSafeArea, 500);
+                  document.documentElement.classList.add('android-native');
                 }
               })();
             `,

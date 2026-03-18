@@ -12,20 +12,19 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        
-        // Force the window to NOT fit system windows so we can handle it manually
+
+        // Edge-to-edge so we control the status bar area
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        
-        // Ensure status bar is solid black
+
+        // Black status bar with white icons
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         getWindow().setStatusBarColor(android.graphics.Color.BLACK);
-        
-        // Force white icons for dark app
+
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
                     .setAppearanceLightStatusBars(false);
 
-        // MANUALLY apply padding to the root view to push content below the status bar
+        // Push WebView content below the status bar
         View mainView = findViewById(android.R.id.content);
         ViewCompat.setOnApplyWindowInsetsListener(mainView, (v, insets) -> {
             int statusBarHeight = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top;
@@ -37,7 +36,6 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
-        // Re-ensure icons are white on resume
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
                     .setAppearanceLightStatusBars(false);
     }

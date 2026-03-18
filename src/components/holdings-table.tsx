@@ -243,7 +243,7 @@ export function HoldingsTable({
           </p>
         </div>
       )}
-      <div className="overflow-hidden rounded-lg border">
+      <div className="overflow-x-auto rounded-lg border">
         <Table>
           <TableHeader className="bg-muted">
             <TableRow>
@@ -276,10 +276,6 @@ export function HoldingsTable({
                 const isGain = holding.gainLoss > 0
                 const isLoss = holding.gainLoss < 0
                 const isExpanded = expandedRows.has(holding.id)
-                const period = timePeriods[holding.id] || '7d'
-                const cacheKey = `${holding.id}-${period}`
-                const priceHistory = chartData[cacheKey] || []
-                const isLoadingChart = loadingCharts.has(cacheKey)
                 const portfolioPercent =
                   summary.totalMarketValue > 0
                     ? (
@@ -376,309 +372,6 @@ export function HoldingsTable({
                         {portfolioPercent}%
                       </TableCell>
                     </TableRow>
-                    {isExpanded &&
-                      (() => {
-                        // Add current price to chart data
-                        const chartDataWithCurrent = [...priceHistory]
-                        if (chartDataWithCurrent.length > 0) {
-                          // Add current price as the latest data point
-                          chartDataWithCurrent.push({
-                            date: new Date().toISOString(),
-                            price: holding.currentPrice,
-                          })
-                        }
-
-                        // Calculate price change based on time period
-                        let priceChange = 0
-                        let priceChangePercent = 0
-                        let isPositive = true
-
-                        if (priceHistory.length > 0 && priceHistory[0]) {
-                          const oldestPrice = priceHistory[0].price
-                          const currentPrice = holding.currentPrice
-                          const change = currentPrice - oldestPrice
-                          const changePercent =
-                            oldestPrice > 0 ? (change / oldestPrice) * 100 : 0
-
-                          priceChange = change
-                          priceChangePercent = changePercent
-                          isPositive = change >= 0
-                        }
-
-                        // Calculate Y-axis domain for better zoom (including current price)
-                        let yAxisDomain: [number, number] | ['auto', 'auto'] = [
-                          'auto',
-                          'auto',
-                        ]
-
-                        if (chartDataWithCurrent.length > 0) {
-                          const prices = chartDataWithCurrent.map(
-                            (d) => d.price
-                          )
-                          const minPrice = Math.min(...prices)
-                          const maxPrice = Math.max(...prices)
-
-                          // Add 5% padding above and below for visual breathing room
-                          const padding = (maxPrice - minPrice) * 0.05
-                          const domainMin = Math.max(0, minPrice - padding)
-                          const domainMax = maxPrice + padding
-
-                          yAxisDomain = [domainMin, domainMax]
-                        }
-
-                        const currentHolding = holdingData[holding.id]
-
-                        return (
-                          <TableRow>
-                            <TableCell colSpan={10} className="bg-muted/30 p-6">
-                              <div className="space-y-6">
-                                <Card>
-                                  <CardHeader className="pb-4">
-                                    <div className="flex items-start justify-between">
-                                      <div>
-                                        <CardTitle className="text-xl">
-                                          {holding.teamName} (
-                                          {holding.teamAbbreviation})
-                                        </CardTitle>
-                                        <CardDescription className="mt-1">
-                                          <span className="text-2xl font-bold text-foreground">
-                                            ${holding.currentPrice.toFixed(2)}
-                                          </span>
-                                          <span
-                                            className={`ml-2 text-sm font-medium ${isPositive ? 'text-primary' : 'text-destructive'}`}
-                                          >
-                                            {isPositive ? '+' : ''}$
-                                            {Math.abs(priceChange).toFixed(2)} (
-                                            {isPositive ? '+' : ''}
-                                            {priceChangePercent.toFixed(2)}%)
-                                          </span>
-                                        </CardDescription>
-                                      </div>
-                                      <div className="flex gap-1">
-                                        <Button
-                                          variant={
-                                            period === '7d'
-                                              ? 'default'
-                                              : 'outline'
-                                          }
-                                          size="sm"
-                                          onClick={() =>
-                                            setTimePeriod(holding.id, '7d')
-                                          }
-                                        >
-                                          7D
-                                        </Button>
-                                        <Button
-                                          variant={
-                                            period === '30d'
-                                              ? 'default'
-                                              : 'outline'
-                                          }
-                                          size="sm"
-                                          onClick={() =>
-                                            setTimePeriod(holding.id, '30d')
-                                          }
-                                        >
-                                          30D
-                                        </Button>
-                                        <Button
-                                          variant={
-                                            period === '90d'
-                                              ? 'default'
-                                              : 'outline'
-                                          }
-                                          size="sm"
-                                          onClick={() =>
-                                            setTimePeriod(holding.id, '90d')
-                                          }
-                                        >
-                                          90D
-                                        </Button>
-                                      </div>
-                                    </div>
-                                  </CardHeader>
-                                  <CardContent className="px-2 pt-0 sm:px-6">
-                                    {isLoadingChart ? (
-                                      <div className="flex items-center justify-center h-[250px]">
-                                        <p className="text-muted-foreground">
-                                          Loading chart data...
-                                        </p>
-                                      </div>
-                                    ) : priceHistory.length === 0 ? (
-                                      <div className="flex items-center justify-center h-[250px]">
-                                        <p className="text-muted-foreground">
-                                          No price history available for this
-                                          period
-                                        </p>
-                                      </div>
-                                    ) : (
-                                      <ChartContainer
-                                        config={chartConfig}
-                                        className="aspect-auto h-[250px] w-full"
-                                      >
-                                        <AreaChart data={chartDataWithCurrent}>
-                                          <defs>
-                                            <linearGradient
-                                              id={`fillPrice-${holding.id}`}
-                                              x1="0"
-                                              y1="0"
-                                              x2="0"
-                                              y2="1"
-                                            >
-                                              <stop
-                                                offset="5%"
-                                                stopColor="var(--color-price)"
-                                                stopOpacity={0.8}
-                                              />
-                                              <stop
-                                                offset="95%"
-                                                stopColor="var(--color-price)"
-                                                stopOpacity={0.1}
-                                              />
-                                            </linearGradient>
-                                          </defs>
-                                          <CartesianGrid
-                                            vertical={false}
-                                            strokeDasharray="3 3"
-                                          />
-                                          <XAxis
-                                            dataKey="date"
-                                            tickLine={false}
-                                            axisLine={false}
-                                            tickMargin={8}
-                                            minTickGap={32}
-                                            tickFormatter={(value) => {
-                                              const date = new Date(value)
-                                              return date.toLocaleDateString(
-                                                'en-US',
-                                                {
-                                                  month: 'short',
-                                                  day: 'numeric',
-                                                }
-                                              )
-                                            }}
-                                          />
-                                          <YAxis
-                                            tickLine={false}
-                                            axisLine={false}
-                                            tickMargin={8}
-                                            tickFormatter={(value) =>
-                                              `$${value.toFixed(0)}`
-                                            }
-                                            domain={yAxisDomain}
-                                          />
-                                          <ChartTooltip
-                                            cursor={false}
-                                            content={
-                                              <ChartTooltipContent
-                                                labelFormatter={(value) => {
-                                                  return new Date(
-                                                    value
-                                                  ).toLocaleDateString(
-                                                    'en-US',
-                                                    {
-                                                      month: 'short',
-                                                      day: 'numeric',
-                                                      year: 'numeric',
-                                                    }
-                                                  )
-                                                }}
-                                                formatter={(value) => {
-                                                  return `$${Number(value).toFixed(2)}`
-                                                }}
-                                                indicator="dot"
-                                              />
-                                            }
-                                          />
-                                          <Area
-                                            dataKey="price"
-                                            type="monotone"
-                                            fill={`url(#fillPrice-${holding.id})`}
-                                            stroke="var(--color-price)"
-                                            strokeWidth={2}
-                                          />
-                                        </AreaChart>
-                                      </ChartContainer>
-                                    )}
-                                  </CardContent>
-                                </Card>
-
-                                {/* Lock Notice */}
-                                {(() => {
-                                  const lockStatus = teamLockStatus[holding.id]
-                                  if (!lockStatus?.isLocked) return null
-
-                                  return (
-                                    <div className="rounded-lg border border-yellow-500 bg-amber-500/10 p-4">
-                                      <div className="flex items-start gap-3">
-                                        <div className="rounded-full bg-amber-500/20 p-1">
-                                          <svg
-                                            className="h-5 w-5 text-amber-500"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            viewBox="0 0 24 24"
-                                          >
-                                            <path
-                                              strokeLinecap="round"
-                                              strokeLinejoin="round"
-                                              strokeWidth={2}
-                                              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                                            />
-                                          </svg>
-                                        </div>
-                                        <div className="flex-1">
-                                          <div className="font-semibold text-amber-500">
-                                            Trading Locked
-                                          </div>
-                                          <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">
-                                            {lockStatus.lockReason ||
-                                              'Trading is currently locked for this team'}
-                                          </p>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  )
-                                })()}
-
-                                {/* Buy/Sell Buttons - Only show when not in view-only mode */}
-                                {!viewOnly && (
-                                  <div className="flex gap-4">
-                                    <Button
-                                      size="lg"
-                                      variant="success"
-                                      className="flex-1 h-14 text-lg font-semibold"
-                                      onClick={() =>
-                                        openTradeDialog(holding.id, 'buy')
-                                      }
-                                      disabled={
-                                        teamLockStatus[holding.id]?.isLocked ||
-                                        false
-                                      }
-                                    >
-                                      Buy
-                                    </Button>
-                                    <Button
-                                      size="lg"
-                                      variant="destructive"
-                                      className="flex-1 h-14 text-lg font-semibold"
-                                      onClick={() =>
-                                        openTradeDialog(holding.id, 'sell')
-                                      }
-                                      disabled={
-                                        teamLockStatus[holding.id]?.isLocked ||
-                                        !currentHolding ||
-                                        currentHolding.quantity === 0
-                                      }
-                                    >
-                                      Sell
-                                    </Button>
-                                  </div>
-                                )}
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        )
-                      })()}
                   </Fragment>
                 )
               })
@@ -686,6 +379,257 @@ export function HoldingsTable({
           </TableBody>
         </Table>
       </div>
+
+      {/* Expanded panels — outside the table so they're always constrained to the page width */}
+      {holdings.map((holding) => {
+        if (!expandedRows.has(holding.id)) return null
+
+        const period = timePeriods[holding.id] || '7d'
+        const cacheKey = `${holding.id}-${period}`
+        const priceHistory = chartData[cacheKey] || []
+        const isLoadingChart = loadingCharts.has(cacheKey)
+
+        // Add current price to chart data
+        const chartDataWithCurrent = [...priceHistory]
+        if (chartDataWithCurrent.length > 0) {
+          chartDataWithCurrent.push({
+            date: new Date().toISOString(),
+            price: holding.currentPrice,
+          })
+        }
+
+        // Calculate price change based on time period
+        let priceChange = 0
+        let priceChangePercent = 0
+        let isPositive = true
+
+        if (priceHistory.length > 0 && priceHistory[0]) {
+          const oldestPrice = priceHistory[0].price
+          const change = holding.currentPrice - oldestPrice
+          const changePercent =
+            oldestPrice > 0 ? (change / oldestPrice) * 100 : 0
+          priceChange = change
+          priceChangePercent = changePercent
+          isPositive = change >= 0
+        }
+
+        // Calculate Y-axis domain with 5% padding
+        let yAxisDomain: [number, number] | ['auto', 'auto'] = ['auto', 'auto']
+        if (chartDataWithCurrent.length > 0) {
+          const prices = chartDataWithCurrent.map((d) => d.price)
+          const minPrice = Math.min(...prices)
+          const maxPrice = Math.max(...prices)
+          const padding = (maxPrice - minPrice) * 0.05
+          yAxisDomain = [Math.max(0, minPrice - padding), maxPrice + padding]
+        }
+
+        const currentHolding = holdingData[holding.id]
+
+        return (
+          <div key={`expanded-${holding.id}`} className="mt-2 space-y-4">
+            <Card>
+              <CardHeader className="pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <CardTitle className="text-xl">
+                      {holding.teamName} ({holding.teamAbbreviation})
+                    </CardTitle>
+                    <CardDescription className="mt-1">
+                      <span className="text-2xl font-bold text-foreground">
+                        ${holding.currentPrice.toFixed(2)}
+                      </span>
+                      <span
+                        className={`ml-2 text-sm font-medium ${isPositive ? 'text-primary' : 'text-destructive'}`}
+                      >
+                        {isPositive ? '+' : ''}$
+                        {Math.abs(priceChange).toFixed(2)} (
+                        {isPositive ? '+' : ''}
+                        {priceChangePercent.toFixed(2)}%)
+                      </span>
+                    </CardDescription>
+                  </div>
+                  <div className="flex gap-1">
+                    <Button
+                      variant={period === '7d' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setTimePeriod(holding.id, '7d')}
+                    >
+                      7D
+                    </Button>
+                    <Button
+                      variant={period === '30d' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setTimePeriod(holding.id, '30d')}
+                    >
+                      30D
+                    </Button>
+                    <Button
+                      variant={period === '90d' ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setTimePeriod(holding.id, '90d')}
+                    >
+                      90D
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="px-2 pt-0 sm:px-6">
+                {isLoadingChart ? (
+                  <div className="flex items-center justify-center h-[250px]">
+                    <p className="text-muted-foreground">
+                      Loading chart data...
+                    </p>
+                  </div>
+                ) : priceHistory.length === 0 ? (
+                  <div className="flex items-center justify-center h-[250px]">
+                    <p className="text-muted-foreground">
+                      No price history available for this period
+                    </p>
+                  </div>
+                ) : (
+                  <ChartContainer
+                    config={chartConfig}
+                    className="aspect-auto h-[250px] w-full"
+                  >
+                    <AreaChart data={chartDataWithCurrent}>
+                      <defs>
+                        <linearGradient
+                          id={`fillPrice-${holding.id}`}
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="var(--color-price)"
+                            stopOpacity={0.8}
+                          />
+                          <stop
+                            offset="95%"
+                            stopColor="var(--color-price)"
+                            stopOpacity={0.1}
+                          />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                      <XAxis
+                        dataKey="date"
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={8}
+                        minTickGap={32}
+                        tickFormatter={(value) => {
+                          const date = new Date(value)
+                          return date.toLocaleDateString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                          })
+                        }}
+                      />
+                      <YAxis
+                        tickLine={false}
+                        axisLine={false}
+                        tickMargin={8}
+                        tickFormatter={(value) => `$${value.toFixed(0)}`}
+                        domain={yAxisDomain}
+                      />
+                      <ChartTooltip
+                        cursor={false}
+                        content={
+                          <ChartTooltipContent
+                            labelFormatter={(value) => {
+                              return new Date(value).toLocaleDateString(
+                                'en-US',
+                                {
+                                  month: 'short',
+                                  day: 'numeric',
+                                  year: 'numeric',
+                                }
+                              )
+                            }}
+                            formatter={(value) => {
+                              return `$${Number(value).toFixed(2)}`
+                            }}
+                            indicator="dot"
+                          />
+                        }
+                      />
+                      <Area
+                        dataKey="price"
+                        type="monotone"
+                        fill={`url(#fillPrice-${holding.id})`}
+                        stroke="var(--color-price)"
+                        strokeWidth={2}
+                      />
+                    </AreaChart>
+                  </ChartContainer>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Lock Notice */}
+            {teamLockStatus[holding.id]?.isLocked && (
+              <div className="rounded-lg border border-yellow-500 bg-amber-500/10 p-4">
+                <div className="flex items-start gap-3">
+                  <div className="rounded-full bg-amber-500/20 p-1">
+                    <svg
+                      className="h-5 w-5 text-amber-500"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                      />
+                    </svg>
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-semibold text-amber-500">
+                      Trading Locked
+                    </div>
+                    <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">
+                      {teamLockStatus[holding.id]?.lockReason ||
+                        'Trading is currently locked for this team'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Buy/Sell Buttons */}
+            {!viewOnly && (
+              <div className="flex gap-4">
+                <Button
+                  size="lg"
+                  variant="success"
+                  className="flex-1 h-14 text-lg font-semibold"
+                  onClick={() => openTradeDialog(holding.id, 'buy')}
+                  disabled={teamLockStatus[holding.id]?.isLocked || false}
+                >
+                  Buy
+                </Button>
+                <Button
+                  size="lg"
+                  variant="destructive"
+                  className="flex-1 h-14 text-lg font-semibold"
+                  onClick={() => openTradeDialog(holding.id, 'sell')}
+                  disabled={
+                    teamLockStatus[holding.id]?.isLocked ||
+                    !currentHolding ||
+                    currentHolding.quantity === 0
+                  }
+                >
+                  Sell
+                </Button>
+              </div>
+            )}
+          </div>
+        )
+      })}
 
       {/* Trade Dialog */}
       {tradeDialogState.holdingId &&

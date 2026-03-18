@@ -33,10 +33,16 @@ export function MarketContent({ teams, activeSports }: MarketContentProps) {
   const [sportFilter, setSportFilter] = useState<SportFilter>('all')
   const [expandedTeamId, setExpandedTeamId] = useState<string | null>(null)
 
-  // Auto-expand team from URL query parameter
+  // Auto-expand team from URL query parameter and scroll to it
   useEffect(() => {
     if (teamIdFromUrl) {
       setExpandedTeamId(teamIdFromUrl)
+      // Wait for render then scroll
+      setTimeout(() => {
+        document
+          .getElementById(`team-${teamIdFromUrl}`)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, 100)
     }
   }, [teamIdFromUrl])
 
@@ -187,7 +193,7 @@ export function MarketContent({ teams, activeSports }: MarketContentProps) {
               const isExpanded = expandedTeamId === team.id
 
               return (
-                <div key={team.id}>
+                <div key={team.id} id={`team-${team.id}`}>
                   <TeamStockCard
                     name={team.fullName}
                     ticker={team.abbreviation}

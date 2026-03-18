@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
+import { HeaderUserButton } from '@/components/header-user-button'
 
 const pageNames: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -32,7 +33,7 @@ export function SiteHeader({ ticker }: SiteHeaderProps) {
   }
 
   return (
-    <header className="flex shrink-0 flex-col border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) min-w-0 pt-(--safe-area-top)">
+    <header className="sticky top-0 z-10 flex shrink-0 flex-col border-b bg-background transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height) min-w-0">
       <div className="flex h-(--header-height) w-full items-center gap-1 px-4 lg:gap-2 lg:px-6 min-w-0">
         <SidebarTrigger className="-ml-1" />
         <Separator
@@ -40,6 +41,9 @@ export function SiteHeader({ ticker }: SiteHeaderProps) {
           className="mx-2 data-[orientation=vertical]:h-4"
         />
         <h1 className="text-base font-medium">{pageName}</h1>
+        <div className="ml-auto">
+          <HeaderUserButton />
+        </div>
       </div>
       {ticker && <div className="overflow-hidden w-full">{ticker}</div>}
     </header>

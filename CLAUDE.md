@@ -61,11 +61,13 @@ When working with Supabase databases, **ALWAYS** use migrations for ANY schema c
    - `create_[name]_index` - Indexes
    - `add_[table]_rls` - RLS policies
 
-4. **After EVERY migration**:
+4. **After EVERY migration, automatically run**:
 
    ```bash
    supabase db push  # Apply to hosted database
    ```
+
+   Do NOT wait for the user to push — always run this immediately after writing the migration file.
 
 5. **Example workflow for adding a field**:
 

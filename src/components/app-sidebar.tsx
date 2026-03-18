@@ -2,34 +2,19 @@ import * as React from 'react'
 import Image from 'next/image'
 
 import { NavMain } from '@/components/nav-main'
-import { NavUser } from '@/components/nav-user'
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
 import Link from 'next/link'
-import { getCurrentUserData } from '@/app/actions/user'
 
 export async function AppSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
-  // Fetch current user data (with balance)
-  const userData = await getCurrentUserData()
-
-  // Default user data if not authenticated
-  const user = userData || {
-    name: 'Guest',
-    username: 'guest',
-    email: 'guest@example.com',
-    avatar: '/avatars/default.jpg',
-    balance: 0,
-  }
-
   return (
     <Sidebar collapsible="offcanvas" {...props}>
       <SidebarHeader>
@@ -56,9 +41,6 @@ export async function AppSidebar({
       <SidebarContent>
         <NavMain />
       </SidebarContent>
-      <SidebarFooter>
-        <NavUser user={user} />
-      </SidebarFooter>
     </Sidebar>
   )
 }

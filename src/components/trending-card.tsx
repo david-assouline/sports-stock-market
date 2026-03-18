@@ -23,7 +23,7 @@ export function TrendingCard({ teams }: TrendingCardProps) {
             teams.map((team, index) => (
               <Link
                 key={team.name}
-                href={`/teams/${team.sport.toLowerCase()}/${team.abbreviation.toLowerCase()}`}
+                href={`/market?team=${team.id}`}
                 className="flex items-center justify-between border-b border-border pb-3 transition-colors hover:opacity-70 last:border-0 last:pb-0"
               >
                 <div className="flex items-center gap-3">

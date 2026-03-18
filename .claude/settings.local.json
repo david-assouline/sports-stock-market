@@ -62,7 +62,9 @@
       "WebFetch(domain:forum.ionicframework.com)",
       "WebFetch(domain:ionic.io)",
       "Bash(unzip:*)",
-      "Bash(python3:*)"
+      "Bash(python3:*)",
+      "Bash(supabase db:*)",
+      "Bash(find /c/Users/david/WebstormProjects/fantasy-label -type f \\\\\\(-name *header* -o -name *navbar* -o -name *avatar* -o -name *user* \\\\\\) \\\\\\(-name *.tsx -o -name *.ts \\\\\\))"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

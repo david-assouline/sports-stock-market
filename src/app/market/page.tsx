@@ -52,7 +52,7 @@ export default async function MarketPage() {
       <AppSidebar variant="inset" />
       <SidebarInset>
         <SiteHeader />
-        <div className="flex flex-1 flex-col">
+        <div className="flex flex-1 flex-col overflow-y-auto">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <MarketContent teams={teams} activeSports={activeSports} />
           </div>
