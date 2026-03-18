@@ -1,5 +1,7 @@
 package com.sportystocks.twa;
 
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
@@ -38,5 +40,16 @@ public class MainActivity extends BridgeActivity {
         super.onResume();
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
                     .setAppearanceLightStatusBars(false);
+    }
+
+    @Override
+    public Resources getResources() {
+        Resources res = super.getResources();
+        Configuration config = res.getConfiguration();
+        if (config.fontScale != 1.0f) {
+            config.fontScale = 1.0f;
+            res.updateConfiguration(config, res.getDisplayMetrics());
+        }
+        return res;
     }
 }
