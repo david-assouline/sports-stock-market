@@ -34,10 +34,21 @@ const sportConfig: Record<
     championship: 'NBA Finals',
     sport: 'NBA',
   },
+  mlb: {
+    name: 'MLB',
+    fullName: 'Major League Baseball',
+    championship: 'World Series',
+    sport: 'MLB',
+  },
 }
 
 export async function generateStaticParams() {
-  return [{ sport: 'nfl' }, { sport: 'nhl' }, { sport: 'nba' }]
+  return [
+    { sport: 'nfl' },
+    { sport: 'nhl' },
+    { sport: 'nba' },
+    { sport: 'mlb' },
+  ]
 }
 
 // Sport-specific SEO configurations
@@ -77,6 +88,17 @@ const sportSeoConfig: Record<
       'NBA stock market',
       'trade NBA teams',
       'NBA Finals stocks',
+    ],
+  },
+  mlb: {
+    title: 'MLB Sports Stocks - Trade All 30 MLB Team Shares',
+    description:
+      'Trade MLB sports stocks on the sports stock market. Buy and sell all 30 MLB team shares. World Series odds and prices. Be a sporty trader for MLB teams.',
+    keywords: [
+      'MLB sports stocks',
+      'MLB stock market',
+      'trade MLB teams',
+      'World Series stocks',
     ],
   },
 }
@@ -149,6 +171,14 @@ const sportPageContent: Record<
     ctaTitle: 'Trade NBA Sports Stocks',
     ctaText:
       'Become a sporty trader for NBA teams. Get $10,000 play money and start trading NBA sports stocks today.',
+  },
+  mlb: {
+    h1: 'MLB Sports Stocks',
+    subtitle:
+      'Trade sports stocks for all 30 MLB teams on the sports stock market. Prices based on World Series championship odds.',
+    ctaTitle: 'Trade MLB Sports Stocks',
+    ctaText:
+      'Become a sporty trader for MLB teams. Get $10,000 play money and start trading MLB sports stocks today.',
   },
 }
 

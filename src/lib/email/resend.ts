@@ -259,6 +259,102 @@ export async function sendBonusAwardedEmail(
 }
 
 /**
+ * Send feedback notification email to admin
+ */
+export async function sendFeedbackNotification({
+  username,
+  email,
+  message,
+  page,
+}: {
+  username: string
+  email: string
+  message: string
+  page?: string | null
+}): Promise<{ success: boolean; error?: string }> {
+  if (!process.env.RESEND_API_KEY) {
+    console.error('RESEND_API_KEY is not set')
+    return { success: false, error: 'Email service not configured' }
+  }
+
+  try {
+    const { error } = await resend.emails.send({
+      from: 'Sporty Stocks <notifications@sportystocks.com>',
+      to: ['david.raphael.assouline@gmail.com'],
+      subject: `New Feedback from ${username}`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <style>
+              body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+                line-height: 1.6;
+                color: #333;
+                max-width: 600px;
+                margin: 0 auto;
+                padding: 20px;
+              }
+              .container {
+                background-color: #ffffff;
+                border-radius: 8px;
+                padding: 40px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+              }
+              h2 { color: #1a1a1a; font-size: 24px; margin-bottom: 20px; }
+              .meta { font-size: 14px; color: #6b7280; margin-bottom: 24px; }
+              .message-box {
+                background: #f9fafb;
+                border: 1px solid #e5e7eb;
+                border-radius: 6px;
+                padding: 20px;
+                white-space: pre-wrap;
+                font-size: 15px;
+                color: #1a1a1a;
+              }
+              .footer {
+                margin-top: 32px;
+                padding-top: 24px;
+                border-top: 1px solid #e5e5e5;
+                font-size: 14px;
+                color: #6b7280;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <h2>New Feedback 💬</h2>
+              <div class="meta">
+                <strong>${username}</strong> (${email})${page ? ` &mdash; on <code>${page}</code>` : ''}
+              </div>
+              <div class="message-box">${message}</div>
+              <div class="footer">
+                <p>This is an automated notification from Sporty Stocks.</p>
+              </div>
+            </div>
+          </body>
+        </html>
+      `,
+    })
+
+    if (error) {
+      console.error('[RESEND] Error sending feedback notification:', error)
+      return { success: false, error: error.message }
+    }
+
+    return { success: true }
+  } catch (error) {
+    console.error('[RESEND] Error sending feedback notification:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to send email',
+    }
+  }
+}
+
+/**
  * Send notification email to admin when a new user signs up
  */
 export async function sendNewUserNotification({

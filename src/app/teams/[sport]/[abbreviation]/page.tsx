@@ -1,23 +1,19 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ArrowLeft, TrendingUp, TrendingDown, Trophy } from 'lucide-react'
 import type { Metadata } from 'next'
-import { createClient } from '@supabase/supabase-js'
-import { createClient as createServerClient } from '@/lib/supabase/server'
-import { getTeamByAbbreviation } from '@/lib/supabase/repositories/team'
-import { TeamAvatar } from '@/components/team-avatar'
+import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { TeamPageContent } from './team-page-content'
 import type {
   Database,
   Sport,
+  Team,
   TeamPrice,
   TeamPriceHistory,
 } from '@/lib/supabase/types'
+import type { SerializedTeamWithPricing } from '@/app/market/actions'
 
-// Static client for generateStaticParams (no cookies)
+// Static anon client — no cookies, safe for generateStaticParams, generateMetadata, and SSG
 function createStaticClient() {
-  return createClient<Database>(
+  return createSupabaseClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   )
@@ -49,6 +45,90 @@ const sportConfig: Record<
     championship: 'NBA Finals',
     sport: 'NBA',
   },
+  mlb: {
+    name: 'MLB',
+    fullName: 'Major League Baseball',
+    championship: 'World Series',
+    sport: 'MLB',
+  },
+}
+
+const sportDescription: Record<Sport, string> = {
+  NFL: 'American football',
+  NHL: 'ice hockey',
+  NBA: 'basketball',
+  MLB: 'baseball',
+}
+
+async function fetchTeamData(abbreviation: string, sport: Sport) {
+  const supabase = createStaticClient()
+
+  const { data: teamData } = await supabase
+    .from('teams')
+    .select('*')
+    .eq('sport', sport)
+    .ilike('team_abbreviation', abbreviation)
+    .single()
+
+  if (!teamData) return null
+
+  const team = teamData as Team
+
+  const { data: pricingData } = await supabase
+    .from('team_prices')
+    .select('*')
+    .eq('team_id', team.id)
+    .single()
+
+  const pricing = pricingData as TeamPrice | null
+
+  if (!pricing) return null
+
+  const oneDayAgo = new Date()
+  oneDayAgo.setDate(oneDayAgo.getDate() - 1)
+
+  const { data: previousPriceData } = await supabase
+    .from('team_price_history')
+    .select('price')
+    .eq('team_id', team.id)
+    .lte('timestamp', oneDayAgo.toISOString())
+    .order('timestamp', { ascending: false })
+    .limit(1)
+    .single()
+
+  const previousPrice = previousPriceData as Pick<
+    TeamPriceHistory,
+    'price'
+  > | null
+  const priceChange = previousPrice
+    ? pricing.current_price - previousPrice.price
+    : 0
+  const priceChangePercent =
+    previousPrice && previousPrice.price > 0
+      ? (priceChange / previousPrice.price) * 100
+      : 0
+
+  const serialized: SerializedTeamWithPricing = {
+    id: team.id,
+    fullName: team.full_name,
+    city: team.city,
+    teamName: team.team_name,
+    abbreviation: team.team_abbreviation,
+    sport: team.sport,
+    color: team.color,
+    currentPrice: pricing.current_price,
+    priceChange,
+    priceChangePercent,
+    championshipProbability: pricing.championship_win_probability,
+    lastUpdated: new Date(pricing.last_updated).toISOString(),
+    isLocked: team.is_locked || false,
+    lockReason: team.lock_reason || undefined,
+    lockedUntil: team.locked_until
+      ? new Date(team.locked_until).toISOString()
+      : undefined,
+  }
+
+  return serialized
 }
 
 export async function generateStaticParams() {
@@ -70,43 +150,55 @@ export async function generateMetadata({
 }: TeamPageProps): Promise<Metadata> {
   const { sport, abbreviation } = await params
   const config = sportConfig[sport.toLowerCase()]
+  if (!config) return { title: 'Team Not Found' }
 
-  if (!config) {
-    return { title: 'Team Not Found' }
-  }
+  const team = await fetchTeamData(abbreviation.toUpperCase(), config.sport)
+  if (!team) return { title: 'Team Not Found' }
 
-  const team = await getTeamByAbbreviation(
-    abbreviation.toUpperCase(),
-    config.sport
-  )
+  const priceStr = `$${team.currentPrice.toFixed(2)}`
+  const oddsStr = `${(team.championshipProbability * 100).toFixed(1)}%`
+  const changeSign = team.priceChange >= 0 ? '+' : ''
+  const changeStr = `${changeSign}${team.priceChangePercent.toFixed(2)}% today`
 
-  if (!team) {
-    return { title: 'Team Not Found' }
-  }
+  const title = `${team.fullName} Stock Price — ${priceStr} | Sporty Stocks`
+  const description =
+    `Trade ${team.fullName} (${team.abbreviation}) shares on Sporty Stocks. ` +
+    `Current price: ${priceStr} (${changeStr}). ${config.championship} odds: ${oddsStr}. ` +
+    `Each share pays $100 if ${team.teamName} wins. Free to play, no credit card required.`
 
   return {
-    title: `${team.full_name} Stock - Trade ${team.team_abbreviation} Shares`,
-    description: `Trade ${team.full_name} shares on Sporty Stocks. View current price, ${config.championship} odds, and price history. Buy ${team.team_abbreviation} stock with play money.`,
+    title,
+    description,
+    keywords: [
+      `${team.fullName} stock`,
+      `${team.abbreviation} shares`,
+      `${team.fullName} ${config.championship} odds`,
+      `${team.teamName} championship probability`,
+      `${config.name} stock market`,
+      'sports stock market',
+      'fantasy sports trading',
+      'Sporty Stocks',
+    ],
     alternates: {
       canonical: `https://sportystocks.com/teams/${sport.toLowerCase()}/${abbreviation.toLowerCase()}`,
     },
     openGraph: {
-      title: `${team.full_name} Stock | Sporty Stocks`,
-      description: `Trade ${team.full_name} shares. Current ${config.championship} odds and price history.`,
+      title: `${team.fullName} Stock — ${priceStr} | Sporty Stocks`,
+      description,
       url: `https://sportystocks.com/teams/${sport.toLowerCase()}/${abbreviation.toLowerCase()}`,
       images: [
         {
           url: '/assets/meta-img.png',
           width: 1200,
           height: 630,
-          alt: `${team.full_name} - Sports Stock Market`,
+          alt: `${team.fullName} - Sports Stock Market`,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${team.full_name} Stock | Sporty Stocks`,
-      description: `Trade ${team.full_name} shares. Current ${config.championship} odds and price history.`,
+      title: `${team.fullName} Stock — ${priceStr} | Sporty Stocks`,
+      description,
       images: ['/assets/meta-img.png'],
     },
   }
@@ -115,63 +207,26 @@ export async function generateMetadata({
 export default async function TeamPage({ params }: TeamPageProps) {
   const { sport, abbreviation } = await params
   const config = sportConfig[sport.toLowerCase()]
+  if (!config) notFound()
 
-  if (!config) {
-    notFound()
-  }
+  const team = await fetchTeamData(abbreviation.toUpperCase(), config.sport)
+  if (!team) notFound()
 
-  const team = await getTeamByAbbreviation(
-    abbreviation.toUpperCase(),
-    config.sport
-  )
+  const oddsStr = `${(team.championshipProbability * 100).toFixed(1)}%`
+  const priceStr = `$${team.currentPrice.toFixed(2)}`
+  const payoutMultiple =
+    team.currentPrice > 0
+      ? `${((100 / team.currentPrice - 1) * 100).toFixed(0)}%`
+      : 'N/A'
+  const sportDesc = sportDescription[config.sport] ?? config.name
 
-  if (!team) {
-    notFound()
-  }
-
-  // Get current pricing
-  const supabase = await createServerClient()
-  const { data: pricingData } = await supabase
-    .from('team_prices')
-    .select('*')
-    .eq('team_id', team.id)
-    .single()
-
-  const pricing = pricingData as TeamPrice | null
-
-  // Get 24h ago price for change calculation
-  const oneDayAgo = new Date()
-  oneDayAgo.setDate(oneDayAgo.getDate() - 1)
-
-  const { data: previousPriceRaw } = await supabase
-    .from('team_price_history')
-    .select('price')
-    .eq('team_id', team.id)
-    .lte('timestamp', oneDayAgo.toISOString())
-    .order('timestamp', { ascending: false })
-    .limit(1)
-    .single()
-
-  const previousPriceData = previousPriceRaw as Pick<
-    TeamPriceHistory,
-    'price'
-  > | null
-
-  const currentPrice = pricing?.current_price ?? 0
-  const previousPrice = previousPriceData?.price ?? currentPrice
-  const priceChange = currentPrice - previousPrice
-  const priceChangePercent =
-    previousPrice > 0 ? (priceChange / previousPrice) * 100 : 0
-  const championshipProbability = pricing?.championship_win_probability ?? 0
-
-  // Structured Data for SEO
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'SportsTeam',
         '@id': `https://sportystocks.com/teams/${sport.toLowerCase()}/${abbreviation.toLowerCase()}#team`,
-        name: team.full_name,
+        name: team.fullName,
         sport:
           config.sport === 'NFL'
             ? 'American Football'
@@ -207,8 +262,61 @@ export default async function TeamPage({ params }: TeamPageProps) {
           {
             '@type': 'ListItem',
             position: 4,
-            name: team.full_name,
+            name: team.fullName,
             item: `https://sportystocks.com/teams/${sport.toLowerCase()}/${abbreviation.toLowerCase()}`,
+          },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: [
+          {
+            '@type': 'Question',
+            name: `What is the current ${team.fullName} stock price?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `The current ${team.fullName} stock price is ${priceStr} per share on Sporty Stocks. This price reflects their implied ${config.championship} championship probability of ${oddsStr}. Prices update in real time as odds change.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `What are ${team.fullName}'s ${config.championship} odds?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `${team.fullName} currently have a ${oddsStr} implied probability of winning the ${config.championship}, based on real-time sports betting market data. Their stock price of ${priceStr} reflects these odds.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `What happens if ${team.fullName} wins the ${config.championship}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `If ${team.fullName} win the ${config.championship}, each share you hold pays out $100. At the current price of ${priceStr}, that represents a potential return of ${payoutMultiple} on your investment. This is the maximum possible payout per share.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `How does ${team.abbreviation} stock work on Sporty Stocks?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `${team.abbreviation} shares on Sporty Stocks represent a prediction on ${team.fullName} winning the ${config.championship}. You buy shares with play money ($10,000 starting balance). The share price moves up and down as their championship odds change. If ${team.teamName} win the championship, each share pays $100. You can also sell shares before the season ends to lock in gains or cut losses.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `Can I sell ${team.abbreviation} shares before the ${config.championship}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `Yes. You can buy and sell ${team.fullName} shares at any time the market is open. Prices fluctuate throughout the ${config.name} season as ${config.championship} odds change. Selling before the final allows you to take profits if ${team.teamName}'s odds improve, or limit losses if they decline.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `Is Sporty Stocks free to use?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `Yes. Sporty Stocks is completely free to play. Every new account receives $10,000 in play money to trade ${config.name}, ${config.sport === 'NFL' ? 'NBA, and NHL' : config.sport === 'NBA' ? 'NFL, and NHL' : 'NFL, and NBA'} team shares. No credit card or real money is required.`,
+            },
           },
         ],
       },
@@ -221,180 +329,13 @@ export default async function TeamPage({ params }: TeamPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-
-      <div className="container mx-auto max-w-4xl px-4 py-12">
-        <div className="mb-6">
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/teams/${sport.toLowerCase()}`}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              {config.name} Teams
-            </Link>
-          </Button>
-        </div>
-
-        {/* Team Header */}
-        <Card className="mb-8">
-          <CardHeader>
-            <div className="flex items-center gap-6">
-              <TeamAvatar
-                ticker={team.team_abbreviation}
-                color={team.color}
-                size="lg"
-                alt={`${team.full_name} logo`}
-              />
-              <div className="flex-1">
-                <CardTitle className="text-3xl">{team.full_name}</CardTitle>
-                <p className="text-muted-foreground">
-                  {team.team_abbreviation} &bull; {config.name}
-                </p>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {/* Pricing Info */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">
-                  Current Price
-                </p>
-                <p className="text-3xl font-bold">${currentPrice.toFixed(2)}</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">24h Change</p>
-                <div
-                  className={`flex items-center gap-1 ${
-                    priceChange >= 0 ? 'text-green-500' : 'text-red-500'
-                  }`}
-                >
-                  {priceChange >= 0 ? (
-                    <TrendingUp className="h-5 w-5" />
-                  ) : (
-                    <TrendingDown className="h-5 w-5" />
-                  )}
-                  <span className="text-2xl font-bold">
-                    {priceChange >= 0 ? '+' : ''}
-                    {priceChangePercent.toFixed(2)}%
-                  </span>
-                </div>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">
-                  {config.championship} Odds
-                </p>
-                <p className="text-2xl font-bold">
-                  {(championshipProbability * 100).toFixed(1)}%
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground mb-1">
-                  Payout if Champion
-                </p>
-                <div className="flex items-center gap-1">
-                  <Trophy className="h-5 w-5 text-yellow-500" />
-                  <span className="text-2xl font-bold">$100</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Trade CTA */}
-            <div className="flex gap-4 flex-wrap">
-              <Button asChild size="lg">
-                <Link href="/sign-up">
-                  Trade {team.team_abbreviation} Shares
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href="/market">View All Teams</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* How Trading Works */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>How to Trade {team.team_abbreviation} Shares</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex gap-4">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                1
-              </div>
-              <div>
-                <p className="font-medium">Sign up for free</p>
-                <p className="text-sm text-muted-foreground">
-                  Get $10,000 in play money instantly. No credit card required.
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-4">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                2
-              </div>
-              <div>
-                <p className="font-medium">
-                  Buy {team.team_abbreviation} shares
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Current price: ${currentPrice.toFixed(2)} per share
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-4">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold">
-                3
-              </div>
-              <div>
-                <p className="font-medium">
-                  Win if they win the {config.championship}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Each share pays out $100 if {team.full_name} wins the
-                  championship
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* About the Team */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>About {team.full_name}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">
-              The {team.full_name} are a professional{' '}
-              {config.sport === 'NFL'
-                ? 'American football'
-                : config.sport === 'NHL'
-                  ? 'ice hockey'
-                  : 'basketball'}{' '}
-              team competing in the {config.fullName} ({config.name}). Trade{' '}
-              {team.team_abbreviation} shares on Sporty Stocks and win $100 per
-              share if they win the {config.championship}.
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Related Teams */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Other {config.name} Teams</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">
-              Explore other {config.name} teams available for trading on Sporty
-              Stocks.
-            </p>
-            <Button asChild variant="outline">
-              <Link href={`/teams/${sport.toLowerCase()}`}>
-                View All {config.name} Teams
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <TeamPageContent
+        team={team}
+        sport={sport.toLowerCase()}
+        config={config}
+        sportDesc={sportDesc}
+        payoutMultiple={payoutMultiple}
+      />
     </>
   )
 }

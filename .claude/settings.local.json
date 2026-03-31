@@ -64,7 +64,10 @@
       "Bash(unzip:*)",
       "Bash(python3:*)",
       "Bash(supabase db:*)",
-      "Bash(find /c/Users/david/WebstormProjects/fantasy-label -type f \\\\\\(-name *header* -o -name *navbar* -o -name *avatar* -o -name *user* \\\\\\) \\\\\\(-name *.tsx -o -name *.ts \\\\\\))"
+      "Bash(find /c/Users/david/WebstormProjects/fantasy-label -type f \\\\\\(-name *header* -o -name *navbar* -o -name *avatar* -o -name *user* \\\\\\) \\\\\\(-name *.tsx -o -name *.ts \\\\\\))",
+      "Bash(supabase migration:*)",
+      "Bash(grep:*)",
+      "Bash(grep -E \"\\\\.\\(tsx|ts\\)$\")"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

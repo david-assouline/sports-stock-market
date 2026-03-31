@@ -22,6 +22,7 @@ const SPORT_EMOJI: Record<Sport, string> = {
   NFL: '🏈',
   NHL: '🏒',
   NBA: '🏀',
+  MLB: '⚾',
 }
 
 export function MarketContent({ teams, activeSports }: MarketContentProps) {
@@ -203,6 +204,7 @@ export function MarketContent({ teams, activeSports }: MarketContentProps) {
                     changePercent={changePercent}
                     isPositive={isPositive}
                     isExpanded={isExpanded}
+                    href={`/teams/${team.sport.toLowerCase()}/${team.abbreviation.toLowerCase()}`}
                     onClick={() =>
                       setExpandedTeamId(isExpanded ? null : team.id)
                     }

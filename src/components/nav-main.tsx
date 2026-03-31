@@ -3,6 +3,7 @@
 import {
   IconChartLine,
   IconDashboard,
+  IconShirt,
   IconTrophy,
   IconWallet,
 } from '@tabler/icons-react'
@@ -27,6 +28,11 @@ const navItems = [
     title: 'Buy & Sell',
     url: '/market',
     icon: IconChartLine,
+  },
+  {
+    title: 'Teams',
+    url: '/teams',
+    icon: IconShirt,
   },
   {
     title: 'Portfolio',

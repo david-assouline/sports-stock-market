@@ -5,7 +5,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
-import { getActiveSportConfigs } from '@/lib/config/sports'
+import { getActiveSportConfigs, getActiveOddsApiKey } from '@/lib/config/sports'
 import { normalizeTeamName } from '@/lib/config/team-name-mapping'
 import type {
   Team,
@@ -62,7 +62,11 @@ export async function updateTeamPricingCron(): Promise<{
     const activeSports = getActiveSportConfigs()
     for (const sportConfig of activeSports) {
       try {
-        const response = await fetch(sportConfig.oddsApiUrl)
+        const url = sportConfig.oddsApiUrl.replace(
+          '__KEY__',
+          getActiveOddsApiKey()
+        )
+        const response = await fetch(url)
 
         if (!response.ok) {
           throw new Error(`Championship Odds API returned ${response.status}`)

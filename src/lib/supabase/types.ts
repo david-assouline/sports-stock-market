@@ -6,7 +6,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
-export type Sport = 'NFL' | 'NBA' | 'NHL'
+export type Sport = 'NFL' | 'NBA' | 'NHL' | 'MLB'
 
 // Score entry from The Odds API
 export interface GameScore {
@@ -29,6 +29,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      feedback: {
+        Row: {
+          id: string
+          user_id: string | null
+          message: string
+          page: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string | null
+          message: string
+          page?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string | null
+          message?: string
+          page?: string | null
+          created_at?: string
+        }
+        Relationships: []
+      }
       users: {
         Row: {
           id: string

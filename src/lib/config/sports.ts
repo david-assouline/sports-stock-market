@@ -24,7 +24,16 @@ export interface SportConfig {
   oddsApiScoresKey: string // The Odds API sport key for scores (e.g., 'icehockey_nhl')
 }
 
-const ODDS_API_KEY = process.env.ODDS_API_KEY || ''
+/**
+ * Returns the active Odds API key based on the current UTC date.
+ * Days 1–15: ODDS_API_KEY, days 16–end: ODDS_API_KEY_2.
+ */
+export function getActiveOddsApiKey(): string {
+  const day = new Date().getUTCDate()
+  return day <= 15
+    ? (process.env.ODDS_API_KEY ?? '')
+    : (process.env.ODDS_API_KEY_2 ?? '')
+}
 
 export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
   NFL: {
@@ -33,7 +42,7 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'americanfootball_nfl_super_bowl_winner',
-    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/americanfootball_nfl_super_bowl_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
+    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/americanfootball_nfl_super_bowl_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
     oddsApiScoresKey: 'americanfootball_nfl',
   },
   NHL: {
@@ -42,7 +51,7 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'icehockey_nhl_championship_winner',
-    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/icehockey_nhl_championship_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
+    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/icehockey_nhl_championship_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
     oddsApiScoresKey: 'icehockey_nhl',
   },
   NBA: {
@@ -51,8 +60,17 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'basketball_nba_championship_winner',
-    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/basketball_nba_championship_winner/odds/?apiKey=${ODDS_API_KEY}&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
+    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/basketball_nba_championship_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
     oddsApiScoresKey: 'basketball_nba',
+  },
+  MLB: {
+    sport: 'MLB',
+    isActive: true,
+    championship_payout: 100.0,
+    house_edge: 0.95,
+    oddsApiKey: 'baseball_mlb_world_series_winner',
+    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/baseball_mlb_world_series_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
+    oddsApiScoresKey: 'baseball_mlb',
   },
 }
 

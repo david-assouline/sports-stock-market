@@ -148,7 +148,7 @@ export async function executeBuyOrder(
         .insert({
           user_id: userId,
           team_id: teamId,
-          sport: sport as 'NFL' | 'NBA' | 'NHL',
+          sport: sport as 'NFL' | 'NBA' | 'NHL' | 'MLB',
           quantity,
           average_cost: price,
           total_cost: totalCost,

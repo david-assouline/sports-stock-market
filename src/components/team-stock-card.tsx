@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { ChevronRight, ChevronDown } from 'lucide-react'
 import { TeamAvatar } from '@/components/team-avatar'
 
@@ -12,6 +13,7 @@ interface TeamStockCardProps {
   logo?: string
   onClick?: () => void
   color: string
+  href?: string
 }
 
 export function TeamStockCard({
@@ -24,6 +26,7 @@ export function TeamStockCard({
   isExpanded,
   logo,
   onClick,
+  href,
 }: TeamStockCardProps) {
   // Simple sparkline data (mock)
   const sparklinePoints = isPositive
@@ -38,7 +41,17 @@ export function TeamStockCard({
       <div className="flex items-center gap-3 flex-1">
         <TeamAvatar ticker={ticker} color={color} logo={logo} />
         <div className="flex-1">
-          <h3 className="font-semibold text-base">{name}</h3>
+          {href ? (
+            <Link
+              href={href}
+              className="font-semibold text-base hover:underline underline-offset-2"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {name}
+            </Link>
+          ) : (
+            <h3 className="font-semibold text-base">{name}</h3>
+          )}
           <p className="text-sm text-muted-foreground">{ticker}</p>
         </div>
       </div>

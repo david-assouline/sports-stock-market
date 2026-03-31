@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { HeaderUserButton } from '@/components/header-user-button'
+import { FeedbackButton } from '@/components/feedback-button'
 
 const pageNames: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -41,7 +42,8 @@ export function SiteHeader({ ticker }: SiteHeaderProps) {
           className="mx-2 data-[orientation=vertical]:h-4"
         />
         <h1 className="text-base font-medium">{pageName}</h1>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <FeedbackButton />
           <HeaderUserButton />
         </div>
       </div>

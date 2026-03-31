@@ -27,6 +27,83 @@ export interface PriceHistoryPoint {
   price: number
 }
 
+// Safe for server→client prop passing (Date → ISO string)
+export interface SerializedTeamWithPricing
+  extends Omit<TeamWithPricing, 'lastUpdated' | 'lockedUntil'> {
+  lastUpdated: string
+  lockedUntil?: string
+}
+
+/**
+ * Fetches pricing data for a single team by ID
+ * Returns SerializedTeamWithPricing (dates as ISO strings) for safe server→client passing
+ */
+export async function getTeamWithPricingById(
+  team: Team
+): Promise<SerializedTeamWithPricing | null> {
+  try {
+    const supabase = await createClient()
+
+    const { data: pricingData } = await supabase
+      .from('team_prices')
+      .select('*')
+      .eq('team_id', team.id)
+      .single()
+
+    const pricing = pricingData as TeamPrice | null
+
+    if (!pricing) {
+      return null
+    }
+
+    const oneDayAgo = new Date()
+    oneDayAgo.setDate(oneDayAgo.getDate() - 1)
+
+    const { data: previousPriceData } = await supabase
+      .from('team_price_history')
+      .select('price')
+      .eq('team_id', team.id)
+      .lte('timestamp', oneDayAgo.toISOString())
+      .order('timestamp', { ascending: false })
+      .limit(1)
+      .single()
+
+    const previousPrice = previousPriceData as Pick<
+      TeamPriceHistory,
+      'price'
+    > | null
+    const priceChange = previousPrice
+      ? pricing.current_price - previousPrice.price
+      : 0
+    const priceChangePercent = previousPrice
+      ? (priceChange / previousPrice.price) * 100
+      : 0
+
+    return {
+      id: team.id,
+      fullName: team.full_name,
+      city: team.city,
+      teamName: team.team_name,
+      abbreviation: team.team_abbreviation,
+      sport: team.sport,
+      color: team.color,
+      currentPrice: pricing.current_price,
+      priceChange,
+      priceChangePercent,
+      championshipProbability: pricing.championship_win_probability,
+      lastUpdated: new Date(pricing.last_updated).toISOString(),
+      isLocked: team.is_locked || false,
+      lockReason: team.lock_reason || undefined,
+      lockedUntil: team.locked_until
+        ? new Date(team.locked_until).toISOString()
+        : undefined,
+    }
+  } catch (error) {
+    console.error('[MARKET] Error fetching team with pricing:', error)
+    return null
+  }
+}
+
 /**
  * Fetches all teams with their current pricing data
  */

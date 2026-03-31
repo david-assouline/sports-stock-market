@@ -37,6 +37,7 @@ export const ODDS_API_SPORT_KEYS: Record<string, string> = {
   NHL: 'icehockey_nhl',
   NFL: 'americanfootball_nfl',
   NBA: 'basketball_nba',
+  MLB: 'baseball_mlb',
 }
 
 /**
@@ -56,12 +57,18 @@ export async function syncGamesFromOddsApi(
     errors: [],
   }
 
-  const apiKey = process.env.ODDS_API_KEY
+  const day = new Date().getUTCDate()
+  const apiKey =
+    day <= 15 ? process.env.ODDS_API_KEY : process.env.ODDS_API_KEY_2
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!apiKey) {
-    result.errors.push('ODDS_API_KEY environment variable not set')
+    result.errors.push(
+      day <= 15
+        ? 'ODDS_API_KEY environment variable not set'
+        : 'ODDS_API_KEY_2 environment variable not set'
+    )
     return result
   }
 
