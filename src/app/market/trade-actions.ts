@@ -96,7 +96,7 @@ export interface SerializedTradeResult {
 /**
  * Buy shares of a team
  * @param teamId - UUID of the team
- * @param quantity - Number of shares to buy (1-100)
+ * @param quantity - Number of shares to buy (1-500)
  */
 export async function buyShares(
   teamId: string,
@@ -132,7 +132,7 @@ export async function buyShares(
       }
     }
 
-    if (quantity < 1 || quantity > 100) {
+    if (quantity < 1 || quantity > 500) {
       return {
         success: false,
         error: 'Quantity must be between 1 and 100 shares',
@@ -202,7 +202,7 @@ export async function buyShares(
 /**
  * Sell shares of a team
  * @param teamId - UUID of the team
- * @param quantity - Number of shares to sell (1-100)
+ * @param quantity - Number of shares to sell (1-500)
  */
 export async function sellShares(
   teamId: string,
@@ -238,7 +238,7 @@ export async function sellShares(
       }
     }
 
-    if (quantity < 1 || quantity > 100) {
+    if (quantity < 1 || quantity > 500) {
       return {
         success: false,
         error: 'Quantity must be between 1 and 100 shares',

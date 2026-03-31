@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { IconTrendingUp, IconTrendingDown } from '@tabler/icons-react'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
+import { TeamAvatar } from '@/components/team-avatar'
 import type { TrendingTeam } from '@/app/dashboard/actions'
 
 interface TrendingCardProps {
@@ -20,16 +21,18 @@ export function TrendingCard({ teams }: TrendingCardProps) {
               No trending data available yet.
             </div>
           ) : (
-            teams.map((team, index) => (
+            teams.map((team) => (
               <Link
                 key={team.name}
                 href={`/market?team=${team.id}`}
                 className="flex items-center justify-between border-b border-border pb-3 transition-colors hover:opacity-70 last:border-0 last:pb-0"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex size-8 items-center justify-center rounded-full bg-muted text-sm font-medium">
-                    {index + 1}
-                  </div>
+                  <TeamAvatar
+                    ticker={team.abbreviation}
+                    color={team.color}
+                    size="sm"
+                  />
                   <div>
                     <div className="font-medium">{team.name}</div>
                     <div className="text-xs text-muted-foreground">

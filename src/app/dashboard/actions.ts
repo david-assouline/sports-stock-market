@@ -20,6 +20,7 @@ export interface TrendingTeam {
   name: string
   abbreviation: string
   sport: string
+  color: string
   currentPrice: number
   priceChange: number
   priceChangePercent: number
@@ -116,6 +117,7 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
           name: team.full_name,
           abbreviation: team.team_abbreviation,
           sport: team.sport,
+          color: team.color,
           currentPrice: currentPricing.current_price,
           priceChange,
           priceChangePercent,
@@ -139,6 +141,7 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
           name,
           abbreviation,
           sport,
+          color,
           currentPrice,
           priceChange,
           priceChangePercent,
@@ -147,6 +150,7 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
           name,
           abbreviation,
           sport,
+          color,
           currentPrice,
           priceChange,
           priceChangePercent,

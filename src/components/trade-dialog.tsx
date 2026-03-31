@@ -45,7 +45,7 @@ export function TradeDialog({
   // Parse quantity
   const parsedQuantity = parseInt(quantity, 10)
   const isValidQuantity =
-    !isNaN(parsedQuantity) && parsedQuantity >= 1 && parsedQuantity <= 100
+    !isNaN(parsedQuantity) && parsedQuantity >= 1 && parsedQuantity <= 500
 
   // Calculate total cost/revenue
   const total = isValidQuantity ? parsedQuantity * team.currentPrice : 0
@@ -73,7 +73,7 @@ export function TradeDialog({
       return team.lockReason || 'Trading is currently locked for this team'
     }
     if (!isValidQuantity) {
-      return 'Quantity must be between 1 and 100 shares'
+      return 'Quantity must be between 1 and 500 shares'
     }
     if (mode === 'buy' && !canAfford) {
       return `Insufficient funds. You need $${total.toFixed(2)} but only have $${userBalance.toFixed(2)}`
@@ -220,7 +220,7 @@ export function TradeDialog({
                 id="quantity"
                 type="number"
                 min="1"
-                max="100"
+                max="500"
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 placeholder="Enter number of shares"
@@ -228,7 +228,7 @@ export function TradeDialog({
                 disabled={isTeamLocked}
               />
               <p className="text-xs text-muted-foreground">
-                Maximum 100 shares per order
+                Maximum 500 shares per order
               </p>
             </div>
 

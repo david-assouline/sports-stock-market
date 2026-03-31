@@ -50,7 +50,7 @@ export async function executeBuyOrder(
   quantity: number
 ): Promise<TradeResult> {
   // Validation
-  if (quantity < 1 || quantity > 100) {
+  if (quantity < 1 || quantity > 500) {
     return {
       success: false,
       error: 'Quantity must be between 1 and 100 shares',
@@ -229,7 +229,7 @@ export async function executeSellOrder(
   quantity: number
 ): Promise<TradeResult> {
   // Validation
-  if (quantity < 1 || quantity > 100) {
+  if (quantity < 1 || quantity > 500) {
     return {
       success: false,
       error: 'Quantity must be between 1 and 100 shares',
