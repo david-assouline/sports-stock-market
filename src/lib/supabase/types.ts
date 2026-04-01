@@ -19,8 +19,10 @@ export type TransactionType =
   | 'DEPOSIT'
   | 'WITHDRAWAL'
   | 'BONUS'
+  | 'SEASON_PAYOUT'
 export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED' | 'CANCELLED'
 export type ReferralStatus = 'PENDING' | 'COMPLETED' | 'EXPIRED'
+export type SeasonPayoutStatus = 'PENDING' | 'COMPLETED' | 'FAILED'
 export type Theme = 'light' | 'dark' | 'system'
 
 export type Database = {
@@ -398,6 +400,54 @@ export type Database = {
         }
         Relationships: []
       }
+      season_payouts: {
+        Row: {
+          id: string
+          sport: Sport
+          season_year: number
+          champion_team_id: string
+          payout_per_share: number
+          total_users_affected: number
+          total_winner_users: number
+          total_amount_paid: number
+          status: SeasonPayoutStatus
+          error_message: string | null
+          started_at: string
+          completed_at: string | null
+          triggered_by: string | null
+        }
+        Insert: {
+          id?: string
+          sport: Sport
+          season_year: number
+          champion_team_id: string
+          payout_per_share?: number
+          total_users_affected?: number
+          total_winner_users?: number
+          total_amount_paid?: number
+          status?: SeasonPayoutStatus
+          error_message?: string | null
+          started_at?: string
+          completed_at?: string | null
+          triggered_by?: string | null
+        }
+        Update: {
+          id?: string
+          sport?: Sport
+          season_year?: number
+          champion_team_id?: string
+          payout_per_share?: number
+          total_users_affected?: number
+          total_winner_users?: number
+          total_amount_paid?: number
+          status?: SeasonPayoutStatus
+          error_message?: string | null
+          started_at?: string
+          completed_at?: string | null
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: Record<string, never>
     Functions: Record<string, never>
@@ -407,6 +457,7 @@ export type Database = {
       transaction_status: TransactionStatus
       referral_status: ReferralStatus
       theme: Theme
+      season_payout_status: SeasonPayoutStatus
     }
     CompositeTypes: Record<string, never>
   }
@@ -468,3 +519,9 @@ export type ReferralInvitationInsert =
   Database['public']['Tables']['referral_invitations']['Insert']
 export type ReferralInvitationUpdate =
   Database['public']['Tables']['referral_invitations']['Update']
+
+export type SeasonPayout = Database['public']['Tables']['season_payouts']['Row']
+export type SeasonPayoutInsert =
+  Database['public']['Tables']['season_payouts']['Insert']
+export type SeasonPayoutUpdate =
+  Database['public']['Tables']['season_payouts']['Update']

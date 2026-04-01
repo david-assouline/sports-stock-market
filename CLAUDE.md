@@ -205,6 +205,30 @@ src/
 - **Font Loading**: Geist Sans and Geist Mono fonts via next/font/google
 - **Row Level Security**: Database-level authorization via Supabase RLS
 
+## Season Payout Pattern
+
+When a sports season ends, the season payout process:
+
+1. Credits `$payoutPerShare` (default $100) per share to all holders of the champion team
+2. Creates a `SEASON_PAYOUT` transaction for **every** user with holdings in that sport:
+   - Winners: `amount = shares × payoutPerShare`, description shows the payout math
+   - Non-winners: `amount = 0`, description notes shares retired and names the champion
+3. Deletes **ALL** holdings for that sport across all users (season is over)
+4. Records the run in `season_payouts` table to prevent double-processing
+
+**Trigger**: Call `triggerSeasonPayout()` server action in `src/app/admin/actions.ts`
+**Requires**: `ADMIN_USER_IDS` env var (comma-separated Supabase auth user IDs)
+**Args**: `{ sport, championTeamId, seasonYear, payoutPerShare? }`
+**Service**: `src/lib/services/season-payout.ts`
+**Idempotency**: `season_payouts` enforces `UNIQUE(sport, season_year)`.
+A `COMPLETED` run rejects re-execution. A `FAILED` run is cleaned up and retried.
+A `PENDING` run (crashed job) requires manual intervention before retry.
+**Error handling**: Per-user failures are collected; the batch continues.
+Holdings are deleted after all transactions are written.
+Returns `status: 'FAILED'` with error list on partial failure.
+
+Repeat this process for each sport at season end: NFL (Super Bowl), NBA (Finals), NHL (Stanley Cup), MLB (World Series).
+
 ## Important Development Patterns
 
 - Always validate user input with Zod before database operations
