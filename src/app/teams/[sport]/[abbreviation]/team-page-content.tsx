@@ -249,7 +249,6 @@ export function TeamPageContent({
               {team.fullName}
             </h1>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <Badge variant="outline">{team.abbreviation}</Badge>
               <Badge variant="secondary">{config.name}</Badge>
               {team.isLocked && (
                 <Badge

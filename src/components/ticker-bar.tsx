@@ -9,6 +9,7 @@ const SPORT_EMOJI: Record<string, string> = {
   NFL: '🏈',
   NHL: '🏒',
   NBA: '🏀',
+  MLB: '⚾',
 }
 
 const AUTO_SCROLL_SPEED = 0.5 // px per frame at 60fps
@@ -104,7 +105,7 @@ export function TickerBar({ teams }: TickerBarProps) {
     trackRef.current.style.transform = `translateX(${newOffset}px)`
   }
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent) => {
     if (!isDragging.current) return
     isDragging.current = false
     // Normalize back into valid range so RAF wrapping works cleanly
@@ -112,11 +113,21 @@ export function TickerBar({ teams }: TickerBarProps) {
     if (W > 0) {
       offsetRef.current = (((offsetRef.current % W) + W) % W) - W
     }
-  }
-
-  const handleTickerClick = (teamId: string) => {
-    if (hasDragged.current) return
-    router.push(`/market?team=${teamId}`)
+    // Navigate on click (no drag). Use elementFromPoint because setPointerCapture
+    // redirects pointer events to the outer div, suppressing child button clicks.
+    if (!hasDragged.current) {
+      const el = document.elementFromPoint(e.clientX, e.clientY)
+      const button = el?.closest('[data-team-index]')
+      if (button) {
+        const idx = parseInt(button.getAttribute('data-team-index') ?? '0', 10)
+        const team = teams[idx % teams.length]
+        if (team) {
+          router.push(
+            `/teams/${team.sport.toLowerCase()}/${team.abbreviation.toLowerCase()}`
+          )
+        }
+      }
+    }
   }
 
   return (
@@ -139,7 +150,7 @@ export function TickerBar({ teams }: TickerBarProps) {
           return (
             <button
               key={`${team.id}-${index}`}
-              onClick={() => handleTickerClick(team.id)}
+              data-team-index={index}
               className="inline-flex items-center gap-2 px-4 py-1 hover:bg-accent/50 rounded transition-colors"
               draggable={false}
             >

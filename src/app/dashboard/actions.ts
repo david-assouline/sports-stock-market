@@ -126,9 +126,10 @@ export async function getTrendingTeams(): Promise<TrendingTeam[]> {
       })
     )
 
-    // Filter out null values and sort by absolute change (biggest swings)
+    // Filter out null values, teams with price <= $0.49, and sort by absolute change (biggest swings)
     const validTeams = teamsWithChanges.filter(
-      (team): team is NonNullable<typeof team> => team !== null
+      (team): team is NonNullable<typeof team> =>
+        team !== null && team.currentPrice > 0.49
     )
 
     // Sort by absolute change and take top 5

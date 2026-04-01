@@ -12,7 +12,6 @@ import { usePathname } from 'next/navigation'
 
 import {
   SidebarGroup,
-  SidebarGroupContent,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -50,29 +49,27 @@ export function NavMain() {
   const pathname = usePathname()
 
   return (
-    <SidebarGroup>
-      <SidebarGroupContent className="flex flex-col gap-3">
-        <SidebarMenu>
-          {navItems.map((item) => {
-            const isActive = pathname === item.url
-            return (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  tooltip={item.title}
-                  asChild
-                  isActive={isActive}
-                  className="h-12 px-4"
-                >
-                  <Link href={item.url}>
-                    {item.icon && <item.icon className="!size-6" />}
-                    <span className="text-lg font-medium">{item.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            )
-          })}
-        </SidebarMenu>
-      </SidebarGroupContent>
+    <SidebarGroup className="px-3 py-4">
+      <SidebarMenu className="gap-2">
+        {navItems.map((item) => {
+          const isActive = pathname === item.url
+          return (
+            <SidebarMenuItem key={item.title}>
+              <SidebarMenuButton
+                tooltip={item.title}
+                asChild
+                isActive={isActive}
+                className="h-14 gap-4 px-4 text-lg [&>svg]:size-7"
+              >
+                <Link href={item.url}>
+                  {item.icon && <item.icon stroke={1.5} />}
+                  <span>{item.title}</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )
+        })}
+      </SidebarMenu>
     </SidebarGroup>
   )
 }

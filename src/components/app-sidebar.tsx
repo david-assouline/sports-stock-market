@@ -9,6 +9,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
 } from '@/components/ui/sidebar'
 import Link from 'next/link'
 
@@ -16,23 +17,26 @@ export async function AppSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar>) {
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader>
+    <Sidebar collapsible="icon" {...props}>
+      <SidebarHeader className="pt-4">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               asChild
-              className="data-[slot=sidebar-menu-button]:!p-2 h-12"
+              size="lg"
+              className="hover:bg-transparent active:bg-transparent justify-center"
             >
-              <Link href="/">
+              <Link href="/" className="flex items-center justify-center gap-3">
                 <Image
                   src="/assets/green-logo.svg"
                   alt="Sporty Stocks"
-                  width={28}
-                  height={28}
-                  className="!size-7"
+                  width={40}
+                  height={40}
+                  className="!size-10 shrink-0"
                 />
-                <span className="text-xl font-semibold">Sporty Stocks</span>
+                <span className="text-xl font-semibold group-data-[collapsible=icon]:hidden">
+                  Sporty Stocks
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -41,6 +45,7 @@ export async function AppSidebar({
       <SidebarContent>
         <NavMain />
       </SidebarContent>
+      <SidebarRail />
     </Sidebar>
   )
 }
