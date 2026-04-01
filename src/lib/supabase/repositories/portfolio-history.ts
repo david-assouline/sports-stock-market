@@ -168,12 +168,20 @@ export async function getLatestSnapshots(
 
   const supabase = await createClient()
 
-  // Use a subquery approach by fetching recent snapshots and grouping in memory
+  // Fetch recent snapshots only (last 14 days) to avoid hitting row limits.
+  // Daily cron ensures every active user has at least 1 snapshot per day.
+  // Limit to userIds.length * 7 rows to guarantee coverage even if cron
+  // missed a day or two.
+  const cutoff = new Date()
+  cutoff.setDate(cutoff.getDate() - 14)
+
   const { data, error } = await supabase
     .from('portfolio_history')
     .select('*')
     .in('user_id', userIds)
+    .gte('snapshot_at', cutoff.toISOString())
     .order('snapshot_at', { ascending: false })
+    .limit(userIds.length * 7)
 
   if (error) {
     console.error('[PORTFOLIO_HISTORY] Error fetching latest snapshots:', error)
@@ -201,12 +209,19 @@ export async function getSnapshotsAtDate(
 
   const supabase = await createClient()
 
+  // Look back 3 days before the target date to find the closest snapshot.
+  // Limits rows to userIds.length * 5 to avoid unbounded fetches.
+  const lookbackStart = new Date(beforeDate)
+  lookbackStart.setDate(lookbackStart.getDate() - 3)
+
   const { data, error } = await supabase
     .from('portfolio_history')
     .select('user_id, total_value')
     .in('user_id', userIds)
     .lte('snapshot_at', beforeDate.toISOString())
+    .gte('snapshot_at', lookbackStart.toISOString())
     .order('snapshot_at', { ascending: false })
+    .limit(userIds.length * 5)
 
   if (error) {
     console.error(

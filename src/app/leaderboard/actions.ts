@@ -56,10 +56,12 @@ async function getTimePeriodLeaderboard(
   const startDate = new Date()
   startDate.setDate(startDate.getDate() - days)
 
-  // Get all users with portfolio snapshots
+  // Only fetch users who have traded (inactive users won't have period gains)
   const { data: allUsers } = await supabase
     .from('users')
     .select('id, username, deposits')
+    .eq('has_completed_first_trade', true)
+    .limit(2000)
 
   if (!allUsers || allUsers.length === 0) {
     return []
