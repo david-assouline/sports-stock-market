@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Capacitor } from '@capacitor/core'
 import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
@@ -82,6 +83,15 @@ export default function SignInPage() {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background to-muted/20 p-4 pt-(--safe-area-top)">
       <Card className="w-full max-w-md shadow-xl">
         <CardHeader className="text-center">
+          <div className="flex justify-center mb-0">
+            <Image
+              src="/assets/green-logo.svg"
+              alt="Sporty Stocks"
+              width={120}
+              height={30}
+              priority
+            />
+          </div>
           <CardTitle className="text-2xl">Welcome back</CardTitle>
           <CardDescription>
             Sign in to your Sporty Stocks account
@@ -164,6 +174,15 @@ export default function SignInPage() {
             Don&apos;t have an account?{' '}
             <Link href="/sign-up" className="text-primary hover:underline">
               Sign up
+            </Link>
+          </p>
+
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            <Link
+              href="/"
+              className="hover:text-foreground transition-colors underline underline-offset-4"
+            >
+              How it works
             </Link>
           </p>
         </CardContent>

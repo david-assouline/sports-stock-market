@@ -4,8 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.sportystocks.twa',
   appName: 'Sporty Stocks',
   server: {
-    url: 'https://www.sportystocks.com',
-    startPath: '/dashboard',
+    url: 'https://www.sportystocks.com/dashboard',
     cleartext: false,
     allowNavigation: ['sportystocks.com', 'www.sportystocks.com'],
     androidScheme: 'https',
