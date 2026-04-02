@@ -5,6 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Sporty Stocks',
   server: {
     url: 'https://www.sportystocks.com',
+    startPath: '/dashboard',
     cleartext: false,
     allowNavigation: ['sportystocks.com', 'www.sportystocks.com'],
     androidScheme: 'https',
