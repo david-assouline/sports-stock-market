@@ -67,7 +67,9 @@
       "Bash(find /c/Users/david/WebstormProjects/fantasy-label -type f \\\\\\(-name *header* -o -name *navbar* -o -name *avatar* -o -name *user* \\\\\\) \\\\\\(-name *.tsx -o -name *.ts \\\\\\))",
       "Bash(supabase migration:*)",
       "Bash(grep:*)",
-      "Bash(grep -E \"\\\\.\\(tsx|ts\\)$\")"
+      "Bash(grep -E \"\\\\.\\(tsx|ts\\)$\")",
+      "Bash(tasklist /FI \"IMAGENAME eq node.exe\")",
+      "Bash(cmd:*)"
     ]
   },
   "enabledMcpjsonServers": ["mongodb", "git", "fetch"]

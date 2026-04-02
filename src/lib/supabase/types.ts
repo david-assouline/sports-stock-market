@@ -20,6 +20,8 @@ export type TransactionType =
   | 'WITHDRAWAL'
   | 'BONUS'
   | 'SEASON_PAYOUT'
+  | 'CHAMPIONSHIP'
+  | 'EXPIRY'
 export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED' | 'CANCELLED'
 export type ReferralStatus = 'PENDING' | 'COMPLETED' | 'EXPIRED'
 export type SeasonPayoutStatus = 'PENDING' | 'COMPLETED' | 'FAILED'

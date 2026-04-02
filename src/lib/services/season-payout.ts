@@ -104,20 +104,26 @@ export async function runSeasonPayout(
   const errors: string[] = []
 
   try {
-    // ─── Fetch champion team name ───────────────────────────────────────────
-    const { data: championTeam, error: teamError } = await supabase
+    // ─── Fetch all team names for this sport (for transaction descriptions) ──
+    const { data: teamsData, error: teamsError } = await supabase
       .from('teams')
-      .select('full_name')
-      .eq('id', championTeamId)
-      .single()
+      .select('id, full_name')
+      .eq('sport', sport)
 
-    if (teamError || !championTeam) {
-      throw new Error(
-        `Champion team not found (id: ${championTeamId}): ${teamError?.message}`
-      )
+    if (teamsError) {
+      throw new Error(`Failed to fetch teams: ${teamsError.message}`)
     }
 
-    const championName = championTeam.full_name
+    const teamNameMap = new Map<string, string>(
+      (teamsData ?? []).map((t) => [t.id, t.full_name])
+    )
+
+    const championName = teamNameMap.get(championTeamId)
+    if (!championName) {
+      throw new Error(
+        `Champion team not found in sport ${sport} (id: ${championTeamId})`
+      )
+    }
 
     // ─── Fetch all holdings for this sport ─────────────────────────────────
     const { data: allHoldings, error: holdingsError } = await supabase
@@ -174,46 +180,40 @@ export async function runSeasonPayout(
 
     const affectedUserIds = Array.from(holdingsByUser.keys())
 
-    // ─── Fetch current balances for affected users ──────────────────────────
-    const { data: usersData, error: usersError } = await supabase
-      .from('users')
-      .select('id, balance')
-      .in('id', affectedUserIds)
-
-    if (usersError) {
-      throw new Error(`Failed to fetch user balances: ${usersError.message}`)
-    }
-
-    const balanceMap = new Map<string, number>(
-      (usersData ?? []).map((u) => [u.id, u.balance as number])
-    )
-
     // ─── Process each user ──────────────────────────────────────────────────
     let totalWinnerUsers = 0
     let totalAmountPaid = 0
 
     for (const [userId, userHoldings] of holdingsByUser) {
       try {
+        // Fetch balance individually — mirrors portfolio-snapshot.ts pattern
+        const { data: userData, error: userError } = await supabase
+          .from('users')
+          .select('balance')
+          .eq('id', userId)
+          .single()
+
+        if (userError || !userData) {
+          errors.push(
+            `Failed to fetch balance for user ${userId}: ${userError?.message}`
+          )
+          continue
+        }
+
+        // Calculate total payout for this user (only champion shares pay out)
         const championHolding = userHoldings.find(
           (h) => h.team_id === championTeamId
         )
-        const isWinner = !!championHolding
         const winnerShares = championHolding?.quantity ?? 0
-        const payoutAmount = winnerShares * payoutPerShare
+        const totalPayout = winnerShares * payoutPerShare
 
-        const currentBalance = balanceMap.get(userId) ?? 0
-        const newBalance = currentBalance + payoutAmount
+        let runningBalance = userData.balance as number
+        runningBalance += totalPayout
 
-        const totalShares = userHoldings.reduce((sum, h) => sum + h.quantity, 0)
-
-        const description = isWinner
-          ? `${sport} Season payout: ${winnerShares} × $${payoutPerShare.toFixed(2)} = $${payoutAmount.toFixed(2)} (Champion: ${championName})`
-          : `${sport} Season ended. ${totalShares} share${totalShares !== 1 ? 's' : ''} retired. Champion: ${championName}.`
-
-        // Update balance
+        // Update balance first (one update covers the full payout)
         const { error: balanceError } = await supabase
           .from('users')
-          .update({ balance: newBalance })
+          .update({ balance: runningBalance })
           .eq('id', userId)
 
         if (balanceError) {
@@ -223,30 +223,47 @@ export async function runSeasonPayout(
           continue
         }
 
-        // Create SEASON_PAYOUT transaction
-        const { error: txError } = await supabase.from('transactions').insert({
-          user_id: userId,
-          type: 'SEASON_PAYOUT',
-          team_id: championTeamId,
-          quantity: totalShares,
-          price_per_share: isWinner ? payoutPerShare : 0,
-          amount: payoutAmount,
-          balance_after: newBalance,
-          fee: 0,
-          description,
-          status: 'COMPLETED',
-        })
+        // Create one transaction per holding:
+        //   champion team → CHAMPIONSHIP at $payoutPerShare/share
+        //   other teams   → SELL at $0/share (season ended, shares retired)
+        let hadTxError = false
+        for (const holding of userHoldings) {
+          const isChampion = holding.team_id === championTeamId
+          const type = isChampion ? 'CHAMPIONSHIP' : 'EXPIRY'
+          const pricePerShare = isChampion ? payoutPerShare : 0
+          const amount = holding.quantity * pricePerShare
+          const teamName = teamNameMap.get(holding.team_id) ?? 'Unknown'
 
-        if (txError) {
-          errors.push(
-            `Failed to create transaction for user ${userId}: ${txError.message}`
-          )
-          continue
+          const description = isChampion
+            ? `${sport} Championship payout: ${holding.quantity} × $${payoutPerShare.toFixed(2)} = $${amount.toFixed(2)}`
+            : `${sport} Season ended. ${holding.quantity} ${teamName} share${holding.quantity !== 1 ? 's' : ''} retired. Champion: ${championName}.`
+
+          const { error: txError } = await supabase
+            .from('transactions')
+            .insert({
+              user_id: userId,
+              type,
+              team_id: holding.team_id,
+              quantity: holding.quantity,
+              price_per_share: pricePerShare,
+              amount,
+              balance_after: runningBalance,
+              fee: 0,
+              description,
+              status: 'COMPLETED',
+            })
+
+          if (txError) {
+            errors.push(
+              `Failed to create transaction for user ${userId} / team ${holding.team_id}: ${txError.message}`
+            )
+            hadTxError = true
+          }
         }
 
-        if (isWinner) {
+        if (!hadTxError && championHolding) {
           totalWinnerUsers++
-          totalAmountPaid += payoutAmount
+          totalAmountPaid += totalPayout
         }
       } catch (err) {
         errors.push(

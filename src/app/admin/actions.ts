@@ -4,13 +4,11 @@ import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { runSeasonPayout } from '@/lib/services/season-payout'
 
-const ADMIN_USER_IDS = (process.env.ADMIN_USER_IDS ?? '')
-  .split(',')
-  .map((id) => id.trim())
-  .filter(Boolean)
+const ADMIN_USER_ID =
+  process.env.ADMIN_USER_ID ?? 'da780c1e-9b6f-4165-9cc1-ee79194def73'
 
 function isAdmin(userId: string): boolean {
-  return ADMIN_USER_IDS.includes(userId)
+  return userId === ADMIN_USER_ID
 }
 
 const SeasonPayoutSchema = z.object({

@@ -61,7 +61,10 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
             {currentPageData.length > 0 ? (
               currentPageData.map((transaction) => {
                 const isBuyOrSell =
-                  transaction.type === 'BUY' || transaction.type === 'SELL'
+                  transaction.type === 'BUY' ||
+                  transaction.type === 'SELL' ||
+                  transaction.type === 'CHAMPIONSHIP' ||
+                  transaction.type === 'EXPIRY'
                 const formattedDate = new Date(
                   transaction.createdAt
                 ).toLocaleString('en-US', {
@@ -121,7 +124,7 @@ export function TransactionsTable({ transactions }: TransactionsTableProps) {
                         : '-'}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
-                      {isBuyOrSell && transaction.pricePerShare
+                      {isBuyOrSell && transaction.pricePerShare != null
                         ? `$${transaction.pricePerShare.toFixed(2)}`
                         : '-'}
                     </TableCell>
