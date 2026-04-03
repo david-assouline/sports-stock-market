@@ -59,7 +59,7 @@ export async function sendReferralInvitationEmail(
               }
               .cta-button {
                 display: inline-block;
-                background-color: #3b82f6;
+                background-color: #10b981;
                 color: #ffffff;
                 text-decoration: none;
                 padding: 14px 32px;
@@ -68,7 +68,7 @@ export async function sendReferralInvitationEmail(
                 margin: 24px 0;
               }
               .cta-button:hover {
-                background-color: #2563eb;
+                background-color: #059669;
               }
               .footer {
                 margin-top: 32px;
@@ -197,7 +197,7 @@ export async function sendBonusAwardedEmail(
               }
               .cta-button {
                 display: inline-block;
-                background-color: #3b82f6;
+                background-color: #10b981;
                 color: #ffffff;
                 text-decoration: none;
                 padding: 14px 32px;
