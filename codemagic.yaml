@@ -9,9 +9,6 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.sportystocks.twa
       vars:
-        APP_STORE_CONNECT_ISSUER_ID: Encrypted(YOUR_ISSUER_ID)
-        APP_STORE_CONNECT_KEY_IDENTIFIER: Encrypted(YOUR_KEY_ID)
-        APP_STORE_CONNECT_PRIVATE_KEY: Encrypted(YOUR_PRIVATE_KEY)
         XCODE_WORKSPACE: ios/App/App.xcworkspace
         XCODE_SCHEME: App
 
@@ -48,7 +45,6 @@ workflows:
 
     publishing:
       app_store_connect:
-        auth: integration
         submit_to_testflight: true
         submit_to_app_store: false   # flip to true when ready for direct release
         beta_groups:
