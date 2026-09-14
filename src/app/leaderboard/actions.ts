@@ -11,6 +11,9 @@ import { getLatestSnapshot } from '@/lib/supabase/repositories/portfolio-history
 // LEADERBOARD SERVER ACTIONS
 // ============================================================================
 
+/** PostgREST returns at most 1000 rows per request, whatever limit is asked. */
+const USER_PAGE_SIZE = 1000
+
 export interface LeaderboardEntry {
   rank: number
   odbyId: string
@@ -56,12 +59,24 @@ async function getTimePeriodLeaderboard(
   const startDate = new Date()
   startDate.setDate(startDate.getDate() - days)
 
-  // Only fetch users who have traded (inactive users won't have period gains)
-  const { data: allUsers } = await supabase
-    .from('users')
-    .select('id, username, deposits')
-    .eq('has_completed_first_trade', true)
-    .limit(2000)
+  // Only fetch users who have traded (inactive users won't have period gains).
+  // Paged because PostgREST returns at most 1000 rows per request regardless of
+  // the limit asked for — a plain .limit(2000) silently truncates the field.
+  const allUsers: { id: string; username: string | null; deposits: number }[] =
+    []
+
+  for (let offset = 0; ; offset += USER_PAGE_SIZE) {
+    const { data: page } = await supabase
+      .from('users')
+      .select('id, username, deposits')
+      .eq('has_completed_first_trade', true)
+      .order('id', { ascending: true })
+      .range(offset, offset + USER_PAGE_SIZE - 1)
+
+    if (!page?.length) break
+    allUsers.push(...page)
+    if (page.length < USER_PAGE_SIZE) break
+  }
 
   if (!allUsers || allUsers.length === 0) {
     return []
@@ -75,10 +90,16 @@ async function getTimePeriodLeaderboard(
     getLatestSnapshots(userIds),
   ])
 
-  // Calculate gains for each user
+  // Calculate gains for each user.
+  //
+  // A user with no snapshot at the start of the period has no baseline to
+  // measure against; scoring them from $0 counted their entire portfolio as
+  // period gain and floated brand-new accounts to the top of the board. They
+  // are excluded until they have a starting point.
   const userGains = allUsers
+    .filter((user) => startMap.has(user.id) && latestSnapshots.has(user.id))
     .map((user) => {
-      const startValue = startMap.get(user.id) || 0
+      const startValue = startMap.get(user.id) ?? 0
       const endData = latestSnapshots.get(user.id)
       const endValue = endData?.total_value || 0
 

@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
-import type { Holding, Transaction } from '@/lib/supabase/types'
+import { isSportActive } from '@/lib/config/sports'
+import type { Holding, Sport, Transaction } from '@/lib/supabase/types'
 
 export interface TradeResult {
   success: boolean
@@ -85,6 +86,18 @@ export async function executeBuyOrder(
     }
 
     const { price, sport, teamName } = priceData
+
+    // Block buys into an off-season sport. Team pages stay reachable when a
+    // sport is switched off, and its prices stop being refreshed, so without
+    // this a user can buy at a stale price that no longer means anything.
+    // Sells are deliberately NOT gated — holders must always be able to exit.
+    if (!isSportActive(sport as Sport)) {
+      return {
+        success: false,
+        error: `${sport} is between seasons. Trading reopens when the new season is priced.`,
+      }
+    }
+
     const totalCost = price * quantity
 
     // Get user balance

@@ -452,7 +452,22 @@ export type Database = {
       }
     }
     Views: Record<string, never>
-    Functions: Record<string, never>
+    Functions: {
+      // supabase/migrations/20260914214243_latest_portfolio_snapshot_functions.sql
+      get_latest_snapshots: {
+        Args: { p_user_ids: string[] }
+        Returns: PortfolioHistory[]
+      }
+      get_snapshots_at_date: {
+        Args: { p_user_ids: string[]; p_before: string }
+        Returns: { user_id: string; total_value: number }[]
+      }
+      // supabase/migrations/20260914213617_recalculate_user_rankings_function.sql
+      recalculate_user_rankings: {
+        Args: Record<string, never>
+        Returns: number
+      }
+    }
     Enums: {
       sport: Sport
       transaction_type: TransactionType

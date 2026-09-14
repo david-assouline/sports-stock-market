@@ -20,9 +20,47 @@ export interface SnapshotResult {
   errors: string[]
 }
 
+/** PostgREST returns at most 1000 rows per request. */
+const PAGE_SIZE = 1000
+
+/** Rows per insert. Keeps each request comfortably inside the body limit. */
+const INSERT_CHUNK = 500
+
+/**
+ * Read an entire table through PostgREST's 1000-row window.
+ *
+ * Anything that reads a table which can exceed that (users, holdings,
+ * portfolio_history) must page, or it silently processes only the first 1000
+ * rows.
+ */
+async function fetchAll<T>(
+  page: (
+    from: number,
+    to: number
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
+): Promise<T[]> {
+  const rows: T[] = []
+
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const { data, error } = await page(offset, offset + PAGE_SIZE - 1)
+
+    if (error) throw new Error(error.message)
+
+    rows.push(...(data ?? []))
+
+    if (!data || data.length < PAGE_SIZE) break
+  }
+
+  return rows
+}
+
 /**
  * Create portfolio snapshots for all users
  * Captures current portfolio value, breakdown by team, and unrealized gains/losses
+ *
+ * Every read is paged and every write is batched. The previous version issued
+ * two round trips per user, which overran the cron's 60s budget after roughly
+ * 250 users and left the rest of the user base with no snapshot for that day.
  */
 export async function createPortfolioSnapshots(): Promise<SnapshotResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -45,16 +83,15 @@ export async function createPortfolioSnapshots(): Promise<SnapshotResult> {
   }
 
   try {
-    // Get all users
-    const { data: usersData, error: usersError } = await supabase
-      .from('users')
-      .select('id, balance, deposits')
+    const users = await fetchAll<Pick<User, 'id' | 'balance' | 'deposits'>>(
+      (from, to) =>
+        supabase
+          .from('users')
+          .select('id, balance, deposits')
+          .order('id', { ascending: true })
+          .range(from, to)
+    )
 
-    if (usersError) {
-      throw new Error(`Failed to fetch users: ${usersError.message}`)
-    }
-
-    const users = usersData as Pick<User, 'id' | 'balance' | 'deposits'>[]
     result.totalUsers = users.length
 
     // Get all current team prices
@@ -76,72 +113,84 @@ export async function createPortfolioSnapshots(): Promise<SnapshotResult> {
     const teams = (teamsData || []) as { id: string; full_name: string }[]
     const teamNameMap = new Map(teams.map((t) => [t.id, t.full_name]))
 
-    // Process each user
+    // Every holding in one paged read, grouped in memory — rather than a query
+    // per user.
+    const allHoldings = await fetchAll<Holding>((from, to) =>
+      supabase
+        .from('holdings')
+        .select('*')
+        .order('id', { ascending: true })
+        .range(from, to)
+    )
+
+    const holdingsByUser = new Map<string, Holding[]>()
+    for (const holding of allHoldings) {
+      const existing = holdingsByUser.get(holding.user_id)
+      if (existing) {
+        existing.push(holding)
+      } else {
+        holdingsByUser.set(holding.user_id, [holding])
+      }
+    }
+
+    const snapshotAt = new Date().toISOString()
+    const snapshots: PortfolioHistoryInsert[] = []
+
     for (const user of users) {
-      try {
-        // Get user's holdings
-        const { data: holdingsData } = await supabase
-          .from('holdings')
-          .select('*')
-          .eq('user_id', user.id)
+      const holdings = holdingsByUser.get(user.id) ?? []
 
-        const holdings = (holdingsData || []) as Holding[]
+      // Calculate portfolio value
+      let holdingsValue = 0
+      const breakdown: PortfolioBreakdownItem[] = []
 
-        // Calculate portfolio value
-        let holdingsValue = 0
-        let totalCost = 0
-        const breakdown: PortfolioBreakdownItem[] = []
+      for (const holding of holdings) {
+        const currentPrice = priceMap.get(holding.team_id) || 0
+        const marketValue = holding.quantity * currentPrice
+        const gainLoss = marketValue - holding.total_cost
 
-        for (const holding of holdings) {
-          const currentPrice = priceMap.get(holding.team_id) || 0
-          const marketValue = holding.quantity * currentPrice
-          const gainLoss = marketValue - holding.total_cost
+        holdingsValue += marketValue
 
-          holdingsValue += marketValue
-          totalCost += holding.total_cost
+        breakdown.push({
+          team_id: holding.team_id,
+          team_name: teamNameMap.get(holding.team_id) || 'Unknown',
+          value: marketValue,
+          gain_loss: gainLoss,
+        })
+      }
 
-          breakdown.push({
-            team_id: holding.team_id,
-            team_name: teamNameMap.get(holding.team_id) || 'Unknown',
-            value: marketValue,
-            gain_loss: gainLoss,
-          })
-        }
+      const totalValue = user.balance + holdingsValue
+      const unrealizedGainLoss = totalValue - user.deposits
+      const unrealizedGainLossPercent =
+        user.deposits > 0 ? (unrealizedGainLoss / user.deposits) * 100 : 0
 
-        const totalValue = user.balance + holdingsValue
-        const unrealizedGainLoss = totalValue - user.deposits
-        const unrealizedGainLossPercent =
-          user.deposits > 0 ? (unrealizedGainLoss / user.deposits) * 100 : 0
+      snapshots.push({
+        user_id: user.id,
+        total_value: totalValue,
+        cash_balance: user.balance,
+        holdings_value: holdingsValue,
+        unrealized_gain_loss: unrealizedGainLoss,
+        unrealized_gain_loss_percent: unrealizedGainLossPercent,
+        breakdown,
+        snapshot_at: snapshotAt,
+      })
+    }
 
-        // Create snapshot
-        const snapshot: PortfolioHistoryInsert = {
-          user_id: user.id,
-          total_value: totalValue,
-          cash_balance: user.balance,
-          holdings_value: holdingsValue,
-          unrealized_gain_loss: unrealizedGainLoss,
-          unrealized_gain_loss_percent: unrealizedGainLossPercent,
-          breakdown,
-          snapshot_at: new Date().toISOString(),
-        }
+    // Batched inserts. A failed chunk is reported and the run continues, so one
+    // bad row cannot cost every remaining user their snapshot.
+    for (let i = 0; i < snapshots.length; i += INSERT_CHUNK) {
+      const chunk = snapshots.slice(i, i + INSERT_CHUNK)
 
-        const { error: insertError } = await supabase
-          .from('portfolio_history')
-          .insert(snapshot)
+      const { error: insertError } = await supabase
+        .from('portfolio_history')
+        .insert(chunk)
 
-        if (insertError) {
-          result.errors.push(
-            `Failed to snapshot user ${user.id}: ${insertError.message}`
-          )
-          result.skipped++
-        } else {
-          result.snapshotted++
-        }
-      } catch (err) {
+      if (insertError) {
         result.errors.push(
-          `Error processing user ${user.id}: ${err instanceof Error ? err.message : 'Unknown'}`
+          `Failed to insert snapshots ${i}-${i + chunk.length - 1}: ${insertError.message}`
         )
-        result.skipped++
+        result.skipped += chunk.length
+      } else {
+        result.snapshotted += chunk.length
       }
     }
   } catch (err) {

@@ -23,13 +23,24 @@ Sporty Stocks targets the Robinhood/Wealthsimple aesthetic — clean, minimal, e
 
 ## CRITICAL: Git Workflow Rules
 
-**NEVER use git commit or git push commands.**
+**Never commit or push unless the user asks for it in that turn.**
 
-- Do NOT create commits automatically
-- Do NOT push to remote repositories
-- The user will handle all git operations manually
-- Only use git commands for reading information (git status, git log, git diff)
-- If the user asks you to commit or push, politely decline and remind them to do it themselves
+- Do NOT create commits automatically — finishing a task is not a reason to commit
+- Do NOT push as a follow-on to a commit that was requested; pushing needs its own ask
+- Committing and pushing ARE allowed when the user explicitly requests them
+  ("commit this", "commit and push", "push to master")
+- Permission does not carry over between turns — an earlier "commit and push"
+  does not authorize the next commit
+- Read-only git commands (status, log, diff, show) are always fine
+
+When asked to commit:
+
+- Never commit on the default branch (`master`) without checking first — branch if
+  the change warrants review
+- Stage deliberately. Do not blanket `git add -A` over unrelated noise; keep CLI
+  scratch state (e.g. `supabase/.temp/`) out of the commit
+- Write a message that explains why, not just what
+- Report the resulting SHA and branch
 
 ## Hosted Supabase Only (No Local Development)
 
@@ -140,9 +151,17 @@ The project is configured to fail compilation on type errors:
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 RESEND_API_KEY=re_...
+CRON_SECRET=your-random-secret-here      # secures /api/cron/* endpoints
+ODDS_API_KEY=your-odds-api-key           # The Odds API, used on UTC days 1-15
+ODDS_API_KEY_2=your-second-odds-api-key  # The Odds API, used on UTC days 16-end
+ADMIN_USER_ID=your-supabase-auth-user-id # gates /admin and season payouts
 ```
+
+Pull the real values with `vercel env pull .env.local` (the project is linked to
+`scoresync-projects/sporty-stocks`). `.env.example` documents the same set.
 
 ## Database Schema
 
@@ -213,12 +232,25 @@ When a sports season ends, the season payout process:
 2. Creates a `SEASON_PAYOUT` transaction for **every** user with holdings in that sport:
    - Winners: `amount = shares × payoutPerShare`, description shows the payout math
    - Non-winners: `amount = 0`, description notes shares retired and names the champion
-3. Deletes **ALL** holdings for that sport across all users (season is over)
+3. Deletes the settled holdings for that sport across all users (season is over)
 4. Records the run in `season_payouts` table to prevent double-processing
 
 **Trigger**: Call `triggerSeasonPayout()` server action in `src/app/admin/actions.ts`
-**Requires**: `ADMIN_USER_IDS` env var (comma-separated Supabase auth user IDs)
-**Args**: `{ sport, championTeamId, seasonYear, payoutPerShare? }`
+**Requires**: `ADMIN_USER_ID` env var (a single Supabase auth user ID; falls back to a hardcoded UUID if unset)
+**Args**: `{ sport, championTeamId, seasonYear, payoutPerShare?, purchasedBefore? }`
+
+**Run the payout as soon as the championship is decided.** Until it runs, that
+season's positions stay live and get repriced against the _next_ season's odds.
+
+**Late payouts**: pass `purchasedBefore` (ISO timestamp of the title) so only
+positions held during that season are settled. Without it the payout also
+retires positions opened for the new season, paying them nothing.
+
+**Row limits**: PostgREST caps a response at 1000 rows but places no cap on
+`DELETE`. The holdings fetch is paginated for exactly this reason — a single
+unpaginated read would retire the overflow without paying or recording it.
+Any new code that reads a table then mutates the same set must paginate too;
+`users` (1100+) and `holdings` (1500+ per sport) are both over the limit.
 **Service**: `src/lib/services/season-payout.ts`
 **Idempotency**: `season_payouts` enforces `UNIQUE(sport, season_year)`.
 A `COMPLETED` run rejects re-execution. A `FAILED` run is cleaned up and retried.

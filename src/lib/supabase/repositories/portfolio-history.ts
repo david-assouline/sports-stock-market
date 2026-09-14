@@ -168,37 +168,23 @@ export async function getLatestSnapshots(
 
   const supabase = await createClient()
 
-  // Fetch recent snapshots only (last 14 days) to avoid hitting row limits.
-  // Daily cron ensures every active user has at least 1 snapshot per day.
-  // Limit to userIds.length * 7 rows to guarantee coverage even if cron
-  // missed a day or two.
-  const cutoff = new Date()
-  cutoff.setDate(cutoff.getDate() - 14)
-
-  const { data, error } = await supabase
-    .from('portfolio_history')
-    .select('*')
-    .in('user_id', userIds)
-    .gte('snapshot_at', cutoff.toISOString())
-    .order('snapshot_at', { ascending: false })
-    .limit(userIds.length * 7)
+  // Resolved in Postgres (DISTINCT ON) rather than by over-fetching and
+  // de-duplicating here. PostgREST caps every response at 1000 rows whatever
+  // limit is requested, and the snapshot cron stamps all of a run's rows with
+  // the same timestamp — so ordering by snapshot_at and slicing returned an
+  // arbitrary subset of users, and the omitted ones read as a $0 portfolio.
+  const { data, error } = await supabase.rpc('get_latest_snapshots', {
+    p_user_ids: userIds,
+  })
 
   if (error) {
     console.error('[PORTFOLIO_HISTORY] Error fetching latest snapshots:', error)
     return new Map()
   }
 
-  const snapshots = data as PortfolioHistory[]
+  const snapshots = (data ?? []) as PortfolioHistory[]
 
-  // Group by user_id and take the first (most recent) for each
-  const snapshotMap = new Map<string, PortfolioHistory>()
-  for (const snapshot of snapshots) {
-    if (!snapshotMap.has(snapshot.user_id)) {
-      snapshotMap.set(snapshot.user_id, snapshot)
-    }
-  }
-
-  return snapshotMap
+  return new Map(snapshots.map((snapshot) => [snapshot.user_id, snapshot]))
 }
 
 export async function getSnapshotsAtDate(
@@ -209,19 +195,15 @@ export async function getSnapshotsAtDate(
 
   const supabase = await createClient()
 
-  // Look back 3 days before the target date to find the closest snapshot.
-  // Limits rows to userIds.length * 5 to avoid unbounded fetches.
-  const lookbackStart = new Date(beforeDate)
-  lookbackStart.setDate(lookbackStart.getDate() - 3)
-
-  const { data, error } = await supabase
-    .from('portfolio_history')
-    .select('user_id, total_value')
-    .in('user_id', userIds)
-    .lte('snapshot_at', beforeDate.toISOString())
-    .gte('snapshot_at', lookbackStart.toISOString())
-    .order('snapshot_at', { ascending: false })
-    .limit(userIds.length * 5)
+  // Same reasoning as getLatestSnapshots: one row per user, resolved in
+  // Postgres, so the 1000-row response cap cannot drop users. The old 3-day
+  // lookback window is gone too — a user whose most recent snapshot predates
+  // the window was previously absent from the map and treated as a $0
+  // baseline, which turned their whole portfolio into a period "gain".
+  const { data, error } = await supabase.rpc('get_snapshots_at_date', {
+    p_user_ids: userIds,
+    p_before: beforeDate.toISOString(),
+  })
 
   if (error) {
     console.error(
@@ -231,13 +213,7 @@ export async function getSnapshotsAtDate(
     return new Map()
   }
 
-  // Group by user_id and take the first (most recent before date) for each
-  const valueMap = new Map<string, number>()
-  for (const snapshot of data) {
-    if (!valueMap.has(snapshot.user_id)) {
-      valueMap.set(snapshot.user_id, snapshot.total_value)
-    }
-  }
+  const rows = (data ?? []) as { user_id: string; total_value: number }[]
 
-  return valueMap
+  return new Map(rows.map((row) => [row.user_id, row.total_value]))
 }

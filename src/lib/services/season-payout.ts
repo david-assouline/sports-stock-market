@@ -19,6 +19,15 @@ export interface SeasonPayoutOptions {
   seasonYear: number
   payoutPerShare?: number
   triggeredBy?: string
+  /**
+   * ISO timestamp. When set, only holdings first purchased at or before this
+   * moment are settled and retired; anything bought later is left untouched.
+   *
+   * Used when a payout is run late: positions opened after the championship
+   * belong to the following season and must not be swept up by it. Omit for
+   * a payout run on time, which settles every holding in the sport.
+   */
+  purchasedBefore?: string
 }
 
 export interface SeasonPayoutResult {
@@ -45,6 +54,7 @@ export async function runSeasonPayout(
     seasonYear,
     payoutPerShare = 100,
     triggeredBy,
+    purchasedBefore,
   } = options
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -125,14 +135,42 @@ export async function runSeasonPayout(
       )
     }
 
-    // ─── Fetch all holdings for this sport ─────────────────────────────────
-    const { data: allHoldings, error: holdingsError } = await supabase
-      .from('holdings')
-      .select('id, user_id, team_id, quantity')
-      .eq('sport', sport)
+    // ─── Fetch the holdings this payout settles ────────────────────────────
+    // With purchasedBefore set, positions opened after the championship are
+    // excluded — they belong to the next season (see SeasonPayoutOptions).
+    //
+    // Paginated deliberately: PostgREST caps a single response at 1000 rows,
+    // and the delete below is NOT capped. Fetching one page would retire the
+    // overflow without paying or recording it.
+    const PAGE_SIZE = 1000
+    const allHoldings: Array<{
+      id: string
+      user_id: string
+      team_id: string
+      quantity: number
+    }> = []
 
-    if (holdingsError) {
-      throw new Error(`Failed to fetch holdings: ${holdingsError.message}`)
+    for (let offset = 0; ; offset += PAGE_SIZE) {
+      const page = supabase
+        .from('holdings')
+        .select('id, user_id, team_id, quantity')
+        .eq('sport', sport)
+        .order('id', { ascending: true })
+        .range(offset, offset + PAGE_SIZE - 1)
+
+      if (purchasedBefore) {
+        page.lte('first_purchased_at', purchasedBefore)
+      }
+
+      const { data: rows, error: holdingsError } = await page
+
+      if (holdingsError) {
+        throw new Error(`Failed to fetch holdings: ${holdingsError.message}`)
+      }
+
+      allHoldings.push(...(rows ?? []))
+
+      if (!rows || rows.length < PAGE_SIZE) break
     }
 
     if (!allHoldings || allHoldings.length === 0) {
@@ -272,13 +310,17 @@ export async function runSeasonPayout(
       }
     }
 
-    // ─── Delete ALL holdings for this sport ────────────────────────────────
+    // ─── Delete the settled holdings ───────────────────────────────────────
     // Done after transactions so evidence of ownership is preserved in the
-    // ledger even if a user-level error occurred.
-    const { error: deleteError } = await supabase
-      .from('holdings')
-      .delete()
-      .eq('sport', sport)
+    // ledger even if a user-level error occurred. The filter must mirror the
+    // fetch above exactly, or holdings would be retired without being paid.
+    const deleteQuery = supabase.from('holdings').delete().eq('sport', sport)
+
+    if (purchasedBefore) {
+      deleteQuery.lte('first_purchased_at', purchasedBefore)
+    }
+
+    const { error: deleteError } = await deleteQuery
 
     if (deleteError) {
       errors.push(`Failed to delete holdings: ${deleteError.message}`)

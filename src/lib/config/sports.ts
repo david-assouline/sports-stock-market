@@ -38,7 +38,8 @@ export function getActiveOddsApiKey(): string {
 export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
   NFL: {
     sport: 'NFL',
-    isActive: false,
+
+    isActive: true,
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'americanfootball_nfl_super_bowl_winner',

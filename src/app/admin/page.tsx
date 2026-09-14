@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
+import { getSupportedSports } from '@/lib/config/sports'
 import { SeasonPayoutForm } from './season-payout-form'
 import type { Sport, SeasonPayoutStatus } from '@/lib/supabase/types'
 
@@ -53,27 +54,33 @@ export default async function AdminPage() {
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
 
-  const [{ data: teams }, { data: payouts }, { data: holdings }] =
-    await Promise.all([
-      service
-        .from('teams')
-        .select('id, full_name, team_abbreviation, sport')
-        .order('sport')
-        .order('full_name'),
-      service
-        .from('season_payouts')
-        .select('*')
-        .order('started_at', { ascending: false })
-        .limit(10),
-      service.from('holdings').select('sport'),
-    ])
+  // Counted per sport in the database rather than by reading every holding and
+  // tallying here: PostgREST caps a response at 1000 rows, so the tally
+  // undercounted as soon as a sport pushed the table past that.
+  const [{ data: teams }, { data: payouts }, sportCounts] = await Promise.all([
+    service
+      .from('teams')
+      .select('id, full_name, team_abbreviation, sport')
+      .order('sport')
+      .order('full_name'),
+    service
+      .from('season_payouts')
+      .select('*')
+      .order('started_at', { ascending: false })
+      .limit(10),
+    Promise.all(
+      getSupportedSports().map(async (sport) => {
+        const { count } = await service
+          .from('holdings')
+          .select('id', { count: 'exact', head: true })
+          .eq('sport', sport)
+        return [sport, count ?? 0] as const
+      })
+    ),
+  ])
 
   // Holdings count per sport
-  const holdingCounts: Record<string, number> = {}
-  for (const h of holdings ?? []) {
-    const s = h.sport as string
-    holdingCounts[s] = (holdingCounts[s] ?? 0) + 1
-  }
+  const holdingCounts: Record<string, number> = Object.fromEntries(sportCounts)
 
   // Enrich payouts with champion name
   const teamMap = new Map((teams ?? []).map((t: Team) => [t.id, t]))

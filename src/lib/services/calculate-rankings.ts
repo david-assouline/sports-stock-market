@@ -5,7 +5,6 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
-import type { User, PortfolioHistory } from '@/lib/supabase/types'
 
 export interface RankingsResult {
   totalUsers: number
@@ -16,6 +15,11 @@ export interface RankingsResult {
 /**
  * Calculate and update rankings for all users
  * Rankings are based on the latest portfolio snapshot total value
+ *
+ * The ranking itself runs inside Postgres (`recalculate_user_rankings`), which
+ * ranks every user in one statement. The previous implementation looped in the
+ * client at two round trips per user; past ~250 users that overran the cron's
+ * 60s budget and left the rest of the leaderboard unranked.
  */
 export async function calculateRankings(): Promise<RankingsResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -36,65 +40,25 @@ export async function calculateRankings(): Promise<RankingsResult> {
   }
 
   try {
-    // Get all users
-    const { data: usersData, error: usersError } = await supabase
+    const { count, error: countError } = await supabase
       .from('users')
-      .select('id')
+      .select('id', { count: 'exact', head: true })
 
-    if (usersError) {
-      throw new Error(`Failed to fetch users: ${usersError.message}`)
+    if (countError) {
+      throw new Error(`Failed to count users: ${countError.message}`)
     }
 
-    const users = usersData as Pick<User, 'id'>[]
-    result.totalUsers = users.length
+    result.totalUsers = count ?? 0
 
-    // Get latest snapshot for each user
-    const userValues: { userId: string; totalValue: number }[] = []
+    const { data, error } = await supabase.rpc('recalculate_user_rankings')
 
-    for (const user of users) {
-      const { data: snapshotData } = await supabase
-        .from('portfolio_history')
-        .select('total_value')
-        .eq('user_id', user.id)
-        .order('snapshot_at', { ascending: false })
-        .limit(1)
-        .single()
-
-      const snapshot = snapshotData as Pick<
-        PortfolioHistory,
-        'total_value'
-      > | null
-
-      if (snapshot) {
-        userValues.push({
-          userId: user.id,
-          totalValue: snapshot.total_value,
-        })
-      }
+    if (error) {
+      throw new Error(`Failed to recalculate rankings: ${error.message}`)
     }
 
-    // Sort by total value descending
-    userValues.sort((a, b) => b.totalValue - a.totalValue)
-
-    // Update ranks
-    for (let i = 0; i < userValues.length; i++) {
-      const userValue = userValues[i]
-      if (!userValue) continue
-
-      const rank = i + 1
-      const { error: updateError } = await supabase
-        .from('users')
-        .update({ rank })
-        .eq('id', userValue.userId)
-
-      if (updateError) {
-        result.errors.push(
-          `Failed to update rank for user ${userValue.userId}: ${updateError.message}`
-        )
-      } else {
-        result.ranked++
-      }
-    }
+    // The function returns how many rows it changed, so a run where every rank
+    // is already correct reports 0 without meaning nobody is ranked.
+    result.ranked = typeof data === 'number' ? data : 0
   } catch (err) {
     result.errors.push(
       `Rankings calculation failed: ${err instanceof Error ? err.message : 'Unknown error'}`
