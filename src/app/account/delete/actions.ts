@@ -1,5 +1,6 @@
 'use server'
 
+import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
 
 export async function deleteAccount(): Promise<{
@@ -93,9 +94,36 @@ export async function deleteAccount(): Promise<{
       return { success: false, error: 'Failed to delete account' }
     }
 
-    // 8. Delete the auth user (this requires admin/service role typically)
-    // The user record deletion above should handle most data
-    // Auth user will be orphaned but can be cleaned up separately
+    // 8. Delete the auth user.
+    //
+    // Leaving it behind did not merely litter the auth table: the account
+    // stayed signable-in with no public.users row behind it, and because
+    // handle_new_user only fires on INSERT into auth.users, signing back in
+    // never rebuilt the profile. The address could not be registered again
+    // either, so a deleted account became unusable rather than gone.
+    //
+    // Requires the service role. `userId` comes from the verified session
+    // above and is never taken from the caller, so this can only ever remove
+    // the account making the request.
+    const admin = createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      { auth: { autoRefreshToken: false, persistSession: false } }
+    )
+
+    const { error: authUserError } = await admin.auth.admin.deleteUser(userId)
+
+    if (authUserError) {
+      // The profile and its data are already gone, so the account is
+      // effectively deleted; surface the failure rather than reporting a
+      // clean success while a sign-in-capable auth record survives.
+      console.error('[DELETE_ACCOUNT] Error deleting auth user:', authUserError)
+      return {
+        success: false,
+        error:
+          'Your data was removed but the login could not be deleted. Please contact support.',
+      }
+    }
 
     return { success: true }
   } catch (error) {

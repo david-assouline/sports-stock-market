@@ -152,13 +152,20 @@ export async function completeReferral(
       return { success: false, error: 'First trade bonus already awarded' }
     }
 
-    // Look up referral invitation by user's EMAIL
+    // Look up referral invitation by user's EMAIL.
+    //
+    // Oldest pending invitation wins, and .maybeSingle() rather than .single():
+    // nothing stops two people inviting the same address, and .single() treats
+    // more than one match as an error — which silently denied the bonus to
+    // everyone involved instead of crediting the person who invited first.
     const { data: invitationData, error: invError } = await supabase
       .from('referral_invitations')
       .select('*')
       .eq('invited_email', referredUser.email.toLowerCase().trim())
       .eq('status', 'PENDING')
-      .single()
+      .order('invited_at', { ascending: true })
+      .limit(1)
+      .maybeSingle()
 
     if (invError || !invitationData) {
       return { success: false, error: 'No pending referral invitation found' }
