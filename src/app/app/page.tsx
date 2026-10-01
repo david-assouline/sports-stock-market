@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
-import Link from 'next/link'
 
-import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config/app-links'
+import { Coins } from '@/components/coin'
+import { LandingFooter } from '@/components/landing-footer'
+import { GetAppButtons } from '@/components/marketing/get-app-buttons'
+import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
   title: 'Get the app',
@@ -13,32 +14,24 @@ export const metadata: Metadata = {
 
 export default function GetTheAppPage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col items-start justify-center gap-6 px-6 py-16">
-      <Link href="/" aria-label="Sporty Stocks home">
-        <Image src="/assets/green-logo.svg" alt="" width={56} height={56} />
-      </Link>
-      <h1 className="text-5xl font-extrabold leading-none tracking-tight">
-        Own your team.
-      </h1>
-      <p className="text-lg text-muted-foreground">
-        Sporty Stocks lives on your phone now. Start with 1,000 Sporty Coins
-        (SC) of play money, buy shares in your teams, and collect 100 SC a share
-        if they win it all. No real money, ever.
-      </p>
-      <div className="flex w-full flex-col gap-3 sm:flex-row">
-        <a
-          href={APP_STORE_URL}
-          className="inline-flex h-14 flex-1 items-center justify-center rounded-2xl bg-primary px-6 text-base font-semibold text-primary-foreground"
-        >
-          Download on the App Store
-        </a>
-        <a
-          href={PLAY_STORE_URL}
-          className="inline-flex h-14 flex-1 items-center justify-center rounded-2xl bg-secondary px-6 text-base font-semibold text-secondary-foreground"
-        >
-          Get it on Google Play
-        </a>
-      </div>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="mx-auto flex w-full max-w-2xl flex-col items-start gap-6 px-6 py-20 md:py-32">
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+          iOS · Android · Free
+        </p>
+        <h1 className="text-5xl font-extrabold leading-none tracking-[-0.045em] md:text-7xl">
+          Own your team.
+        </h1>
+        <p className="text-lg text-text-2">
+          Sporty Stocks lives on your phone now. Start with{' '}
+          <Coins value={1000} /> of Sporty Coins (SC), play money with no cash
+          value. Buy shares in your teams and collect <Coins value={100} /> a
+          share if they win it all. No real money, ever.
+        </p>
+        <GetAppButtons className="mt-2" />
+      </main>
+      <LandingFooter />
+    </>
   )
 }

@@ -1,19 +1,30 @@
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ArrowLeft, TrendingUp, RefreshCw, Trophy, Users } from 'lucide-react'
+import {
+  RefreshCw,
+  ShoppingBag,
+  Smartphone,
+  TrendingUp,
+  Trophy,
+  Users,
+} from 'lucide-react'
 import type { Metadata } from 'next'
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+
+import { Coins } from '@/components/coin'
+import { LandingFooter } from '@/components/landing-footer'
+import { GetAppButtons } from '@/components/marketing/get-app-buttons'
+import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
   title: "How to Play - Complete Beginner's Guide",
   description:
-    'Learn how to play the sports stock market game. Step-by-step guide to buying, selling, and trading team shares. Start with $10,000 free play money.',
+    'Learn how to play the sports stock market game. Step-by-step guide to buying, selling, and trading team shares. Start with 1,000 Sporty Coins (SC), free play money with no cash value.',
   keywords: [
     'how to play sports stock market',
     'fantasy sports trading tutorial',
     'learn stock trading game',
     'beginner trading guide',
-    'sports investing tutorial',
+    'sports stock market tutorial',
   ],
   alternates: {
     canonical: 'https://sportystocks.com/how-to-play',
@@ -21,10 +32,104 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'How to Play Sporty Stocks | Beginner Guide',
     description:
-      'Step-by-step guide to trading NFL, NHL, and NBA team shares. Start with $10,000 play money.',
+      'Step-by-step guide to trading NFL, NHL, and NBA team shares. Start with 1,000 Sporty Coins (SC) of play money.',
     url: 'https://sportystocks.com/how-to-play',
   },
 }
+
+type Step = {
+  title: string
+  icon: LucideIcon
+  body: ReactNode
+}
+
+const STEPS: Step[] = [
+  {
+    title: 'Get the free app',
+    icon: Smartphone,
+    body: (
+      <>
+        Download Sporty Stocks on iOS or Android and sign up in under a minute.
+        No credit card. You start with <Coins value={1000} /> of play money
+        right away.
+      </>
+    ),
+  },
+  {
+    title: 'Understand how prices work',
+    icon: TrendingUp,
+    body: (
+      <>
+        Prices follow real championship odds from major sportsbooks. A team with
+        a 10% chance to win it all costs about <Coins value={9.5} /> (10% ×{' '}
+        <Coins value={100} /> payout, minus a 5% market fee). Better odds,
+        higher price.
+      </>
+    ),
+  },
+  {
+    title: 'Buy your first shares',
+    icon: ShoppingBag,
+    body: (
+      <>
+        Find the teams you believe in. Tap a team to see its price history and
+        title odds, pick how many shares you want and buy. Orders fill instantly
+        at the current price.
+      </>
+    ),
+  },
+  {
+    title: 'Trade all season',
+    icon: RefreshCw,
+    body: (
+      <>
+        As teams win and lose, their odds move and so do their prices. Buy when
+        a team is undervalued, sell when it is overvalued. Trade as often as you
+        like.
+      </>
+    ),
+  },
+  {
+    title: 'Collect championship payouts',
+    icon: Trophy,
+    body: (
+      <>
+        If your team wins the Super Bowl, Stanley Cup or NBA Finals, every share
+        you own pays <Coins value={100} />. The trick is buying champions before
+        everyone else does.
+      </>
+    ),
+  },
+  {
+    title: 'Climb the leaderboards',
+    icon: Users,
+    body: (
+      <>
+        See how you stack up on the weekly, monthly and all-time leaderboards.
+        Follow other fans, check their portfolios and climb the ranks.
+      </>
+    ),
+  },
+]
+
+const TIPS = [
+  {
+    title: 'Spread your coins',
+    body: 'Do not put every coin on one team. Spread your shares across several teams to lower your risk.',
+  },
+  {
+    title: 'Buy the dip',
+    body: 'When a good team drops a game, its price often falls further than it should. That can be your moment.',
+  },
+  {
+    title: 'Watch the odds',
+    body: 'Prices follow championship odds. If you disagree with the sportsbooks, that is your edge.',
+  },
+  {
+    title: 'Sell before elimination',
+    body: 'If your team is about to fall out of playoff contention, think about selling before the price crashes.',
+  },
+]
 
 export default function HowToPlayPage() {
   // Structured Data for SEO
@@ -33,38 +138,38 @@ export default function HowToPlayPage() {
     '@type': 'HowTo',
     name: 'How to Play Sporty Stocks',
     description:
-      'Complete guide to trading sports team shares on Sporty Stocks',
+      'Complete guide to trading sports team shares on Sporty Stocks with Sporty Coins (SC), play money with no cash value',
     totalTime: 'PT5M',
     step: [
       {
         '@type': 'HowToStep',
         position: 1,
-        name: 'Create Your Account',
-        text: 'Sign up for free and receive $10,000 in virtual play money to start trading.',
+        name: 'Get the Free App',
+        text: 'Download Sporty Stocks on iOS or Android, sign up for free and receive 1,000 Sporty Coins (SC) of play money to start trading.',
       },
       {
         '@type': 'HowToStep',
         position: 2,
         name: 'Browse the Market',
-        text: 'Explore 94 NFL, NHL, and NBA teams. Each team has a stock price based on their championship odds.',
+        text: 'Explore 94 NFL, NHL, and NBA teams. Each team has a price based on its championship odds.',
       },
       {
         '@type': 'HowToStep',
         position: 3,
         name: 'Buy Team Shares',
-        text: 'Select teams you believe will perform well and buy their shares. Prices reflect real championship odds.',
+        text: 'Pick teams you believe will perform well and buy their shares. Prices reflect real championship odds.',
       },
       {
         '@type': 'HowToStep',
         position: 4,
         name: 'Trade Throughout the Season',
-        text: 'Buy and sell shares anytime as prices change based on team performance and odds updates.',
+        text: 'Buy and sell shares anytime as prices change with team performance and odds updates.',
       },
       {
         '@type': 'HowToStep',
         position: 5,
         name: 'Win Championship Payouts',
-        text: 'If a team you own wins their championship, each share pays out $100 in play money.',
+        text: 'If a team you own wins its championship, each share pays 100 SC in play money.',
       },
     ],
   }
@@ -76,223 +181,71 @@ export default function HowToPlayPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="container mx-auto max-w-4xl px-4 py-12 pt-[calc(3rem+var(--safe-area-top))] md:pt-12">
-        <div className="mb-6">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Home
-            </Link>
-          </Button>
-        </div>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl px-6 py-16 md:py-24">
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+          How to play
+        </p>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.045em] md:text-6xl">
+          How to play Sporty Stocks
+        </h1>
+        <p className="mt-6 text-lg text-text-2">
+          Buy shares in NFL, NHL and NBA teams like real stocks. You start with{' '}
+          <Coins value={1000} /> of Sporty Coins (SC), play money with no cash
+          value. Trade all season and win big if your teams take the title.
+        </p>
 
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="text-3xl">
-              How to Play Sporty Stocks
-            </CardTitle>
-            <p className="text-muted-foreground">
-              Your complete guide to trading sports team shares
-            </p>
-          </CardHeader>
-          <CardContent className="prose prose-sm max-w-none space-y-8">
-            {/* Introduction */}
-            <section>
-              <p className="text-lg text-muted-foreground">
-                Sporty Stocks is a fantasy sports game where you trade shares of
-                NFL, NHL, and NBA teams like real stocks. You start with $10,000
-                in play money, trade throughout the season, and win big if your
-                teams win their championships.
-              </p>
-            </section>
-
-            {/* Step 1 */}
-            <section className="rounded-lg border p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
-                  1
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold mb-2">
-                    Create Your Free Account
-                  </h2>
-                  <p className="text-muted-foreground mb-4">
-                    Sign up takes less than a minute. No credit card required.
-                    You will immediately receive $10,000 in virtual play money
-                    to start trading.
-                  </p>
-                  <Button asChild>
-                    <Link href="/sign-up">Create Free Account</Link>
-                  </Button>
-                </div>
+        <ol className="mt-12 space-y-4">
+          {STEPS.map(({ title, icon: Icon, body }, i) => (
+            <li key={title} className="rounded-xl bg-surface p-6">
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+                  Step {String(i + 1).padStart(2, '0')}
+                </span>
+                <Icon className="h-5 w-5 text-text-3" aria-hidden="true" />
               </div>
-            </section>
-
-            {/* Step 2 */}
-            <section className="rounded-lg border p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
-                  2
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold mb-2">
-                    Understand How Prices Work
-                  </h2>
-                  <p className="text-muted-foreground mb-4">
-                    Team prices are based on real championship odds from major
-                    sportsbooks. A team with a 10% chance to win the
-                    championship will be priced around $9.50 (10% × $100 payout
-                    minus house edge).
-                  </p>
-                  <div className="flex items-center gap-2 text-sm">
-                    <TrendingUp className="h-4 w-4 text-green-500" />
-                    <span className="text-muted-foreground">
-                      Better odds = Higher price
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Step 3 */}
-            <section className="rounded-lg border p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
-                  3
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold mb-2">
-                    Buy Your First Shares
-                  </h2>
-                  <p className="text-muted-foreground">
-                    Browse the market and find teams you believe will perform
-                    well. Click on a team to see their price history and
-                    championship probability, then choose how many shares to
-                    buy. Your order executes instantly at the current market
-                    price.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Step 4 */}
-            <section className="rounded-lg border p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
-                  4
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold mb-2 flex items-center gap-2">
-                    <RefreshCw className="h-5 w-5" />
-                    Trade Throughout the Season
-                  </h2>
-                  <p className="text-muted-foreground">
-                    As teams win or lose games, their championship odds change
-                    and so do their stock prices. Buy low when teams are
-                    undervalued and sell high when they are overvalued. There
-                    are no restrictions on trading - buy and sell as often as
-                    you like.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Step 5 */}
-            <section className="rounded-lg border p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
-                  5
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold mb-2 flex items-center gap-2">
-                    <Trophy className="h-5 w-5" />
-                    Win Championship Payouts
-                  </h2>
-                  <p className="text-muted-foreground">
-                    If a team you own shares in wins their championship (Super
-                    Bowl, Stanley Cup, or NBA Finals), each share pays out $100
-                    in play money. The key is to buy shares of champions before
-                    their price goes up!
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Step 6 */}
-            <section className="rounded-lg border p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground font-bold">
-                  6
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold mb-2 flex items-center gap-2">
-                    <Users className="h-5 w-5" />
-                    Compete on Leaderboards
-                  </h2>
-                  <p className="text-muted-foreground">
-                    See how you stack up against other traders on the weekly,
-                    monthly, and all-time leaderboards. Follow other traders,
-                    view their portfolios, and compete to climb the rankings.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* Trading Tips */}
-            <section>
-              <h2 className="text-2xl font-semibold mb-4">Trading Tips</h2>
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-lg bg-muted/50 p-4">
-                  <h3 className="font-semibold mb-2">
-                    Diversify Your Portfolio
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Do not put all your play money into one team. Spread your
-                    investments across multiple teams to reduce risk.
-                  </p>
-                </div>
-                <div className="rounded-lg bg-muted/50 p-4">
-                  <h3 className="font-semibold mb-2">Buy the Dip</h3>
-                  <p className="text-sm text-muted-foreground">
-                    When a good team loses a game, their price often drops more
-                    than it should. This can be a buying opportunity.
-                  </p>
-                </div>
-                <div className="rounded-lg bg-muted/50 p-4">
-                  <h3 className="font-semibold mb-2">Watch the Odds</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Prices are based on championship odds. If you disagree with
-                    the sportsbooks, that is your edge.
-                  </p>
-                </div>
-                <div className="rounded-lg bg-muted/50 p-4">
-                  <h3 className="font-semibold mb-2">
-                    Sell Before Elimination
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    If your team is about to be eliminated from playoff
-                    contention, consider selling before their price crashes.
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            {/* CTA */}
-            <section className="text-center rounded-lg border bg-card p-8">
-              <h2 className="text-2xl font-bold mb-4">
-                Ready to Start Trading?
+              <h2 className="mt-3 text-xl font-extrabold tracking-[-0.045em] md:text-2xl">
+                {title}
               </h2>
-              <p className="text-muted-foreground mb-6">
-                Get your $10,000 in play money and start building your portfolio
-                today.
-              </p>
-              <Button asChild size="lg">
-                <Link href="/sign-up">Get Started - It&apos;s Free</Link>
-              </Button>
-            </section>
-          </CardContent>
-        </Card>
-      </div>
+              <p className="mt-2 text-text-2">{body}</p>
+            </li>
+          ))}
+        </ol>
+
+        <section className="mt-16">
+          <h2 className="text-2xl font-extrabold tracking-[-0.045em] md:text-3xl">
+            Trading tips
+          </h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {TIPS.map((tip) => (
+              <div key={tip.title} className="rounded-xl bg-surface p-6">
+                <h3 className="font-bold">{tip.title}</h3>
+                <p className="mt-2 text-sm text-text-2">{tip.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <p className="mt-10 text-sm text-text-3">
+          Sporty Coins are play money. They have no cash value.
+        </p>
+      </main>
+
+      <section className="dark bg-background text-foreground">
+        <div className="mx-auto w-full max-w-3xl px-6 py-16 md:py-24">
+          <h2 className="text-3xl font-extrabold tracking-[-0.045em] md:text-5xl">
+            Ready to start trading?
+          </h2>
+          <p className="mt-4 text-lg text-text-2">
+            Get the free app, grab your{' '}
+            <Coins value={1000} coinClassName="text-white" /> and build your
+            portfolio today.
+          </p>
+          <GetAppButtons inverted className="mt-8" />
+        </div>
+      </section>
+
+      <LandingFooter />
     </>
   )
 }

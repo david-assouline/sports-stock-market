@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, useTransition } from 'react'
+import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import { triggerSeasonPayout } from './actions'
 import type { Sport } from '@/lib/supabase/types'
+import { Coins } from '@/components/coin'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -81,29 +83,34 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
 
   return (
     <>
-      <div className="rounded-lg border bg-card">
-        <div className="p-4 border-b">
-          <h2 className="font-semibold">Trigger Season Payout</h2>
-          <p className="text-sm text-muted-foreground mt-0.5">
+      <section className="rounded-xl bg-surface">
+        <div className="border-b border-border p-5">
+          <h2 className="font-bold">Trigger season payout</h2>
+          <p className="mt-1 text-sm text-text-2">
             Credits winners, retires all sport holdings, marks season complete.
             Cannot be undone.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5 p-5">
           {/* Sport selector */}
           <div className="space-y-1.5">
             <Label>Sport</Label>
-            <div className="flex gap-2">
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label="Sport"
+            >
               {SPORTS.map((s) => (
                 <button
                   key={s}
                   type="button"
+                  aria-pressed={sport === s}
                   onClick={() => handleSportChange(s)}
-                  className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  className={`inline-flex h-11 min-w-16 items-center justify-center rounded-lg px-4 font-mono text-xs font-semibold tracking-[0.12em] transition-colors ${
                     sport === s
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-muted text-muted-foreground hover:text-foreground'
+                      ? 'bg-ink text-on-ink'
+                      : 'bg-background text-text-2 hover:text-foreground'
                   }`}
                 >
                   {s}
@@ -120,7 +127,7 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
               onValueChange={setChampionTeamId}
               required
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full rounded-lg bg-background data-[size=default]:h-11">
                 <SelectValue placeholder="Select champion..." />
               </SelectTrigger>
               <SelectContent>
@@ -134,7 +141,7 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
           </div>
 
           {/* Season year + payout per share */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="year">Season Year</Label>
               <Input
@@ -145,10 +152,11 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
                 value={seasonYear}
                 onChange={(e) => setSeasonYear(Number(e.target.value))}
                 required
+                className="h-11 rounded-lg bg-background"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="payout">Payout Per Share ($)</Label>
+              <Label htmlFor="payout">Payout per share (SC)</Label>
               <Input
                 id="payout"
                 type="number"
@@ -157,6 +165,7 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
                 value={payoutPerShare}
                 onChange={(e) => setPayoutPerShare(Number(e.target.value))}
                 required
+                className="h-11 rounded-lg bg-background"
               />
             </div>
           </div>
@@ -176,33 +185,42 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
         {/* Result */}
         {result && (
           <div
-            className={`mx-4 mb-4 rounded-lg p-4 border ${
-              result.status === 'COMPLETED'
-                ? 'bg-green-500/10 border-green-500/20'
-                : 'bg-destructive/10 border-destructive/20'
+            role="status"
+            className={`mx-5 mb-5 rounded-lg p-4 ${
+              result.status === 'COMPLETED' ? 'bg-background' : 'bg-loss-soft'
             }`}
           >
-            <div className="font-medium text-sm mb-2">
-              {result.status === 'COMPLETED'
-                ? '✓ Payout completed successfully'
-                : '⚠ Payout completed with errors'}
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
+              {result.status === 'COMPLETED' ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  Payout completed
+                </>
+              ) : (
+                <>
+                  <AlertTriangle
+                    className="h-4 w-4 text-loss"
+                    aria-hidden="true"
+                  />
+                  <span className="text-loss">
+                    Payout completed with errors
+                  </span>
+                </>
+              )}
             </div>
-            <div className="text-sm text-muted-foreground space-y-0.5">
+            <div className="space-y-0.5 text-sm text-text-2">
               <div>Users affected: {result.totalUsersAffected}</div>
               <div>Winners paid: {result.totalWinnerUsers}</div>
               <div>
-                Total paid out: $
-                {result.totalAmountPaid.toLocaleString(undefined, {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+                Total paid out:{' '}
+                <Coins value={result.totalAmountPaid} decimals={2} />
               </div>
               <div>Duration: {result.duration}</div>
             </div>
             {result.errors.length > 0 && (
               <div className="mt-2 space-y-1">
                 {result.errors.map((e, i) => (
-                  <div key={i} className="text-xs text-destructive">
+                  <div key={i} className="text-xs text-loss">
                     {e}
                   </div>
                 ))}
@@ -212,11 +230,14 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
         )}
 
         {error && (
-          <div className="mx-4 mb-4 rounded-lg p-3 bg-destructive/10 border border-destructive/20 text-sm text-destructive">
+          <div
+            role="alert"
+            className="mx-5 mb-5 rounded-lg bg-loss-soft p-3 text-sm text-loss"
+          >
             {error}
           </div>
         )}
-      </div>
+      </section>
 
       {/* Confirmation dialog */}
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
@@ -224,8 +245,12 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
           <AlertDialogHeader>
             <AlertDialogTitle>Confirm Season Payout</AlertDialogTitle>
             <AlertDialogDescription>
-              This will credit <strong>${payoutPerShare}/share</strong> to all{' '}
-              <strong>{sport}</strong> champion holders (
+              This will credit{' '}
+              <strong>
+                <Coins value={payoutPerShare} />
+                /share
+              </strong>{' '}
+              to all <strong>{sport}</strong> champion holders (
               {selectedTeam?.full_name}), then permanently retire{' '}
               <strong>all {sport} holdings</strong> across every user and mark{' '}
               the {seasonYear} season as complete.{' '}
@@ -236,7 +261,7 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirm}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-white hover:bg-destructive/90"
             >
               Yes, run payout
             </AlertDialogAction>

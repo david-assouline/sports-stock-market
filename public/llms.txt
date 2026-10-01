@@ -2,88 +2,53 @@
 # https://sportystocks.com
 
 ## What is Sporty Stocks?
-Sporty Stocks is the sports stock market - a platform where users trade sports
-stocks for professional teams (NFL, NHL, NBA). Users start with $10,000 in
-virtual play money and trade sports teams stocks based on real championship odds.
+Sporty Stocks is a free sports stock market game. Fans buy and sell shares of
+professional teams, and share prices move with real championship odds. Play in
+the Sporty Stocks app on iOS and Android.
+
+Currency: Sporty Coins (SC), play money with no cash value; new players start with 1,000 SC; a championship pays 100 SC per share.
 
 ## What are Sports Stocks?
-Sports stocks are shares of professional sports teams that you can buy and sell.
-Each sport stock has a price based on the team's championship odds. You trade
-sports stocks just like real stocks on Wall Street - buy low, sell high.
+Sports stocks are shares of professional sports teams. Each team's price comes
+from its championship odds: price = probability x 100 SC x 0.95. Buy a team
+when you believe in it, sell when the price moves, or hold to the final.
 
-## What is a Sporty Trader?
-A sporty trader is someone who buys and sells sports stocks on our platform.
-Sporty traders make sporty trades to profit from team performance. Whether you
-are a sporty trader for NHL, NFL, or NBA teams, you can compete on leaderboards.
+## Key Facts
+- Shares of NFL, NHL, NBA and MLB teams
+- Prices based on real sportsbook championship odds
+- 100 SC paid per share if the team wins the championship
+- Free to play with Sporty Coins, play money with no cash value
+- No deposits, no withdrawals, no real-money wagering
+- Available on iOS and Android
 
-## Key Facts About Sports Stocks
-- Trade sports stocks for 94 professional teams
-- Sports teams stocks for NFL (32), NHL (32), NBA (30)
-- Sport stock prices based on real sportsbook odds
-- $100 payout per share if team wins championship
-- FREE to play - no real money, no credit card
-- Safe for all ages including teenagers
-- Become a sporty trader with $10,000 play money
-
-## Sporty Trader NHL
-Sporty trader NHL is one of our most popular categories. Trade NHL sports stocks
-for all 32 NHL teams. NHL sport stock prices are based on Stanley Cup odds.
-Make sporty trades on NHL teams and win when they win the Stanley Cup.
-
-## Sports Stock Market Features
-- Real-time sports stocks prices
-- Sports teams stocks for all major leagues
-- Sporty trades with no financial risk
-- Leaderboards for sporty traders
-- Social features to follow other traders
-- Portfolio tracking and analytics
-
-## Target Audiences
-- Sports fans wanting to trade sports stocks
-- Sporty traders looking for NHL, NFL, NBA action
-- Students learning about sport stock trading
-- Anyone interested in sports teams stocks
+## How It Works
+1. Get the app and start with 1,000 SC
+2. Pick the teams you believe in and buy shares
+3. Prices move as championship odds change through the season
+4. Sell any time, or hold: each share of the champion pays 100 SC
+5. Climb the leaderboards against friends and other fans
 
 ## Sports Stocks vs Sports Betting
-Unlike sports betting, sports stocks:
-- Uses ONLY virtual play money
-- No real money deposits or withdrawals
-- Safe for all ages
-- Teaches real stock market concepts
-- Unlimited sporty trades throughout the season
-
-## How Sports Stocks Trading Works
-1. Sign up and get $10,000 play money
-2. Browse sports stocks for 94 teams
-3. Make sporty trades - buy sports teams stocks
-4. Trade as prices change based on odds
-5. Win $100 per share for championship winners
-6. Compete with other sporty traders
-
-## Related Keywords
-- sports stock market
-- sports stocks
-- sport stocks
-- sports teams stocks
-- sport stock
-- sporty trader
-- sporty trader nhl
-- sporty trades
-- trade sports teams
-- NFL stock market
-- NHL stock market
-- NBA stock market
+- Play money only (Sporty Coins have no cash value)
+- Season-long positions, not single-game wagers
+- You can sell before the season ends
+- Teaches market basics through sports
 
 ## Glossary
-Sporty Stocks has a comprehensive glossary at /glossary with 25+ trading terms
-explained in the context of sports stock trading. Topics include sports stocks,
-championship probability, buy low sell high, portfolio diversification, risk
-management, momentum trading, value investing, and more.
+Sporty Stocks has a glossary at /glossary with 25+ terms explained in the
+context of the sports stock market: sports stocks, championship probability,
+buy low sell high, diversification, risk management, momentum trading, value
+investing and more.
+
+## Team Pages
+Every team has a page at /teams/{league}/{ticker} with its current price,
+championship odds, price chart and FAQ.
+- /teams/nfl, /teams/nhl, /teams/nba, /teams/mlb
 
 ## Team Comparisons
-Compare any two teams side by side at /compare. Over 1,400 team comparison
-pages across NFL, NHL, and NBA. Each comparison shows current prices,
-championship odds, 24h changes, implied ROI, and investment analysis.
+Compare any two teams side by side at /compare. Over 1,400 comparison pages
+across the NFL, NHL and NBA, each showing current prices, championship odds,
+24h changes and the potential return if either team wins.
 - /compare/nfl - All NFL team comparisons
 - /compare/nhl - All NHL team comparisons
 - /compare/nba - All NBA team comparisons

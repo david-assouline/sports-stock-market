@@ -7,11 +7,11 @@ import { Link, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { StatusBar } from 'expo-status-bar'
 
 import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
 import { LineChart } from '@/components/line-chart'
-import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import { ChangeChip, StateNote } from '@/components/ui'
 import { usePortfolio, useTeamHistory } from '@/lib/queries'
@@ -61,6 +61,8 @@ export default function TeamScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      {/* White status bar over the team-colored header. */}
+      <StatusBar style="light" />
       <ScrollView
         contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}
       >
@@ -105,14 +107,21 @@ export default function TeamScreen() {
             </View>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            {/* Inverted tile so it stands out on the team-colored header. */}
             <View
+              accessibilityLabel={`${team.ticker} team`}
               style={{
-                borderRadius: 15,
-                borderWidth: 2,
-                borderColor: 'rgba(255,255,255,0.35)',
+                width: 52,
+                height: 52,
+                borderRadius: 14,
+                backgroundColor: '#FFFFFF',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
-              <TeamTile ticker={team.ticker} color={team.color} size={52} />
+              <Text variant="label" weight="800" color={tint}>
+                {team.ticker.slice(0, 3)}
+              </Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text

@@ -20,7 +20,8 @@ Branch: `redesign/brand-book`. No commits unless asked.
 - Bottom bar: **B floating pill**. Framework: **Expo (React Native)**, SDK 57. **One repo**.
 - Layout: website stays at repo root (no Vercel change); `apps/mobile` (own npm project, not a
   workspace, to keep Expo's React separate from Next's) + `packages/brand` (zero-dep TS source).
-- Shop: redemptions do **not** lower leaderboard value; we ship prizes; **no** per-player limit.
+- Shop: redemptions do **not** lower leaderboard value; **no** per-player limit. **Cosmetic, in-app items only**
+  for now (frames, name flair, effects, themes); no physical prizes, so no shipping or contest rules needed.
 
 - Sign-in: Apple + Google + email. Streak day = opening the app. Starting balance **1,000 SC** (new players);
   game rewards small relative to that. Owner has Apple Developer + Google Play accounts and the Android upload key.
@@ -42,7 +43,6 @@ Branch: `redesign/brand-book`. No commits unless asked.
 - [ ] Remove the Capacitor wrapper (`android/`, capacitor deps, capacitor-* components) once the Expo
       Android build replaces it on Play
 - [ ] iOS bundle id (placeholder `com.sportystocks.app`); Android keeps `com.sportystocks.twa` to update the existing Play listing (needs the existing upload key)
-- [ ] Shop legal: official rules / App Store 5.3 review
 
 ## Phases (revised)
 
@@ -98,3 +98,17 @@ Branch: `redesign/brand-book`. No commits unless asked.
 - Kept: marketing/SEO pages, teams pages (now app CTA instead of trading), sign-in + admin, auth callback, cron APIs.
 - `/app` download page; retired URLs redirect there (next.config); sitemap/robots updated.
 - Verified: web type-check ✓, lint ✓, `npm run build` ✓.
+
+### Website restyled to the brand book (2026-10-01)
+
+- Foundations: brand tokens in `globals.css`, Onest + Martian Mono, ink 44px buttons (no green variant),
+  borderless cards, mono/gain/loss/trophy chips, square team tiles, `<Coins>` web glyph, `SiteHeader`,
+  `GetAppButtons` (App Store / Google Play badges). `@sporty/brand` aliased into the web app.
+- Owner decisions: website uses the **dark (graphite) theme**; homepage example team is the **Montréal Canadiens**.
+- Pages (3 parallel agents): landing + footer + ticker; about/how-to-play/learn/contact/privacy/terms/app/
+  delete-account/sign-in/admin; glossary/compare/teams + glossary-terms.ts + llms.txt. All $ copy → SC
+  (1,000 SC start, 100 SC payout); fake live-activity feed removed; team pages tinted in team color.
+- Also: emails + season-payout descriptions in SC; removed Capacitor `android-native` head script
+  (caused a hydration mismatch); zoom no longer blocked.
+- Verified: type-check ✓, eslint ✓, `npm run build` ✓; visually checked home (desktop + mobile), team page
+  (MTL), glossary, compare/nhl in the browser.

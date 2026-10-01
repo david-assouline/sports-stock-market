@@ -15,6 +15,13 @@ export default function RanksScreen() {
   const me = rows.find((r) => r.isMe)
   const podium = [top[1], top[0], top[2]]
   const heights = [80, 110, 64]
+  // Podium order: index 1 of `podium` is first place. Ties share a rank number,
+  // so styling goes by position, not rank.
+  const isFirst = (i: number) => i === 1
+  // Right after a fresh start everyone is level; a podium of ties means nothing.
+  const level =
+    top.length > 0 &&
+    top.slice(0, 3).every((r) => r.totalValue === top[0]?.totalValue)
 
   const gainColor = (r: LeaderRow) => (r.gainPct >= 0 ? c.gain : c.loss)
 
@@ -29,7 +36,11 @@ export default function RanksScreen() {
 
       <StateNote loading={board.loading} error={board.error} />
 
-      {top.length >= 3 ? (
+      {level ? (
+        <StateNote empty="Everyone is level right now. Make a trade to start climbing." />
+      ) : null}
+
+      {top.length >= 3 && !level ? (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10 }}>
           {podium.map((p, i) =>
             p ? (
@@ -43,7 +54,7 @@ export default function RanksScreen() {
                     height: 48,
                     borderRadius: 24,
                     backgroundColor: c.surface2,
-                    borderWidth: p.rank === 1 ? 3 : 0,
+                    borderWidth: isFirst(i) ? 3 : 0,
                     borderColor: c.trophy,
                   }}
                 />
@@ -56,7 +67,7 @@ export default function RanksScreen() {
                     height: heights[i],
                     borderTopLeftRadius: 14,
                     borderTopRightRadius: 14,
-                    backgroundColor: p.rank === 1 ? c.trophy : c.surface,
+                    backgroundColor: isFirst(i) ? c.trophy : c.surface,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
@@ -64,13 +75,13 @@ export default function RanksScreen() {
                   <Text
                     variant="headline"
                     weight="800"
-                    color={p.rank === 1 ? c.onTrophy : c.text}
+                    color={isFirst(i) ? c.onTrophy : c.text}
                   >
                     {p.rank}
                   </Text>
                   <Text
                     variant="mono"
-                    color={p.rank === 1 ? c.onTrophy : gainColor(p)}
+                    color={isFirst(i) ? c.onTrophy : gainColor(p)}
                   >
                     {formatPercent(p.gainPct)}
                   </Text>
@@ -82,7 +93,7 @@ export default function RanksScreen() {
       ) : null}
 
       <View>
-        {top.slice(3).map((p) => (
+        {(level ? top : top.slice(3)).map((p) => (
           <View
             key={p.userId}
             style={{

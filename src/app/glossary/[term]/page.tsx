@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ArrowLeft, BookOpen } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { LandingFooter } from '@/components/landing-footer'
+import { GetAppButtons } from '@/components/marketing/get-app-buttons'
+import { SiteHeader } from '@/components/marketing/site-header'
 import type { Metadata } from 'next'
 import {
   glossaryTerms,
@@ -72,7 +73,7 @@ export default async function GlossaryTermPage({
   const categoryInfo = glossaryCategories[term.category]
   const relatedTerms = term.relatedTerms
     .map((slug) => getGlossaryTermBySlug(slug))
-    .filter(Boolean)
+    .filter((t): t is NonNullable<typeof t> => Boolean(t))
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -135,114 +136,115 @@ export default async function GlossaryTermPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="container mx-auto max-w-4xl px-4 py-12">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl px-6 py-12">
         <div className="mb-6">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/glossary">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Glossary
-            </Link>
-          </Button>
+          <Link
+            href="/glossary"
+            className="-ml-3 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-2 hover:bg-surface hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Glossary
+          </Link>
         </div>
 
-        <Card className="mb-8">
-          <CardHeader>
-            <div className="flex items-center gap-2 text-primary mb-2">
-              <BookOpen className="h-4 w-4" />
-              <span className="text-sm font-medium">{categoryInfo.label}</span>
+        <header className="mb-10">
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+            {categoryInfo.label}
+          </p>
+          <h1 className="mb-3 text-4xl font-extrabold tracking-[-0.045em]">
+            {term.term}
+          </h1>
+          <p className="text-lg text-text-2">{term.shortDefinition}</p>
+        </header>
+
+        <div className="space-y-10">
+          {/* Full Definition */}
+          <section>
+            <h2 className="mb-3 text-2xl font-extrabold tracking-[-0.045em]">
+              Definition
+            </h2>
+            <p className="text-text-2">{term.fullDefinition}</p>
+          </section>
+
+          {/* Sporty Stocks Context */}
+          <section className="rounded-xl bg-surface p-6">
+            <h2 className="mb-3 text-2xl font-extrabold tracking-[-0.045em]">
+              How This Works on Sporty Stocks
+            </h2>
+            <p className="text-text-2">{term.sportyStocksContext}</p>
+          </section>
+
+          {/* Example */}
+          <section>
+            <h2 className="mb-3 text-2xl font-extrabold tracking-[-0.045em]">
+              Example
+            </h2>
+            <div className="rounded-xl bg-surface p-5">
+              <p className="text-text-2">{term.example}</p>
             </div>
-            <CardTitle className="text-3xl">{term.term}</CardTitle>
-            <p className="text-lg text-muted-foreground">
-              {term.shortDefinition}
+          </section>
+
+          {/* FAQ */}
+          {term.faq.length > 0 && (
+            <section>
+              <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.045em]">
+                Frequently Asked Questions
+              </h2>
+              <div className="space-y-3">
+                {term.faq.map((faq) => (
+                  <div key={faq.question} className="rounded-xl bg-surface p-5">
+                    <h3 className="mb-2 font-semibold">{faq.question}</h3>
+                    <p className="text-sm text-text-2">{faq.answer}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Related Terms */}
+          {relatedTerms.length > 0 && (
+            <section>
+              <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.045em]">
+                Related Terms
+              </h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {relatedTerms.map((related) => (
+                  <Link
+                    key={related.slug}
+                    href={`/glossary/${related.slug}`}
+                    className="rounded-md bg-surface p-3 transition-colors hover:bg-border"
+                  >
+                    <p className="text-sm font-semibold">{related.term}</p>
+                    <p className="line-clamp-1 text-xs text-text-2">
+                      {related.shortDefinition}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* CTA */}
+          <section className="dark rounded-xl bg-background p-8 text-center text-foreground">
+            <h2 className="mb-3 text-3xl font-extrabold tracking-[-0.045em]">
+              Now play it.
+            </h2>
+            <p className="mb-6 text-text-2">
+              Back NFL, NHL, NBA and MLB teams in the app. Start with 1,000
+              Sporty Coins, free play money with no cash value.
             </p>
-          </CardHeader>
-          <CardContent className="space-y-8">
-            {/* Full Definition */}
-            <section>
-              <h2 className="text-xl font-semibold mb-3">Definition</h2>
-              <p className="text-muted-foreground">{term.fullDefinition}</p>
-            </section>
-
-            {/* Sporty Stocks Context */}
-            <section className="rounded-lg bg-primary/5 border border-primary/20 p-6">
-              <h2 className="text-xl font-semibold mb-3">
-                How This Works on Sporty Stocks
-              </h2>
-              <p className="text-muted-foreground">
-                {term.sportyStocksContext}
-              </p>
-            </section>
-
-            {/* Example */}
-            <section>
-              <h2 className="text-xl font-semibold mb-3">Example</h2>
-              <div className="rounded-lg border bg-card p-4">
-                <p className="text-muted-foreground">{term.example}</p>
-              </div>
-            </section>
-
-            {/* FAQ */}
-            {term.faq.length > 0 && (
-              <section>
-                <h2 className="text-xl font-semibold mb-4">
-                  Frequently Asked Questions
-                </h2>
-                <div className="space-y-4">
-                  {term.faq.map((faq, index) => (
-                    <div key={index} className="rounded-lg border p-4">
-                      <h3 className="font-semibold mb-2">{faq.question}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {faq.answer}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Related Terms */}
-            {relatedTerms.length > 0 && (
-              <section>
-                <h2 className="text-xl font-semibold mb-4">Related Terms</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {relatedTerms.map((related) => (
-                    <Link
-                      key={related!.slug}
-                      href={`/glossary/${related!.slug}`}
-                    >
-                      <div className="rounded-lg border p-3 hover:bg-muted/50 transition-colors">
-                        <p className="font-medium text-sm">{related!.term}</p>
-                        <p className="text-xs text-muted-foreground line-clamp-1">
-                          {related!.shortDefinition}
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* CTA */}
-            <section className="text-center rounded-lg border bg-card p-8">
-              <h2 className="text-2xl font-bold mb-4">
-                Start Trading on the Sports Stock Market
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                Put your knowledge into practice. Get $10,000 in play money and
-                trade NFL, NHL, and NBA team shares.
-              </p>
-              <div className="flex gap-4 justify-center flex-wrap">
-                <Button asChild size="lg">
-                  <Link href="/sign-up">Start Trading Free</Link>
-                </Button>
-                <Button asChild variant="outline" size="lg">
-                  <Link href="/how-to-play">How to Play</Link>
-                </Button>
-              </div>
-            </section>
-          </CardContent>
-        </Card>
-      </div>
+            <GetAppButtons inverted className="justify-center" />
+            <Link
+              href="/how-to-play"
+              className="mt-4 inline-flex h-11 items-center px-3 text-sm font-semibold text-text-2 hover:text-foreground"
+            >
+              How to play
+            </Link>
+          </section>
+        </div>
+      </main>
+      <LandingFooter />
     </>
   )
 }

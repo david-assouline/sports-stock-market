@@ -10,11 +10,12 @@ import { prizes, type PrizeCategory } from '@/data/mock'
 import { useProfile } from '@/lib/queries'
 import { useTheme } from '@/theme/theme'
 
-const FILTERS = ['All', 'Digital', 'Merch', 'Experiences'] as const
+const FILTERS = ['All', 'Frames', 'Flair', 'Effects', 'Themes'] as const
 const ICONS: Record<PrizeCategory, IconName> = {
-  Digital: 'badge',
-  Merch: 'shop',
-  Experiences: 'trophy',
+  Frames: 'badge',
+  Flair: 'profile',
+  Effects: 'flame',
+  Themes: 'sun',
 }
 
 export default function ShopScreen() {
@@ -111,7 +112,7 @@ export default function ShopScreen() {
                   }}
                 >
                   <Text variant="mono" color={c.gain}>
-                    You can redeem
+                    You can unlock
                   </Text>
                 </View>
               ) : (
@@ -138,7 +139,7 @@ export default function ShopScreen() {
       </View>
 
       <Text variant="caption" color={c.text3} align="center">
-        Prizes and prices are placeholders.
+        Cosmetic, in-app items only. Names and prices are placeholders.
       </Text>
     </Screen>
   )

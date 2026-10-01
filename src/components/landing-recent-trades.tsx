@@ -1,9 +1,8 @@
 'use client'
 
 import * as React from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Coins } from '@/components/coin'
 import { Badge } from '@/components/ui/badge'
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { TeamAvatar } from '@/components/team-avatar'
 import { SPORT_CONFIGS } from '@/lib/config/sports'
 import type { Sport } from '@/lib/supabase/types'
@@ -31,7 +30,7 @@ const allTrades: Trade[] = [
     team: 'Oilers',
     teamTicker: 'EDM',
     teamColor: '#041E42',
-    price: 86.5,
+    price: 18.4,
     timestamp: '2m',
     sport: 'NHL',
   },
@@ -43,7 +42,7 @@ const allTrades: Trade[] = [
     team: 'Panthers',
     teamTicker: 'FLA',
     teamColor: '#C8102E',
-    price: 92.3,
+    price: 22.1,
     timestamp: '5m',
     sport: 'NHL',
   },
@@ -55,7 +54,7 @@ const allTrades: Trade[] = [
     team: 'Avalanche',
     teamTicker: 'COL',
     teamColor: '#6F263D',
-    price: 78.0,
+    price: 14.75,
     timestamp: '8m',
     sport: 'NHL',
   },
@@ -67,7 +66,7 @@ const allTrades: Trade[] = [
     team: 'Maple Leafs',
     teamTicker: 'TOR',
     teamColor: '#00205B',
-    price: 88.7,
+    price: 9.6,
     timestamp: '11m',
     sport: 'NHL',
   },
@@ -79,7 +78,7 @@ const allTrades: Trade[] = [
     team: 'Rangers',
     teamTicker: 'NYR',
     teamColor: '#0038A8',
-    price: 81.2,
+    price: 7.2,
     timestamp: '14m',
     sport: 'NHL',
   },
@@ -91,7 +90,7 @@ const allTrades: Trade[] = [
     team: 'Stars',
     teamTicker: 'DAL',
     teamColor: '#006847',
-    price: 79.4,
+    price: 11.3,
     timestamp: '17m',
     sport: 'NHL',
   },
@@ -104,7 +103,7 @@ const allTrades: Trade[] = [
     team: 'Thunder',
     teamTicker: 'OKC',
     teamColor: '#007AC1',
-    price: 95.8,
+    price: 27.9,
     timestamp: '3m',
     sport: 'NBA',
   },
@@ -116,7 +115,7 @@ const allTrades: Trade[] = [
     team: 'Celtics',
     teamTicker: 'BOS',
     teamColor: '#007A33',
-    price: 83.1,
+    price: 12.4,
     timestamp: '7m',
     sport: 'NBA',
   },
@@ -128,7 +127,7 @@ const allTrades: Trade[] = [
     team: 'Cavaliers',
     teamTicker: 'CLE',
     teamColor: '#860038',
-    price: 74.2,
+    price: 16.8,
     timestamp: '12m',
     sport: 'NBA',
   },
@@ -140,7 +139,7 @@ const allTrades: Trade[] = [
     team: 'Knicks',
     teamTicker: 'NYK',
     teamColor: '#006BB6',
-    price: 77.9,
+    price: 10.5,
     timestamp: '16m',
     sport: 'NBA',
   },
@@ -152,7 +151,7 @@ const allTrades: Trade[] = [
     team: 'Nuggets',
     teamTicker: 'DEN',
     teamColor: '#0E2240',
-    price: 72.1,
+    price: 8.95,
     timestamp: '20m',
     sport: 'NBA',
   },
@@ -164,7 +163,7 @@ const allTrades: Trade[] = [
     team: 'Lakers',
     teamTicker: 'LAL',
     teamColor: '#552583',
-    price: 80.5,
+    price: 6.4,
     timestamp: '25m',
     sport: 'NBA',
   },
@@ -177,7 +176,7 @@ const allTrades: Trade[] = [
     team: 'Bills',
     teamTicker: 'BUF',
     teamColor: '#00338D',
-    price: 86.5,
+    price: 15.2,
     timestamp: '4m',
     sport: 'NFL',
   },
@@ -189,7 +188,7 @@ const allTrades: Trade[] = [
     team: 'Eagles',
     teamTicker: 'PHI',
     teamColor: '#004C54',
-    price: 92.3,
+    price: 19.6,
     timestamp: '9m',
     sport: 'NFL',
   },
@@ -201,7 +200,7 @@ const allTrades: Trade[] = [
     team: 'Chiefs',
     teamTicker: 'KC',
     teamColor: '#E31837',
-    price: 108.0,
+    price: 24.3,
     timestamp: '15m',
     sport: 'NFL',
   },
@@ -213,9 +212,46 @@ const allTrades: Trade[] = [
     team: '49ers',
     teamTicker: 'SF',
     teamColor: '#AA0000',
-    price: 88.7,
+    price: 12.1,
     timestamp: '22m',
     sport: 'NFL',
+  },
+  // MLB trades
+  {
+    id: 'mlb-1',
+    username: 'rafa_23',
+    action: 'bought',
+    quantity: 14,
+    team: 'Dodgers',
+    teamTicker: 'LAD',
+    teamColor: '#005A9C',
+    price: 21.7,
+    timestamp: '6m',
+    sport: 'MLB',
+  },
+  {
+    id: 'mlb-2',
+    username: 'katie_o',
+    action: 'sold',
+    quantity: 9,
+    team: 'Yankees',
+    teamTicker: 'NYY',
+    teamColor: '#003087',
+    price: 13.9,
+    timestamp: '13m',
+    sport: 'MLB',
+  },
+  {
+    id: 'mlb-3',
+    username: 'deshawn_p',
+    action: 'bought',
+    quantity: 20,
+    team: 'Phillies',
+    teamTicker: 'PHI',
+    teamColor: '#E81828',
+    price: 11.25,
+    timestamp: '19m',
+    sport: 'MLB',
   },
 ]
 
@@ -261,122 +297,62 @@ export function LandingRecentTrades() {
     () => noTrades
   )
 
-  if (displayTrades.length === 0) {
-    return (
-      <Card className="h-full">
-        <CardHeader>
-          <CardTitle>Recent Trades</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-center h-[300px]">
-            <p className="text-muted-foreground text-sm">Loading trades...</p>
-          </div>
-        </CardContent>
-      </Card>
-    )
-  }
-
   return (
-    <Card className="h-full w-full min-w-0 overflow-hidden">
-      <CardHeader className="border-b bg-muted/30">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <div className="h-8 w-1 bg-primary rounded-full" />
-          Recent Trades
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="p-0">
-        <div className="divide-y divide-border">
-          {displayTrades.map((trade, index) => {
-            const totalValue = (trade.quantity * trade.price).toFixed(2)
-            return (
-              <div
-                key={trade.id}
-                className="p-4 transition-all hover:bg-muted/50 hover:shadow-sm animate-in fade-in slide-in-from-bottom-2 min-w-0"
-                style={{
-                  animationDelay: `${index * 50}ms`,
-                  animationDuration: '500ms',
-                  animationFillMode: 'backwards',
-                }}
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {/* Team Avatar */}
-                  <div className="shrink-0">
-                    <TeamAvatar
-                      ticker={trade.teamTicker}
-                      color={trade.teamColor}
-                      size="sm"
-                    />
-                  </div>
-
-                  {/* Trade Details */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-semibold text-sm truncate">
-                            {trade.team}
-                          </span>
-                          <Badge
-                            variant="outline"
-                            className="text-[10px] px-1.5 py-0 font-mono"
-                          >
-                            {trade.teamTicker}
-                          </Badge>
-                          <Badge
-                            variant="secondary"
-                            className="text-[10px] px-1.5 py-0"
-                          >
-                            {trade.sport}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground truncate">
-                          by {trade.username} • {trade.timestamp}
-                        </p>
-                      </div>
-
-                      {/* Buy/Sell Badge */}
-                      <Badge
-                        className={
-                          trade.action === 'bought'
-                            ? 'bg-green-500/15 text-green-600 border-green-500/30 dark:text-green-400'
-                            : 'bg-red-500/15 text-red-600 border-red-500/30 dark:text-red-400'
-                        }
-                      >
-                        {trade.action === 'bought' ? (
-                          <ArrowUpRight className="h-3 w-3" />
-                        ) : (
-                          <ArrowDownRight className="h-3 w-3" />
-                        )}
-                        {trade.action === 'bought' ? 'BUY' : 'SELL'}
-                      </Badge>
-                    </div>
-
-                    {/* Price & Quantity Info */}
-                    <div className="mt-2 flex items-center gap-4 text-xs">
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-muted-foreground">Qty:</span>
-                        <span className="font-semibold">{trade.quantity}</span>
-                      </div>
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-muted-foreground">@</span>
-                        <span className="font-mono font-semibold">
-                          ${trade.price.toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="flex items-baseline gap-1 ml-auto">
-                        <span className="text-muted-foreground">Total:</span>
-                        <span className="font-mono font-bold text-sm">
-                          ${totalValue}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )
-          })}
+    <div className="flex h-full w-full min-w-0 flex-col overflow-hidden rounded-xl bg-surface text-left">
+      <div className="px-6 pt-6 pb-2">
+        <h2 className="text-lg font-bold tracking-[-0.02em]">Recent trades</h2>
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+          Sample activity
+        </p>
+      </div>
+      {displayTrades.length === 0 ? (
+        <div className="flex h-[300px] items-center justify-center">
+          <p className="text-sm text-text-3">Loading trades…</p>
         </div>
-      </CardContent>
-    </Card>
+      ) : (
+        <ul className="divide-y divide-border px-6 pb-2">
+          {displayTrades.map((trade) => (
+            <li key={trade.id} className="flex min-w-0 items-center gap-3 py-4">
+              <TeamAvatar
+                ticker={trade.teamTicker}
+                color={trade.teamColor}
+                size="md"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-sm font-semibold">
+                    {trade.team}
+                  </span>
+                  <Badge variant="mono" className="bg-background">
+                    {trade.sport}
+                  </Badge>
+                </div>
+                <p className="truncate text-xs text-text-3">
+                  {trade.username} · {trade.timestamp} ago
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                <div className="flex items-center gap-2">
+                  <Badge
+                    variant="outline"
+                    className="border-border font-mono text-[11px] tracking-wide text-text-2"
+                  >
+                    {trade.action === 'bought' ? 'BUY' : 'SELL'}
+                  </Badge>
+                  <Coins
+                    value={trade.quantity * trade.price}
+                    decimals={2}
+                    className="text-sm font-bold"
+                  />
+                </div>
+                <p className="flex items-baseline gap-1 text-xs text-text-3">
+                  {trade.quantity} @ <Coins value={trade.price} decimals={2} />
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }

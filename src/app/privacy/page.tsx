@@ -1,37 +1,37 @@
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ArrowLeft } from 'lucide-react'
 import type { Metadata } from 'next'
+
+import { LandingFooter } from '@/components/landing-footer'
+import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy - Sporty Stocks',
   description: 'Privacy policy for Sporty Stocks sports based stock market',
 }
 
+const h2 = 'text-xl font-extrabold tracking-[-0.045em]'
+const list = 'mt-3 list-disc space-y-1.5 pl-5 text-text-2'
+const link = 'text-foreground underline underline-offset-4'
+
 export default function PrivacyPage() {
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-12">
-      <div className="mb-6">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Home
-          </Link>
-        </Button>
-      </div>
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl px-6 py-16 md:py-24">
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+          Legal
+        </p>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.045em] md:text-5xl">
+          Privacy Policy
+        </h1>
+        <p className="mt-4 text-sm text-text-3">
+          Last updated: October 1, 2026
+        </p>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-3xl">Privacy Policy</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Last updated: {new Date().toLocaleDateString()}
-          </p>
-        </CardHeader>
-        <CardContent className="prose prose-sm max-w-none space-y-6">
+        <div className="mt-12 space-y-10">
           <section>
-            <h2 className="text-xl font-semibold mb-3">Introduction</h2>
-            <p className="text-muted-foreground">
+            <h2 className={h2}>Introduction</h2>
+            <p className="mt-3 text-text-2">
               This privacy policy outlines how Sporty Stocks collects, uses, and
               protects your personal information when you use our sports based
               stock market game.
@@ -39,11 +39,9 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">
-              Information We Collect
-            </h2>
-            <p className="text-muted-foreground mb-2">We may collect:</p>
-            <ul className="list-disc list-inside text-muted-foreground space-y-1">
+            <h2 className={h2}>Information We Collect</h2>
+            <p className="mt-3 text-text-2">We may collect:</p>
+            <ul className={list}>
               <li>Account information (email, username)</li>
               <li>Game activity and statistics</li>
               <li>Device and browser information</li>
@@ -52,13 +50,9 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">
-              How We Use Your Information
-            </h2>
-            <p className="text-muted-foreground mb-2">
-              Your information is used to:
-            </p>
-            <ul className="list-disc list-inside text-muted-foreground space-y-1">
+            <h2 className={h2}>How We Use Your Information</h2>
+            <p className="mt-3 text-text-2">Your information is used to:</p>
+            <ul className={list}>
               <li>Provide and improve the game experience</li>
               <li>Maintain your account and game progress</li>
               <li>Send important updates and notifications</li>
@@ -67,17 +61,18 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">Play Money Game</h2>
-            <p className="text-muted-foreground">
-              Sporty Stocks is a fantasy game using virtual currency only. No
-              real money transactions occur on our platform. All trades and
-              payouts are in play money with no cash value.
+            <h2 className={h2}>Play Money Game</h2>
+            <p className="mt-3 text-text-2">
+              Sporty Stocks is a fantasy game that uses only Sporty Coins (SC),
+              a play-money currency with no cash value. No real money
+              transactions occur on our platform. All trades and payouts are in
+              Sporty Coins.
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">Data Security</h2>
-            <p className="text-muted-foreground">
+            <h2 className={h2}>Data Security</h2>
+            <p className="mt-3 text-text-2">
               We implement appropriate security measures to protect your
               personal information. However, no method of transmission over the
               internet is 100% secure.
@@ -85,20 +80,17 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">Your Rights</h2>
-            <p className="text-muted-foreground mb-2">You have the right to:</p>
-            <ul className="list-disc list-inside text-muted-foreground space-y-1">
+            <h2 className={h2}>Your Rights</h2>
+            <p className="mt-3 text-text-2">You have the right to:</p>
+            <ul className={list}>
               <li>Access your personal data</li>
               <li>Correct inaccurate data</li>
               <li>Request deletion of your data</li>
               <li>Export your data</li>
             </ul>
-            <p className="text-muted-foreground mt-3">
+            <p className="mt-3 text-text-2">
               To delete your account and all associated data, visit the{' '}
-              <Link
-                href="/account/delete"
-                className="text-primary hover:underline"
-              >
+              <Link href="/delete-account" className={link}>
                 account deletion page
               </Link>
               .
@@ -106,28 +98,19 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">Contact Us</h2>
-            <p className="text-muted-foreground">
+            <h2 className={h2}>Contact Us</h2>
+            <p className="mt-3 text-text-2">
               If you have questions about this privacy policy, please contact us
               at{' '}
-              <a
-                href="mailto:support@sportystocks.com"
-                className="text-primary hover:underline"
-              >
+              <a href="mailto:support@sportystocks.com" className={link}>
                 support@sportystocks.com
               </a>
+              .
             </p>
           </section>
-
-          {/*<div className="rounded-lg bg-muted/50 p-4 mt-6">*/}
-          {/*  <p className="text-sm text-muted-foreground italic">*/}
-          {/*    This is a placeholder privacy policy. Please consult with legal*/}
-          {/*    counsel to create a comprehensive privacy policy that complies*/}
-          {/*    with applicable laws and regulations.*/}
-          {/*  </p>*/}
-          {/*</div>*/}
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </main>
+      <LandingFooter />
+    </>
   )
 }

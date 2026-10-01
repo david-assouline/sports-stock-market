@@ -1,8 +1,7 @@
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ArrowLeft } from 'lucide-react'
 import type { Metadata } from 'next'
+
+import { LandingFooter } from '@/components/landing-footer'
+import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
   title: 'Terms of Service - Sporty Stocks',
@@ -10,29 +9,28 @@ export const metadata: Metadata = {
     'Terms of service for Sporty Stocks sports based stock market game',
 }
 
+const h2 = 'text-xl font-extrabold tracking-[-0.045em]'
+const list = 'mt-3 list-disc space-y-1.5 pl-5 text-text-2'
+
 export default function TermsPage() {
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-12">
-      <div className="mb-6">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Home
-          </Link>
-        </Button>
-      </div>
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl px-6 py-16 md:py-24">
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+          Legal
+        </p>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.045em] md:text-5xl">
+          Terms of Service
+        </h1>
+        <p className="mt-4 text-sm text-text-3">
+          Last updated: October 1, 2026
+        </p>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-3xl">Terms of Service</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Last updated: {new Date().toLocaleDateString()}
-          </p>
-        </CardHeader>
-        <CardContent className="prose prose-sm max-w-none space-y-6">
+        <div className="mt-12 space-y-10">
           <section>
-            <h2 className="text-xl font-semibold mb-3">Acceptance of Terms</h2>
-            <p className="text-muted-foreground">
+            <h2 className={h2}>Acceptance of Terms</h2>
+            <p className="mt-3 text-text-2">
               By accessing and using Sporty Stocks, you accept and agree to be
               bound by these Terms of Service. If you do not agree, please do
               not use our service.
@@ -40,21 +38,19 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">Play Money Only</h2>
-            <p className="text-muted-foreground">
-              Sporty Stocks is a sports based stock market game that uses
-              virtual currency only. All trades, shares, and payouts have no
-              real monetary value. This is not gambling and involves no real
-              money transactions.
+            <h2 className={h2}>Play Money Only</h2>
+            <p className="mt-3 text-text-2">
+              Sporty Stocks is a sports based stock market game that uses only
+              Sporty Coins (SC), a play-money currency with no cash value. All
+              trades, shares, and payouts have no real monetary value. This is
+              not gambling and involves no real money transactions.
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">User Accounts</h2>
-            <p className="text-muted-foreground mb-2">
-              When creating an account:
-            </p>
-            <ul className="list-disc list-inside text-muted-foreground space-y-1">
+            <h2 className={h2}>User Accounts</h2>
+            <p className="mt-3 text-text-2">When creating an account:</p>
+            <ul className={list}>
               <li>You must provide accurate information</li>
               <li>You are responsible for maintaining account security</li>
               <li>One account per person is permitted</li>
@@ -63,9 +59,9 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">Acceptable Use</h2>
-            <p className="text-muted-foreground mb-2">You agree not to:</p>
-            <ul className="list-disc list-inside text-muted-foreground space-y-1">
+            <h2 className={h2}>Acceptable Use</h2>
+            <p className="mt-3 text-text-2">You agree not to:</p>
+            <ul className={list}>
               <li>Cheat, exploit bugs, or manipulate the game</li>
               <li>Use bots or automated tools</li>
               <li>Harass or abuse other users</li>
@@ -74,10 +70,8 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">
-              Intellectual Property
-            </h2>
-            <p className="text-muted-foreground">
+            <h2 className={h2}>Intellectual Property</h2>
+            <p className="mt-3 text-text-2">
               All content, features, and functionality of Sporty Stocks are
               owned by us and protected by intellectual property laws. NFL team
               names and logos are trademarks of their respective owners.
@@ -85,8 +79,8 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">Disclaimers</h2>
-            <p className="text-muted-foreground">
+            <h2 className={h2}>Disclaimers</h2>
+            <p className="mt-3 text-text-2">
               The service is provided &quot;as is&quot; without warranties of
               any kind. We do not guarantee uninterrupted or error-free service.
               Game mechanics, prices, and features may change at any time.
@@ -94,18 +88,16 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">
-              Limitation of Liability
-            </h2>
-            <p className="text-muted-foreground">
+            <h2 className={h2}>Limitation of Liability</h2>
+            <p className="mt-3 text-text-2">
               We are not liable for any damages arising from your use of the
-              service, including lost virtual currency, game progress, or data.
+              service, including lost Sporty Coins (SC), game progress, or data.
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">Changes to Terms</h2>
-            <p className="text-muted-foreground">
+            <h2 className={h2}>Changes to Terms</h2>
+            <p className="mt-3 text-text-2">
               We reserve the right to modify these terms at any time. Continued
               use of the service after changes constitutes acceptance of the new
               terms.
@@ -113,27 +105,21 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold mb-3">Contact</h2>
-            <p className="text-muted-foreground">
+            <h2 className={h2}>Contact</h2>
+            <p className="mt-3 text-text-2">
               Questions about these terms? Contact us at{' '}
               <a
                 href="mailto:support@sportystocks.com"
-                className="text-primary hover:underline"
+                className="text-foreground underline underline-offset-4"
               >
                 support@sportystocks.com
               </a>
+              .
             </p>
           </section>
-
-          {/*<div className="rounded-lg bg-muted/50 p-4 mt-6">*/}
-          {/*  <p className="text-sm text-muted-foreground italic">*/}
-          {/*    This is a placeholder terms of service. Please consult with legal*/}
-          {/*    counsel to create comprehensive terms that comply with applicable*/}
-          {/*    laws and regulations.*/}
-          {/*  </p>*/}
-          {/*</div>*/}
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+      </main>
+      <LandingFooter />
+    </>
   )
 }

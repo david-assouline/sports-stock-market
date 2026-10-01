@@ -58,9 +58,9 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       "Sports stocks are shares that represent professional sports teams in a simulated stock market. Unlike traditional stocks that represent ownership in a company, sports stocks derive their value from a team's probability of winning their league championship. When a team performs well and their championship odds improve, their stock price rises. When they lose games or face setbacks, the price falls. This creates a dynamic trading environment tied to real sports outcomes.",
     sportyStocksContext:
-      'On Sporty Stocks, you can trade shares of 94 NFL, NHL, and NBA teams. Each team has a stock price calculated from real sportsbook championship odds. If a team wins their championship (Super Bowl, Stanley Cup, or NBA Finals), each share pays out $100 in play money.',
+      'On Sporty Stocks, you can trade shares of NFL, NHL, NBA and MLB teams. Each team has a stock price calculated from real sportsbook championship odds. If a team wins their championship (Super Bowl, Stanley Cup, NBA Finals or World Series), each share pays 100 Sporty Coins (SC), play money with no cash value.',
     example:
-      'If the Kansas City Chiefs have a 15% chance to win the Super Bowl, their stock might be priced around $14.25 per share. If they win a big game and their odds improve to 20%, the stock price rises to about $19.00. Traders who bought at $14.25 can sell for a profit.',
+      'If the Kansas City Chiefs have a 15% chance to win the Super Bowl, their stock might be priced around 14.25 SC per share. If they win a big game and their odds improve to 20%, the stock price rises to about 19.00 SC. Fans who bought at 14.25 SC can sell for a profit.',
     relatedTerms: [
       'sports-stock-market',
       'team-shares',
@@ -98,7 +98,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'A sports stock market is a platform that simulates real stock market trading using professional sports teams instead of companies. Prices fluctuate based on team performance, championship odds, and trading activity. Participants buy and sell team shares with the goal of growing their portfolio value, just as they would in a traditional stock market. The concept bridges the gap between sports fandom and financial literacy.',
     sportyStocksContext:
-      'Sporty Stocks is the sports stock market where you trade NFL, NHL, and NBA team shares. You start with $10,000 in play money, trade throughout the season, and compete on leaderboards. Prices are derived from real championship odds published by major sportsbooks.',
+      'Sporty Stocks is the sports stock market where you trade NFL, NHL, NBA and MLB team shares. You start with 1,000 Sporty Coins (SC), play money with no cash value, trade throughout the season, and compete on leaderboards. Prices are derived from real championship odds published by major sportsbooks.',
     example:
       'Think of the sports stock market like the NYSE, but instead of trading Apple or Tesla shares, you trade shares of the Dallas Cowboys or Boston Celtics. When the Celtics go on a winning streak, their stock price rises and traders who bought early profit.',
     relatedTerms: [
@@ -122,7 +122,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     ],
     seoTitle: 'What Is a Sports Stock Market? | Glossary',
     seoDescription:
-      'Discover how the sports stock market works. Buy and sell shares of NFL, NHL, and NBA teams based on real championship odds. Free to play with virtual money.',
+      'Discover how the sports stock market works. Buy and sell shares of NFL, NHL, and NBA teams based on real championship odds. Free to play with Sporty Coins.',
     keywords: [
       'sports stock market',
       'what is sports stock market',
@@ -138,9 +138,9 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'Championship probability is the estimated chance that a specific team will win their league championship. These probabilities are calculated by sportsbooks using sophisticated models that factor in team performance, injuries, schedule strength, historical data, and betting market activity. Probabilities constantly shift as the season progresses and new information becomes available. All team probabilities within a league add up to 100%.',
     sportyStocksContext:
-      'On Sporty Stocks, championship probability is the foundation of all team stock prices. The formula is: Price = Championship Probability x $100 x 0.95. A team with a 10% championship probability would be priced at approximately $9.50 per share. If their probability increases to 15%, the price rises to about $14.25.',
+      'On Sporty Stocks, championship probability is the foundation of all team stock prices. The formula is: Price = Championship Probability x 100 SC x 0.95. A team with a 10% championship probability would be priced at approximately 9.50 SC per share. If their probability increases to 15%, the price rises to about 14.25 SC.',
     example:
-      'Early in the NFL season, the Buffalo Bills might have a 12% Super Bowl probability, pricing their stock at $11.40. After winning 5 straight games, their probability might climb to 18%, pushing their stock to $17.10. Traders who bought at $11.40 would see a 50% gain.',
+      'Early in the NFL season, the Buffalo Bills might have a 12% Super Bowl probability, pricing their stock at 11.40 SC. After winning 5 straight games, their probability might climb to 18%, pushing their stock to 17.10 SC. Fans who bought at 11.40 SC would see a 50% gain.',
     relatedTerms: [
       'championship-odds',
       'stock-price',
@@ -181,7 +181,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'In the sports stock market, buying low means purchasing team shares when their price drops - often after a loss or during a slump. Selling high means selling after a winning streak or improved playoff positioning has driven the price up. The key is identifying when a price drop is temporary versus when a team truly has poor championship prospects.',
     example:
-      'The Golden State Warriors lose 3 games in a row and their stock drops from $8.00 to $5.50. You believe this is a temporary slump and buy 100 shares at $5.50 ($550 total). Two weeks later, they win 5 straight and the price rebounds to $9.00. You sell for $900, making a $350 profit.',
+      'The Golden State Warriors lose 3 games in a row and their stock drops from 8.00 SC to 5.50 SC. You believe this is a temporary slump and buy 100 shares at 5.50 SC (550 SC total). Two weeks later, they win 5 straight and the price rebounds to 9.00 SC. You sell for 900 SC, a 350 SC profit.',
     relatedTerms: [
       'value-investing',
       'momentum-trading',
@@ -217,11 +217,11 @@ export const glossaryTerms: GlossaryTerm[] = [
     shortDefinition:
       'Individual units of ownership in a sports team stock that can be bought and sold on the market.',
     fullDefinition:
-      "Team shares are the basic unit of trading in a sports stock market. Each share represents a fractional stake in a team's championship outcome. Shares have a price that fluctuates based on the team's championship probability. You can buy multiple shares of the same team, and each share is worth $100 if that team wins their championship. Shares can be bought and sold freely at any time at the current market price.",
+      "Team shares are the basic unit of trading in a sports stock market. Each share represents a fractional stake in a team's championship outcome. Shares have a price that fluctuates based on the team's championship probability. You can buy multiple shares of the same team, and each share is worth 100 SC if that team wins their championship. Shares can be bought and sold freely at any time at the current market price.",
     sportyStocksContext:
-      'On Sporty Stocks, you can buy and sell shares of any of the 94 available teams. There is no minimum or maximum number of shares you must buy. Each share of a championship-winning team pays out $100 in play money. Your portfolio tracks all the shares you own across different teams.',
+      'On Sporty Stocks, you can buy and sell shares of any of the 94 available teams. There is no minimum or maximum number of shares you must buy. Each share of a championship-winning team pays 100 SC. Your portfolio tracks all the shares you own across different teams.',
     example:
-      'You buy 50 shares of the Philadelphia Eagles at $12.00 each, spending $600. Each share will pay $100 if the Eagles win the Super Bowl. If they do win, your 50 shares pay out $5,000 - a profit of $4,400 on your $600 investment.',
+      'You buy 50 shares of the Philadelphia Eagles at 12.00 SC each, spending 600 SC. Each share will pay 100 SC if the Eagles win the Super Bowl. If they do win, your 50 shares pay 5,000 SC, a profit of 4,400 SC on your 600 SC.',
     relatedTerms: [
       'sports-stocks',
       'championship-payout',
@@ -233,7 +233,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       {
         question: 'Is there a limit to how many shares I can buy?',
         answer:
-          'You can buy as many shares as you can afford with your available play money balance. There is no artificial limit on the number of shares per team.',
+          'You can buy as many shares as you can afford with your Sporty Coins balance. There is no artificial limit on the number of shares per team.',
       },
       {
         question: 'Can I own shares of multiple teams?',
@@ -257,11 +257,11 @@ export const glossaryTerms: GlossaryTerm[] = [
     shortDefinition:
       'The current market value of one share of a team, determined by championship probability.',
     fullDefinition:
-      "A stock price is the current cost to purchase one share of a particular team. In a sports stock market, prices are primarily driven by championship probability rather than supply and demand. As a team's chances of winning the championship change, their stock price adjusts accordingly. Prices can range from less than $1 for heavy underdogs to over $50 for strong favorites.",
+      "A stock price is the current cost to purchase one share of a particular team. In a sports stock market, prices are primarily driven by championship probability rather than supply and demand. As a team's chances of winning the championship change, their stock price adjusts accordingly. Prices can range from less than 1 SC for heavy underdogs to over 50 SC for strong favorites.",
     sportyStocksContext:
-      'Stock prices on Sporty Stocks are calculated using the formula: Price = Championship Probability x $100 x 0.95. This means a team with a 50% championship probability would be priced at $47.50. The 0.95 multiplier represents the house edge, similar to how real markets have transaction costs.',
+      'Stock prices on Sporty Stocks are calculated using the formula: Price = Championship Probability x 100 SC x 0.95. This means a team with a 50% championship probability would be priced at 47.50 SC. The 0.95 multiplier represents the house edge, similar to how real markets have transaction costs.',
     example:
-      'The Oklahoma City Thunder have a 25% chance to win the NBA Finals. Their stock price would be 0.25 x $100 x 0.95 = $23.75 per share. If an injury to a key player drops their probability to 18%, the price adjusts to 0.18 x $100 x 0.95 = $17.10.',
+      'The Oklahoma City Thunder have a 25% chance to win the NBA Finals. Their stock price would be 0.25 x 100 SC x 0.95 = 23.75 SC per share. If an injury to a key player drops their probability to 18%, the price adjusts to 0.18 x 100 SC x 0.95 = 17.10 SC.',
     relatedTerms: [
       'championship-probability',
       'price-history',
@@ -278,7 +278,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       {
         question: 'What is the highest a stock price can go?',
         answer:
-          'The maximum theoretical price is $95 (95% championship probability). In practice, even strong favorites rarely exceed $50-60 because there is always uncertainty in sports.',
+          'The maximum theoretical price is 95 SC (100% championship probability). In practice, even strong favorites rarely exceed 50-60 SC because there is always uncertainty in sports.',
       },
     ],
     seoTitle: 'What Is Stock Price in Sports Trading? | Glossary',
@@ -295,13 +295,13 @@ export const glossaryTerms: GlossaryTerm[] = [
     slug: 'championship-payout',
     term: 'Championship Payout',
     shortDefinition:
-      'The $100 per share reward paid to stockholders when their team wins the championship.',
+      'The 100 SC per share paid to shareholders when their team wins the championship.',
     fullDefinition:
       "A championship payout is the fixed reward given to holders of a winning team's shares at the conclusion of the championship. In a sports stock market, this payout is what gives team shares their fundamental value. Since each share pays a fixed amount if the team wins, the expected value of a share is directly tied to the team's probability of winning. Shares of non-winning teams become worthless at the end of the championship.",
     sportyStocksContext:
-      'On Sporty Stocks, each share pays out exactly $100 in play money if the team wins the Super Bowl (NFL), Stanley Cup (NHL), or NBA Finals (NBA). This fixed payout is what determines stock prices. If you buy a team at $10 and they win, you earn $100 per share - a 10x return on your investment.',
+      'On Sporty Stocks, each share pays exactly 100 Sporty Coins (SC) if the team wins the Super Bowl (NFL), Stanley Cup (NHL), NBA Finals (NBA) or World Series (MLB). This fixed payout is what determines stock prices. If you buy a team at 10 SC and they win, you collect 100 SC per share, a 10x return.',
     example:
-      'You own 200 shares of the Edmonton Oilers, purchased at an average price of $5.00 (total cost: $1,000). The Oilers win the Stanley Cup. Each of your 200 shares pays out $100, giving you $20,000 in play money. Your profit is $19,000.',
+      'You own 200 shares of the Edmonton Oilers, purchased at an average price of 5.00 SC (total cost: 1,000 SC). The Oilers win the Stanley Cup. Each of your 200 shares pays 100 SC, giving you 20,000 SC. Your profit is 19,000 SC.',
     relatedTerms: [
       'championship-probability',
       'team-shares',
@@ -323,7 +323,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     ],
     seoTitle: 'Championship Payout Explained | Sports Stock Market Glossary',
     seoDescription:
-      'Learn how championship payouts work in the sports stock market. Earn $100 per share when your NFL, NHL, or NBA team wins the championship.',
+      'Learn how championship payouts work in the sports stock market. Collect 100 SC per share when your team wins the championship.',
     keywords: [
       'championship payout',
       'stock payout',
@@ -339,9 +339,9 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'Portfolio diversification is the practice of spreading your investments across multiple assets to reduce risk. The core principle is that not all assets move in the same direction at the same time. By owning a variety of investments, poor performance in one area can be offset by strong performance in another. This is one of the most important concepts in investing and applies equally to sports stock trading.',
     sportyStocksContext:
-      'In Sporty Stocks, diversification means owning shares across multiple teams and leagues. Instead of putting all $10,000 into one team, spread it across 5-10 teams from different sports. This way, if one team gets eliminated, your entire portfolio does not collapse.',
+      'In Sporty Stocks, diversification means owning shares across multiple teams and leagues. Instead of putting all 1,000 SC into one team, spread it across 5-10 teams from different sports. This way, if one team gets eliminated, your entire portfolio does not collapse.',
     example:
-      'Instead of investing all $10,000 in the Los Angeles Lakers, you split it: $2,000 in Lakers (NBA), $2,000 in Chiefs (NFL), $2,000 in Panthers (NHL), $2,000 in Celtics (NBA), and $2,000 in Bills (NFL). If the Lakers get eliminated, you only lose a portion of your portfolio while the other teams may still be in contention.',
+      'Instead of putting all 1,000 SC on the Los Angeles Lakers, you split it: 200 SC in Lakers (NBA), 200 SC in Chiefs (NFL), 200 SC in Panthers (NHL), 200 SC in Celtics (NBA), and 200 SC in Bills (NFL). If the Lakers get eliminated, you only lose a portion of your portfolio while the other teams may still be in contention.',
     relatedTerms: [
       'risk-management',
       'team-shares',
@@ -373,15 +373,15 @@ export const glossaryTerms: GlossaryTerm[] = [
   },
   {
     slug: 'play-money-trading',
-    term: 'Play Money Trading',
+    term: 'Play Money Trading (Sporty Coins)',
     shortDefinition:
-      'Trading with virtual currency instead of real money, allowing risk-free practice and learning.',
+      'Trading with play money like Sporty Coins instead of real money, so you can practice and learn risk-free.',
     fullDefinition:
-      'Play money trading, also known as paper trading or simulated trading, uses virtual currency to practice investment strategies without financial risk. It provides a realistic trading experience where you can learn market mechanics, test strategies, make mistakes, and build confidence before ever risking real capital. Studies show that paper trading is one of the most effective ways for beginners to learn investing fundamentals.',
+      'Play money trading, also known as paper trading or simulated trading, uses play money to practice trading strategies without financial risk. It provides a realistic trading experience where you can learn market mechanics, test strategies, make mistakes, and build confidence before ever risking real capital. Studies show that paper trading is one of the most effective ways for beginners to learn investing fundamentals.',
     sportyStocksContext:
-      'Sporty Stocks is a 100% play money platform. Every new user receives $10,000 in virtual currency to start trading immediately. There are no real money deposits, no withdrawals, and no credit card required. This makes it completely safe for all ages, including teenagers learning about markets.',
+      'Sporty Stocks runs on Sporty Coins (SC), play money with no cash value. Every new player starts with 1,000 SC. There are no deposits, no withdrawals and no credit card required, which keeps it safe for all ages, including teenagers learning about markets.',
     example:
-      'You sign up for Sporty Stocks and receive $10,000 in play money. You invest $5,000 in various NFL teams before the season starts. Some picks do well, others do not. You learn from your mistakes without losing a single real dollar, then apply those lessons in the next season.',
+      'You get the Sporty Stocks app and start with 1,000 SC. You put 500 SC into various NFL teams before the season starts. Some picks do well, others do not. You learn from your mistakes without risking anything real, then apply those lessons next season.',
     relatedTerms: [
       'paper-trading',
       'stock-market-simulator',
@@ -391,19 +391,19 @@ export const glossaryTerms: GlossaryTerm[] = [
     category: 'platform-features',
     faq: [
       {
-        question: 'Can I convert play money to real money?',
+        question: 'Can I convert Sporty Coins to real money?',
         answer:
-          'No. Sporty Stocks uses only virtual play money. There is no way to deposit, withdraw, or convert play money to real currency. This is by design to keep the platform safe and accessible.',
+          'No. Sporty Coins are play money with no cash value. There is no way to deposit, withdraw, or convert them into real money. This is by design to keep the game safe and accessible.',
       },
       {
         question: 'Do I need a credit card to start?',
         answer:
-          'No. Sign up is completely free and requires no credit card or payment information. You receive $10,000 in play money immediately upon registration.',
+          'No. Getting started is free and requires no credit card or payment information. You start with 1,000 Sporty Coins as soon as you join.',
       },
     ],
-    seoTitle: 'What Is Play Money Trading? | Glossary',
+    seoTitle: 'What Is Play Money Trading? Sporty Coins Explained | Glossary',
     seoDescription:
-      'Discover play money trading and learn to invest risk-free. Practice trading NFL, NHL, and NBA sports stocks with $10,000 in virtual currency.',
+      'Discover play money trading and learn to invest risk-free. Back NFL, NHL, NBA and MLB teams with 1,000 Sporty Coins, play money with no cash value.',
     keywords: [
       'play money trading',
       'virtual trading',
@@ -420,9 +420,9 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'Sports betting and sports stock trading are fundamentally different activities. Sports betting involves wagering real money on specific game outcomes (point spreads, moneylines, over/unders) with results determined within hours. Sports stock trading involves building a portfolio of team shares based on season-long championship potential, with the ability to buy and sell at any time. Sports stocks reward long-term analysis and portfolio management, while sports betting is event-driven.',
     sportyStocksContext:
-      'Sporty Stocks is explicitly not sports betting. It uses play money, involves no real financial transactions, and focuses on season-long championship outcomes rather than individual games. It is designed as an educational game that teaches investing concepts through a familiar sports lens.',
+      'Sporty Stocks is explicitly not sports betting. It uses Sporty Coins, play money with no cash value, involves no real financial transactions, and focuses on season-long championship outcomes rather than individual games. It is designed as an educational game that teaches investing concepts through a familiar sports lens.',
     example:
-      'Sports betting: You bet $50 that the Packers will beat the Bears on Sunday. You either win or lose based on that single game. Sports stocks: You buy Packers shares at $8.00, hold them for weeks as the team wins games, and sell at $12.00 for a 50% return regardless of any single game outcome.',
+      'Sports betting: You stake real money that the Packers will beat the Bears on Sunday. You win or lose on that single game. Sports stocks: You buy Packers shares at 8.00 SC, hold them for weeks as the team wins games, and sell at 12.00 SC for a 50% return, no single game decides it.',
     relatedTerms: [
       'sports-stock-market',
       'play-money-trading',
@@ -434,7 +434,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       {
         question: 'Is Sporty Stocks a form of gambling?',
         answer:
-          'No. Sporty Stocks is a free fantasy game that uses only virtual play money. There are no real money transactions, no deposits, and no withdrawals. It is an educational simulation, not gambling.',
+          'No. Sporty Stocks is a free fantasy game that uses only Sporty Coins, play money with no cash value. There are no real money transactions, no deposits, and no withdrawals. It is an educational simulation, not gambling.',
       },
       {
         question:
@@ -455,15 +455,15 @@ export const glossaryTerms: GlossaryTerm[] = [
   },
   {
     slug: 'virtual-trading',
-    term: 'Virtual Trading',
+    term: 'Simulated Trading',
     shortDefinition:
-      'Simulated trading using virtual money that mirrors real market mechanics for practice purposes.',
+      'Practice trading with play money in a market that mirrors real market mechanics.',
     fullDefinition:
-      'Virtual trading is a simulated investment experience that replicates real market conditions using fictitious money. It allows users to execute trades, build portfolios, and track performance in a realistic environment without financial risk. Virtual trading platforms maintain real-time or near-real-time pricing and use the same order types and market mechanics as real exchanges.',
+      'Simulated trading (also called virtual trading) replicates real market conditions using play money. It allows users to execute trades, build portfolios, and track performance in a realistic environment without financial risk. Simulated trading platforms maintain real-time or near-real-time pricing and use the same order types and market mechanics as real exchanges.',
     sportyStocksContext:
-      'Sporty Stocks provides a virtual trading environment for sports team shares. Prices move based on real sportsbook odds, trades execute instantly, and your portfolio is tracked with full performance history. The only difference from a real market is that all money is virtual.',
+      'Sporty Stocks is a simulated market for sports team shares. Prices move based on real sportsbook odds, trades execute instantly, and your portfolio is tracked with full performance history. The difference from a real market: you play with Sporty Coins, which have no cash value.',
     example:
-      'You place a virtual buy order for 100 shares of the Miami Heat at $7.50 per share. The order executes immediately, $750 in play money is deducted from your balance, and the shares appear in your portfolio. You can sell them anytime at the current market price.',
+      'You buy 100 shares of the Miami Heat at 7.50 SC per share. The order executes immediately, 750 SC is deducted from your balance, and the shares appear in your portfolio. You can sell them anytime at the current market price.',
     relatedTerms: [
       'play-money-trading',
       'paper-trading',
@@ -473,14 +473,14 @@ export const glossaryTerms: GlossaryTerm[] = [
     category: 'trading-basics',
     faq: [
       {
-        question: 'Is virtual trading effective for learning?',
+        question: 'Is simulated trading effective for learning?',
         answer:
-          'Yes. Research shows that simulated trading helps develop decision-making skills, market intuition, and risk awareness. The key is to treat virtual money seriously and make informed decisions as you would with real capital.',
+          'Yes. Research shows that simulated trading helps develop decision-making skills, market intuition, and risk awareness. The key is to treat play money seriously and make informed decisions as you would with real capital.',
       },
     ],
-    seoTitle: 'What Is Virtual Trading? | Sports Stock Market Glossary',
+    seoTitle: 'What Is Simulated Trading? | Sports Stock Market Glossary',
     seoDescription:
-      'Learn about virtual trading and how to practice investing risk-free. Trade NFL, NHL, and NBA sports stocks with virtual money on Sporty Stocks.',
+      'Learn how simulated trading lets you practice risk-free. Back NFL, NHL, NBA and MLB teams with Sporty Coins on Sporty Stocks.',
     keywords: [
       'virtual trading',
       'simulated trading',
@@ -533,7 +533,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'In sports stock trading, a bull market for a team occurs when their stock price is on a sustained upward trend. This typically happens during a winning streak, strong playoff push, or when a team acquires a key player. A market-wide bull trend might happen as playoffs approach and top contenders see their odds improve.',
     example:
-      'The NHL season enters the final month and the Carolina Hurricanes are on a 10-game winning streak. Their stock has risen from $4.00 to $11.00 over six weeks. This sustained rise represents a bull market for Hurricanes stock. Other playoff-bound teams may experience similar bull trends simultaneously.',
+      'The NHL season enters the final month and the Carolina Hurricanes are on a 10-game winning streak. Their stock has risen from 4.00 SC to 11.00 SC over six weeks. This sustained rise represents a bull market for Hurricanes stock. Other playoff-bound teams may experience similar bull trends simultaneously.',
     relatedTerms: [
       'bear-market',
       'momentum-trading',
@@ -568,7 +568,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'A bear market for a team stock happens when their price drops consistently due to losing games, injuries, or fading playoff hopes. This can be an opportunity to buy undervalued teams if you believe their decline is temporary and they will bounce back.',
     example:
-      'The Denver Nuggets lose their star player to injury and drop 8 of their next 10 games. Their stock falls from $15.00 to $6.00 - a clear bear market for Nuggets stock. Savvy traders might see this as a buying opportunity if they expect the player to return and the team to recover.',
+      'The Denver Nuggets lose their star player to injury and drop 8 of their next 10 games. Their stock falls from 15.00 SC to 6.00 SC, a clear bear market for Nuggets stock. Savvy traders might see this as a buying opportunity if they expect the player to return and the team to recover.',
     relatedTerms: [
       'bull-market',
       'buy-low-sell-high',
@@ -599,11 +599,11 @@ export const glossaryTerms: GlossaryTerm[] = [
     shortDefinition:
       'Strategies and techniques used to minimize potential losses while maximizing returns.',
     fullDefinition:
-      'Risk management is the process of identifying, analyzing, and mitigating potential investment losses. Key risk management strategies include diversification, position sizing (limiting how much you invest in any single asset), setting stop-loss points, and maintaining cash reserves. Effective risk management does not eliminate risk entirely but keeps potential losses within acceptable boundaries.',
+      'Risk management is the process of identifying, analyzing, and mitigating potential investment losses. Key risk management strategies include diversification, position sizing (limiting how much you invest in any single asset), setting stop-loss points, and keeping some of your balance in reserve. Effective risk management does not eliminate risk entirely but keeps potential losses within acceptable boundaries.',
     sportyStocksContext:
-      'In Sporty Stocks, risk management means not putting all your play money into one team, monitoring your portfolio regularly, and being willing to sell losing positions before they get worse. Since team stocks can become worthless if a team is eliminated, managing your exposure to any single team is crucial.',
+      'In Sporty Stocks, risk management means not putting all your Sporty Coins into one team, monitoring your portfolio regularly, and being willing to sell losing positions before they get worse. Since team stocks can become worthless if a team is eliminated, managing your exposure to any single team is crucial.',
     example:
-      'You have $10,000 in play money. Poor risk management: putting $8,000 into one team. Good risk management: spreading $10,000 across 8 teams ($1,250 each) from different sports, ensuring no single elimination devastates your portfolio.',
+      'You have 1,000 SC. Poor risk management: putting 800 SC into one team. Good risk management: spreading 1,000 SC across 8 teams (125 SC each) from different sports, ensuring no single elimination devastates your portfolio.',
     relatedTerms: [
       'portfolio-diversification',
       'portfolio-rebalancing',
@@ -638,7 +638,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'In sports stock trading, momentum trading means buying teams that are on winning streaks and seeing their prices rise. A team that wins 5 games in a row typically sees continued price appreciation as their championship odds keep improving. The risk is that the momentum can reverse suddenly with an unexpected loss or injury.',
     example:
-      'The Toronto Maple Leafs win 7 straight games and their stock rises from $5.00 to $9.00. A momentum trader buys at $9.00, expecting the winning trend to continue. Over the next two weeks, the Leafs keep winning and the stock reaches $13.00. The trader sells for a 44% profit.',
+      'The Toronto Maple Leafs win 7 straight games and their stock rises from 5.00 SC to 9.00 SC. A momentum trader buys at 9.00 SC, expecting the winning trend to continue. Over the next two weeks, the Leafs keep winning and the stock reaches 13.00 SC. The trader sells for a 44% profit.',
     relatedTerms: [
       'bull-market',
       'buy-low-sell-high',
@@ -673,7 +673,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'Value investing on Sporty Stocks means finding teams where the stock price is lower than you believe their championship probability warrants. This often happens after temporary setbacks like a key player injury, a short losing streak, or early-season struggles for a talented team.',
     example:
-      'The Milwaukee Bucks lose their first 3 games due to a tough schedule. Their stock drops to $4.50, but you know they have a championship-caliber roster. You buy 200 shares at $4.50. As the team finds its rhythm and starts winning, the stock recovers to $10.00. Your $900 investment is now worth $2,000.',
+      'The Milwaukee Bucks lose their first 3 games due to a tough schedule. Their stock drops to 4.50 SC, but you know they have a championship-caliber roster. You buy 200 shares at 4.50 SC. As the team finds its rhythm and starts winning, the stock recovers to 10.00 SC. Your 900 SC position is now worth 2,000 SC.',
     relatedTerms: [
       'buy-low-sell-high',
       'underdog-investing',
@@ -704,11 +704,11 @@ export const glossaryTerms: GlossaryTerm[] = [
     shortDefinition:
       'Buying shares of teams with low championship odds that offer high potential returns if they win.',
     fullDefinition:
-      'Underdog investing is a high-risk, high-reward strategy focused on purchasing shares of teams with low championship probability. Since stock prices are tied to odds, underdogs have cheap share prices. If an underdog defies expectations and wins the championship, the $100 payout per share represents an enormous return on a small investment. The trade-off is that most underdogs will not win, making this strategy risky without proper diversification.',
+      'Underdog investing is a high-risk, high-reward strategy focused on purchasing shares of teams with low championship probability. Since stock prices are tied to odds, underdogs have cheap share prices. If an underdog defies expectations and wins the championship, the 100 SC payout per share is an enormous return on a small stake. The trade-off is that most underdogs will not win, making this strategy risky without proper diversification.',
     sportyStocksContext:
-      'On Sporty Stocks, an underdog might have a 2-3% championship probability, pricing their stock at just $1.90-$2.85 per share. If that team pulls off a Cinderella run and wins the championship, each $1.90 share pays out $100 - a return of over 50x your investment.',
+      'On Sporty Stocks, an underdog might have a 2-3% championship probability, pricing their stock at just 1.90-2.85 SC per share. If that team pulls off a Cinderella run and wins the championship, each 1.90 SC share pays 100 SC, a return of over 50x.',
     example:
-      'You buy 500 shares of a longshot NHL team at $2.00 each ($1,000 total). If they win the Stanley Cup, you receive $50,000 (500 x $100). Even buying a small position in several underdogs gives you a chance at a massive payout.',
+      'You buy 500 shares of a longshot NHL team at 2.00 SC each (1,000 SC total). If they win the Stanley Cup, you receive 50,000 SC (500 x 100 SC). Even buying a small position in several underdogs gives you a chance at a massive payout.',
     relatedTerms: [
       'championship-payout',
       'risk-management',
@@ -743,7 +743,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'Sporty Stocks converts championship odds from major sportsbooks into stock prices. When odds shorten (team becomes more likely to win), the stock price increases. When odds lengthen (team becomes less likely), the price decreases. Prices update regularly to reflect the latest odds.',
     example:
-      'A team has Super Bowl odds of +1000 (implied probability: ~9.1%). Their stock would be priced around $8.65. If they win several games and odds improve to +500 (implied probability: ~16.7%), the stock rises to about $15.85.',
+      'A team has Super Bowl odds of +1000 (implied probability: ~9.1%). Their stock would be priced around 8.65 SC. If they win several games and odds improve to +500 (implied probability: ~16.7%), the stock rises to about 15.85 SC.',
     relatedTerms: [
       'championship-probability',
       'stock-price',
@@ -779,7 +779,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'Each team on Sporty Stocks has a price history chart showing how their stock price has changed throughout the season. You can view price history to understand trends, identify buying opportunities, and track your investment performance over time.',
     example:
-      'Looking at the price history chart for the New York Rangers, you notice their stock has bounced between $6.00 and $8.00 all season. When it dips to $6.00 again, you buy, expecting it to return to $8.00. This pattern-based trading is informed by price history.',
+      'Looking at the price history chart for the New York Rangers, you notice their stock has bounced between 6.00 SC and 8.00 SC all season. When it dips to 6.00 SC again, you buy, expecting it to return to 8.00 SC. This pattern-based trading is informed by price history.',
     relatedTerms: [
       'stock-price',
       'market-volatility',
@@ -812,7 +812,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'Paper trading is the practice of simulating trades to test strategies and build skills without financial risk. The term originates from the days when aspiring traders would write trades on paper to track hypothetical results. Modern paper trading uses digital platforms that simulate real market conditions. It is recommended for beginners, strategy testing, and learning new markets.',
     sportyStocksContext:
-      'Sporty Stocks is essentially a paper trading platform for sports. All trades use virtual play money, giving you authentic market experience without risk. The advantage over traditional paper trading is that sports stocks are fun and engaging, keeping you motivated to learn.',
+      'Sporty Stocks is essentially a paper trading platform for sports. All trades use Sporty Coins, play money with no cash value, giving you authentic market experience without risk. The advantage over traditional paper trading is that sports stocks are fun and engaging, keeping you motivated to learn.',
     example:
       'Before the NFL season, you want to test whether buying teams after their first loss is a profitable strategy. On Sporty Stocks, you can test this with play money all season long. If the strategy works, you have data to support it. If not, you learned without losing anything.',
     relatedTerms: [
@@ -831,7 +831,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     ],
     seoTitle: 'What Is Paper Trading? | Sports Stock Market Glossary',
     seoDescription:
-      'Learn about paper trading and how it helps you practice investing. Trade sports stocks risk-free with virtual money on Sporty Stocks.',
+      'Learn about paper trading and how it helps you practice investing. Trade sports stocks risk-free with Sporty Coins on Sporty Stocks.',
     keywords: [
       'paper trading',
       'practice trading',
@@ -845,11 +845,11 @@ export const glossaryTerms: GlossaryTerm[] = [
     shortDefinition:
       'A platform that replicates real stock market conditions for educational and practice purposes.',
     fullDefinition:
-      'A stock market simulator is a tool or platform that mimics real market conditions, allowing users to practice buying and selling assets without financial risk. Simulators typically use real-time or delayed pricing data, execute virtual trades, and track portfolio performance. They are popular in educational settings and among new investors who want to develop skills before investing real money.',
+      'A stock market simulator is a tool or platform that mimics real market conditions, allowing users to practice buying and selling assets without financial risk. Simulators typically use real-time or delayed pricing data, execute simulated trades, and track portfolio performance. They are popular in educational settings and among new investors who want to develop skills before investing real money.',
     sportyStocksContext:
       'Sporty Stocks functions as a stock market simulator specifically for sports teams. It uses real championship odds for pricing, executes trades instantly, tracks portfolio performance, and includes competitive elements like leaderboards. It combines the educational value of a traditional stock simulator with the excitement of sports.',
     example:
-      'A high school economics teacher assigns students to use Sporty Stocks as a stock market simulator. Students start with $10,000 in play money, make trades throughout the semester, and write reports analyzing their portfolio performance. They learn market concepts through hands-on experience.',
+      'A high school economics teacher assigns students to use Sporty Stocks as a stock market simulator. Students start with 1,000 Sporty Coins, make trades throughout the semester, and write reports analyzing their portfolio performance. They learn market concepts through hands-on experience.',
     relatedTerms: [
       'virtual-trading',
       'paper-trading',
@@ -866,7 +866,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     ],
     seoTitle: 'Sports Stock Market Simulator | Glossary',
     seoDescription:
-      'Discover the best sports stock market simulator. Practice trading NFL, NHL, and NBA team shares with virtual money. Perfect for students and beginners.',
+      'Discover the best sports stock market simulator. Practice with NFL, NHL, NBA and MLB team shares using Sporty Coins. Perfect for students and beginners.',
     keywords: [
       'stock market simulator',
       'stock simulator',
@@ -884,7 +884,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'Sports stock prices tend to be most volatile during and immediately after games, when results directly impact championship odds. Playoff-time creates especially high volatility as stakes increase and single games can dramatically shift odds. Injury announcements also cause sudden price swings.',
     example:
-      'During the NFL playoffs, the Kansas City Chiefs lose an upset game. Their stock drops 25% in one day from $30.00 to $22.50. This is high volatility. During the offseason, prices barely move from day to day - that is low volatility.',
+      'During the NFL playoffs, the Kansas City Chiefs lose an upset game. Their stock drops 25% in one day from 30.00 SC to 22.50 SC. This is high volatility. During the offseason, prices barely move from day to day - that is low volatility.',
     relatedTerms: [
       'risk-management',
       'bull-market',
@@ -952,9 +952,9 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'A leaderboard ranking is a competitive scoreboard that orders participants by their investment performance. Leaderboards add a social and competitive element to trading, motivating participants to improve their strategies. Rankings may cover different time periods (weekly, monthly, all-time) to highlight both consistent performers and rising stars.',
     sportyStocksContext:
-      'Sporty Stocks features leaderboards that rank all traders by total portfolio value. You can compete on weekly, monthly, and all-time leaderboards. Your ranking reflects how well your trading decisions have grown your initial $10,000 in play money compared to other users.',
+      'Sporty Stocks features leaderboards that rank all traders by total portfolio value. You can compete on weekly, monthly, and all-time leaderboards. Your ranking reflects how well your trading decisions have grown your starting 1,000 Sporty Coins compared to other players.',
     example:
-      'You started with $10,000 and through smart trading, your portfolio is now worth $18,500. This places you in the top 50 on the monthly leaderboard. Other traders can see your ranking and even view your public portfolio to learn from your strategy.',
+      'You started with 1,000 SC and through smart trading, your portfolio is now worth 1,850 SC. This places you in the top 50 on the monthly leaderboard. Other traders can see your ranking and even view your public portfolio to learn from your strategy.',
     relatedTerms: [
       'sporty-trader',
       'sports-stock-market',
@@ -966,12 +966,12 @@ export const glossaryTerms: GlossaryTerm[] = [
       {
         question: 'How is the leaderboard calculated?',
         answer:
-          'The leaderboard ranks traders by total portfolio value (cash balance plus the current market value of all held shares). Rankings update as prices change throughout the day.',
+          'The leaderboard ranks traders by total portfolio value (Sporty Coins balance plus the current market value of all held shares). Rankings update as prices change throughout the day.',
       },
     ],
     seoTitle: 'Leaderboard Rankings | Sports Stock Market Glossary',
     seoDescription:
-      'Compete on the sports stock market leaderboard. See how your trading performance compares to other sporty traders across weekly and all-time rankings.',
+      'Compete on the sports stock market leaderboard. See how your trading performance compares to other fans across weekly and all-time rankings.',
     keywords: [
       'leaderboard ranking',
       'trading leaderboard',
@@ -983,13 +983,13 @@ export const glossaryTerms: GlossaryTerm[] = [
     slug: 'fantasy-trading',
     term: 'Fantasy Trading',
     shortDefinition:
-      'A form of simulated trading where participants build virtual portfolios and compete for rankings.',
+      'A form of simulated trading where participants build play-money portfolios and compete for rankings.',
     fullDefinition:
-      'Fantasy trading combines elements of fantasy sports with stock market investing. Participants build virtual portfolios by selecting assets (stocks, teams, or other instruments) and compete against others based on portfolio performance. Unlike traditional fantasy sports which focus on individual player statistics, fantasy trading focuses on portfolio management, market timing, and investment strategy.',
+      'Fantasy trading combines elements of fantasy sports with stock market investing. Participants build play-money portfolios by selecting assets (stocks, teams, or other instruments) and compete against others based on portfolio performance. Unlike traditional fantasy sports which focus on individual player statistics, fantasy trading focuses on portfolio management, market timing, and investment strategy.',
     sportyStocksContext:
       'Sporty Stocks is a fantasy trading platform where the assets are sports team shares. You compete against other traders by building the most profitable portfolio of NFL, NHL, and NBA team shares. The combination of fantasy sports engagement with investment skill creates a unique gaming experience.',
     example:
-      'You and your friends all join Sporty Stocks at the start of the NFL season. Each of you starts with $10,000 and builds a portfolio of team shares. Throughout the season, you trade based on your sports knowledge and market insights. At the end, whoever grew their portfolio the most wins bragging rights.',
+      'You and your friends all join Sporty Stocks at the start of the NFL season. Each of you starts with 1,000 SC and builds a portfolio of team shares. Throughout the season, you trade based on your sports knowledge and market insights. At the end, whoever grew their portfolio the most wins bragging rights.',
     relatedTerms: [
       'sports-stock-market',
       'play-money-trading',

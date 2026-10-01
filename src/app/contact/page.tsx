@@ -1,8 +1,8 @@
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Mail, ArrowLeft } from 'lucide-react'
+import { Mail } from 'lucide-react'
 import type { Metadata } from 'next'
+
+import { LandingFooter } from '@/components/landing-footer'
+import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
   title: 'Contact Us - Sporty Stocks',
@@ -11,48 +11,39 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="container mx-auto max-w-2xl px-4 py-12">
-      <div className="mb-6">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Home
-          </Link>
-        </Button>
-      </div>
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-2xl px-6 py-16 md:py-24">
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+          Contact
+        </p>
+        <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.045em] md:text-5xl">
+          Talk to us.
+        </h1>
+        <p className="mt-6 text-lg text-text-2">
+          Questions, feedback or ideas for the game? We read every message.
+        </p>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-3xl">Contact Us</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <p className="text-muted-foreground">
-            Have questions, feedback, or suggestions? We&apos;d love to hear
-            from you!
-          </p>
-
-          <div className="flex items-center gap-3 rounded-lg border p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-              <Mail className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <p className="font-semibold">Email Us</p>
-              <a
-                href="mailto:support@sportystocks.com"
-                className="text-sm text-primary hover:underline"
-              >
-                support@sportystocks.com
-              </a>
-            </div>
+        <div className="mt-10 flex items-center gap-4 rounded-xl bg-surface p-6">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-background">
+            <Mail className="h-5 w-5 text-foreground" aria-hidden="true" />
           </div>
-
-          <div className="rounded-lg bg-muted/50 p-4">
-            <p className="text-sm text-muted-foreground">
-              We typically respond within 24-48 hours during business days.
-            </p>
+          <div className="min-w-0">
+            <p className="font-bold">Email us</p>
+            <a
+              href="mailto:support@sportystocks.com"
+              className="break-all text-foreground underline underline-offset-4"
+            >
+              support@sportystocks.com
+            </a>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        </div>
+
+        <p className="mt-6 text-sm text-text-3">
+          We usually reply within 24 to 48 hours on business days.
+        </p>
+      </main>
+      <LandingFooter />
+    </>
   )
 }

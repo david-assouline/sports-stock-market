@@ -5,13 +5,8 @@ import { TeamAvatar } from '@/components/team-avatar'
 import type { TeamWithPricing } from '@/lib/services/market-data'
 import { useRouter } from 'next/navigation'
 import { useIsClient } from '@/hooks/use-is-client'
-
-const SPORT_EMOJI: Record<string, string> = {
-  NFL: '🏈',
-  NHL: '🏒',
-  NBA: '🏀',
-  MLB: '⚾',
-}
+import { formatPercent } from '@sporty/brand'
+import { Coins } from '@/components/coin'
 
 const AUTO_SCROLL_SPEED = 0.5 // px per frame at 60fps
 const MOMENTUM_FRICTION = 0.92 // velocity decay per frame
@@ -68,7 +63,7 @@ export function TickerBar({ teams }: TickerBarProps) {
   }, [mounted])
 
   if (teams.length === 0 || !mounted) {
-    return <div className="h-[52px] bg-muted/30 border-t border-border" />
+    return <div className="h-[60px] border-t border-border bg-surface" />
   }
 
   const duplicatedTeams = [...teams, ...teams]
@@ -129,7 +124,7 @@ export function TickerBar({ teams }: TickerBarProps) {
 
   return (
     <div
-      className="relative overflow-hidden bg-muted/30 border-t border-border select-none cursor-grab active:cursor-grabbing"
+      className="relative cursor-grab select-none overflow-hidden border-t border-border bg-surface active:cursor-grabbing"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -141,30 +136,34 @@ export function TickerBar({ teams }: TickerBarProps) {
         isHovered.current = false
       }}
     >
-      <div ref={trackRef} className="py-2 inline-flex will-change-transform">
+      <div ref={trackRef} className="inline-flex py-2 will-change-transform">
         {duplicatedTeams.map((team, index) => {
           const isPositive = team.priceChange >= 0
           return (
             <button
               key={`${team.id}-${index}`}
+              type="button"
               data-team-index={index}
-              className="inline-flex items-center gap-2 px-4 py-1 hover:bg-accent/50 rounded transition-colors"
+              className="inline-flex h-11 items-center gap-2 rounded-md px-3 hover:bg-background"
               draggable={false}
             >
-              <span className="text-xs">{SPORT_EMOJI[team.sport] || '⚽'}</span>
+              <span className="font-mono text-[11px] tracking-wide text-text-3">
+                {team.sport}
+              </span>
               <TeamAvatar
                 ticker={team.abbreviation}
                 color={team.color}
                 size="sm"
               />
-              <span className="font-bold text-sm tabular-nums">
-                ${team.currentPrice.toFixed(2)}
-              </span>
+              <Coins
+                value={team.currentPrice}
+                decimals={2}
+                className="text-sm font-bold"
+              />
               <span
-                className={`text-xs font-medium tabular-nums ${isPositive ? 'text-success' : 'text-destructive'}`}
+                className={`font-mono text-xs ${team.priceChangePercent === 0 ? 'text-text-3' : isPositive ? 'text-gain' : 'text-loss'}`}
               >
-                {isPositive ? '+' : ''}
-                {team.priceChangePercent.toFixed(2)}%
+                {formatPercent(team.priceChangePercent)}
               </span>
             </button>
           )

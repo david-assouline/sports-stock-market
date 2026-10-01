@@ -1,151 +1,132 @@
+import Image from 'next/image'
 import Link from 'next/link'
+import { IconBrandDiscord, IconBrandInstagram } from '@tabler/icons-react'
 
+import { GetAppButtons } from '@/components/marketing/get-app-buttons'
+
+const LINK_GROUPS = [
+  {
+    title: 'Game',
+    links: [
+      { href: '/how-to-play', label: 'How to play' },
+      { href: '/teams', label: 'Teams' },
+      { href: '/compare', label: 'Compare teams' },
+    ],
+  },
+  {
+    title: 'Learn',
+    links: [
+      { href: '/learn', label: 'Learn trading' },
+      { href: '/glossary', label: 'Glossary' },
+      { href: '/about', label: 'About' },
+    ],
+  },
+  {
+    title: 'Leagues',
+    links: [
+      { href: '/teams/nfl', label: 'NFL teams' },
+      { href: '/teams/nba', label: 'NBA teams' },
+      { href: '/teams/nhl', label: 'NHL teams' },
+      { href: '/teams/mlb', label: 'MLB teams' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { href: '/contact', label: 'Contact' },
+      { href: '/privacy', label: 'Privacy policy' },
+      { href: '/terms', label: 'Terms of service' },
+      { href: '/delete-account', label: 'Delete account' },
+    ],
+  },
+]
+
+const SOCIAL_LINKS = [
+  {
+    href: 'https://www.instagram.com/sporty.stocks/',
+    label: 'Instagram',
+    Icon: IconBrandInstagram,
+  },
+  {
+    href: 'https://discord.gg/qbkTBECT',
+    label: 'Discord',
+    Icon: IconBrandDiscord,
+  },
+]
+
+/** Shared site footer: logo lockup + tagline, store buttons, sitemap, play-money disclaimer. */
 export function LandingFooter() {
   return (
-    <footer className="w-full border-t bg-background">
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 mb-8">
-          {/* Game */}
-          <div>
-            <h3 className="text-sm font-semibold mb-3">Game</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href="/market"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
+    <footer className="w-full border-t border-border bg-background pb-[var(--safe-area-bottom)]">
+      <div className="mx-auto w-full max-w-6xl px-6 py-12">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex flex-col gap-4">
+            <Link
+              href="/"
+              className="flex min-h-11 items-center gap-2.5 self-start"
+              aria-label="Sporty Stocks home"
+            >
+              <Image
+                src="/assets/green-logo.svg"
+                alt=""
+                width={30}
+                height={30}
+              />
+              <span className="text-lg font-bold tracking-[-0.035em]">
+                Sporty Stocks
+              </span>
+            </Link>
+            <p className="text-2xl font-extrabold leading-none tracking-[-0.045em]">
+              Your teams, your colors.
+            </p>
+            <div className="flex gap-1">
+              {SOCIAL_LINKS.map(({ href, label, Icon }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-2 hover:bg-surface hover:text-foreground"
                 >
-                  Market
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/teams"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Teams
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/leaderboard"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Leaderboard
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/compare"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Compare Teams
-                </Link>
-              </li>
-            </ul>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  {label}
+                </a>
+              ))}
+            </div>
           </div>
-          {/* Learn */}
-          <div>
-            <h3 className="text-sm font-semibold mb-3">Learn</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href="/how-to-play"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  How to Play
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/learn"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Learn Trading
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/glossary"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Glossary
-                </Link>
-              </li>
-            </ul>
-          </div>
-          {/* Leagues */}
-          <div>
-            <h3 className="text-sm font-semibold mb-3">Leagues</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href="/teams/nfl"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  NFL Teams
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/teams/nhl"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  NHL Teams
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/teams/nba"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  NBA Teams
-                </Link>
-              </li>
-            </ul>
-          </div>
-          {/* Legal */}
-          <div>
-            <h3 className="text-sm font-semibold mb-3">Company</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href="/about"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/privacy"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/terms"
-                  className="text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Terms of Service
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <GetAppButtons className="lg:w-auto" />
         </div>
-        <div className="border-t pt-4 text-center text-xs text-muted-foreground">
-          Sporty Stocks is a free fantasy game using play money only. No real
-          money involved.
-        </div>
+
+        <nav
+          aria-label="Footer"
+          className="mt-10 grid grid-cols-2 gap-8 sm:grid-cols-4"
+        >
+          {LINK_GROUPS.map((group) => (
+            <div key={group.title}>
+              <h3 className="mb-2 font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+                {group.title}
+              </h3>
+              <ul className="text-sm">
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="inline-flex min-h-11 items-center text-text-2 hover:text-foreground hover:underline"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <p className="mt-10 border-t border-border pt-6 text-xs text-text-3">
+          Sporty Stocks is a free game. Everything is played with Sporty Coins
+          (SC), play money with no cash value: no deposits, no withdrawals, no
+          real-money prizes. Prices are based on public championship odds.
+        </p>
       </div>
     </footer>
   )

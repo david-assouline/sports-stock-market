@@ -5,96 +5,105 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 
-interface FAQItem {
+export interface FAQItem {
   question: string
   answer: string
 }
 
-const faqData: FAQItem[] = [
+/** Shared with the landing page's FAQPage JSON-LD so markup matches what's visible. */
+export const faqData: FAQItem[] = [
   {
     question: 'How do I buy team shares?',
     answer:
-      'Purchase shares of NFL, NHL, and NBA teams you believe will perform well. Simply browse the market, select a team, choose how many shares you want to buy, and confirm your order. Prices are based on real championship odds from sportsbooks.',
+      'Get the Sporty Stocks app, pick a team, choose how many shares you want and confirm. Prices come from real championship odds, so every share is a call on who wins it all.',
   },
   {
     question: 'Can I trade shares anytime?',
     answer:
-      "Yes! Buy and sell shares throughout the season at current market prices. There are no lock-in periods or restrictions. Trade as frequently as you want and profit from price movements as team performance changes. It's your portfolio, you're in control.",
+      'Yes. Buy and sell throughout the season at the current price. There are no lock-in periods. Trade as often as you like as your teams win, lose and move.',
   },
   {
     question: 'What happens if my team wins the championship?',
     answer:
-      'If your team wins the Big Game, each share pays out $100. Pick the champion early and maximize your returns throughout the entire season.',
+      'Each share pays 100 SC when your team wins the Super Bowl, Stanley Cup, NBA Finals or World Series. Back the champion early and you collect the most.',
   },
   {
     question: 'Is this real money or just a game?',
     answer:
-      'You start with $10,000 in virtual trading money to learn the platform risk-free. This allows you to practice trading strategies and understand how the market works before any real money is involved. Think of it as a fantasy stock market for sports!',
+      'It is a game. You start with 1,000 SC (Sporty Coins), play money with no cash value. There are no deposits, no withdrawals and no prizes paid in real money.',
   },
   {
     question: 'How are team prices determined?',
     answer:
-      'Team prices are calculated from real championship odds published by major sportsbooks. When a team wins games or their championship odds improve, their stock price increases. When they lose or odds worsen, prices decrease. This creates a realistic market simulation for all 94 NFL, NHL, and NBA teams.',
+      'Prices are calculated from real championship odds. When a team wins games or its odds improve, its price goes up. When it loses or its odds slip, the price goes down. That keeps every NFL, NBA, NHL and MLB team priced like a live market.',
   },
   {
-    question: 'Can I lose money?',
+    question: 'Can my balance drop?',
     answer:
-      "Since you're trading with virtual money, there's no real financial risk. However, in the simulation, yes - if you buy high and sell low, or if your teams perform poorly, your virtual portfolio value can decrease. This mirrors real market dynamics and helps you learn smart trading strategies.",
+      'Yes, in the game. If you buy high and sell low, or your teams fade, your Sporty Coins balance goes down. Sporty Coins have no cash value, so there is never any real money at risk.',
   },
   {
-    question: 'Do I need a credit card to sign up?',
+    question: 'Do I need a credit card to play?',
     answer:
-      "No! Sign up is completely free and requires no credit card. You'll get $10,000 in virtual trading money immediately upon registration. Start trading and competing on the leaderboard right away with zero financial commitment.",
+      'No. The app is free and asks for no payment details. Download it and you get 1,000 SC to start trading and climbing the leaderboard right away.',
   },
   {
     question: 'Is Sporty Stocks gambling?',
     answer:
-      'No. Sporty Stocks uses only virtual play money. There are no real money transactions, deposits, or withdrawals. You cannot win or lose real money. It is a game, completely safe for all ages.',
+      'No. Sporty Stocks uses only Sporty Coins, play money with no cash value. You cannot deposit, withdraw, win or lose real money. It is a game, safe for all ages.',
   },
   {
     question: 'Is Sporty Stocks safe for teenagers?',
     answer:
-      'Yes! Since it uses only play money with no financial risk, it is an excellent educational tool for learning how stock markets work. Many students use it to understand trading concepts like buy low/sell high, portfolio diversification, and market dynamics.',
+      'Yes. There is no real money involved, which makes it a fun way to learn how markets work: buy low, sell high, spread your picks and watch prices react to the news.',
   },
   {
     question: 'What sports leagues are available?',
     answer:
-      'Sporty Stocks supports NFL (32 teams), NHL (32 teams), and NBA (30 teams) - 94 total teams you can trade. Each league has its own championship: Super Bowl, Stanley Cup, and NBA Finals.',
+      'NFL (32 teams), NBA (30 teams), NHL (32 teams) and MLB (30 teams). Each league has its own championship: the Super Bowl, NBA Finals, Stanley Cup and World Series.',
   },
   {
     question: 'How can I compete with friends?',
     answer:
-      'Sporty Stocks has social features including public portfolios, a follower system, and leaderboards. You can follow your friends, view their trades and holdings, and compete for top rankings on weekly, monthly, and all-time leaderboards.',
+      'Follow friends, see their trades and holdings, and compete for the top spots on weekly, monthly and all-time leaderboards.',
   },
   {
     question: 'What are sports stocks?',
     answer:
-      'Sports stocks are shares of professional sports teams that you can buy and sell on our sports stock market. Each team (NFL, NHL, NBA) has a stock price based on their championship odds. You trade these sports stocks just like real stocks - buy low, sell high, and profit from price movements.',
+      'Sports stocks are shares of pro sports teams that you buy and sell on the Sporty Stocks market. Each team has a price based on its championship odds. Trade them like stocks: buy low, sell high.',
   },
   {
     question: 'How do I become a sporty trader?',
     answer:
-      'To become a sporty trader, simply sign up for free and you will receive $10,000 in play money. Then start making sporty trades by buying and selling sports stocks for NFL, NHL, and NBA teams. Track your performance on the leaderboard and compete with other sporty traders.',
+      'Get the app and you start with 1,000 SC in play money. Buy and sell shares of NFL, NBA, NHL and MLB teams, track your results on the leaderboard and see how you stack up against other sporty traders.',
   },
 ]
 
 export function LandingFAQ() {
   return (
     <section
-      className="w-full max-w-3xl mx-auto space-y-8"
-      aria-label="Frequently asked questions"
+      className="mx-auto w-full max-w-3xl space-y-8"
+      aria-labelledby="faq-heading"
     >
-      <div className="text-center space-y-4">
-        <h2 className="text-3xl font-bold">Frequently Asked Questions</h2>
+      <div className="space-y-3 text-center">
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+          FAQ
+        </p>
+        <h2
+          id="faq-heading"
+          className="text-3xl font-extrabold leading-none tracking-[-0.045em] sm:text-4xl"
+        >
+          Frequently asked questions
+        </h2>
       </div>
 
-      <Accordion type="single" collapsible className="w-full">
+      <Accordion type="single" collapsible className="w-full text-left">
         {faqData.map((faq, index) => (
-          <AccordionItem key={index} value={`item-${index}`}>
-            <AccordionTrigger className="text-left">
+          <AccordionItem key={faq.question} value={`item-${index}`}>
+            <AccordionTrigger className="min-h-11 text-left text-base font-semibold">
               {faq.question}
             </AccordionTrigger>
-            <AccordionContent className="text-muted-foreground">
+            <AccordionContent className="text-base text-text-2">
               {faq.answer}
             </AccordionContent>
           </AccordionItem>

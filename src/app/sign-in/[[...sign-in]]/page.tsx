@@ -9,13 +9,6 @@ import { createClient } from '@/lib/supabase/client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
 
 export default function SignInPage() {
   const [email, setEmail] = useState('')
@@ -80,27 +73,42 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-background to-muted/20 p-4 pt-(--safe-area-top)">
-      <Card className="w-full max-w-md shadow-xl">
-        <CardHeader className="text-center">
-          <div className="flex justify-center mb-0">
-            <Image
-              src="/assets/green-logo.svg"
-              alt="Sporty Stocks"
-              width={120}
-              height={30}
-              priority
-            />
-          </div>
-          <CardTitle className="text-2xl">Welcome back</CardTitle>
-          <CardDescription>
-            Sign in to your Sporty Stocks account
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+    <main className="flex min-h-screen items-center justify-center bg-background px-6 py-16 pt-[calc(4rem+var(--safe-area-top))]">
+      <div className="w-full max-w-sm">
+        <Link
+          href="/"
+          aria-label="Sporty Stocks home"
+          className="inline-flex items-center gap-2.5"
+        >
+          <Image
+            src="/assets/green-logo.svg"
+            alt=""
+            width={30}
+            height={30}
+            priority
+          />
+          <span className="text-lg font-bold tracking-[-0.035em]">
+            Sporty Stocks
+          </span>
+        </Link>
+
+        <p className="mt-10 font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+          Admin
+        </p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.045em]">
+          Sign in
+        </h1>
+        <p className="mt-2 text-sm text-text-2">
+          Restricted to the Sporty Stocks team. Players sign in inside the app.
+        </p>
+
+        <div className="mt-8 rounded-xl bg-surface p-6">
           <form onSubmit={handleSignIn} className="space-y-4">
             {error && (
-              <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+              <div
+                role="alert"
+                className="rounded-md bg-loss-soft p-3 text-sm text-loss"
+              >
                 {error}
               </div>
             )}
@@ -110,11 +118,13 @@ export default function SignInPage() {
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 disabled={loading}
+                className="h-11 rounded-lg bg-background"
               />
             </div>
 
@@ -123,23 +133,25 @@ export default function SignInPage() {
               <Input
                 id="password"
                 type="password"
+                autoComplete="current-password"
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 disabled={loading}
+                className="h-11 rounded-lg bg-background"
               />
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Signing in...' : 'Sign In'}
+              {loading ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>
 
           <div className="my-4 flex items-center">
-            <div className="flex-1 border-t"></div>
-            <span className="px-4 text-sm text-muted-foreground">or</span>
-            <div className="flex-1 border-t"></div>
+            <div className="flex-1 border-t border-border"></div>
+            <span className="px-4 text-sm text-text-3">or</span>
+            <div className="flex-1 border-t border-border"></div>
           </div>
 
           <Button
@@ -149,7 +161,7 @@ export default function SignInPage() {
             onClick={handleGoogleSignIn}
             disabled={loading}
           >
-            <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
+            <svg className="h-4 w-4" aria-hidden="true" viewBox="0 0 24 24">
               <path
                 fill="currentColor"
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -169,24 +181,18 @@ export default function SignInPage() {
             </svg>
             Continue with Google
           </Button>
+        </div>
 
-          <p className="mt-4 text-center text-sm text-muted-foreground">
-            Don&apos;t have an account?{' '}
-            <Link href="/sign-up" className="text-primary hover:underline">
-              Sign up
-            </Link>
-          </p>
-
-          <p className="mt-2 text-center text-sm text-muted-foreground">
-            <Link
-              href="/"
-              className="hover:text-foreground transition-colors underline underline-offset-4"
-            >
-              How it works
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
-    </div>
+        <p className="mt-6 text-sm text-text-3">
+          Looking for the game?{' '}
+          <Link
+            href="/app"
+            className="text-foreground underline underline-offset-4"
+          >
+            Get the app
+          </Link>
+        </p>
+      </div>
+    </main>
   )
 }

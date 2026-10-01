@@ -1,5 +1,7 @@
 import { redirect } from 'next/navigation'
+import { Lock } from 'lucide-react'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
+import { Coins } from '@/components/coin'
 import { createClient } from '@/lib/supabase/server'
 import { getSupportedSports } from '@/lib/config/sports'
 import { SeasonPayoutForm } from './season-payout-form'
@@ -38,7 +40,7 @@ type Team = {
 const SPORTS: Sport[] = ['NFL', 'NBA', 'NHL', 'MLB']
 
 export default async function AdminPage() {
-  // Auth check — redirect non-admins to dashboard
+  // Auth check — redirect non-admins home
   const supabase = await createClient()
   const {
     data: { user },
@@ -91,97 +93,97 @@ export default async function AdminPage() {
   }))
 
   return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="max-w-3xl mx-auto space-y-8">
+    <main className="min-h-screen bg-background px-6 py-12 pt-[calc(3rem+var(--safe-area-top))]">
+      <div className="mx-auto max-w-3xl space-y-10">
         {/* Header */}
-        <div className="flex items-center gap-3">
-          <span className="text-2xl">🔒</span>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Admin Panel</h1>
-            <p className="text-sm text-muted-foreground">
+        <div className="flex items-center gap-4">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-surface">
+            <Lock className="h-5 w-5 text-foreground" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-3xl font-extrabold tracking-[-0.045em]">
+              Admin
+            </h1>
+            <p className="truncate text-sm text-text-3">
               Restricted access &middot; {user.email}
             </p>
           </div>
         </div>
 
         {/* Holdings overview */}
-        <div>
-          <h2 className="text-sm font-medium text-muted-foreground mb-3 uppercase tracking-wider">
-            Current Holdings by Sport
+        <section>
+          <h2 className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+            Current holdings by sport
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {SPORTS.map((sport) => (
-              <div
-                key={sport}
-                className="rounded-lg border bg-card p-4 space-y-1"
-              >
-                <div className="text-xs text-muted-foreground">{sport}</div>
-                <div className="text-3xl font-bold tabular-nums">
+              <div key={sport} className="space-y-1 rounded-xl bg-surface p-4">
+                <div className="font-mono text-xs tracking-[0.12em] text-text-3">
+                  {sport}
+                </div>
+                <div className="text-3xl font-extrabold tracking-[-0.045em] tabular-nums">
                   {holdingCounts[sport] ?? 0}
                 </div>
-                <div className="text-xs text-muted-foreground">
-                  holding rows
-                </div>
+                <div className="text-xs text-text-3">holding rows</div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
         {/* Season payout form */}
         <SeasonPayoutForm teams={teams ?? []} />
 
         {/* Payout history */}
         {enrichedPayouts.length > 0 && (
-          <div className="rounded-lg border bg-card overflow-hidden">
-            <div className="p-4 border-b">
-              <h2 className="font-semibold">Season Payout History</h2>
+          <section className="overflow-hidden rounded-xl bg-surface">
+            <div className="border-b border-border p-5">
+              <h2 className="font-bold">Season payout history</h2>
             </div>
-            <div className="divide-y">
+            <div className="divide-y divide-border">
               {enrichedPayouts.map((p) => (
                 <div
                   key={p.id}
-                  className="p-4 flex items-start justify-between gap-4"
+                  className="flex items-start justify-between gap-4 p-5"
                 >
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="font-medium text-sm">
-                      {p.sport} {p.season_year} &mdash; {p.champion_name}
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="text-sm font-semibold">
+                      <span className="font-mono text-xs tracking-[0.12em]">
+                        {p.sport}
+                      </span>{' '}
+                      {p.season_year} &mdash; {p.champion_name}
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      {p.total_users_affected} users &middot; $
-                      {Number(p.total_amount_paid).toLocaleString(undefined, {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}{' '}
-                      paid &middot; ${p.payout_per_share}/share
+                    <div className="text-xs text-text-3">
+                      {p.total_users_affected} users &middot;{' '}
+                      <Coins value={Number(p.total_amount_paid)} decimals={2} />{' '}
+                      paid &middot; <Coins value={Number(p.payout_per_share)} />
+                      /share
                     </div>
                     {p.error_message && (
-                      <div className="text-xs text-destructive truncate">
+                      <div className="truncate text-xs text-loss">
                         {p.error_message}
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
+                  <div className="flex shrink-0 flex-col items-end gap-1">
                     <span
-                      className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                        p.status === 'COMPLETED'
-                          ? 'bg-green-500/10 text-green-500'
-                          : p.status === 'FAILED'
-                            ? 'bg-destructive/10 text-destructive'
-                            : 'bg-yellow-500/10 text-yellow-500'
+                      className={`rounded-sm px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                        p.status === 'FAILED'
+                          ? 'bg-loss-soft text-loss'
+                          : 'bg-background text-text-2'
                       }`}
                     >
                       {p.status}
                     </span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-text-3">
                       {new Date(p.started_at).toLocaleDateString()}
                     </span>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         )}
       </div>
-    </div>
+    </main>
   )
 }

@@ -17,6 +17,11 @@ const badgeVariants = cva(
           'border-transparent bg-destructive text-white [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60',
         outline:
           'text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground',
+        // Martian Mono chips for tickers, leagues and % changes.
+        mono: 'border-transparent bg-surface text-text-2 font-mono text-[11px] tracking-wide',
+        gain: 'border-transparent bg-gain-soft text-gain font-mono',
+        loss: 'border-transparent bg-loss-soft text-loss font-mono',
+        trophy: 'border-transparent bg-trophy text-ink',
       },
     },
     defaultVariants: {

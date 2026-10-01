@@ -25,7 +25,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@sporty/brand": ["./packages/brand/src/index.ts"]
     }
   },
   "include": [

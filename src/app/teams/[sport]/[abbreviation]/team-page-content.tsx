@@ -4,7 +4,7 @@ import * as React from 'react'
 import Link from 'next/link'
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import { ArrowLeft, Trophy, Lock, ChevronDown, ChevronUp } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { accessibleTeamColor, formatCoinsText } from '@sporty/brand'
 import { Badge } from '@/components/ui/badge'
 import {
   ChartConfig,
@@ -12,7 +12,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
-import { TeamAvatar } from '@/components/team-avatar'
+import { Coins } from '@/components/coin'
 import {
   type SerializedTeamWithPricing,
   type PriceHistoryPoint,
@@ -36,33 +36,32 @@ interface TeamPageContentProps {
   payoutMultiple: string
 }
 
-const chartConfig = {
-  price: {
-    label: 'Price',
-    color: 'var(--primary)',
-  },
-} satisfies ChartConfig
+const EYEBROW = 'font-mono text-xs uppercase tracking-[0.12em] text-text-3'
 
 function FaqItem({ question, answer }: { question: string; answer: string }) {
   const [open, setOpen] = React.useState(false)
   return (
-    <div className="border-b border-border last:border-0">
+    <div className="border-b border-border last:border-0" role="listitem">
       <button
-        className="flex w-full items-center justify-between py-4 text-left text-sm font-medium hover:text-foreground/80 transition-colors"
+        className="flex min-h-11 w-full items-center justify-between gap-4 py-4 text-left text-sm font-semibold transition-colors hover:text-text-2"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
         <span>{question}</span>
         {open ? (
-          <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronUp
+            className="size-4 shrink-0 text-text-3"
+            aria-hidden="true"
+          />
         ) : (
-          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronDown
+            className="size-4 shrink-0 text-text-3"
+            aria-hidden="true"
+          />
         )}
       </button>
       {open && (
-        <p className="pb-4 text-sm text-muted-foreground leading-relaxed">
-          {answer}
-        </p>
+        <p className="pb-4 text-sm leading-relaxed text-text-2">{answer}</p>
       )}
     </div>
   )
@@ -111,9 +110,9 @@ export function TeamPageContent({
     }
   }, [team.id, timeRange])
 
-  const { priceChange, priceChangePercent, isPositive } = React.useMemo(() => {
+  const { priceChange, priceChangePercent } = React.useMemo(() => {
     if (chartData.length === 0 || !chartData[0]) {
-      return { priceChange: 0, priceChangePercent: 0, isPositive: true }
+      return { priceChange: 0, priceChangePercent: 0 }
     }
     const oldestPrice = chartData[0].price
     const change = team.currentPrice - oldestPrice
@@ -121,7 +120,6 @@ export function TeamPageContent({
     return {
       priceChange: change,
       priceChangePercent: changePct,
-      isPositive: change >= 0,
     }
   }, [chartData, team.currentPrice])
 
@@ -142,11 +140,17 @@ export function TeamPageContent({
     return [Math.max(0, min - pad), max + pad]
   }, [chartDataWithCurrent])
 
-  const chartColor = isPositive
-    ? 'var(--color-success, #22c55e)'
-    : 'var(--color-destructive, #ef4444)'
+  // Teams bring the color: header band, chart line and primary CTA.
+  const teamColor = accessibleTeamColor(team.color)
+  // On the graphite page a line needs the brighter raw team color; the darkened
+  // teamColor is only for surfaces that carry white text.
+  const lineColor = team.color || teamColor
+  const chartConfig = {
+    price: { label: 'Price', color: lineColor },
+  } satisfies ChartConfig
 
-  const changeColorClass = isPositive ? 'text-green-500' : 'text-red-500'
+  const changeVariant =
+    priceChange > 0 ? 'gain' : priceChange < 0 ? 'loss' : 'mono'
 
   const lastUpdatedFormatted = new Date(team.lastUpdated).toLocaleDateString(
     'en-US',
@@ -154,7 +158,7 @@ export function TeamPageContent({
   )
 
   const oddsStr = `${(team.championshipProbability * 100).toFixed(1)}%`
-  const priceStr = `$${team.currentPrice.toFixed(2)}`
+  const priceStr = formatCoinsText(team.currentPrice, { decimals: 2 })
 
   const faqs = [
     {
@@ -163,15 +167,15 @@ export function TeamPageContent({
     },
     {
       question: `What are ${team.fullName}'s ${config.championship} odds?`,
-      answer: `${team.fullName} currently have a ${oddsStr} implied probability of winning the ${config.championship}, based on real-time sports betting market data. Their stock price of ${priceStr} reflects these odds — a higher price means a stronger championship contender.`,
+      answer: `${team.fullName} currently have a ${oddsStr} implied probability of winning the ${config.championship}, based on real-time sports betting market data. Their stock price of ${priceStr} reflects these odds. A higher price means a stronger contender.`,
     },
     {
       question: `What happens if ${team.fullName} win the ${config.championship}?`,
-      answer: `If ${team.fullName} win the ${config.championship}, each share pays out $100. At the current price of ${priceStr}, that represents a potential return of ${payoutMultiple}. This is the maximum payout — you can also sell shares at any time before the final.`,
+      answer: `If ${team.fullName} win the ${config.championship}, each share pays 100 SC. At the current price of ${priceStr}, that is a potential return of ${payoutMultiple}. You can also sell any time before the final.`,
     },
     {
       question: `How does ${team.abbreviation} stock work?`,
-      answer: `${team.abbreviation} shares represent a prediction on ${team.fullName} winning the ${config.championship}. You buy shares with play money ($10,000 starting balance — free, no credit card). The price moves as odds change throughout the season. Win $100 per share if ${team.teamName} win it all, or sell early to lock in gains.`,
+      answer: `${team.abbreviation} shares are your call on ${team.fullName} winning the ${config.championship}. You buy with Sporty Coins, play money with no cash value. New players start with 1,000 SC. The price moves as odds change through the season. Each share pays 100 SC if the ${team.teamName} win it all, or sell early to lock in gains.`,
     },
     {
       question: `Can I sell ${team.abbreviation} shares before the ${config.championship}?`,
@@ -179,67 +183,89 @@ export function TeamPageContent({
     },
   ]
 
+  const steps = [
+    {
+      title: 'Get the app',
+      desc: 'Free on iOS and Android. Start with 1,000 Sporty Coins, play money with no cash value.',
+    },
+    {
+      title: `Buy ${team.abbreviation} shares`,
+      desc: `Current price: ${priceStr} per share. Buy up to 500 shares.`,
+    },
+    {
+      title: `Collect if they win the ${config.championship}`,
+      desc: `Each share pays 100 SC if the ${team.teamName} win it all. That is a potential return of ${payoutMultiple} at today's price.`,
+    },
+  ]
+
   return (
-    <div className="min-h-screen bg-background">
-      <div className="container max-w-2xl mx-auto px-4 py-8 space-y-6">
-        {/* Back navigation */}
-        <Button asChild variant="ghost" size="sm" className="-ml-2">
-          <Link href={`/teams/${sport}`}>
-            <ArrowLeft className="mr-2 h-4 w-4" />
+    <div className="bg-background">
+      {/* Team header band */}
+      <header className="text-white" style={{ backgroundColor: teamColor }}>
+        <div className="mx-auto w-full max-w-2xl px-6 pb-8 pt-4">
+          <Link
+            href={`/teams/${sport}`}
+            className="-ml-3 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-white"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
             {config.name} Teams
           </Link>
-        </Button>
-
-        {/* Team header */}
-        <header className="flex items-center gap-4">
-          <TeamAvatar
-            ticker={team.abbreviation}
-            color={team.color}
-            size="lg"
-            alt={`${team.fullName} logo`}
-          />
-          <div>
-            <h1 className="text-2xl font-bold leading-tight">
-              {team.fullName}
-            </h1>
-            <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <Badge variant="secondary">{config.name}</Badge>
-              {team.isLocked && (
-                <Badge
-                  variant="destructive"
-                  className="flex items-center gap-1"
-                >
-                  <Lock className="h-3 w-3" aria-hidden="true" />
-                  Locked
-                </Badge>
-              )}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="rounded-sm bg-white/15 px-2 py-0.5 font-mono text-[11px] tracking-wide">
+              {config.name}
+            </span>
+            <span className="rounded-sm bg-white/15 px-2 py-0.5 font-mono text-[11px] tracking-wide">
+              {team.abbreviation}
+            </span>
+            {team.isLocked && (
+              <span className="inline-flex items-center gap-1 rounded-sm bg-white/15 px-2 py-0.5 text-xs font-semibold">
+                <Lock className="size-3" aria-hidden="true" />
+                Locked
+              </span>
+            )}
+          </div>
+          <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-[-0.045em]">
+            {team.fullName}
+          </h1>
+          <div className="mt-4" aria-label={`Current price ${priceStr}`}>
+            <p className="text-5xl font-extrabold tracking-[-0.045em]">
+              <Coins
+                value={team.currentPrice}
+                decimals={2}
+                coinClassName="text-white"
+              />
+            </p>
+            <div
+              className="mt-3 flex flex-wrap items-center gap-2"
+              aria-live="polite"
+            >
+              <Badge variant={changeVariant} className="text-xs">
+                <Coins value={priceChange} decimals={2} signed />
+              </Badge>
+              <Badge variant={changeVariant} className="text-xs">
+                {priceChangePercent > 0
+                  ? '+'
+                  : priceChangePercent < 0
+                    ? '−'
+                    : ''}
+                {Math.abs(priceChangePercent).toFixed(2)}%
+              </Badge>
+              <span className="font-mono text-xs text-white/80">
+                past {timeRange.toUpperCase()}
+              </span>
             </div>
           </div>
-        </header>
-
-        {/* Price display */}
-        <div aria-label={`Current price ${priceStr}`}>
-          <p className="text-5xl font-bold tracking-tight">{priceStr}</p>
-          <p
-            className={`text-base font-medium mt-1 ${changeColorClass}`}
-            aria-live="polite"
-          >
-            {isPositive ? '+' : ''}${Math.abs(priceChange).toFixed(2)} (
-            {isPositive ? '+' : ''}
-            {priceChangePercent.toFixed(2)}%)
-            <span className="text-muted-foreground font-normal ml-2">
-              past {timeRange.toUpperCase()}
-            </span>
-          </p>
         </div>
+      </header>
 
+      <div className="mx-auto w-full max-w-2xl space-y-8 px-6 py-8">
         {/* Chart */}
         <section aria-label="Price chart">
           {isChartLoading ? (
-            <div className="w-full h-[280px] rounded-lg bg-muted animate-pulse" />
+            <div className="h-[280px] w-full animate-pulse rounded-xl bg-surface" />
           ) : chartData.length === 0 ? (
-            <div className="flex items-center justify-center h-[280px] text-muted-foreground text-sm">
-              No historical data available
+            <div className="flex h-[280px] items-center justify-center rounded-xl bg-surface text-sm text-text-2">
+              No price history yet
             </div>
           ) : (
             <ChartContainer
@@ -247,22 +273,6 @@ export function TeamPageContent({
               className="aspect-auto h-[280px] w-full"
             >
               <AreaChart data={chartDataWithCurrent}>
-                <defs>
-                  <linearGradient
-                    id="fillTeamPrice"
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
-                    <stop
-                      offset="5%"
-                      stopColor={chartColor}
-                      stopOpacity={0.25}
-                    />
-                    <stop offset="95%" stopColor={chartColor} stopOpacity={0} />
-                  </linearGradient>
-                </defs>
                 <CartesianGrid vertical={false} strokeDasharray="3 3" />
                 <XAxis
                   dataKey="date"
@@ -281,7 +291,12 @@ export function TeamPageContent({
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
-                  tickFormatter={(value) => `$${Number(value).toFixed(0)}`}
+                  width={64}
+                  tickFormatter={(value) =>
+                    formatCoinsText(Number(value), {
+                      decimals: Number(value) < 10 ? 1 : 0,
+                    })
+                  }
                   domain={yAxisDomain}
                 />
                 <ChartTooltip
@@ -295,7 +310,9 @@ export function TeamPageContent({
                           year: 'numeric',
                         })
                       }
-                      formatter={(value) => `$${Number(value).toFixed(2)}`}
+                      formatter={(value) =>
+                        formatCoinsText(Number(value), { decimals: 2 })
+                      }
                       indicator="dot"
                     />
                   }
@@ -303,8 +320,9 @@ export function TeamPageContent({
                 <Area
                   dataKey="price"
                   type="monotone"
-                  fill="url(#fillTeamPrice)"
-                  stroke={chartColor}
+                  fill={lineColor}
+                  fillOpacity={0.08}
+                  stroke={lineColor}
                   strokeWidth={2}
                   isAnimationActive={false}
                 />
@@ -314,40 +332,41 @@ export function TeamPageContent({
 
           {/* Time range buttons */}
           <div
-            className="flex gap-1 mt-3"
+            className="mt-3 flex gap-1"
             role="group"
             aria-label="Select time range"
           >
             {(['7d', '30d', '90d'] as const).map((range) => (
-              <Button
+              <button
                 key={range}
-                variant={timeRange === range ? 'secondary' : 'ghost'}
-                size="sm"
-                className="text-xs font-semibold uppercase"
+                type="button"
+                className={`inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-4 font-mono text-xs font-semibold uppercase transition-colors ${
+                  timeRange === range
+                    ? 'bg-surface text-foreground'
+                    : 'text-text-2 hover:bg-surface hover:text-foreground'
+                }`}
                 onClick={() => setTimeRange(range)}
                 aria-pressed={timeRange === range}
               >
                 {range.toUpperCase()}
-              </Button>
+              </button>
             ))}
           </div>
         </section>
 
         {/* Lock notice */}
         {team.isLocked && (
-          <div
-            className="rounded-lg border border-yellow-500 bg-amber-500/10 p-4"
-            role="alert"
-          >
+          <div className="rounded-xl bg-surface p-4" role="status">
             <div className="flex items-start gap-3">
-              <div className="rounded-full bg-amber-500/20 p-1">
-                <Lock className="h-5 w-5 text-amber-500" aria-hidden="true" />
-              </div>
+              <Lock
+                className="mt-0.5 size-5 shrink-0 text-text-2"
+                aria-hidden="true"
+              />
               <div>
-                <p className="font-semibold text-amber-500">Trading Locked</p>
-                <p className="mt-1 text-sm text-amber-600 dark:text-amber-400">
+                <p className="font-semibold">Trading locked</p>
+                <p className="mt-1 text-sm text-text-2">
                   {team.lockReason ||
-                    'Trading is currently locked for this team'}
+                    'Trading is currently locked for this team.'}
                 </p>
               </div>
             </div>
@@ -357,147 +376,131 @@ export function TeamPageContent({
         {/* Trading lives in the app */}
         <section
           aria-label="Get the app"
-          className="rounded-2xl bg-muted p-6 text-center space-y-4"
+          className="space-y-4 rounded-xl bg-surface p-6 text-center"
         >
-          <p className="text-xl font-bold">
-            Trade {team.abbreviation} in the app
+          <p className="text-2xl font-extrabold tracking-[-0.045em]">
+            Back the {team.teamName} in the app.
           </p>
-          <p className="text-muted-foreground text-sm">
-            Start with 1,000 Sporty Coins (SC) of play money. No real money,
-            ever.
+          <p className="text-sm text-text-2">
+            Start with 1,000 Sporty Coins. Free play money, no cash value.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button
-              asChild
-              size="lg"
-              className="h-14 flex-1 rounded-2xl text-base font-semibold"
+            <a
+              href={APP_STORE_URL}
+              className="inline-flex h-14 flex-1 items-center justify-center rounded-lg px-7 text-base font-semibold text-white hover:opacity-90"
+              style={{ backgroundColor: teamColor }}
             >
-              <a href={APP_STORE_URL}>Download on the App Store</a>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="secondary"
-              className="h-14 flex-1 rounded-2xl text-base font-semibold"
+              Download on the App Store
+            </a>
+            <a
+              href={PLAY_STORE_URL}
+              className="inline-flex h-14 flex-1 items-center justify-center rounded-lg bg-background px-7 text-base font-semibold text-foreground hover:bg-border"
             >
-              <a href={PLAY_STORE_URL}>Get it on Google Play</a>
-            </Button>
+              Get it on Google Play
+            </a>
           </div>
         </section>
 
-        {/* Stats row, How to Trade, About, FAQ, Related teams — SEO content hidden for authenticated users */}
-        <>
-          <section
-            aria-label="Key statistics"
-            className="grid grid-cols-3 gap-4 pt-6 border-t border-border"
-          >
-            <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                {config.championship} Odds
+        {/* Stats row */}
+        <section
+          aria-label="Key statistics"
+          className="grid grid-cols-3 gap-4 border-t border-border pt-8"
+        >
+          <div>
+            <p className={EYEBROW}>{config.championship} odds</p>
+            <p className="mt-1 text-xl font-extrabold">{oddsStr}</p>
+          </div>
+          <div>
+            <p className={EYEBROW}>Payout if champion</p>
+            <div className="mt-1 flex items-center gap-1.5">
+              <Trophy className="size-4 text-text-3" aria-hidden="true" />
+              <p className="text-xl font-extrabold">
+                <Coins value={100} />
+                <span className="text-sm font-semibold text-text-2">
+                  /share
+                </span>
               </p>
-              <p className="text-xl font-bold mt-1">{oddsStr}</p>
             </div>
-            <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                Payout if Champion
-              </p>
-              <div className="flex items-center gap-1 mt-1">
-                <Trophy
-                  className="h-4 w-4 text-yellow-500"
+          </div>
+          <div>
+            <p className={EYEBROW}>Last updated</p>
+            <p className="mt-1 text-sm font-medium text-text-2">
+              {lastUpdatedFormatted}
+            </p>
+          </div>
+        </section>
+
+        {/* How to play */}
+        <section className="space-y-4 border-t border-border pt-8">
+          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
+            How to Trade {team.abbreviation} Shares
+          </h2>
+          <ol className="space-y-4" aria-label="Trading steps">
+            {steps.map(({ title, desc }, i) => (
+              <li key={title} className="flex gap-4">
+                <div
+                  className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-ink font-mono text-sm font-semibold text-on-ink"
                   aria-hidden="true"
-                />
-                <p className="text-xl font-bold">$100/share</p>
-              </div>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                Last Updated
-              </p>
-              <p className="text-sm font-medium mt-1 text-muted-foreground">
-                {lastUpdatedFormatted}
-              </p>
-            </div>
-          </section>
+                >
+                  {i + 1}
+                </div>
+                <div>
+                  <p className="font-semibold">{title}</p>
+                  <p className="text-sm text-text-2">{desc}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-          {/* How to trade */}
-          <section className="pt-6 border-t border-border space-y-4">
-            <h2 className="text-lg font-semibold">
-              How to Trade {team.abbreviation} Shares
-            </h2>
-            <ol className="space-y-4" aria-label="Trading steps">
-              {[
-                {
-                  title: 'Sign up for free',
-                  desc: 'Get $10,000 in play money instantly. No credit card required.',
-                },
-                {
-                  title: `Buy ${team.abbreviation} shares`,
-                  desc: `Current price: ${priceStr} per share. Buy as many as you like up to 500 shares.`,
-                },
-                {
-                  title: `Win if they win the ${config.championship}`,
-                  desc: `Each share pays out $100 if ${team.fullName} win the championship — a potential return of ${payoutMultiple} at today's price.`,
-                },
-              ].map(({ title, desc }, i) => (
-                <li key={i} className="flex gap-4">
-                  <div
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold"
-                    aria-hidden="true"
-                  >
-                    {i + 1}
-                  </div>
-                  <div>
-                    <p className="font-medium">{title}</p>
-                    <p className="text-sm text-muted-foreground">{desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
+        {/* About */}
+        <section className="space-y-2 border-t border-border pt-8">
+          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
+            About the {team.fullName}
+          </h2>
+          <p className="text-sm leading-relaxed text-text-2">
+            The {team.fullName} are a professional {sportDesc} team competing in
+            the {config.fullName} ({config.name}). On Sporty Stocks,{' '}
+            {team.abbreviation} shares are priced from their real-time{' '}
+            {config.championship} championship odds. A share costs {priceStr}{' '}
+            right now, reflecting a {oddsStr} chance of winning. If the{' '}
+            {team.teamName} win the {config.championship}, each share pays 100
+            SC, a potential upside of {payoutMultiple} at today&apos;s price.
+          </p>
+        </section>
 
-          {/* About */}
-          <section className="pt-6 border-t border-border space-y-2">
-            <h2 className="text-lg font-semibold">About {team.fullName}</h2>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              The {team.fullName} are a professional {sportDesc} team competing
-              in the {config.fullName} ({config.name}). On Sporty Stocks,{' '}
-              {team.abbreviation} shares are priced based on their real-time{' '}
-              {config.championship} championship odds. A share currently costs{' '}
-              {priceStr}, reflecting a {oddsStr} probability of winning. If{' '}
-              {team.teamName} win the {config.championship}, each share pays out
-              $100 — a potential upside of {payoutMultiple} at today&apos;s
-              price.
-            </p>
-          </section>
+        {/* FAQ */}
+        <section className="space-y-2 border-t border-border pt-8">
+          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
+            Frequently Asked Questions
+          </h2>
+          <div role="list">
+            {faqs.map((faq) => (
+              <FaqItem
+                key={faq.question}
+                question={faq.question}
+                answer={faq.answer}
+              />
+            ))}
+          </div>
+        </section>
 
-          {/* FAQ — GEO optimized */}
-          <section className="pt-6 border-t border-border space-y-2">
-            <h2 className="text-lg font-semibold">
-              Frequently Asked Questions
-            </h2>
-            <div role="list">
-              {faqs.map((faq) => (
-                <FaqItem
-                  key={faq.question}
-                  question={faq.question}
-                  answer={faq.answer}
-                />
-              ))}
-            </div>
-          </section>
-
-          {/* Related teams */}
-          <section className="pt-6 border-t border-border space-y-3">
-            <h2 className="text-lg font-semibold">Other {config.name} Teams</h2>
-            <p className="text-sm text-muted-foreground">
-              Explore other {config.name} teams and their current{' '}
-              {config.championship} odds on Sporty Stocks.
-            </p>
-            <Button asChild variant="outline">
-              <Link href={`/teams/${sport}`}>View All {config.name} Teams</Link>
-            </Button>
-          </section>
-        </>
+        {/* Related teams */}
+        <section className="space-y-3 border-t border-border pt-8">
+          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
+            Other {config.name} Teams
+          </h2>
+          <p className="text-sm text-text-2">
+            See every {config.name} team and its current {config.championship}{' '}
+            odds.
+          </p>
+          <Link
+            href={`/teams/${sport}`}
+            className="inline-flex h-11 items-center rounded-lg bg-surface px-5 text-sm font-semibold hover:bg-border"
+          >
+            View All {config.name} Teams
+          </Link>
+        </section>
       </div>
     </div>
   )

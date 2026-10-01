@@ -26,7 +26,7 @@ export async function sendReferralInvitationEmail(
     const { error } = await resend.emails.send({
       from: 'Sporty Stocks <referrals@sportystocks.com>',
       to: [toEmail],
-      subject: `${referrerName} invited you to join Sporty Stocks!`,
+      subject: `${referrerName} invited you to Sporty Stocks`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -91,11 +91,11 @@ export async function sendReferralInvitationEmail(
 
               <p>Hey there!</p>
 
-              <p><strong>${referrerName}</strong> (${referrerEmail}) thinks you'd love Sporty Stocks - the fantasy sports stock market where you can trade your favorite teams like stocks!</p>
+              <p><strong>${referrerName}</strong> (${referrerEmail}) thinks you'd love Sporty Stocks: buy shares in your favorite teams with play money, and collect when they win it all.</p>
 
               <p>Here's how it works:</p>
               <ul>
-                <li>Start with <span class="highlight">$10,000 in play money</span></li>
+                <li>Start with <span class="highlight">1,000 Sporty Coins of play money</span></li>
                 <li>Buy and sell shares of NFL, NBA, NHL, and MLB teams</li>
                 <li>Team prices move based on real wins and losses</li>
                 <li>Compete on the leaderboard with other traders</li>
@@ -103,11 +103,11 @@ export async function sendReferralInvitationEmail(
 
               <p>Ready to start trading?</p>
 
-              <a href="${appUrl}/sign-up" class="cta-button">Join Sporty Stocks</a>
+              <a href="${appUrl}/app" class="cta-button">Get the app</a>
 
               <div class="footer">
                 <p>If the button doesn't work, copy and paste this link into your browser:</p>
-                <p>${appUrl}sign-up</p>
+                <p>${appUrl}/app</p>
                 <p>If you didn't expect this invitation, you can safely ignore this email.</p>
               </div>
             </div>
@@ -157,7 +157,7 @@ export async function sendBonusAwardedEmail(
     const { error } = await resend.emails.send({
       from: 'Sporty Stocks <referrals@sportystocks.com>',
       to: [toEmail],
-      subject: `You earned $${bonusAmount} from your referral! 🎉`,
+      subject: `You earned ${bonusAmount} Sporty Coins from your referral`,
       html: `
         <!DOCTYPE html>
         <html>
@@ -216,18 +216,18 @@ export async function sendBonusAwardedEmail(
           </head>
           <body>
             <div class="container">
-              <h1>Congratulations, ${referrerName}! 🎉</h1>
+              <h1>Nice one, ${referrerName}.</h1>
 
-              <p>Great news! <strong>${referredUserName}</strong> just made their first trade on Sporty Stocks, and you've earned a referral bonus!</p>
+              <p><strong>${referredUserName}</strong> just made their first trade on Sporty Stocks, so your referral bonus is in.</p>
 
-              <div class="bonus-amount">$${bonusAmount}</div>
+              <div class="bonus-amount">${bonusAmount} SC</div>
 
               <p style="text-align: center;">Your bonus has been added to your account balance and is ready to trade!</p>
 
               <p style="text-align: center;">Keep inviting friends to earn even more bonuses.</p>
 
               <center>
-                <a href="${appUrl}/dashboard" class="cta-button">View Your Dashboard</a>
+                <a href="${appUrl}/app" class="cta-button">Open Sporty Stocks</a>
               </center>
 
               <div class="footer">
@@ -437,7 +437,7 @@ export async function sendNewUserNotification({
           </head>
           <body>
             <div class="container">
-              <h2>New User Signup 🎉</h2>
+              <h2>New user signup</h2>
               <p>A new user has signed up for Sporty Stocks:</p>
 
               <table class="info-table">
@@ -455,7 +455,7 @@ export async function sendNewUserNotification({
                 </tr>
                 <tr>
                   <td>Starting Balance:</td>
-                  <td>$10,000</td>
+                  <td>1,000 SC</td>
                 </tr>
                 <tr>
                   <td>Signup Time:</td>

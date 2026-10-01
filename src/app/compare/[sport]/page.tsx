@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { ArrowLeft, ArrowRightLeft } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { LandingFooter } from '@/components/landing-footer'
+import { GetAppButtons } from '@/components/marketing/get-app-buttons'
+import { SiteHeader } from '@/components/marketing/site-header'
 import type { Metadata } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import { TeamAvatar } from '@/components/team-avatar'
@@ -59,7 +60,7 @@ export async function generateMetadata({
   }
 
   const title = `Compare ${config.name} Team Stocks - Side-by-Side Analysis`
-  const description = `Compare all ${config.name} team stocks side by side. Analyze ${config.championship} odds, prices, and investment potential for every ${config.name} team on the sports stock market.`
+  const description = `Compare all ${config.name} team stocks side by side. See ${config.championship} odds and share prices for every ${config.name} team on the sports stock market, head to head.`
 
   return {
     title,
@@ -167,59 +168,57 @@ export default async function SportComparePage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="container mx-auto max-w-6xl px-4 py-12">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-6xl px-6 py-12">
         <div className="mb-6">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/compare">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              All Comparisons
-            </Link>
-          </Button>
+          <Link
+            href="/compare"
+            className="-ml-3 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-2 hover:bg-surface hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            All Comparisons
+          </Link>
         </div>
 
         <div className="mb-8">
-          <div className="flex items-center gap-2 text-primary mb-2">
-            <ArrowRightLeft className="h-5 w-5" />
-            <span className="text-sm font-medium">
-              {config.name} Team Comparisons
-            </span>
-          </div>
-          <h1 className="text-3xl font-bold mb-2">
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+            {config.name} head to head
+          </p>
+          <h1 className="mb-2 text-4xl font-extrabold tracking-[-0.045em]">
             Compare {config.name} Team Stocks
           </h1>
-          <p className="text-muted-foreground">
-            Select any two {config.name} teams to compare their stock prices,{' '}
-            {config.championship} odds, and investment potential side by side.
+          <p className="max-w-2xl text-text-2">
+            Pick any two {config.name} teams and see their share prices and{' '}
+            {config.championship} odds side by side.
           </p>
         </div>
 
         {/* Teams Grid */}
         <section className="mb-10">
-          <h2 className="text-xl font-bold mb-4">All {config.name} Teams</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.045em]">
+            All {config.name} Teams
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {teams.map((team) => (
               <Link
                 key={team.id}
                 href={`/teams/${sport.toLowerCase()}/${team.team_abbreviation.toLowerCase()}`}
+                className="flex items-center gap-3 rounded-xl bg-surface p-3 transition-colors hover:bg-border"
               >
-                <Card className="hover:bg-muted/50 transition-colors">
-                  <CardContent className="p-3 flex items-center gap-3">
-                    <TeamAvatar
-                      ticker={team.team_abbreviation}
-                      color={team.color}
-                      size="sm"
-                      alt={`${team.full_name} logo`}
-                    />
-                    <div className="min-w-0">
-                      <p className="font-medium text-sm truncate">
-                        {team.full_name}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {team.team_abbreviation}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
+                <TeamAvatar
+                  ticker={team.team_abbreviation}
+                  color={team.color}
+                  size="sm"
+                  alt={`${team.full_name} logo`}
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">
+                    {team.full_name}
+                  </p>
+                  <p className="font-mono text-xs text-text-3">
+                    {team.team_abbreviation}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
@@ -227,68 +226,57 @@ export default async function SportComparePage({
 
         {/* Featured Matchups */}
         <section className="mb-10">
-          <h2 className="text-xl font-bold mb-4">
+          <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.045em]">
             Popular {config.name} Comparisons
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {featuredMatchups.map((matchup) => (
               <Link
                 key={matchup.slug}
                 href={`/compare/${sport.toLowerCase()}/${matchup.slug}`}
+                className="flex items-center justify-between rounded-xl bg-surface p-4 transition-colors hover:bg-border"
               >
-                <Card className="hover:bg-muted/50 transition-colors">
-                  <CardContent className="p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <TeamAvatar
-                        ticker={matchup.team1.team_abbreviation}
-                        color={matchup.team1.color}
-                        size="sm"
-                        alt={matchup.team1.full_name}
-                      />
-                      <span className="text-sm font-medium">
-                        {matchup.team1.team_abbreviation}
-                      </span>
-                    </div>
-                    <span className="text-xs text-muted-foreground font-medium">
-                      vs
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">
-                        {matchup.team2.team_abbreviation}
-                      </span>
-                      <TeamAvatar
-                        ticker={matchup.team2.team_abbreviation}
-                        color={matchup.team2.color}
-                        size="sm"
-                        alt={matchup.team2.full_name}
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
+                <div className="flex items-center gap-2">
+                  <TeamAvatar
+                    ticker={matchup.team1.team_abbreviation}
+                    color={matchup.team1.color}
+                    size="sm"
+                    alt={matchup.team1.full_name}
+                  />
+                  <span className="font-mono text-sm font-semibold">
+                    {matchup.team1.team_abbreviation}
+                  </span>
+                </div>
+                <span className="text-xs font-medium text-text-3">vs</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-sm font-semibold">
+                    {matchup.team2.team_abbreviation}
+                  </span>
+                  <TeamAvatar
+                    ticker={matchup.team2.team_abbreviation}
+                    color={matchup.team2.color}
+                    size="sm"
+                    alt={matchup.team2.full_name}
+                  />
+                </div>
               </Link>
             ))}
           </div>
         </section>
 
         {/* CTA */}
-        <Card className="text-center p-8">
-          <h2 className="text-2xl font-bold mb-4">
-            Trade {config.name} Team Stocks
+        <section className="dark rounded-xl bg-background p-8 text-center text-foreground">
+          <h2 className="mb-3 text-3xl font-extrabold tracking-[-0.045em]">
+            Back your {config.name} team.
           </h2>
-          <p className="text-muted-foreground mb-6">
-            Compare teams, analyze the odds, and start trading with $10,000 in
-            play money. No credit card required.
+          <p className="mb-6 text-text-2">
+            Start with 1,000 Sporty Coins in the app. Free play money, no cash
+            value.
           </p>
-          <div className="flex gap-4 justify-center flex-wrap">
-            <Button asChild size="lg">
-              <Link href="/sign-up">Start Trading Free</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/market">View Live Market</Link>
-            </Button>
-          </div>
-        </Card>
-      </div>
+          <GetAppButtons inverted className="justify-center" />
+        </section>
+      </main>
+      <LandingFooter />
     </>
   )
 }

@@ -10,6 +10,7 @@ import type {
   TeamPriceHistory,
 } from '@/lib/supabase/types'
 import type { SerializedTeamWithPricing } from '@/lib/services/market-data'
+import { formatCoinsText } from '@sporty/brand'
 
 // Static anon client — no cookies, safe for generateStaticParams, generateMetadata, and SSG
 function createStaticClient() {
@@ -155,16 +156,16 @@ export async function generateMetadata({
   const team = await fetchTeamData(abbreviation.toUpperCase(), config.sport)
   if (!team) return { title: 'Team Not Found' }
 
-  const priceStr = `$${team.currentPrice.toFixed(2)}`
+  const priceStr = formatCoinsText(team.currentPrice, { decimals: 2 })
   const oddsStr = `${(team.championshipProbability * 100).toFixed(1)}%`
   const changeSign = team.priceChange >= 0 ? '+' : ''
   const changeStr = `${changeSign}${team.priceChangePercent.toFixed(2)}% today`
 
   const title = `${team.fullName} Stock Price — ${priceStr} | Sporty Stocks`
   const description =
-    `Trade ${team.fullName} (${team.abbreviation}) shares on Sporty Stocks. ` +
+    `Back the ${team.fullName} (${team.abbreviation}) on Sporty Stocks. ` +
     `Current price: ${priceStr} (${changeStr}). ${config.championship} odds: ${oddsStr}. ` +
-    `Each share pays $100 if ${team.teamName} wins. Free to play, no credit card required.`
+    `Each share pays 100 SC if the ${team.teamName} win. Free to play with Sporty Coins.`
 
   return {
     title,
@@ -213,7 +214,7 @@ export default async function TeamPage({ params }: TeamPageProps) {
   if (!team) notFound()
 
   const oddsStr = `${(team.championshipProbability * 100).toFixed(1)}%`
-  const priceStr = `$${team.currentPrice.toFixed(2)}`
+  const priceStr = formatCoinsText(team.currentPrice, { decimals: 2 })
   const payoutMultiple =
     team.currentPrice > 0
       ? `${((100 / team.currentPrice - 1) * 100).toFixed(0)}%`
@@ -232,7 +233,9 @@ export default async function TeamPage({ params }: TeamPageProps) {
             ? 'American Football'
             : config.sport === 'NHL'
               ? 'Ice Hockey'
-              : 'Basketball',
+              : config.sport === 'MLB'
+                ? 'Baseball'
+                : 'Basketball',
         memberOf: {
           '@type': 'SportsOrganization',
           name: config.name,
@@ -291,7 +294,7 @@ export default async function TeamPage({ params }: TeamPageProps) {
             name: `What happens if ${team.fullName} wins the ${config.championship}?`,
             acceptedAnswer: {
               '@type': 'Answer',
-              text: `If ${team.fullName} win the ${config.championship}, each share you hold pays out $100. At the current price of ${priceStr}, that represents a potential return of ${payoutMultiple} on your investment. This is the maximum possible payout per share.`,
+              text: `If ${team.fullName} win the ${config.championship}, each share you hold pays 100 SC. At the current price of ${priceStr}, that is a potential return of ${payoutMultiple}. 100 SC is the most a share can pay.`,
             },
           },
           {
@@ -299,7 +302,7 @@ export default async function TeamPage({ params }: TeamPageProps) {
             name: `How does ${team.abbreviation} stock work on Sporty Stocks?`,
             acceptedAnswer: {
               '@type': 'Answer',
-              text: `${team.abbreviation} shares on Sporty Stocks represent a prediction on ${team.fullName} winning the ${config.championship}. You buy shares with play money ($10,000 starting balance). The share price moves up and down as their championship odds change. If ${team.teamName} win the championship, each share pays $100. You can also sell shares before the season ends to lock in gains or cut losses.`,
+              text: `${team.abbreviation} shares on Sporty Stocks represent a prediction on ${team.fullName} winning the ${config.championship}. You buy shares with Sporty Coins, play money with no cash value (new players start with 1,000 SC). The share price moves up and down as their championship odds change. If the ${team.teamName} win the championship, each share pays 100 SC. You can also sell before the season ends to lock in gains or cut losses.`,
             },
           },
           {
@@ -315,7 +318,7 @@ export default async function TeamPage({ params }: TeamPageProps) {
             name: `Is Sporty Stocks free to use?`,
             acceptedAnswer: {
               '@type': 'Answer',
-              text: `Yes. Sporty Stocks is completely free to play. Every new account receives $10,000 in play money to trade ${config.name}, ${config.sport === 'NFL' ? 'NBA, and NHL' : config.sport === 'NBA' ? 'NFL, and NHL' : 'NFL, and NBA'} team shares. No credit card or real money is required.`,
+              text: `Yes. Sporty Stocks is completely free to play. Every new player gets 1,000 Sporty Coins, play money with no cash value, to buy shares of NFL, NBA, NHL and MLB teams. Sporty Coins have no cash value. Get the app on iOS or Android.`,
             },
           },
         ],

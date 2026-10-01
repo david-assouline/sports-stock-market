@@ -199,7 +199,8 @@ export function usePortfolio() {
   return useQuery(
     `portfolio:${uid}`,
     async () => {
-      const [profileRow, holdingRows, market] = await Promise.all([
+      const dayAgo = new Date(Date.now() - 20 * 3_600_000).toISOString()
+      const [profileRow, holdingRows, market, previous] = await Promise.all([
         unwrap(
           supabase
             .from('users')
@@ -214,6 +215,15 @@ export function usePortfolio() {
             .eq('user_id', uid ?? '')
         ),
         fetchMarket(),
+        // Yesterday's close: the latest daily snapshot at least ~a day old.
+        supabase
+          .from('portfolio_history')
+          .select('total_value')
+          .eq('user_id', uid ?? '')
+          .lte('snapshot_at', dayAgo)
+          .order('snapshot_at', { ascending: false })
+          .limit(1)
+          .maybeSingle(),
       ])
       const byId = new Map(market.map((t) => [t.id, t]))
       const holdings: Holding[] = holdingRows.map((h) => {
@@ -230,11 +240,11 @@ export function usePortfolio() {
       })
       const balance = n(profileRow.balance)
       const holdingsValue = holdings.reduce((s, h) => s + h.value, 0)
-      const dayChange = holdings.reduce((s, h) => {
-        const pct = h.team?.changePct ?? 0
-        return s + (h.value - h.value / (1 + pct / 100))
-      }, 0)
       const total = balance + holdingsValue
+      // Change since yesterday's snapshot. A team's 24h move would overstate it
+      // for shares bought today, so we compare whole-portfolio values instead.
+      const previousTotal = previous.data ? n(previous.data.total_value) : total
+      const dayChange = total - previousTotal
       return {
         profile: {
           id: profileRow.id,
@@ -247,8 +257,7 @@ export function usePortfolio() {
         balance,
         total,
         dayChange,
-        dayChangePct:
-          total - dayChange > 0 ? (dayChange / (total - dayChange)) * 100 : 0,
+        dayChangePct: previousTotal > 0 ? (dayChange / previousTotal) * 100 : 0,
       }
     },
     !!uid
@@ -328,7 +337,13 @@ export async function trade(
       p_quantity: quantity,
     }
   )
-  if (error) throw new Error(error.message)
+  if (error) {
+    // P0001 = our own RAISE EXCEPTION with a player-facing message
+    // (locked team, not enough coins, …). Anything else is unexpected.
+    if (error.code === 'P0001') throw new Error(error.message)
+    console.warn('[trade] unexpected error', error)
+    throw new Error('Trade failed. Try again in a moment.')
+  }
   return data as {
     balance_after: number
     holding_quantity: number

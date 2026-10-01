@@ -19,6 +19,8 @@ export default function HomeScreen() {
   const p = portfolio.data
   const up = (p?.dayChange ?? 0) >= 0
   const series = [...(history.data ?? []), ...(p ? [p.total] : [])]
+  // The chart is colored by its own period change, not just today's.
+  const chartUp = (series[series.length - 1] ?? 0) >= (series[0] ?? 0)
 
   return (
     <Screen
@@ -68,7 +70,7 @@ export default function HomeScreen() {
               data={series}
               width={width - 44}
               height={130}
-              color={up ? c.gain : c.loss}
+              color={chartUp ? c.gain : c.loss}
             />
           ) : (
             <View

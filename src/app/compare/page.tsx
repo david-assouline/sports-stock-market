@@ -1,13 +1,13 @@
 import Link from 'next/link'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { ArrowLeft, ArrowRightLeft } from 'lucide-react'
+import { LandingFooter } from '@/components/landing-footer'
+import { GetAppButtons } from '@/components/marketing/get-app-buttons'
+import { SiteHeader } from '@/components/marketing/site-header'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
   title: 'Compare Sports Stocks - Side-by-Side Team Analysis',
   description:
-    'Compare NFL, NHL, and NBA team stocks side by side. Analyze championship odds, stock prices, and investment potential across 94 professional sports teams.',
+    'Compare NFL, NHL, and NBA team stocks side by side. See championship odds and share prices for 94 professional sports teams, head to head.',
   keywords: [
     'compare sports stocks',
     'team comparison',
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Compare Sports Stocks | Sporty Stocks',
     description:
-      'Side-by-side comparison of NFL, NHL, and NBA team stocks. Analyze prices, odds, and investment potential.',
+      'Side-by-side comparison of NFL, NHL, and NBA team stocks. Prices and championship odds, head to head.',
     url: 'https://sportystocks.com/compare',
     images: [
       {
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Compare Sports Stocks | Sporty Stocks',
     description:
-      'Side-by-side comparison of NFL, NHL, and NBA team stocks. Analyze prices, odds, and investment potential.',
+      'Side-by-side comparison of NFL, NHL, and NBA team stocks. Prices and championship odds, head to head.',
     images: ['/assets/meta-img.png'],
   },
 }
@@ -103,97 +103,85 @@ export default function ComparePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="container mx-auto max-w-6xl px-4 py-12">
-        <div className="mb-6">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Home
-            </Link>
-          </Button>
-        </div>
-
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-6xl px-6 py-12">
         <div className="mb-8">
-          <div className="flex items-center gap-2 text-primary mb-2">
-            <ArrowRightLeft className="h-5 w-5" />
-            <span className="text-sm font-medium">Team Comparison Tool</span>
-          </div>
-          <h1 className="text-3xl font-bold mb-2">Compare Sports Stocks</h1>
-          <p className="text-muted-foreground">
-            Analyze NFL, NHL, and NBA team stocks side by side. Compare
-            championship odds, current prices, and investment potential to make
-            smarter trading decisions.
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+            Head to head
+          </p>
+          <h1 className="mb-2 text-4xl font-extrabold tracking-[-0.045em]">
+            Compare Sports Stocks
+          </h1>
+          <p className="max-w-2xl text-text-2">
+            Put any two NFL, NHL or NBA teams side by side. Championship odds,
+            share prices and recent form, all in one place.
           </p>
         </div>
 
         {/* League Selection */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div className="mb-10 grid grid-cols-1 gap-4 md:grid-cols-3">
           {leagues.map((league) => (
-            <Link key={league.sport} href={`/compare/${league.sport}`}>
-              <Card className="hover:bg-muted/50 transition-colors h-full">
-                <CardContent className="p-6 text-center">
-                  <h2 className="text-2xl font-bold mb-2">{league.name}</h2>
-                  <p className="text-sm text-muted-foreground mb-1">
-                    {league.teams} Teams &bull; {league.championship}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {league.comparisons.toLocaleString()} matchup comparisons
-                  </p>
-                </CardContent>
-              </Card>
+            <Link
+              key={league.sport}
+              href={`/compare/${league.sport}`}
+              className="h-full rounded-xl bg-surface p-6 text-center transition-colors hover:bg-border"
+            >
+              <h2 className="mb-2 font-mono text-2xl font-semibold">
+                {league.name}
+              </h2>
+              <p className="mb-1 text-sm text-text-2">
+                {league.teams} teams &bull; {league.championship}
+              </p>
+              <p className="text-xs text-text-3">
+                {league.comparisons.toLocaleString()} matchups
+              </p>
             </Link>
           ))}
         </div>
 
         {/* How It Works */}
-        <Card className="mb-10">
-          <CardContent className="p-6">
-            <h2 className="text-xl font-bold mb-4">
-              How Team Comparisons Work
-            </h2>
-            <div className="grid gap-4 md:grid-cols-3">
-              <div>
-                <h3 className="font-semibold mb-1">Current Price</h3>
-                <p className="text-sm text-muted-foreground">
-                  See how each team is priced based on their championship
-                  probability. Lower prices mean higher potential returns.
-                </p>
-              </div>
-              <div>
-                <h3 className="font-semibold mb-1">Championship Odds</h3>
-                <p className="text-sm text-muted-foreground">
-                  Compare the chances each team has of winning their league
-                  championship based on real sportsbook data.
-                </p>
-              </div>
-              <div>
-                <h3 className="font-semibold mb-1">Investment Analysis</h3>
-                <p className="text-sm text-muted-foreground">
-                  Evaluate which team offers better value based on implied ROI,
-                  recent price trends, and overall potential.
-                </p>
-              </div>
+        <section className="mb-10 rounded-xl bg-surface p-6">
+          <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.045em]">
+            How Team Comparisons Work
+          </h2>
+          <div className="grid gap-6 md:grid-cols-3">
+            <div>
+              <h3 className="mb-1 font-semibold">Current price</h3>
+              <p className="text-sm text-text-2">
+                Each team is priced from its championship odds. Long shots are
+                cheap, favorites cost more.
+              </p>
             </div>
-          </CardContent>
-        </Card>
+            <div>
+              <h3 className="mb-1 font-semibold">Championship odds</h3>
+              <p className="text-sm text-text-2">
+                The chance each team wins its league title, from real sportsbook
+                data.
+              </p>
+            </div>
+            <div>
+              <h3 className="mb-1 font-semibold">The upside</h3>
+              <p className="text-sm text-text-2">
+                A title pays 100 SC per share. See how much each team could pay
+                back, and how its price has moved lately.
+              </p>
+            </div>
+          </div>
+        </section>
 
         {/* CTA */}
-        <Card className="text-center p-8">
-          <h2 className="text-2xl font-bold mb-4">Ready to Trade?</h2>
-          <p className="text-muted-foreground mb-6">
-            Compare teams, pick your favorites, and start trading with $10,000
-            in play money.
+        <section className="dark rounded-xl bg-background p-8 text-center text-foreground">
+          <h2 className="mb-3 text-3xl font-extrabold tracking-[-0.045em]">
+            Pick a side.
+          </h2>
+          <p className="mb-6 text-text-2">
+            Back your teams in the app with 1,000 Sporty Coins. Free play money,
+            no cash value.
           </p>
-          <div className="flex gap-4 justify-center flex-wrap">
-            <Button asChild size="lg">
-              <Link href="/sign-up">Start Trading Free</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/market">View Live Market</Link>
-            </Button>
-          </div>
-        </Card>
-      </div>
+          <GetAppButtons inverted className="justify-center" />
+        </section>
+      </main>
+      <LandingFooter />
     </>
   )
 }

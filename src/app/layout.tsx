@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Martian_Mono, Onest } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { Suspense } from 'react'
@@ -10,13 +10,14 @@ import { GoogleAnalytics } from '@/components/google-analytics'
 import { CapacitorAuthListener } from '@/components/capacitor-auth-listener'
 import { CapacitorLinkHandler } from '@/components/capacitor-link-handler'
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
+// Brand book type: Onest for everything, Martian Mono for tickers and overlines.
+const onest = Onest({
+  variable: '--font-onest',
   subsets: ['latin'],
 })
 
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const martianMono = Martian_Mono({
+  variable: '--font-martian-mono',
   subsets: ['latin'],
 })
 
@@ -29,11 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL('https://sportystocks.com'),
     title: {
       default:
-        'Sports Stock Market - Trade NFL, NHL & NBA Team Shares | Sporty Stocks',
+        'Sporty Stocks: Your teams, your colors | Sports Stock Market Game',
       template: '%s | Sports Stock Market',
     },
     description:
-      'The #1 sports stock market. Trade NFL, NHL, and NBA team shares like real stocks. Free to play with $10,000 virtual money. Win $100 per share when your team wins the championship.',
+      'Your teams, your colors. Buy shares in NFL, NBA, NHL and MLB teams with 1,000 Sporty Coins of play money. Every share pays 100 SC if your team wins the title. Free, no real money.',
     keywords: [
       'sports stock market',
       'sports stocks',
@@ -80,7 +81,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: 'Sports Stock Market by Sporty Stocks',
       title: 'Sports Stock Market - Trade NFL, NHL & NBA Team Shares',
       description:
-        'The sports stock market where you trade team shares like real stocks. Free to play with $10,000 virtual money. Win $100 per share when your team wins.',
+        'Buy shares in your teams with 1,000 Sporty Coins of play money. Every share pays 100 SC if they win the title. Free, no real money.',
       images: [
         {
           url: '/assets/meta-img.png',
@@ -94,7 +95,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: 'summary_large_image',
       title: 'Sports Stock Market - Trade NFL, NHL & NBA Team Shares',
       description:
-        'The sports stock market where you trade team shares like real stocks. Free to play. Win $100 per share when your team wins.',
+        'Buy shares in your teams with play money. Every share pays 100 SC if they win the title. Free on iOS and Android.',
       images: ['/assets/meta-img.png'],
       creator: '@sportystocks',
     },
@@ -109,9 +110,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: '#000000',
+  themeColor: '#0C0E14',
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
 }
@@ -122,21 +121,11 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
+    // The marketing site uses the brand's graphite (dark) theme.
     <html lang="en" className="dark">
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                if (navigator.userAgent.indexOf('Android') > -1) {
-                  document.documentElement.classList.add('android-native');
-                }
-              })();
-            `,
-          }}
-        />
-      </head>
-      <body className={`font-sans ${geistSans.variable} ${geistMono.variable}`}>
+      <body
+        className={`font-sans antialiased ${onest.variable} ${martianMono.variable}`}
+      >
         <GoogleAnalytics />
         <Suspense fallback={<LoadingSpinner />}>
           {children}

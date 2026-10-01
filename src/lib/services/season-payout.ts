@@ -9,6 +9,8 @@
  *   - Records the run in season_payouts (UNIQUE on sport+year prevents doubles)
  */
 
+import { formatCoinsText } from '@sporty/brand'
+
 import { createClient } from '@supabase/supabase-js'
 import type { Sport, SeasonPayoutStatus } from '@/lib/supabase/types'
 import { formatDuration } from '@/lib/cron-utils'
@@ -263,7 +265,7 @@ export async function runSeasonPayout(
 
         // Create one transaction per holding:
         //   champion team → CHAMPIONSHIP at $payoutPerShare/share
-        //   other teams   → SELL at $0/share (season ended, shares retired)
+        //   other teams   → SELL at 0 SC/share (season ended, shares retired)
         let hadTxError = false
         for (const holding of userHoldings) {
           const isChampion = holding.team_id === championTeamId
@@ -273,7 +275,7 @@ export async function runSeasonPayout(
           const teamName = teamNameMap.get(holding.team_id) ?? 'Unknown'
 
           const description = isChampion
-            ? `${sport} Championship payout: ${holding.quantity} × $${payoutPerShare.toFixed(2)} = $${amount.toFixed(2)}`
+            ? `${sport} championship payout: ${holding.quantity} × ${formatCoinsText(payoutPerShare)} = ${formatCoinsText(amount, { decimals: 2 })}`
             : `${sport} Season ended. ${holding.quantity} ${teamName} share${holding.quantity !== 1 ? 's' : ''} retired. Champion: ${championName}.`
 
           const { error: txError } = await supabase

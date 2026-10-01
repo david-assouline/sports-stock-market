@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react'
+import { Check, Minus } from 'lucide-react'
 
 interface ComparisonRow {
   feature: string
@@ -8,117 +8,124 @@ interface ComparisonRow {
 
 const comparisonData: ComparisonRow[] = [
   {
-    feature: 'Play Money - Zero Risk',
+    feature: 'Play money only, nothing real at risk',
     sportyStocks: true,
     sportsBetting: false,
   },
   {
-    feature: 'Own Team Shares',
+    feature: 'Own shares of your team',
     sportyStocks: true,
     sportsBetting: false,
   },
   {
-    feature: 'Long-term Strategy Game',
+    feature: 'A season-long strategy game',
     sportyStocks: true,
     sportsBetting: false,
   },
   {
-    feature: 'Trade & Adjust Anytime',
+    feature: 'Trade and adjust anytime',
     sportyStocks: true,
     sportsBetting: false,
   },
   {
-    feature: '$100 Championship Payout',
+    feature: '100 SC per share when your team wins it all',
     sportyStocks: true,
     sportsBetting: false,
   },
   {
-    feature: 'Ways to Win',
-    sportyStocks: 'Trading + Championships',
-    sportsBetting: 'Single Bet Outcome',
+    feature: 'Ways to win',
+    sportyStocks: 'Trading + championships',
+    sportsBetting: 'One bet, one outcome',
   },
 ]
 
+function Cell({ value }: { value: boolean | string }) {
+  if (typeof value === 'string') {
+    return <span className="text-sm font-medium text-foreground">{value}</span>
+  }
+  return value ? (
+    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-on-ink">
+      <Check className="h-4 w-4" aria-hidden="true" />
+      <span className="sr-only">Yes</span>
+    </span>
+  ) : (
+    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background text-text-3">
+      <Minus className="h-4 w-4" aria-hidden="true" />
+      <span className="sr-only">No</span>
+    </span>
+  )
+}
+
 export function LandingFeatureComparison() {
   return (
-    <section className="w-full space-y-8" aria-label="Feature comparison">
-      <div className="text-center space-y-4">
-        <h2 className="text-3xl font-bold">
-          Why Sporty Stocks over traditional Sports Betting?
+    <section className="w-full space-y-8" aria-labelledby="comparison-heading">
+      <div className="space-y-4 text-center">
+        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+          Not a sportsbook
+        </p>
+        <h2
+          id="comparison-heading"
+          className="text-3xl font-extrabold leading-none tracking-[-0.045em] sm:text-4xl"
+        >
+          Why Sporty Stocks over sports betting?
         </h2>
-        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-          A risk-free fantasy game where you build a portfolio, not place bets.
-          All the fun of sports investing combined with sports.
+        <p className="mx-auto max-w-2xl text-lg text-text-2">
+          Build a portfolio of the teams you love, not a bet slip. A free game
+          played with Sporty Coins, never real money.
         </p>
       </div>
 
-      <div className="max-w-4xl mx-auto overflow-hidden rounded-lg border">
+      <div className="mx-auto max-w-4xl overflow-x-auto rounded-xl bg-surface">
         <table className="w-full">
           <thead>
-            <tr className="border-b bg-muted/50">
-              <th className="p-4 text-left font-semibold">Feature</th>
-              <th className="p-4 text-center font-semibold">
-                <div className="flex flex-col items-center gap-1">
-                  <span className="text-lg">Sporty Stocks</span>
-                  <span className="text-xs font-normal text-muted-foreground">
-                    Strategy & Competition
-                  </span>
-                </div>
+            <tr className="border-b border-border">
+              <th
+                scope="col"
+                className="p-4 text-left font-mono text-xs font-normal uppercase tracking-[0.12em] text-text-3"
+              >
+                Feature
               </th>
-              <th className="p-4 text-center font-semibold">
-                <div className="flex flex-col items-center gap-1">
-                  <span className="text-lg">Sports Betting</span>
-                  <span className="text-xs font-normal text-muted-foreground">
-                    Real Money Gambling
-                  </span>
-                </div>
+              <th scope="col" className="p-4 text-center">
+                <span className="block text-base font-bold">Sporty Stocks</span>
+                <span className="block text-xs font-normal text-text-3">
+                  Free game, play money
+                </span>
+              </th>
+              <th scope="col" className="p-4 text-center">
+                <span className="block text-base font-bold">
+                  Sports betting
+                </span>
+                <span className="block text-xs font-normal text-text-3">
+                  Real-money gambling
+                </span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {comparisonData.map((row, index) => (
+            {comparisonData.map((row) => (
               <tr
                 key={row.feature}
-                className={`border-b transition-colors hover:bg-muted/50 ${
-                  index % 2 === 0 ? 'bg-card' : 'bg-muted/20'
-                }`}
+                className="border-b border-border last:border-b-0"
               >
-                <td className="p-4 font-medium">{row.feature}</td>
+                <th
+                  scope="row"
+                  className="p-4 text-left text-sm font-medium sm:text-base"
+                >
+                  {row.feature}
+                </th>
                 <td className="p-4">
-                  <div className="flex justify-center">
-                    {typeof row.sportyStocks === 'boolean' ? (
-                      row.sportyStocks ? (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-500/10">
-                          <Check className="h-5 w-5 text-green-500" />
-                        </div>
-                      ) : (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-500/10">
-                          <X className="h-5 w-5 text-red-500" />
-                        </div>
-                      )
-                    ) : (
-                      <span className="text-sm text-center text-green-600 font-medium">
-                        {row.sportyStocks}
-                      </span>
-                    )}
+                  <div className="flex justify-center text-center">
+                    <Cell value={row.sportyStocks} />
                   </div>
                 </td>
                 <td className="p-4">
-                  <div className="flex justify-center">
-                    {typeof row.sportsBetting === 'boolean' ? (
-                      row.sportsBetting ? (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-green-500/10">
-                          <Check className="h-5 w-5 text-green-500" />
-                        </div>
-                      ) : (
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-500/10">
-                          <X className="h-5 w-5 text-red-500" />
-                        </div>
-                      )
-                    ) : (
-                      <span className="text-sm text-center text-muted-foreground">
+                  <div className="flex justify-center text-center">
+                    {typeof row.sportsBetting === 'string' ? (
+                      <span className="text-sm text-text-3">
                         {row.sportsBetting}
                       </span>
+                    ) : (
+                      <Cell value={row.sportsBetting} />
                     )}
                   </div>
                 </td>
@@ -128,13 +135,11 @@ export function LandingFeatureComparison() {
         </table>
       </div>
 
-      <div className="flex justify-center">
-        <p className="text-sm text-muted-foreground max-w-lg text-center">
-          Test your sports knowledge with zero risk. Build your portfolio,
-          compete with friends, and master market strategy—all with play money.
-          It&apos;s sports betting meets the stock market.
-        </p>
-      </div>
+      <p className="mx-auto max-w-lg text-center text-sm text-text-3">
+        Test your sports knowledge with nothing real on the line. Build your
+        portfolio, compete with friends and learn how markets move, all with
+        play money.
+      </p>
     </section>
   )
 }

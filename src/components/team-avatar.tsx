@@ -1,3 +1,5 @@
+import { accessibleTeamColor } from '@sporty/brand'
+
 interface TeamAvatarProps {
   ticker: string
   color: string
@@ -6,6 +8,7 @@ interface TeamAvatarProps {
   alt?: string
 }
 
+/** Team tile: a 12px-radius square in the team's contrast-safe color (brand book). */
 export function TeamAvatar({
   ticker,
   color,
@@ -14,17 +17,17 @@ export function TeamAvatar({
   alt,
 }: TeamAvatarProps) {
   const sizeClasses = {
-    sm: 'w-8 h-8 text-[11px]',
-    md: 'w-10 h-10 text-sm',
-    lg: 'w-12 h-12 text-base',
+    sm: 'size-8 text-[10px] rounded-[10px]',
+    md: 'size-10 text-xs rounded-md',
+    lg: 'size-12 text-sm rounded-md',
   }
 
   return (
     <div
-      className={`${sizeClasses[size]} rounded-full flex items-center justify-center font-bold text-white`}
-      style={{ backgroundColor: color }}
+      className={`${sizeClasses[size]} flex shrink-0 items-center justify-center font-extrabold text-white`}
+      style={{ backgroundColor: accessibleTeamColor(color) }}
       role="img"
-      aria-label={alt || `${ticker} team logo`}
+      aria-label={alt || `${ticker} team`}
     >
       {logo || ticker.slice(0, 3)}
     </div>

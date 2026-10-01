@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { ArrowLeft } from 'lucide-react'
+import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import type { Metadata } from 'next'
 import { getTeamsBySport } from '@/lib/supabase/repositories/team'
 import { TeamAvatar } from '@/components/team-avatar'
@@ -50,7 +49,6 @@ export async function generateStaticParams() {
     { sport: 'mlb' },
   ]
 }
-
 // Sport-specific SEO configurations
 const sportSeoConfig: Record<
   string,
@@ -59,7 +57,7 @@ const sportSeoConfig: Record<
   nfl: {
     title: 'NFL Sports Stocks - Trade All 32 NFL Team Shares',
     description:
-      'Trade NFL sports stocks on the sports stock market. Buy and sell all 32 NFL team shares. Super Bowl odds and prices. Be a sporty trader for NFL teams.',
+      'Back all 32 NFL teams on the sports stock market. Share prices move with Super Bowl championship odds. Free to play with Sporty Coins.',
     keywords: [
       'NFL sports stocks',
       'NFL stock market',
@@ -68,9 +66,9 @@ const sportSeoConfig: Record<
     ],
   },
   nhl: {
-    title: 'NHL Sports Stocks - Sporty Trader NHL | Trade All 32 Teams',
+    title: 'NHL Sports Stocks - Trade All 32 NHL Team Shares',
     description:
-      'Sporty trader NHL - trade all 32 NHL team stocks on the sports stock market. Stanley Cup odds, live prices, and NHL sports stocks trading. The best NHL sporty trades.',
+      'Back all 32 NHL teams on the sports stock market. Share prices move with Stanley Cup championship odds. Free to play with Sporty Coins.',
     keywords: [
       'sporty trader nhl',
       'NHL sports stocks',
@@ -82,7 +80,7 @@ const sportSeoConfig: Record<
   nba: {
     title: 'NBA Sports Stocks - Trade All 30 NBA Team Shares',
     description:
-      'Trade NBA sports stocks on the sports stock market. Buy and sell all 30 NBA team shares. NBA Finals odds and prices. Be a sporty trader for NBA teams.',
+      'Back all 30 NBA teams on the sports stock market. Share prices move with NBA Finals championship odds. Free to play with Sporty Coins.',
     keywords: [
       'NBA sports stocks',
       'NBA stock market',
@@ -93,7 +91,7 @@ const sportSeoConfig: Record<
   mlb: {
     title: 'MLB Sports Stocks - Trade All 30 MLB Team Shares',
     description:
-      'Trade MLB sports stocks on the sports stock market. Buy and sell all 30 MLB team shares. World Series odds and prices. Be a sporty trader for MLB teams.',
+      'Back all 30 MLB teams on the sports stock market. Share prices move with World Series championship odds. Free to play with Sporty Coins.',
     keywords: [
       'MLB sports stocks',
       'MLB stock market',
@@ -151,34 +149,34 @@ const sportPageContent: Record<
   nfl: {
     h1: 'NFL Sports Stocks',
     subtitle:
-      'Trade sports stocks for all 32 NFL teams on the sports stock market. Prices based on Super Bowl championship odds.',
-    ctaTitle: 'Trade NFL Sports Stocks',
+      'All 32 NFL teams on the sports stock market. Prices follow Super Bowl championship odds.',
+    ctaTitle: 'Back your NFL team.',
     ctaText:
-      'Become a sporty trader for NFL teams. Get $10,000 play money and start trading NFL sports stocks today.',
+      'Start with 1,000 Sporty Coins in the app. If your team wins the Super Bowl, every share pays 100 SC.',
   },
   nhl: {
-    h1: 'NHL Sports Stocks - Sporty Trader NHL',
+    h1: 'NHL Sports Stocks',
     subtitle:
-      'The best place for sporty trader NHL action. Trade sports stocks for all 32 NHL teams based on Stanley Cup odds.',
-    ctaTitle: 'Become a Sporty Trader for NHL',
+      'All 32 NHL teams on the sports stock market. Prices follow Stanley Cup championship odds.',
+    ctaTitle: 'Back your NHL team.',
     ctaText:
-      'Join thousands of sporty traders buying and selling NHL sports stocks. Make sporty trades with $10,000 play money.',
+      'Start with 1,000 Sporty Coins in the app. If your team lifts the Stanley Cup, every share pays 100 SC.',
   },
   nba: {
     h1: 'NBA Sports Stocks',
     subtitle:
-      'Trade sports stocks for all 30 NBA teams on the sports stock market. Prices based on NBA Finals championship odds.',
-    ctaTitle: 'Trade NBA Sports Stocks',
+      'All 30 NBA teams on the sports stock market. Prices follow NBA Finals championship odds.',
+    ctaTitle: 'Back your NBA team.',
     ctaText:
-      'Become a sporty trader for NBA teams. Get $10,000 play money and start trading NBA sports stocks today.',
+      'Start with 1,000 Sporty Coins in the app. If your team wins the NBA Finals, every share pays 100 SC.',
   },
   mlb: {
     h1: 'MLB Sports Stocks',
     subtitle:
-      'Trade sports stocks for all 30 MLB teams on the sports stock market. Prices based on World Series championship odds.',
-    ctaTitle: 'Trade MLB Sports Stocks',
+      'All 30 MLB teams on the sports stock market. Prices follow World Series championship odds.',
+    ctaTitle: 'Back your MLB team.',
     ctaText:
-      'Become a sporty trader for MLB teams. Get $10,000 play money and start trading MLB sports stocks today.',
+      'Start with 1,000 Sporty Coins in the app. If your team wins the World Series, every share pays 100 SC.',
   },
 }
 
@@ -242,61 +240,59 @@ export default async function SportPage({ params }: SportPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="container mx-auto max-w-6xl px-4 py-12">
+      <div className="mx-auto w-full max-w-6xl px-6 py-12">
         <div className="mb-6">
-          <Button asChild variant="ghost" size="sm">
-            <Link href="/teams">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              All Teams
-            </Link>
-          </Button>
+          <Link
+            href="/teams"
+            className="-ml-3 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-2 hover:bg-surface hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            All Teams
+          </Link>
         </div>
 
         <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">{pageContent.h1}</h1>
-          <p className="text-muted-foreground">{pageContent.subtitle}</p>
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+            {config.name} · {config.championship}
+          </p>
+          <h1 className="mb-2 text-4xl font-extrabold tracking-[-0.045em]">
+            {pageContent.h1}
+          </h1>
+          <p className="text-text-2">{pageContent.subtitle}</p>
         </div>
 
         {/* Teams Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+        <div className="mb-10 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           {sortedTeams.map((team) => (
             <Link
               key={team.id}
               href={`/teams/${sport.toLowerCase()}/${team.team_abbreviation.toLowerCase()}`}
+              className="flex h-full items-center gap-4 rounded-xl bg-surface p-4 transition-colors hover:bg-border"
             >
-              <Card className="hover:bg-muted/50 transition-colors h-full">
-                <CardContent className="p-4 flex items-center gap-4">
-                  <TeamAvatar
-                    ticker={team.team_abbreviation}
-                    color={team.color}
-                    size="md"
-                    alt={`${team.full_name} logo`}
-                  />
-                  <div>
-                    <p className="font-semibold">{team.full_name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {team.team_abbreviation}
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+              <TeamAvatar
+                ticker={team.team_abbreviation}
+                color={team.color}
+                size="md"
+                alt={`${team.full_name} logo`}
+              />
+              <div className="min-w-0">
+                <p className="truncate font-semibold">{team.full_name}</p>
+                <p className="font-mono text-xs text-text-3">
+                  {team.team_abbreviation}
+                </p>
+              </div>
             </Link>
           ))}
         </div>
 
         {/* CTA */}
-        <Card className="text-center p-8">
-          <h2 className="text-2xl font-bold mb-4">{pageContent.ctaTitle}</h2>
-          <p className="text-muted-foreground mb-6">{pageContent.ctaText}</p>
-          <div className="flex gap-4 justify-center flex-wrap">
-            <Button asChild size="lg">
-              <Link href="/sign-up">Start Trading Free</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/market">View Live Market</Link>
-            </Button>
-          </div>
-        </Card>
+        <section className="dark rounded-xl bg-background p-8 text-center text-foreground">
+          <h2 className="mb-3 text-3xl font-extrabold tracking-[-0.045em]">
+            {pageContent.ctaTitle}
+          </h2>
+          <p className="mb-6 text-text-2">{pageContent.ctaText}</p>
+          <GetAppButtons inverted className="justify-center" />
+        </section>
       </div>
     </>
   )

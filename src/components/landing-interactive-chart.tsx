@@ -1,34 +1,24 @@
 'use client'
 
 import * as React from 'react'
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import Link from 'next/link'
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
+import { formatCoinsText, formatPercent } from '@sporty/brand'
+
+import { Coins } from '@/components/coin'
+import { TeamAvatar } from '@/components/team-avatar'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
-import {
-  ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
+  type ChartConfig,
 } from '@/components/ui/chart'
-import { TeamAvatar } from '@/components/team-avatar'
-import Link from 'next/link'
 import {
   getTeamPriceHistory,
   type PriceHistoryPoint,
 } from '@/lib/services/market-data'
-
-const chartConfig = {
-  price: {
-    label: 'Price',
-    color: 'var(--primary)',
-  },
-} satisfies ChartConfig
 
 interface LandingInteractiveChartProps {
   teamId: string
@@ -77,6 +67,19 @@ export function LandingInteractiveChart({
     ]
   }, [chartData, currentPrice])
 
+  // Direction over the window decides the line color: gain or loss, nothing else.
+  const startPrice = chartDataWithCurrent[0]?.price ?? currentPrice
+  const changePercent =
+    startPrice > 0 ? ((currentPrice - startPrice) / startPrice) * 100 : 0
+  const isUp = changePercent >= 0
+
+  const chartConfig = {
+    price: {
+      label: 'Price',
+      color: isUp ? 'var(--gain)' : 'var(--loss)',
+    },
+  } satisfies ChartConfig
+
   // Calculate Y-axis domain
   const yAxisDomain = React.useMemo((): [number, number] | ['auto', 'auto'] => {
     if (chartDataWithCurrent.length === 0) {
@@ -94,134 +97,121 @@ export function LandingInteractiveChart({
     return [domainMin, domainMax]
   }, [chartDataWithCurrent])
 
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(value)
-  }
-
   return (
-    <Card>
-      <CardHeader className="pb-4">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <TeamAvatar ticker={teamTicker} color={teamColor} size="lg" />
-            <div>
-              <CardTitle>{teamName}</CardTitle>
-            </div>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="px-2 pt-0 sm:px-6">
-        {isLoading ? (
-          <div className="flex items-center justify-center h-[250px]">
-            <p className="text-muted-foreground">Loading chart data...</p>
-          </div>
-        ) : chartData.length === 0 ? (
-          <div className="flex items-center justify-center h-[250px]">
-            <p className="text-muted-foreground">
-              No historical data available
+    <div className="flex flex-col gap-6 rounded-xl bg-surface p-6 text-left">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <TeamAvatar ticker={teamTicker} color={teamColor} size="lg" />
+          <div className="min-w-0">
+            <p className="truncate text-lg font-bold tracking-[-0.02em]">
+              {teamName}
+            </p>
+            <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+              {teamTicker}
             </p>
           </div>
-        ) : (
-          <ChartContainer
-            config={chartConfig}
-            className="aspect-auto h-[250px] w-full"
-          >
-            <AreaChart data={chartDataWithCurrent}>
-              <defs>
-                <linearGradient
-                  id="fillPriceLanding"
-                  x1="0"
-                  y1="0"
-                  x2="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="5%"
-                    stopColor="var(--color-price)"
-                    stopOpacity={0.8}
-                  />
-                  <stop
-                    offset="95%"
-                    stopColor="var(--color-price)"
-                    stopOpacity={0.1}
-                  />
-                </linearGradient>
-              </defs>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <XAxis
-                dataKey="date"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                minTickGap={32}
-                tickFormatter={(value) => {
-                  const date = new Date(value)
-                  return date.toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                  })
-                }}
-              />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                tickFormatter={(value) => `$${value.toFixed(0)}`}
-                domain={yAxisDomain}
-              />
-              <ChartTooltip
-                cursor={false}
-                content={
-                  <ChartTooltipContent
-                    labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString('en-US', {
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })
-                    }}
-                    formatter={(value) => formatCurrency(value as number)}
-                    indicator="dot"
-                  />
-                }
-              />
-              <Area
-                dataKey="price"
-                type="monotone"
-                fill="url(#fillPriceLanding)"
-                stroke="var(--color-price)"
-                strokeWidth={2}
-              />
-            </AreaChart>
-          </ChartContainer>
-        )}
-      </CardContent>
-      <CardFooter className="flex-col gap-4 text-sm pt-4">
-        {/* Buy/Sell Buttons */}
-        <div className="flex w-full gap-4">
-          <Button
-            asChild
-            size="lg"
-            variant="success"
-            className="flex-1 h-14 text-lg font-semibold"
-          >
-            <Link href="/sign-up">Buy</Link>
-          </Button>
-          <Button
-            asChild
-            size="lg"
-            variant="destructive"
-            className="flex-1 h-14 text-lg font-semibold"
-          >
-            <Link href="/sign-up">Sell</Link>
-          </Button>
         </div>
-      </CardFooter>
-    </Card>
+        <div className="flex flex-col items-end gap-1">
+          <Coins
+            value={currentPrice}
+            decimals={2}
+            className="text-3xl font-extrabold leading-none tracking-[-0.045em]"
+          />
+          {chartData.length > 0 && (
+            <div className="flex items-center gap-2">
+              <Badge variant={isUp ? 'gain' : 'loss'}>
+                {formatPercent(changePercent)}
+              </Badge>
+              <span className="font-mono text-xs uppercase text-text-3">
+                7D
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="flex h-[250px] items-center justify-center">
+          <p className="text-text-3">Loading chart…</p>
+        </div>
+      ) : chartData.length === 0 ? (
+        <div className="flex h-[250px] items-center justify-center">
+          <p className="text-text-3">No price history yet</p>
+        </div>
+      ) : (
+        <ChartContainer
+          config={chartConfig}
+          className="aspect-auto h-[250px] w-full"
+        >
+          <LineChart data={chartDataWithCurrent}>
+            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <XAxis
+              dataKey="date"
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              minTickGap={32}
+              tickFormatter={(value) => {
+                const date = new Date(value)
+                return date.toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                })
+              }}
+            />
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              width={68}
+              // Team prices span a few coins, so whole numbers repeat; show cents.
+              tickFormatter={(value: number) =>
+                formatCoinsText(value, { decimals: 2 })
+              }
+              domain={yAxisDomain}
+            />
+            <ChartTooltip
+              cursor={false}
+              content={
+                <ChartTooltipContent
+                  labelFormatter={(value) => {
+                    return new Date(value).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      year: 'numeric',
+                    })
+                  }}
+                  formatter={(value) =>
+                    formatCoinsText(value as number, { decimals: 2 })
+                  }
+                  indicator="dot"
+                />
+              }
+            />
+            <Line
+              dataKey="price"
+              type="monotone"
+              stroke="var(--color-price)"
+              strokeWidth={2}
+              dot={false}
+            />
+          </LineChart>
+        </ChartContainer>
+      )}
+
+      <div className="flex w-full gap-3">
+        <Button asChild size="lg" className="flex-1">
+          <Link href="/app">Buy</Link>
+        </Button>
+        <Button
+          asChild
+          size="lg"
+          variant="secondary"
+          className="flex-1 bg-background hover:bg-border"
+        >
+          <Link href="/app">Sell</Link>
+        </Button>
+      </div>
+    </div>
   )
 }

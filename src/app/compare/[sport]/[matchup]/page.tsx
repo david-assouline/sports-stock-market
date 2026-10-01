@@ -1,18 +1,14 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  ArrowLeft,
-  TrendingUp,
-  TrendingDown,
-  Trophy,
-  ArrowRightLeft,
-} from 'lucide-react'
+import { ArrowLeft, Trophy, ArrowRightLeft } from 'lucide-react'
 import type { Metadata } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import { createClient as createServerClient } from '@/lib/supabase/server'
 import { TeamAvatar } from '@/components/team-avatar'
+import { Coins } from '@/components/coin'
+import { LandingFooter } from '@/components/landing-footer'
+import { GetAppButtons } from '@/components/marketing/get-app-buttons'
+import { SiteHeader } from '@/components/marketing/site-header'
 import {
   parseMatchupSlug,
   normalizeMatchupSlug,
@@ -117,7 +113,7 @@ export async function generateMetadata({
   }
 
   const title = `${team1.full_name} vs ${team2.full_name} Stock Comparison`
-  const description = `Compare ${team1.full_name} and ${team2.full_name} stock prices, ${config.championship} odds, and investment potential on the sports stock market. Which ${config.name} team is the better buy?`
+  const description = `Compare ${team1.full_name} and ${team2.full_name} share prices and ${config.championship} odds on the sports stock market. Which ${config.name} team are you backing?`
 
   return {
     title,
@@ -145,6 +141,84 @@ export async function generateMetadata({
       images: ['/assets/meta-img.png'],
     },
   }
+}
+
+const EYEBROW = 'font-mono text-xs uppercase tracking-[0.12em] text-text-3'
+
+function TeamStatCard({
+  team,
+  sport,
+  championship,
+  price,
+  changePct,
+  prob,
+  roi,
+}: {
+  team: Team
+  sport: string
+  championship: string
+  price: number
+  changePct: number
+  prob: number
+  roi: number
+}) {
+  const changeClass =
+    changePct > 0
+      ? 'bg-gain-soft text-gain'
+      : changePct < 0
+        ? 'bg-loss-soft text-loss'
+        : 'bg-background text-text-2'
+  return (
+    <div className="flex flex-col gap-4 rounded-xl bg-surface p-5">
+      <div className="flex items-center gap-3">
+        <TeamAvatar
+          ticker={team.team_abbreviation}
+          color={team.color}
+          size="md"
+          alt={team.full_name}
+        />
+        <div className="min-w-0">
+          <h2 className="text-lg font-extrabold leading-tight tracking-[-0.03em]">
+            {team.full_name}
+          </h2>
+          <p className="font-mono text-xs text-text-3">
+            {team.team_abbreviation}
+          </p>
+        </div>
+      </div>
+      <div>
+        <p className={EYEBROW}>Current price</p>
+        <p className="mt-1 text-2xl font-extrabold">
+          <Coins value={price} decimals={2} />
+        </p>
+      </div>
+      <div>
+        <p className={EYEBROW}>24h change</p>
+        <span
+          className={`mt-1 inline-flex rounded-sm px-2 py-0.5 font-mono text-sm font-semibold ${changeClass}`}
+        >
+          {changePct > 0 ? '+' : changePct < 0 ? '−' : ''}
+          {Math.abs(changePct).toFixed(2)}%
+        </span>
+      </div>
+      <div>
+        <p className={EYEBROW}>{championship} odds</p>
+        <p className="mt-1 text-lg font-extrabold">
+          {(prob * 100).toFixed(1)}%
+        </p>
+      </div>
+      <div>
+        <p className={EYEBROW}>Return if champion</p>
+        <p className="mt-1 text-lg font-extrabold">{roi.toFixed(0)}%</p>
+      </div>
+      <Link
+        href={`/teams/${sport}/${team.team_abbreviation.toLowerCase()}`}
+        className="mt-auto inline-flex h-11 w-full items-center justify-center rounded-lg bg-background px-4 text-sm font-semibold hover:bg-border"
+      >
+        View {team.team_abbreviation}
+      </Link>
+    </div>
+  )
 }
 
 export default async function MatchupPage({ params }: MatchupPageProps) {
@@ -229,12 +303,12 @@ export default async function MatchupPage({ params }: MatchupPageProps) {
   const change2 = currentPrice2 - prevPrice2
   const changePct2 = prevPrice2 > 0 ? (change2 / prevPrice2) * 100 : 0
 
-  // Implied ROI
+  // Potential return if the team wins (a title pays 100 SC per share)
   const roi1 = currentPrice1 > 0 ? (100 / currentPrice1 - 1) * 100 : 0
   const roi2 = currentPrice2 > 0 ? (100 / currentPrice2 - 1) * 100 : 0
 
-  // Determine value pick
-  const valuePick = roi1 > roi2 ? team1 : roi2 > roi1 ? team2 : null
+  // The long shot pays back more per coin
+  const longShot = roi1 > roi2 ? team1 : roi2 > roi1 ? team2 : null
 
   // Generate related matchups (3 for each team)
   const { data: allTeamsRaw } = await supabase
@@ -347,29 +421,28 @@ export default async function MatchupPage({ params }: MatchupPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="container mx-auto max-w-4xl px-4 py-12">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-4xl px-6 py-12">
         <div className="mb-6">
-          <Button asChild variant="ghost" size="sm">
-            <Link href={`/compare/${sport.toLowerCase()}`}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              {config.name} Comparisons
-            </Link>
-          </Button>
+          <Link
+            href={`/compare/${sport.toLowerCase()}`}
+            className="-ml-3 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-2 hover:bg-surface hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            {config.name} Comparisons
+          </Link>
         </div>
 
         {/* Header */}
         <div className="mb-8 text-center">
-          <div className="flex items-center justify-center gap-4 mb-4">
+          <div className="mb-4 flex items-center justify-center gap-4">
             <TeamAvatar
               ticker={team1.team_abbreviation}
               color={team1.color}
               size="lg"
               alt={team1.full_name}
             />
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <ArrowRightLeft className="h-6 w-6" />
-              <span className="text-lg font-medium">vs</span>
-            </div>
+            <span className="text-lg font-semibold text-text-3">vs</span>
             <TeamAvatar
               ticker={team2.team_abbreviation}
               color={team2.color}
@@ -377,248 +450,136 @@ export default async function MatchupPage({ params }: MatchupPageProps) {
               alt={team2.full_name}
             />
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold">
+          <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-text-3">
+            {config.name} &bull; {config.championship} odds
+          </p>
+          <h1 className="text-3xl font-extrabold tracking-[-0.045em] md:text-4xl">
             {team1.full_name} vs {team2.full_name}
           </h1>
-          <p className="text-muted-foreground mt-2">
-            {config.name} Stock Comparison &bull; {config.championship} Odds
-          </p>
         </div>
 
         {/* Side-by-Side Stats */}
-        <div className="grid grid-cols-2 gap-4 mb-8">
-          {/* Team 1 */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-3">
-                <TeamAvatar
-                  ticker={team1.team_abbreviation}
-                  color={team1.color}
-                  size="md"
-                  alt={team1.full_name}
-                />
-                <div>
-                  <CardTitle className="text-lg">{team1.full_name}</CardTitle>
-                  <p className="text-sm text-muted-foreground">
-                    {team1.team_abbreviation}
-                  </p>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <p className="text-sm text-muted-foreground">Current Price</p>
-                <p className="text-2xl font-bold">
-                  ${currentPrice1.toFixed(2)}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">24h Change</p>
-                <div
-                  className={`flex items-center gap-1 ${change1 >= 0 ? 'text-green-500' : 'text-red-500'}`}
-                >
-                  {change1 >= 0 ? (
-                    <TrendingUp className="h-4 w-4" />
-                  ) : (
-                    <TrendingDown className="h-4 w-4" />
-                  )}
-                  <span className="text-lg font-bold">
-                    {change1 >= 0 ? '+' : ''}
-                    {changePct1.toFixed(2)}%
-                  </span>
-                </div>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">
-                  {config.championship} Odds
-                </p>
-                <p className="text-lg font-bold">{(prob1 * 100).toFixed(1)}%</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Implied ROI</p>
-                <p className="text-lg font-bold">{roi1.toFixed(0)}%</p>
-              </div>
-              <Button asChild variant="outline" size="sm" className="w-full">
-                <Link
-                  href={`/teams/${sport.toLowerCase()}/${team1.team_abbreviation.toLowerCase()}`}
-                >
-                  View {team1.team_abbreviation} Details
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Team 2 */}
-          <Card>
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-3">
-                <TeamAvatar
-                  ticker={team2.team_abbreviation}
-                  color={team2.color}
-                  size="md"
-                  alt={team2.full_name}
-                />
-                <div>
-                  <CardTitle className="text-lg">{team2.full_name}</CardTitle>
-                  <p className="text-sm text-muted-foreground">
-                    {team2.team_abbreviation}
-                  </p>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <p className="text-sm text-muted-foreground">Current Price</p>
-                <p className="text-2xl font-bold">
-                  ${currentPrice2.toFixed(2)}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">24h Change</p>
-                <div
-                  className={`flex items-center gap-1 ${change2 >= 0 ? 'text-green-500' : 'text-red-500'}`}
-                >
-                  {change2 >= 0 ? (
-                    <TrendingUp className="h-4 w-4" />
-                  ) : (
-                    <TrendingDown className="h-4 w-4" />
-                  )}
-                  <span className="text-lg font-bold">
-                    {change2 >= 0 ? '+' : ''}
-                    {changePct2.toFixed(2)}%
-                  </span>
-                </div>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">
-                  {config.championship} Odds
-                </p>
-                <p className="text-lg font-bold">{(prob2 * 100).toFixed(1)}%</p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Implied ROI</p>
-                <p className="text-lg font-bold">{roi2.toFixed(0)}%</p>
-              </div>
-              <Button asChild variant="outline" size="sm" className="w-full">
-                <Link
-                  href={`/teams/${sport.toLowerCase()}/${team2.team_abbreviation.toLowerCase()}`}
-                >
-                  View {team2.team_abbreviation} Details
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <TeamStatCard
+            team={team1}
+            sport={sport.toLowerCase()}
+            championship={config.championship}
+            price={currentPrice1}
+            changePct={changePct1}
+            prob={prob1}
+            roi={roi1}
+          />
+          <TeamStatCard
+            team={team2}
+            sport={sport.toLowerCase()}
+            championship={config.championship}
+            price={currentPrice2}
+            changePct={changePct2}
+            prob={prob2}
+            roi={roi2}
+          />
         </div>
 
-        {/* Investment Analysis */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle>Investment Analysis</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-muted-foreground">
-              At ${currentPrice1.toFixed(2)} per share, {team1.full_name} is
-              priced {currentPrice1 > currentPrice2 ? 'higher' : 'lower'} than{' '}
-              {team2.full_name} at ${currentPrice2.toFixed(2)}, reflecting their{' '}
-              {prob1 > prob2 ? 'stronger' : 'weaker'} {config.championship}{' '}
-              probability of {(prob1 * 100).toFixed(1)}% compared to{' '}
-              {(prob2 * 100).toFixed(1)}%.
+        {/* The matchup */}
+        <section className="mb-8 space-y-4 rounded-xl bg-surface p-6">
+          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
+            How They Stack Up
+          </h2>
+          <p className="text-text-2">
+            At <Coins value={currentPrice1} decimals={2} /> a share,{' '}
+            {team1.full_name} cost{' '}
+            {currentPrice1 > currentPrice2 ? 'more' : 'less'} than{' '}
+            {team2.full_name} at <Coins value={currentPrice2} decimals={2} />,
+            matching their {prob1 > prob2 ? 'stronger' : 'weaker'}{' '}
+            {config.championship} odds: {(prob1 * 100).toFixed(1)}% against{' '}
+            {(prob2 * 100).toFixed(1)}%.
+          </p>
+          <p className="text-text-2">
+            A {team1.team_abbreviation} share returns {roi1.toFixed(0)}% if they
+            win the {config.championship}. A {team2.team_abbreviation} share
+            returns {roi2.toFixed(0)}%.{' '}
+            {longShot
+              ? `${longShot.full_name} are the long shot here: less likely to win, bigger payback if they do.`
+              : 'Both teams pay back about the same at current prices.'}
+          </p>
+          {Math.abs(changePct1) > 1 || Math.abs(changePct2) > 1 ? (
+            <p className="text-text-2">
+              In the last 24 hours, {team1.team_abbreviation}{' '}
+              {change1 >= 0 ? 'gained' : 'lost'}{' '}
+              {Math.abs(changePct1).toFixed(2)}% while {team2.team_abbreviation}{' '}
+              {change2 >= 0 ? 'gained' : 'lost'}{' '}
+              {Math.abs(changePct2).toFixed(2)}%.
             </p>
-            <p className="text-muted-foreground">
-              {team1.full_name} offers an implied return of {roi1.toFixed(0)}%
-              if they win the {config.championship}, while {team2.full_name}{' '}
-              offers {roi2.toFixed(0)}%.{' '}
-              {valuePick
-                ? `Based on implied ROI, ${valuePick.full_name} currently represents the better value opportunity.`
-                : 'Both teams offer similar value at current prices.'}
-            </p>
-            {Math.abs(changePct1) > 1 || Math.abs(changePct2) > 1 ? (
-              <p className="text-muted-foreground">
-                In the last 24 hours, {team1.team_abbreviation}{' '}
-                {change1 >= 0 ? 'gained' : 'lost'}{' '}
-                {Math.abs(changePct1).toFixed(2)}% while{' '}
-                {team2.team_abbreviation} {change2 >= 0 ? 'gained' : 'lost'}{' '}
-                {Math.abs(changePct2).toFixed(2)}%.
-              </p>
-            ) : null}
-          </CardContent>
-        </Card>
+          ) : null}
+        </section>
 
         {/* Championship Payout */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-yellow-500" />
-              {config.championship} Payout
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-4">
-              If either team wins the {config.championship}, each share pays out
-              $100 in play money. Here is the potential return for each team:
-            </p>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-lg border p-4">
-                <p className="font-semibold mb-1">{team1.team_abbreviation}</p>
-                <p className="text-sm text-muted-foreground">
-                  Buy at ${currentPrice1.toFixed(2)} → Win $100
-                </p>
-                <p className="text-lg font-bold text-green-500">
-                  +{roi1.toFixed(0)}% return
-                </p>
-              </div>
-              <div className="rounded-lg border p-4">
-                <p className="font-semibold mb-1">{team2.team_abbreviation}</p>
-                <p className="text-sm text-muted-foreground">
-                  Buy at ${currentPrice2.toFixed(2)} → Win $100
-                </p>
-                <p className="text-lg font-bold text-green-500">
-                  +{roi2.toFixed(0)}% return
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Trade CTA */}
-        <Card className="mb-8 text-center p-6">
-          <h2 className="text-xl font-bold mb-2">
-            Trade {team1.team_abbreviation} or {team2.team_abbreviation} Shares
+        <section className="mb-8 rounded-xl bg-surface p-6">
+          <h2 className="mb-2 flex items-center gap-2 text-2xl font-extrabold tracking-[-0.045em]">
+            <Trophy className="size-5 text-text-3" aria-hidden="true" />
+            {config.championship} Payout
           </h2>
-          <p className="text-muted-foreground mb-4">
-            Sign up for free and start trading with $10,000 in play money.
+          <p className="mb-4 text-text-2">
+            Whichever team wins the {config.championship}, each of its shares
+            pays <Coins value={100} />. Here is what that means at today&apos;s
+            prices:
           </p>
-          <div className="flex gap-4 justify-center flex-wrap">
-            <Button asChild size="lg">
-              <Link href="/sign-up">Start Trading Free</Link>
-            </Button>
-            <Button asChild variant="outline" size="lg">
-              <Link href="/market">View Full Market</Link>
-            </Button>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              { team: team1, price: currentPrice1, roi: roi1 },
+              { team: team2, price: currentPrice2, roi: roi2 },
+            ].map(({ team, price, roi }) => (
+              <div key={team.id} className="rounded-md bg-background p-4">
+                <p className="mb-1 font-mono text-sm font-semibold">
+                  {team.team_abbreviation}
+                </p>
+                <p className="text-sm text-text-2">
+                  Buy at <Coins value={price} decimals={2} />, collect{' '}
+                  <Coins value={100} />
+                </p>
+                <p className="mt-1 text-lg font-extrabold">
+                  {roi.toFixed(0)}% return
+                </p>
+              </div>
+            ))}
           </div>
-        </Card>
+        </section>
+
+        {/* Get the app */}
+        <section className="dark mb-8 rounded-xl bg-background p-8 text-center text-foreground">
+          <h2 className="mb-3 text-3xl font-extrabold tracking-[-0.045em]">
+            {team1.team_abbreviation} or {team2.team_abbreviation}? Pick a side.
+          </h2>
+          <p className="mb-6 text-text-2">
+            Start with 1,000 Sporty Coins in the app. Free play money, no cash
+            value.
+          </p>
+          <GetAppButtons inverted className="justify-center" />
+        </section>
 
         {/* Related Matchups */}
-        <Card>
-          <CardHeader>
-            <CardTitle>More {config.name} Comparisons</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {[...relatedMatchups1, ...relatedMatchups2].map((m) => (
-                <Link
-                  key={m.slug}
-                  href={`/compare/${sport.toLowerCase()}/${m.slug}`}
-                  className="flex items-center gap-2 rounded-lg border p-3 text-sm hover:bg-muted/50 transition-colors"
-                >
-                  <ArrowRightLeft className="h-4 w-4 text-muted-foreground shrink-0" />
-                  <span className="font-medium">{m.fullName}</span>
-                </Link>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+        <section className="rounded-xl bg-surface p-6">
+          <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.045em]">
+            More {config.name} Comparisons
+          </h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[...relatedMatchups1, ...relatedMatchups2].map((m) => (
+              <Link
+                key={m.slug}
+                href={`/compare/${sport.toLowerCase()}/${m.slug}`}
+                className="flex min-h-11 items-center gap-2 rounded-md bg-background p-3 text-sm transition-colors hover:bg-border"
+              >
+                <ArrowRightLeft
+                  className="size-4 shrink-0 text-text-3"
+                  aria-hidden="true"
+                />
+                <span className="font-semibold">{m.fullName}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </main>
+      <LandingFooter />
     </>
   )
 }
