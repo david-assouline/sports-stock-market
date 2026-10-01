@@ -75,6 +75,8 @@ export type Database = {
           referral_count: number
           referral_earnings: number
           has_completed_first_trade: boolean
+          /** 6-char invite code, unique (20261001070210 migration). */
+          referral_code: string
           created_at: string
           updated_at: string
         }
@@ -95,6 +97,7 @@ export type Database = {
           referral_count?: number
           referral_earnings?: number
           has_completed_first_trade?: boolean
+          referral_code?: string
           created_at?: string
           updated_at?: string
         }
@@ -115,6 +118,7 @@ export type Database = {
           referral_count?: number
           referral_earnings?: number
           has_completed_first_trade?: boolean
+          referral_code?: string
           created_at?: string
           updated_at?: string
         }
@@ -197,6 +201,9 @@ export type Database = {
       }
       transactions: {
         Row: {
+          cost_basis: number | null
+          realized_pnl: number | null
+          season_payout_id: string | null
           id: string
           user_id: string
           type: TransactionType
@@ -211,6 +218,9 @@ export type Database = {
           created_at: string
         }
         Insert: {
+          cost_basis?: number | null
+          realized_pnl?: number | null
+          season_payout_id?: string | null
           id?: string
           user_id: string
           type: TransactionType
@@ -225,6 +235,9 @@ export type Database = {
           created_at?: string
         }
         Update: {
+          cost_basis?: number | null
+          realized_pnl?: number | null
+          season_payout_id?: string | null
           id?: string
           user_id?: string
           type?: TransactionType
@@ -404,6 +417,7 @@ export type Database = {
       }
       season_payouts: {
         Row: {
+          purchased_before: string | null
           id: string
           sport: Sport
           season_year: number
@@ -419,6 +433,7 @@ export type Database = {
           triggered_by: string | null
         }
         Insert: {
+          purchased_before?: string | null
           id?: string
           sport: Sport
           season_year: number
@@ -434,6 +449,7 @@ export type Database = {
           triggered_by?: string | null
         }
         Update: {
+          purchased_before?: string | null
           id?: string
           sport?: Sport
           season_year?: number
@@ -453,6 +469,41 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      get_investing_summary: {
+        Args: { p_user_id?: string }
+        Returns: Json
+      }
+      get_player_activity: {
+        Args: {
+          p_user_id?: string
+          p_kind?: string
+          p_before?: string | null
+          p_before_id?: string | null
+          p_limit?: number
+          p_team_id?: string | null
+        }
+        Returns: Json
+      }
+      get_season_results: {
+        Args: { p_limit?: number }
+        Returns: Json
+      }
+      get_team_game: {
+        Args: { p_team_id: string }
+        Returns: Json
+      }
+      settle_season_player: {
+        Args: {
+          p_payout_id: string
+          p_user_id: string
+          p_purchased_before?: string | null
+        }
+        Returns: Json
+      }
+      reserve_invite_email: {
+        Args: { p_inviter: string; p_email: string }
+        Returns: string
+      }
       // supabase/migrations/20260914214243_latest_portfolio_snapshot_functions.sql
       get_latest_snapshots: {
         Args: { p_user_ids: string[] }

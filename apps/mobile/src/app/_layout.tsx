@@ -1,11 +1,19 @@
 import { useFonts } from 'expo-font'
+import * as Linking from 'expo-linking'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { Alert } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { AuthProvider, useAuth } from '@/lib/auth'
+import {
+  normalizeInviteCode,
+  redeemReferralCode,
+  setPendingInvite,
+  usePendingInvite,
+} from '@/lib/social'
 import { fontAssets } from '@/theme/fonts'
 import { ThemeProvider, useTheme } from '@/theme/theme'
 
@@ -14,6 +22,38 @@ SplashScreen.preventAutoHideAsync()
 function Root() {
   const { c, mode } = useTheme()
   const { session, loading } = useAuth()
+  const url = Linking.useLinkingURL()
+  const pendingInvite = usePendingInvite()
+  const attemptedInvite = useRef<string | null>(null)
+  const userId = session?.user.id
+
+  useEffect(() => {
+    if (!url) return
+    const parsed = Linking.parse(url)
+    const path = [parsed.hostname, parsed.path].filter(Boolean).join('/')
+    const match = path.match(/(?:^|\/)i\/([A-Z0-9-]+)/i)
+    const code = match?.[1] ? normalizeInviteCode(match[1]) : ''
+    if (code.length === 6) setPendingInvite(code)
+  }, [url])
+
+  useEffect(() => {
+    if (!userId || !pendingInvite) return
+    const attempt = `${userId}:${pendingInvite}`
+    if (attemptedInvite.current === attempt) return
+    attemptedInvite.current = attempt
+    void redeemReferralCode(pendingInvite)
+      .then(() => {
+        setPendingInvite(null)
+      })
+      .catch((error: unknown) => {
+        const message =
+          error instanceof Error
+            ? error.message
+            : 'Try again from Invite friends.'
+        if (/already used/i.test(message)) setPendingInvite(null)
+        else Alert.alert('Invite code could not be applied', message)
+      })
+  }, [pendingInvite, userId])
 
   useEffect(() => {
     if (!loading) SplashScreen.hideAsync()
@@ -33,6 +73,10 @@ function Root() {
         <Stack.Protected guard={!!session}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="team/[id]" />
+          <Stack.Screen name="activity" />
+          <Stack.Screen name="players/[id]" />
+          <Stack.Screen name="players/search" />
+          <Stack.Screen name="players/invite" />
           <Stack.Screen
             name="trade"
             options={{
@@ -47,6 +91,7 @@ function Root() {
         <Stack.Protected guard={!session}>
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
+        <Stack.Screen name="i/[code]" />
       </Stack>
     </>
   )

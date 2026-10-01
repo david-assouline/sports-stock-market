@@ -23,6 +23,11 @@ import {
   signUpWithEmail,
 } from '@/lib/auth'
 import { errorMessage } from '@/lib/supabase'
+import {
+  normalizeInviteCode,
+  setPendingInvite,
+  usePendingInvite,
+} from '@/lib/social'
 import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
@@ -39,6 +44,9 @@ export default function SignInScreen() {
   const [mode, setMode] = useState<(typeof MODES)[number]>('Sign in')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const pendingInvite = usePendingInvite()
+  const [typedInvite, setTypedInvite] = useState<string | null>(null)
+  const inviteCode = typedInvite ?? pendingInvite ?? ''
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{
     tone: 'error' | 'info'
@@ -63,6 +71,11 @@ export default function SignInScreen() {
       if (mode === 'Sign in') {
         await signInWithEmail(email, password)
       } else {
+        const code = normalizeInviteCode(inviteCode)
+        if (inviteCode && code.length !== 6) {
+          throw new Error('Enter the 6-character invite code.')
+        }
+        setPendingInvite(code || null)
         const { needsConfirmation } = await signUpWithEmail(email, password)
         if (needsConfirmation)
           setMessage({
@@ -176,6 +189,20 @@ export default function SignInScreen() {
           style={input}
           onSubmitEditing={submit}
         />
+        {mode === 'Create account' ? (
+          <TextInput
+            value={inviteCode}
+            onChangeText={(value) => setTypedInvite(normalizeInviteCode(value))}
+            placeholder="Invite code (optional)"
+            placeholderTextColor={c.text3}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            maxLength={6}
+            accessibilityLabel="Invite code, optional"
+            style={input}
+            onSubmitEditing={submit}
+          />
+        ) : null}
 
         {message ? (
           <Text

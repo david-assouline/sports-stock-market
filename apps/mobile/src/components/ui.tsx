@@ -1,4 +1,5 @@
 import { formatPercent, radius } from '@sporty/brand'
+import { router } from 'expo-router'
 import type { ReactNode } from 'react'
 import {
   ActivityIndicator,
@@ -30,6 +31,8 @@ export function Screen({
   const bottom = useTabBarClearance()
   return (
     <ScrollView
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
       style={{ flex: 1, backgroundColor: c.bg }}
       contentContainerStyle={{
         paddingTop: insets.top + 12,
@@ -354,5 +357,88 @@ export function IconButton({
     >
       <Icon name={icon} size={20} color={c.text} />
     </Pressable>
+  )
+}
+
+/** Initial-letter avatar (no photos yet). */
+export function Avatar({
+  name,
+  size = 40,
+  ring,
+}: {
+  name: string
+  size?: number
+  /** Trophy ring for first place. */
+  ring?: boolean
+}) {
+  const { c } = useTheme()
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: c.surface2,
+        borderWidth: ring ? 3 : 0,
+        borderColor: c.trophy,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <Text
+        variant="label"
+        weight="800"
+        color={c.text2}
+        style={{ fontSize: size * 0.4, lineHeight: size * 0.5 }}
+      >
+        {(name || '?').slice(0, 1).toUpperCase()}
+      </Text>
+    </View>
+  )
+}
+
+/** Stack screen top bar: ‹ Back, optional title, optional right element. */
+export function BackHeader({
+  title,
+  right,
+}: {
+  title?: string
+  right?: ReactNode
+}) {
+  const { c } = useTheme()
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 12,
+      }}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Back"
+        onPress={() =>
+          router.canGoBack() ? router.back() : router.replace('/')
+        }
+        hitSlop={8}
+        style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}
+      >
+        <Text variant="label" weight="600" color={c.text2}>
+          ‹ Back
+        </Text>
+      </Pressable>
+      {title ? (
+        <Text
+          variant="label"
+          weight="700"
+          numberOfLines={1}
+          style={{ flex: 1, textAlign: 'center' }}
+        >
+          {title}
+        </Text>
+      ) : null}
+      <View style={{ minWidth: 44, alignItems: 'flex-end' }}>{right}</View>
+    </View>
   )
 }

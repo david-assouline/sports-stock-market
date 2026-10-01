@@ -1,5 +1,6 @@
 'use server'
 
+import { unstable_rethrow } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import type { Team, TeamPrice, TeamPriceHistory } from '@/lib/supabase/types'
 import { getActiveSports } from '@/lib/config/sports'
@@ -101,6 +102,7 @@ export async function getTeamWithPricingById(
         : undefined,
     }
   } catch (error) {
+    unstable_rethrow(error)
     console.error('[MARKET] Error fetching team with pricing:', error)
     return null
   }
@@ -224,6 +226,7 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
     // Sort by current price (highest first)
     return teamsWithPricing.sort((a, b) => b.currentPrice - a.currentPrice)
   } catch (error) {
+    unstable_rethrow(error)
     console.error('[MARKET] Error fetching teams with pricing:', error)
     return []
   }

@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["L9UYUXGN93.com.sportystocks.app"],
+        "components": [
+          {
+            "/": "/i/*",
+            "comment": "Invite links: open the app on the invite code"
+          }
+        ]
+      }
+    ]
+  }
+}

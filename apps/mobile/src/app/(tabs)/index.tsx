@@ -2,12 +2,16 @@ import { Link } from 'expo-router'
 import { Pressable, useWindowDimensions, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
+import { ActivityLinks } from '@/components/activity-links'
+import { RealizedPnl } from '@/components/realized-pnl'
 import { LineChart } from '@/components/line-chart'
 import { Logo } from '@/components/logo'
 import { TeamRow } from '@/components/team-row'
 import { Text } from '@/components/text'
+import { UnrealizedPnl } from '@/components/unrealized-pnl'
 import { Screen, StateNote } from '@/components/ui'
 import { usePortfolio, usePortfolioHistory } from '@/lib/queries'
+import { useInvestingSummary } from '@/lib/investing'
 import { useTheme } from '@/theme/theme'
 
 export default function HomeScreen() {
@@ -15,6 +19,7 @@ export default function HomeScreen() {
   const { width } = useWindowDimensions()
   const portfolio = usePortfolio()
   const history = usePortfolioHistory()
+  const investing = useInvestingSummary()
   const p = portfolio.data
   const up = (p?.dayChange ?? 0) >= 0
   const series = [...(history.data ?? []), ...(p ? [p.total] : [])]
@@ -24,7 +29,13 @@ export default function HomeScreen() {
   return (
     <Screen
       refreshing={portfolio.refreshing}
-      onRefresh={() => Promise.all([portfolio.refresh(), history.refresh()])}
+      onRefresh={() =>
+        Promise.all([
+          portfolio.refresh(),
+          history.refresh(),
+          investing.refresh(),
+        ])
+      }
     >
       <View
         style={{
@@ -86,6 +97,13 @@ export default function HomeScreen() {
               </Text>
             </View>
           )}
+
+          <UnrealizedPnl
+            value={p.total - p.balance}
+            cost={p.holdings.reduce((sum, h) => sum + h.totalCost, 0)}
+          />
+          <RealizedPnl query={investing} />
+          <ActivityLinks />
 
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View
@@ -152,6 +170,7 @@ export default function HomeScreen() {
                 team={h.team}
                 subtitle={`${h.quantity} shares`}
                 value={h.value}
+                cost={h.totalCost}
               />
             ) : null
           )}

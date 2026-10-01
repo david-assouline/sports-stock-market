@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase'
 // pull-to-refresh via `refresh`. Enough for this app without a cache library.
 // ---------------------------------------------------------------------------
 
-interface QueryState<T> {
+export interface QueryState<T> {
   data: T | undefined
   error: string | null
   loading: boolean
@@ -17,41 +17,48 @@ interface QueryState<T> {
   refresh: () => Promise<void>
 }
 
-function useQuery<T>(
+export function useQuery<T>(
   key: string,
   fetcher: () => Promise<T>,
   enabled = true
 ): QueryState<T> {
-  const [data, setData] = useState<T>()
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(enabled)
+  const [result, setResult] = useState<{
+    key: string
+    data?: T
+    error: string | null
+  }>()
   const [refreshing, setRefreshing] = useState(false)
   const fetcherRef = useRef(fetcher)
   useEffect(() => {
     fetcherRef.current = fetcher
   })
 
+  // Only the latest request may write state, so a slow response for an old
+  // key (a previous filter or search) can't overwrite a newer one.
+  const seqRef = useRef(0)
+
   const run = useCallback(async () => {
+    const seq = ++seqRef.current
     try {
       const result = await fetcherRef.current()
-      setData(result)
-      setError(null)
+      if (seq !== seqRef.current) return
+      setResult({ key, data: result, error: null })
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : 'Could not load. Pull to retry.'
-      )
-    } finally {
-      setLoading(false)
+      if (seq !== seqRef.current) return
+      setResult({
+        key,
+        error:
+          e instanceof Error ? e.message : 'Could not load. Pull to retry.',
+      })
     }
-  }, [])
-
-  useEffect(() => {
-    if (enabled) run()
-  }, [key, enabled, run])
+  }, [key])
 
   useFocusEffect(
     useCallback(() => {
       if (enabled) run()
+      return () => {
+        ++seqRef.current
+      }
     }, [enabled, run])
   )
 
@@ -61,10 +68,17 @@ function useQuery<T>(
     setRefreshing(false)
   }, [run])
 
-  return { data, error, loading, refreshing, refresh }
+  const current = enabled && result?.key === key ? result : undefined
+  return {
+    data: current?.data,
+    error: current?.error ?? null,
+    loading: enabled && !current,
+    refreshing,
+    refresh,
+  }
 }
 
-async function unwrap<T>(
+export async function unwrap<T>(
   promise: PromiseLike<{ data: T; error: { message: string } | null }>
 ): Promise<NonNullable<T>> {
   const { data, error } = await promise
@@ -110,16 +124,7 @@ export interface Profile {
   deposits: number
 }
 
-export interface LeaderRow {
-  rank: number
-  userId: string
-  username: string
-  totalValue: number
-  gainPct: number
-  isMe: boolean
-}
-
-const n = (v: unknown) => Number(v ?? 0)
+export const n = (v: unknown) => Number(v ?? 0)
 
 interface MarketRow {
   id: string
@@ -284,31 +289,6 @@ export function usePortfolioHistory() {
   )
 }
 
-export function useLeaderboard(limit = 50) {
-  return useQuery(`leaderboard:${limit}`, async (): Promise<LeaderRow[]> => {
-    const rows = await unwrap(
-      supabase.rpc('get_leaderboard', { p_limit: limit })
-    )
-    return (
-      rows as {
-        rank: number
-        user_id: string
-        username: string
-        total_value: number
-        gain_pct: number
-        is_me: boolean
-      }[]
-    ).map((r) => ({
-      rank: n(r.rank),
-      userId: r.user_id,
-      username: r.username ?? 'player',
-      totalValue: n(r.total_value),
-      gainPct: n(r.gain_pct),
-      isMe: r.is_me,
-    }))
-  })
-}
-
 export function useTeamHistory(teamId: string | undefined, days: number) {
   return useQuery(
     `team-history:${teamId}:${days}`,
@@ -349,5 +329,7 @@ export async function trade(
     holding_quantity: number
     price: number
     amount: number
+    realized_gain?: number
+    realized_gain_pct?: number
   }
 }

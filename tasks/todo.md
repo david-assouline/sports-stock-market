@@ -145,19 +145,47 @@ Owner decision: no store release until all of this is done, including Apple + Go
 - [ ] Equip/unequip; render frames, name flair, effects, themes in the app
 - [ ] Final catalogue + prices (placeholders today)
 
-### 4. Social & growth
+### 4. Social & growth (in progress, 2026-10-01)
 
-- [ ] Follow / unfollow via RPC (broken since the RLS lockdown); followers/following lists
-- [ ] Public player profiles; Friends tab on Ranks
-- [ ] Referrals: invite codes + deep links, bonus crediting via RPC (broken since lockdown)
-- [ ] Share cards (title win, rank, big gain) to Instagram/iMessage
-- [ ] Leaderboard periods: This week / Season / Friends (only live all-time today)
+Owner decisions: one-way follow (no approval); invites = share link + code, plus optional email;
+both players get 100 SC after the invited player's first trade; profiles show rank, return %,
+total value, SC balance, share quantities, position values, cost basis and recent trade amounts;
+all gameplay figures are public (owner clarification, 2026-10-01). Discovery via username search, leaderboard taps and
+invite-link auto-follow; boards Day / Week / Month (+ All time), ranked by gain % in the period;
+share cards for my position (team page), my rank, and a profitable sell.
+
+- [x] DB: follows table (RLS self-writes), invite codes + referrals table, first-buy bonus trigger,
+      get_leaderboard(period, scope), get_player_profile, search_players, get_follow_list,
+      redeem_referral_code, get_my_referral; verified as real users in a rolled-back transaction
+- [ ] App: Ranks periods + Following filter + search, player profile, follow lists, invite card,
+      invite code at sign-up, deep links /i/CODE, share cards
+- [ ] Website: /i/[code] invite page, email invite API (rate limited), apple-app-site-association
+- [ ] Verify end to end on the simulator; universal links need a dev build
+
+Audit checkpoint (2026-10-01): public profiles now expose every gameplay amount,
+including balance, shares, current price, position value, average/total cost, and
+recent trade quantities/prices/amounts. Hosted migration applied. The hosted
+`scripts/verify-social.sql` regression suite passes with authenticated roles and
+rolled-back fixtures; mobile TypeScript and lint pass. Home, Ranks, Invite and
+Profile render in the simulator. Share-sheet interaction, email delivery and
+universal links still need end-to-end verification before release.
 
 ### 5. Core app gaps
 
-- [ ] Trade history screen (transactions), position detail
-- [ ] Next game + live score on team pages (games table exists)
-- [ ] Season-payout result in-app (who won, what you earned)
+Investing completion (2026-10-01):
+
+- [x] Persist executed sale/settlement cost basis; recover verifiable post-reset sales; add bounded public game-ledger reads and cumulative P&L.
+- [x] Build paginated history and season-result screens, portfolio realized P&L, and team next-game card.
+- [x] Verify database accounting/permissions/pagination and simulator rendering; run typechecks, lint and build.
+
+Acceptance: sale/settlement profits exclude deposits/rewards, unknown historical basis is explicitly unavailable, history paginates without losing same-time entries, upcoming games use real schedule data with freshness labels, and settlements display earned SC and retired shares without triggering payouts from the app.
+
+- [x] Trade history screen (transactions), position detail and team-specific activity
+- [x] Next game + last reported score on team pages, with freshness labels (daily sync; not a realtime score feed)
+- [x] Season-payout result in-app (recorded winners, earned SC, retired shares and P&L)
+
+Investing results (2026-10-01): authenticated public gameplay RPCs expose paginated history, realized totals and season results. Sale basis is persisted at execution; post-reset history is replayed only when remaining quantities/cost reconcile. Realized totals include sales and season settlements (owner-confirmed), exclude rewards/deposits, and default to the fresh start/account creation. Pre-reset history remains visible with unavailable P&L where basis is not verified. Each player's settlement now credits balance, records cost/P&L and deletes only settled holdings in one transaction; failed runs retain their identity for retries. Migrations applied to hosted Supabase. `verify-investing.sql` and `verify-social.sql` pass with rollback; three service tests include 1,001-player pagination and safe retries; mobile/web typechecks, both lints and web production build pass. Activity, season winners and next-game cards render with real data in the iOS simulator. Touch-driven detail expansion/pull-to-refresh and Android device testing remain part of release QA. No actual season payout was run.
+
 - [ ] Push notifications (expo-notifications): price moves, game starting, streak at risk, payouts
 - [ ] Offline / error states pass; empty states pass; dark-mode pass
 - [ ] Analytics + crash reporting (e.g. PostHog + Sentry), privacy-label impact
@@ -172,6 +200,17 @@ Owner decision: no store release until all of this is done, including Apple + Go
 - [ ] Store listings + ASO (title, descriptions, screenshots, feature graphic) for both stores
 - [ ] Play Console: data safety, app access (test account), content rating, target audience (under-13 check)
 - [ ] App Store: privacy nutrition labels, review notes, demo account
+
+### P&L visibility — 2026-10-01
+
+- [x] Evaluate existing Home, position details and profiles: owned rows incorrectly emphasize daily team change rather than cost-basis performance.
+- [x] Add shared unrealized P&L calculation and display in SC and percent on Home, owned rows, team detail, own profile and public profiles.
+- [x] Verify gains, losses, zero and zero-cost cases; typecheck/lint; inspect simulator layout.
+- [x] Show estimated realized P&L before a sale and executed P&L after every sale, including loss/flat outcomes.
+
+Results: shared pure calculation uses remaining total cost, weighted portfolio percentage and no percentage for zero basis. Three Node regression tests pass; mobile/web typechecks and mobile lint pass. Home renders against real holdings in the iOS simulator. Persisted realized P&L and activity history were subsequently completed in the investing slice above.
+
+Acceptance: open-position P&L = market value minus remaining cost basis; percent uses remaining cost basis, zero cost shows no percentage; cash/rewards are excluded; daily market change remains distinct.
 
 ### 7. Website
 

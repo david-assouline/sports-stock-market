@@ -1,6 +1,8 @@
 import {
   accessibleTeamColor,
   CHAMPION_PAYOUT_PER_SHARE,
+  formatCoinsText,
+  formatPercent,
   radius,
   sportEmoji,
 } from '@sporty/brand'
@@ -11,9 +13,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 
 import { Coins } from '@/components/coin'
+import { ActivityLinks } from '@/components/activity-links'
+import { TeamGameCard } from '@/components/team-game'
 import { Icon } from '@/components/icon'
 import { LineChart } from '@/components/line-chart'
+import {
+  CardHeadline,
+  CardSparkline,
+  ShareCard,
+  useShareCard,
+} from '@/components/share-card'
 import { Text } from '@/components/text'
+import { UnrealizedPnl } from '@/components/unrealized-pnl'
 import { ChangeChip, StateNote } from '@/components/ui'
 import { usePortfolio, useTeamHistory } from '@/lib/queries'
 import { useTheme } from '@/theme/theme'
@@ -30,6 +41,7 @@ export default function TeamScreen() {
   const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
   const [range, setRange] = useState<(typeof RANGES)[number]>(RANGES[0])
+  const card = useShareCard()
 
   const portfolio = usePortfolio()
   const history = useTeamHistory(id, range.days)
@@ -59,6 +71,10 @@ export default function TeamScreen() {
 
   const points =
     history.data && history.data.length > 1 ? history.data : team.sparkline
+  const returnPct =
+    holding && holding.totalCost > 0
+      ? ((holding.value - holding.totalCost) / holding.totalCost) * 100
+      : 0
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -205,6 +221,12 @@ export default function TeamScreen() {
             </View>
           ) : null}
 
+          {holding ? (
+            <UnrealizedPnl value={holding.value} cost={holding.totalCost} />
+          ) : null}
+          <ActivityLinks teamId={team.id} />
+          <TeamGameCard teamId={team.id} />
+
           <View
             style={{
               borderRadius: radius.card - 2,
@@ -229,6 +251,32 @@ export default function TeamScreen() {
             {CHAMPION_PAYOUT_PER_SHARE} SC. Prices move with their championship
             odds.
           </Text>
+          {holding ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Share your position"
+              disabled={card.sharing}
+              onPress={() =>
+                card.share(
+                  `I'm backing ${team.fullName} on Sporty Stocks: ${formatCoinsText(holding.value)}, ${formatPercent(returnPct)} return. sportystocks.com`
+                )
+              }
+              style={{
+                minHeight: 48,
+                borderRadius: radius.button,
+                backgroundColor: c.surface,
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'row',
+                gap: 8,
+              }}
+            >
+              <Icon name="share" size={18} color={c.text} />
+              <Text variant="label" weight="700">
+                {card.sharing ? 'Preparing…' : 'Share position'}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       </ScrollView>
 
@@ -293,6 +341,25 @@ export default function TeamScreen() {
           </Pressable>
         </Link>
       </View>
+      {holding ? (
+        <ShareCard cardRef={card.ref} background={tint}>
+          <Text variant="overline" color="#FFFFFF">
+            Backing {team.fullName}
+          </Text>
+          <CardHeadline>{formatPercent(returnPct)}</CardHeadline>
+          <Coins
+            value={holding.value}
+            variant="title"
+            color="#FFFFFF"
+            coinColor="#FFFFFF"
+            decimals={0}
+          />
+          <CardSparkline data={points} />
+          <Text variant="body" color="#FFFFFF">
+            {portfolio.data?.profile.username} · My position
+          </Text>
+        </ShareCard>
+      ) : null}
     </View>
   )
 }

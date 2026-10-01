@@ -1,4 +1,11 @@
-import { accessibleTeamColor, formatCoins, radius } from '@sporty/brand'
+import {
+  accessibleTeamColor,
+  formatCoins,
+  formatCoinsText,
+  formatPercent,
+  radius,
+  unrealizedPnl,
+} from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
@@ -7,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Coins } from '@/components/coin'
 import { TeamTile } from '@/components/team-tile'
+import { CardHeadline, ShareCard, useShareCard } from '@/components/share-card'
 import { Text } from '@/components/text'
 import { StateNote } from '@/components/ui'
 import { trade, usePortfolio } from '@/lib/queries'
@@ -26,6 +34,10 @@ export default function TradeSheet() {
   const [qty, setQty] = useState(1)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [sale, setSale] = useState<{ gain: number; gainPct: number } | null>(
+    null
+  )
+  const card = useShareCard()
 
   const data = portfolio.data
   const team = data?.market.find((t) => t.id === id)
@@ -47,6 +59,11 @@ export default function TradeSheet() {
   )
   const total = Math.round(team.price * qty * 100) / 100
   const balanceAfter = isBuy ? data.balance - total : data.balance + total
+  const saleCost =
+    holding && owned > 0
+      ? Math.round(((holding.totalCost * qty) / owned) * 100) / 100
+      : 0
+  const estimatedPnl = unrealizedPnl(total, saleCost)
   const canSubmit = qty >= 1 && qty <= maxQty && !busy && !team.isLocked
 
   const set = (n: number) => {
@@ -58,11 +75,16 @@ export default function TradeSheet() {
     setBusy(true)
     setError(null)
     try {
-      await trade(isBuy ? 'buy' : 'sell', team.id, qty)
+      const result = await trade(isBuy ? 'buy' : 'sell', team.id, qty)
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
         () => {}
       )
-      router.back()
+      if (!isBuy && result.realized_gain !== undefined) {
+        setSale({
+          gain: Number(result.realized_gain),
+          gainPct: Number(result.realized_gain_pct),
+        })
+      } else router.back()
     } catch (e) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(
         () => {}
@@ -71,6 +93,86 @@ export default function TradeSheet() {
     } finally {
       setBusy(false)
     }
+  }
+
+  if (sale) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          padding: 22,
+          paddingTop: 32,
+          paddingBottom: insets.bottom + 16,
+          backgroundColor: c.bg,
+          gap: 18,
+        }}
+      >
+        <Text variant="headline">
+          Sold {qty} shares of {team.teamName}
+        </Text>
+        <Coins
+          value={sale.gain}
+          variant="display"
+          color={sale.gain > 0 ? c.gain : sale.gain < 0 ? c.loss : c.text2}
+          signed
+          decimals={2}
+        />
+        <Text variant="body" color={c.text2}>
+          Realized P&amp;L · {formatPercent(sale.gainPct)}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Share your sale"
+          disabled={card.sharing}
+          onPress={() =>
+            card.share(
+              `Sold ${team.fullName}. Realized P&L: ${formatCoinsText(sale.gain, { signed: true })} (${formatPercent(sale.gainPct)}) on Sporty Stocks. sportystocks.com`
+            )
+          }
+          style={{
+            height: 54,
+            borderRadius: radius.button,
+            backgroundColor: c.ink,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text variant="label" weight="700" color={c.onInk}>
+            {card.sharing ? 'Preparing…' : 'Share this trade'}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.back()}
+          style={{
+            minHeight: 48,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text variant="label" weight="700">
+            Done
+          </Text>
+        </Pressable>
+        <ShareCard cardRef={card.ref} background={tint}>
+          <Text variant="overline" color="#FFFFFF">
+            Sold {team.fullName}
+          </Text>
+          <CardHeadline>{formatPercent(sale.gainPct)}</CardHeadline>
+          <Coins
+            value={sale.gain}
+            variant="title"
+            signed
+            color="#FFFFFF"
+            coinColor="#FFFFFF"
+            decimals={2}
+          />
+          <Text variant="body" color="#FFFFFF">
+            Realized P&amp;L · {data.profile.username}
+          </Text>
+        </ShareCard>
+      </View>
+    )
   }
 
   return (
@@ -153,6 +255,38 @@ export default function TradeSheet() {
       >
         <Row label={isBuy ? 'Cost' : 'You receive'} value={total} />
         <Row label="Balance after" value={balanceAfter} />
+        {!isBuy && holding && qty <= owned ? (
+          <View style={{ gap: 4 }}>
+            <Text variant="caption" color={c.text3}>
+              Estimated realized P&amp;L
+            </Text>
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+            >
+              <Coins
+                value={estimatedPnl.amount}
+                signed
+                decimals={2}
+                variant="label"
+                color={
+                  estimatedPnl.amount > 0
+                    ? c.gain
+                    : estimatedPnl.amount < 0
+                      ? c.loss
+                      : c.text2
+                }
+              />
+              <Text variant="caption" color={c.text2}>
+                {estimatedPnl.percent === null
+                  ? '—'
+                  : formatPercent(estimatedPnl.percent)}
+              </Text>
+            </View>
+            <Text variant="caption" color={c.text3}>
+              Based on the current price. Final P&amp;L appears after selling.
+            </Text>
+          </View>
+        ) : null}
       </View>
 
       {error ? (

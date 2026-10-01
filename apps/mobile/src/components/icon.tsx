@@ -15,6 +15,7 @@ export type IconName =
   | 'chevron-right'
   | 'moon'
   | 'sun'
+  | 'share'
 
 interface IconProps {
   name: IconName
@@ -103,6 +104,12 @@ export function Icon({
       {name === 'chevron-right' && <Path {...p} d="m9 6 6 6-6 6" />}
       {name === 'moon' && (
         <Path {...p} d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />
+      )}
+      {name === 'share' && (
+        <Path
+          {...p}
+          d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"
+        />
       )}
       {name === 'sun' && (
         <>

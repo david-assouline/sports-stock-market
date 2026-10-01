@@ -4,137 +4,6 @@ import { Resend } from 'resend'
 const resend = new Resend(process.env.RESEND_API_KEY)
 
 /**
- * Send referral invitation email
- */
-export async function sendReferralInvitationEmail(
-  toEmail: string,
-  referrerName: string,
-  referrerEmail: string
-): Promise<{ success: boolean; error?: string }> {
-  if (!process.env.RESEND_API_KEY) {
-    console.error('RESEND_API_KEY is not set')
-    return {
-      success: false,
-      error: 'Email service not configured',
-    }
-  }
-
-  try {
-    // Get the app URL from environment or use localhost as fallback
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-
-    const { error } = await resend.emails.send({
-      from: 'Sporty Stocks <referrals@sportystocks.com>',
-      to: [toEmail],
-      subject: `${referrerName} invited you to Sporty Stocks`,
-      html: `
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <style>
-              body {
-                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-                line-height: 1.6;
-                color: #333;
-                max-width: 600px;
-                margin: 0 auto;
-                padding: 20px;
-              }
-              .container {
-                background-color: #ffffff;
-                border-radius: 8px;
-                padding: 40px;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-              }
-              h1 {
-                color: #1a1a1a;
-                font-size: 24px;
-                margin-bottom: 20px;
-              }
-              p {
-                margin-bottom: 16px;
-                color: #4a4a4a;
-              }
-              .cta-button {
-                display: inline-block;
-                background-color: #10b981;
-                color: #ffffff;
-                text-decoration: none;
-                padding: 14px 32px;
-                border-radius: 6px;
-                font-weight: 600;
-                margin: 24px 0;
-              }
-              .cta-button:hover {
-                background-color: #059669;
-              }
-              .footer {
-                margin-top: 32px;
-                padding-top: 24px;
-                border-top: 1px solid #e5e5e5;
-                font-size: 14px;
-                color: #6b7280;
-              }
-              .highlight {
-                background-color: #fef3c7;
-                padding: 2px 6px;
-                border-radius: 4px;
-                font-weight: 500;
-              }
-            </style>
-          </head>
-          <body>
-            <div class="container">
-              <h1>You've been invited to Sporty Stocks! 🏆</h1>
-
-              <p>Hey there!</p>
-
-              <p><strong>${referrerName}</strong> (${referrerEmail}) thinks you'd love Sporty Stocks: buy shares in your favorite teams with play money, and collect when they win it all.</p>
-
-              <p>Here's how it works:</p>
-              <ul>
-                <li>Start with <span class="highlight">1,000 Sporty Coins of play money</span></li>
-                <li>Buy and sell shares of NFL, NBA, NHL, and MLB teams</li>
-                <li>Team prices move based on real wins and losses</li>
-                <li>Compete on the leaderboard with other traders</li>
-              </ul>
-
-              <p>Ready to start trading?</p>
-
-              <a href="${appUrl}/app" class="cta-button">Get the app</a>
-
-              <div class="footer">
-                <p>If the button doesn't work, copy and paste this link into your browser:</p>
-                <p>${appUrl}/app</p>
-                <p>If you didn't expect this invitation, you can safely ignore this email.</p>
-              </div>
-            </div>
-          </body>
-        </html>
-      `,
-    })
-
-    if (error) {
-      console.error('Resend error:', error)
-      return {
-        success: false,
-        error: error.message,
-      }
-    }
-
-    return { success: true }
-  } catch (error) {
-    console.error('Error sending referral invitation email:', error)
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Failed to send email',
-    }
-  }
-}
-
-/**
  * Send bonus awarded notification email to referrer
  */
 export async function sendBonusAwardedEmail(
@@ -487,6 +356,156 @@ export async function sendNewUserNotification({
     return { success: true }
   } catch (error) {
     console.error('[RESEND] Error sending new user notification:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to send email',
+    }
+  }
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+/**
+ * Invite a friend by email (sent from the app's Invite screen via
+ * /api/invite/email). Links to the /i/CODE landing page.
+ */
+export async function sendInviteEmail({
+  toEmail,
+  inviterName,
+  code,
+  inviteLink,
+  bonusAmount,
+}: {
+  toEmail: string
+  inviterName: string
+  code: string
+  inviteLink: string
+  bonusAmount: number
+}): Promise<{ success: boolean; error?: string }> {
+  if (!process.env.RESEND_API_KEY) {
+    console.error('RESEND_API_KEY is not set')
+    return { success: false, error: 'Email service not configured' }
+  }
+
+  const name = escapeHtml(inviterName)
+  const link = escapeHtml(inviteLink)
+  const safeCode = escapeHtml(code)
+
+  try {
+    const { error } = await resend.emails.send({
+      from: 'Sporty Stocks <referrals@sportystocks.com>',
+      to: [toEmail],
+      subject: `${inviterName} invited you to Sporty Stocks`,
+      text: [
+        `${inviterName} invited you to Sporty Stocks.`,
+        `You both get ${bonusAmount} SC after your first trade.`,
+        `Your invite code: ${code}`,
+        `Get the app: ${inviteLink}`,
+        `Install the app, then enter the code when you create your account.`,
+        `If you didn't expect this invitation, you can ignore this email.`,
+      ].join('\n\n'),
+      html: `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <style>
+              body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+                line-height: 1.6;
+                color: #333;
+                max-width: 600px;
+                margin: 0 auto;
+                padding: 20px;
+              }
+              .container {
+                background-color: #ffffff;
+                border-radius: 8px;
+                padding: 40px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+              }
+              h1 {
+                color: #1a1a1a;
+                font-size: 24px;
+                margin-bottom: 20px;
+              }
+              p {
+                margin-bottom: 16px;
+                color: #4a4a4a;
+              }
+              .code {
+                font-family: 'SFMono-Regular', Menlo, Consolas, monospace;
+                font-size: 36px;
+                font-weight: bold;
+                letter-spacing: 8px;
+                color: #1a1a1a;
+                text-align: center;
+                background-color: #f2f3f6;
+                border-radius: 8px;
+                padding: 16px;
+                margin: 24px 0;
+              }
+              .cta-button {
+                display: inline-block;
+                background-color: #10b981;
+                color: #ffffff;
+                text-decoration: none;
+                padding: 14px 32px;
+                border-radius: 6px;
+                font-weight: 600;
+                margin: 8px 0 24px;
+              }
+              .footer {
+                margin-top: 32px;
+                padding-top: 24px;
+                border-top: 1px solid #e5e5e5;
+                font-size: 14px;
+                color: #6b7280;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <h1>${name} invited you to Sporty Stocks</h1>
+
+              <p>Buy shares in your teams with play money. You both get <strong>${bonusAmount} SC</strong> after your first trade.</p>
+
+              <div class="code">${safeCode}</div>
+
+              <p>Install the app, then enter this code when you create your account.</p>
+
+              <a href="${link}" class="cta-button">Get the app</a>
+
+              <div class="footer">
+                <p>If the button doesn't work, copy and paste this link into your browser:</p>
+                <p>${link}</p>
+                <p>If you didn't expect this invitation, you can ignore this email.</p>
+              </div>
+            </div>
+          </body>
+        </html>
+      `,
+    })
+
+    if (error) {
+      console.error('[RESEND] Error sending invite email:', error.message)
+      return { success: false, error: error.message }
+    }
+
+    return { success: true }
+  } catch (error) {
+    console.error(
+      '[RESEND] Error sending invite email:',
+      error instanceof Error ? error.message : 'unknown error'
+    )
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Failed to send email',

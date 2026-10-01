@@ -41,6 +41,7 @@ export async function updateSession(request: NextRequest) {
   const publicRoutes = [
     '/',
     '/app',
+    '/i',
     '/delete-account',
     '/sign-in',
     '/auth/callback',
@@ -63,6 +64,9 @@ export async function updateSession(request: NextRequest) {
     '/api/webhooks',
     // Mobile app endpoints authenticate with a Bearer token themselves.
     '/api/account',
+    '/api/invite',
+    // Invite landing pages (/i/CODE).
+    '/i/',
     '/sitemap',
     '/robots',
     '/.well-known',

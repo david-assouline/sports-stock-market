@@ -11,7 +11,11 @@
       "bundleIdentifier": "com.sportystocks.app",
       "supportsTablet": false,
       "buildNumber": "1",
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "associatedDomains": [
+        "applinks:www.sportystocks.com",
+        "applinks:sportystocks.com"
+      ]
     },
     "android": {
       "package": "com.sportystocks.twa",
@@ -22,7 +26,26 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 16
+      "versionCode": 16,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "www.sportystocks.com",
+              "pathPrefix": "/i"
+            },
+            {
+              "scheme": "https",
+              "host": "sportystocks.com",
+              "pathPrefix": "/i"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "plugins": [
       "expo-router",
@@ -38,7 +61,8 @@
         }
       ],
       "expo-sqlite",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

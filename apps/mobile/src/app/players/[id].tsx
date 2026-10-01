@@ -1,0 +1,299 @@
+import {
+  formatCoins,
+  formatCoinsText,
+  formatPercent,
+  radius,
+  sportEmoji,
+} from '@sporty/brand'
+import { router, useLocalSearchParams } from 'expo-router'
+import { useState, type ReactNode } from 'react'
+import { Pressable, View } from 'react-native'
+
+import { Coins } from '@/components/coin'
+import { ActivityLinks } from '@/components/activity-links'
+import { RealizedPnl } from '@/components/realized-pnl'
+import { FollowButton, PlayerRow } from '@/components/player-row'
+import { Text } from '@/components/text'
+import { UnrealizedPnl } from '@/components/unrealized-pnl'
+import {
+  Avatar,
+  BackHeader,
+  Screen,
+  Segmented,
+  StateNote,
+} from '@/components/ui'
+import { timeAgo, useFollowList, usePlayerProfile } from '@/lib/social'
+import { useTheme } from '@/theme/theme'
+import { useInvestingSummary } from '@/lib/investing'
+
+const CONNECTIONS = ['Followers', 'Following'] as const
+
+export default function PlayerScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const { c } = useTheme()
+  const profile = usePlayerProfile(id)
+  const investing = useInvestingSummary(id)
+  const p = profile.data
+  const [connection, setConnection] =
+    useState<(typeof CONNECTIONS)[number]>('Followers')
+  const list = useFollowList(
+    p?.id,
+    connection === 'Followers' ? 'followers' : 'following'
+  )
+
+  if (!p) {
+    return (
+      <Screen refreshing={profile.refreshing} onRefresh={profile.refresh}>
+        <BackHeader />
+        <StateNote loading={profile.loading} error={profile.error} />
+      </Screen>
+    )
+  }
+
+  const gainColor = p.gainPct >= 0 ? c.gain : c.loss
+
+  return (
+    <Screen
+      refreshing={profile.refreshing || investing.refreshing}
+      onRefresh={() => Promise.all([profile.refresh(), investing.refresh()])}
+    >
+      <BackHeader />
+      <View style={{ alignItems: 'center', gap: 8 }}>
+        <Avatar name={p.username} size={76} />
+        <Text variant="title" weight="800">
+          {p.isMe ? `${p.username} (you)` : p.username}
+        </Text>
+        <Text variant="caption" color={c.text3}>
+          Joined{' '}
+          {new Date(p.joinedAt).toLocaleDateString('en-US', {
+            month: 'short',
+            year: 'numeric',
+          })}
+        </Text>
+        {p.followsMe ? (
+          <Text variant="caption" color={c.text2}>
+            Follows you
+          </Text>
+        ) : null}
+      </View>
+
+      {!p.isMe ? (
+        <FollowButton
+          userId={p.id}
+          username={p.username}
+          following={p.isFollowing}
+          wide
+        />
+      ) : null}
+
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Stat label="Rank" value={`#${p.rank}`} />
+        <Stat
+          label="Return"
+          value={formatPercent(p.gainPct)}
+          color={gainColor}
+        />
+        <Stat label="Portfolio" coins={p.totalValue} />
+      </View>
+
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Stat label="SC balance" coins={p.cash} />
+        <Stat
+          label="In teams"
+          coins={p.holdings.reduce(
+            (total, holding) => total + holding.value,
+            0
+          )}
+        />
+      </View>
+
+      <UnrealizedPnl
+        value={p.holdings.reduce((sum, h) => sum + h.value, 0)}
+        cost={p.holdings.reduce((sum, h) => sum + h.totalCost, 0)}
+      />
+
+      <RealizedPnl query={investing} />
+      <ActivityLinks userId={p.id} />
+
+      <Section title="Teams held">
+        {p.holdings.length ? (
+          <View style={{ gap: 4 }}>
+            {p.holdings.map((holding) => (
+              <Pressable
+                key={holding.teamId}
+                accessibilityRole="button"
+                accessibilityLabel={`${holding.fullName}, open team`}
+                onPress={() =>
+                  router.push({
+                    pathname: '/team/[id]',
+                    params: { id: holding.teamId },
+                  })
+                }
+                style={{
+                  minHeight: 50,
+                  paddingVertical: 8,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderBottomWidth: 1,
+                  borderBottomColor: c.line,
+                }}
+              >
+                <View
+                  style={{
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    backgroundColor: holding.color,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginRight: 10,
+                  }}
+                >
+                  <Text variant="caption" weight="800" color="#FFFFFF">
+                    {holding.ticker.slice(0, 3)}
+                  </Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text variant="label" weight="600" numberOfLines={1}>
+                    {holding.teamName}
+                  </Text>
+                  <Text variant="caption" color={c.text3}>
+                    {sportEmoji(holding.league)} ·{' '}
+                    {formatCoins(holding.quantity)} shares
+                  </Text>
+                  <Text variant="caption" color={c.text3}>
+                    Avg cost{' '}
+                    {formatCoinsText(holding.averageCost, { decimals: 2 })}
+                  </Text>
+                  <Text variant="caption" color={c.text3}>
+                    Total cost{' '}
+                    {formatCoinsText(holding.totalCost, { decimals: 2 })}
+                  </Text>
+                </View>
+                <View style={{ alignItems: 'flex-end', gap: 4 }}>
+                  <Coins value={holding.value} variant="label" decimals={2} />
+                  <UnrealizedPnl
+                    value={holding.value}
+                    cost={holding.totalCost}
+                    compact
+                  />
+                  <Text variant="caption" color={c.text3}>
+                    {formatCoinsText(holding.price, { decimals: 2 })}/share
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
+          </View>
+        ) : (
+          <StateNote empty="No teams held right now." />
+        )}
+      </Section>
+
+      <Section title="Recent trades">
+        {p.recentTrades.length ? (
+          <View style={{ gap: 4 }}>
+            {p.recentTrades.map((trade) => (
+              <View
+                key={trade.id}
+                style={{
+                  minHeight: 48,
+                  paddingVertical: 8,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderBottomWidth: 1,
+                  borderBottomColor: c.line,
+                }}
+              >
+                <View style={{ flex: 1 }}>
+                  <Text variant="label" weight="600">
+                    {trade.type === 'BUY' ? 'Bought' : 'Sold'} {trade.teamName}
+                  </Text>
+                  <Text variant="caption" color={c.text3}>
+                    {formatCoins(trade.quantity)} shares ·{' '}
+                    {timeAgo(trade.createdAt)}
+                  </Text>
+                  <Text variant="caption" color={c.text3}>
+                    {sportEmoji(trade.league)} ·{' '}
+                    {formatCoinsText(trade.price, { decimals: 2 })}/share
+                  </Text>
+                </View>
+                <Coins value={trade.amount} variant="label" decimals={2} />
+              </View>
+            ))}
+          </View>
+        ) : (
+          <StateNote empty="No recent trades to show." />
+        )}
+      </Section>
+
+      <Section title={`${p.followers} followers · ${p.following} following`}>
+        <Segmented
+          options={CONNECTIONS}
+          value={connection}
+          onChange={setConnection}
+        />
+        <StateNote loading={list.loading} error={list.error} />
+        {list.data?.length ? (
+          <View style={{ gap: 4 }}>
+            {list.data.map((player) => (
+              <PlayerRow
+                key={player.userId}
+                userId={player.userId}
+                username={player.username}
+                detail={player.isMe ? 'You' : undefined}
+              />
+            ))}
+          </View>
+        ) : !list.loading && !list.error ? (
+          <StateNote empty={`No ${connection.toLowerCase()} yet.`} />
+        ) : null}
+      </Section>
+    </Screen>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={{ gap: 10 }}>
+      <Text variant="headline">{title}</Text>
+      {children}
+    </View>
+  )
+}
+
+function Stat({
+  label,
+  value,
+  coins,
+  color,
+}: {
+  label: string
+  value?: string
+  coins?: number
+  color?: string
+}) {
+  const { c } = useTheme()
+  return (
+    <View
+      style={{
+        flex: 1,
+        minHeight: 78,
+        padding: 12,
+        borderRadius: radius.card - 2,
+        backgroundColor: c.surface,
+        gap: 4,
+      }}
+    >
+      <Text variant="caption" color={c.text3}>
+        {label}
+      </Text>
+      {coins === undefined ? (
+        <Text variant="label" weight="800" color={color} numberOfLines={1}>
+          {value}
+        </Text>
+      ) : (
+        <Coins value={coins} variant="label" weight="800" decimals={2} />
+      )}
+    </View>
+  )
+}

@@ -41,6 +41,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'Content-Type', value: 'application/json' }],
       },
       {
+        // iOS universal links. No file extension, so the type must be set here.
+        source: '/.well-known/apple-app-site-association',
+        headers: [{ key: 'Content-Type', value: 'application/json' }],
+      },
+      {
         source: '/teams/:path*',
         headers: [
           {

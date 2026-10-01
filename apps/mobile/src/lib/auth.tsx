@@ -109,7 +109,8 @@ export async function signOut() {
   await supabase.auth.signOut()
 }
 
-const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://sportystocks.com'
+export const API_URL =
+  process.env.EXPO_PUBLIC_API_URL ?? 'https://sportystocks.com'
 
 /**
  * Permanently deletes the signed-in account and its data (App Store 5.1.1(v)).

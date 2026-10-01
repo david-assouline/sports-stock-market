@@ -6,6 +6,7 @@ import { Coins } from '@/components/coin'
 import { LineChart } from '@/components/line-chart'
 import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
+import { UnrealizedPnl } from '@/components/unrealized-pnl'
 import type { MarketTeam } from '@/lib/queries'
 import { useTheme } from '@/theme/theme'
 
@@ -15,11 +16,13 @@ export function TeamRow({
   subtitle,
   sparkline = false,
   value,
+  cost,
 }: {
   team: MarketTeam
   subtitle?: string
   sparkline?: boolean
   value?: number
+  cost?: number
 }) {
   const { c } = useTheme()
   const up = team.changePct >= 0
@@ -55,9 +58,18 @@ export function TeamRow({
         ) : null}
         <View style={{ alignItems: 'flex-end', minWidth: 76 }}>
           <Coins value={value ?? team.price} variant="label" decimals={2} />
-          <Text variant="caption" color={up ? c.gain : c.loss}>
-            {formatPercent(team.changePct)}
-          </Text>
+          {cost !== undefined && value !== undefined ? (
+            <UnrealizedPnl
+              value={value}
+              cost={cost}
+              compact
+              showLabel={false}
+            />
+          ) : (
+            <Text variant="caption" color={up ? c.gain : c.loss}>
+              {formatPercent(team.changePct)}
+            </Text>
+          )}
         </View>
       </Pressable>
     </Link>

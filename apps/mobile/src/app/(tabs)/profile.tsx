@@ -1,13 +1,18 @@
 import { formatPercent, radius } from '@sporty/brand'
+import { router } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
+import { ActivityLinks } from '@/components/activity-links'
+import { RealizedPnl } from '@/components/realized-pnl'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
+import { UnrealizedPnl } from '@/components/unrealized-pnl'
 import { Screen, Segmented, StateNote } from '@/components/ui'
 import { deleteAccount, signOut, useAuth } from '@/lib/auth'
 import { usePortfolio } from '@/lib/queries'
+import { useInvestingSummary } from '@/lib/investing'
 import { useTheme } from '@/theme/theme'
 
 const APPEARANCE = ['Light', 'Dark'] as const
@@ -16,6 +21,7 @@ export default function ProfileScreen() {
   const { c, mode, setMode } = useTheme()
   const { session } = useAuth()
   const portfolio = usePortfolio()
+  const investing = useInvestingSummary()
   const p = portfolio.data
   const [deleting, setDeleting] = useState(false)
 
@@ -45,7 +51,10 @@ export default function ProfileScreen() {
     )
 
   return (
-    <Screen refreshing={portfolio.refreshing} onRefresh={portfolio.refresh}>
+    <Screen
+      refreshing={portfolio.refreshing || investing.refreshing}
+      onRefresh={() => Promise.all([portfolio.refresh(), investing.refresh()])}
+    >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <View
           style={{
@@ -87,7 +96,7 @@ export default function ProfileScreen() {
             <Text variant="caption" color={c.text3}>
               Portfolio
             </Text>
-            <Coins value={Math.round(p.total)} variant="headline" />
+            <Coins value={p.total} decimals={2} variant="headline" />
           </View>
           <View
             style={{
@@ -114,6 +123,34 @@ export default function ProfileScreen() {
           </View>
         </View>
       ) : null}
+
+      {p ? (
+        <UnrealizedPnl
+          value={p.total - p.balance}
+          cost={p.holdings.reduce((sum, h) => sum + h.totalCost, 0)}
+        />
+      ) : null}
+      <RealizedPnl query={investing} />
+      <ActivityLinks />
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Invite friends"
+        onPress={() => router.push('/players/invite')}
+        style={{
+          borderRadius: radius.card,
+          backgroundColor: c.ink,
+          padding: 18,
+          gap: 5,
+        }}
+      >
+        <Text variant="headline" color={c.onInk}>
+          Invite friends
+        </Text>
+        <Text variant="body" color="#B4B9C6">
+          You both get 100 Sporty Coins after their first trade.
+        </Text>
+      </Pressable>
 
       <Text variant="headline">Settings</Text>
       <View
