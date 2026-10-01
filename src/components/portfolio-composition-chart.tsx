@@ -84,7 +84,9 @@ export function PortfolioCompositionChart({
   // }
 
   // Custom legend renderer
-  const renderLegend = (props: { payload?: Array<{ value: string }> }) => {
+  const renderLegend = (props: {
+    payload?: ReadonlyArray<{ value?: unknown }>
+  }) => {
     if (!props.payload) return null
 
     return (

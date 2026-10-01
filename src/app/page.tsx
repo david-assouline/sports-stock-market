@@ -13,7 +13,8 @@ import { LandingFAQ } from '@/components/landing-faq'
 import { LandingFooter } from '@/components/landing-footer'
 import { getTeamsWithPricing } from '@/app/market/actions'
 import type { Metadata } from 'next'
-import { Gamepad2, ShieldCheck, Instagram } from 'lucide-react'
+import { Gamepad2, ShieldCheck } from 'lucide-react'
+import { IconBrandInstagram } from '@tabler/icons-react'
 
 export const metadata: Metadata = {
   title: 'Sports Stock Market Game - Free to Play | NFL, NHL & NBA Teams',
@@ -285,7 +286,7 @@ export default async function HomePage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#f09433] via-[#e6683c] via-[#dc2743] via-[#cc2366] to-[#bc1888] px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:scale-105 hover:shadow-lg"
               >
-                <Instagram className="h-5 w-5" />
+                <IconBrandInstagram className="h-5 w-5" />
                 Follow on Instagram
               </a>
               <a
