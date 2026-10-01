@@ -1,4 +1,4 @@
-import { radius } from '@sporty/brand'
+import { formatPercent, radius } from '@sporty/brand'
 import { useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, View } from 'react-native'
 
@@ -6,7 +6,6 @@ import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { Screen, Segmented, StateNote } from '@/components/ui'
-import { badges, gameLayer } from '@/data/mock'
 import { deleteAccount, signOut, useAuth } from '@/lib/auth'
 import { usePortfolio } from '@/lib/queries'
 import { useTheme } from '@/theme/theme'
@@ -94,70 +93,27 @@ export default function ProfileScreen() {
             style={{
               flex: 1,
               borderRadius: 16,
-              backgroundColor: c.trophy,
+              backgroundColor: c.surface,
               padding: 12,
               gap: 2,
             }}
           >
-            <Text variant="caption" color={c.onTrophy}>
-              Streak
+            <Text variant="caption" color={c.text3}>
+              Return
             </Text>
-            <Text variant="headline" color={c.onTrophy}>
-              {gameLayer.streakDays}{' '}
-              {gameLayer.streakDays === 1 ? 'day' : 'days'}
+            <Text
+              variant="headline"
+              color={p.total >= p.profile.deposits ? c.gain : c.loss}
+            >
+              {formatPercent(
+                p.profile.deposits > 0
+                  ? ((p.total - p.profile.deposits) / p.profile.deposits) * 100
+                  : 0
+              )}
             </Text>
           </View>
         </View>
       ) : null}
-
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'baseline',
-          justifyContent: 'space-between',
-        }}
-      >
-        <Text variant="headline">Badges</Text>
-        <Text variant="caption" color={c.text3}>
-          Coming soon
-        </Text>
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 16 }}>
-        {badges.map((b) => (
-          <View
-            key={b.id}
-            style={{ width: '33.3%', alignItems: 'center', gap: 6 }}
-          >
-            <View
-              style={{
-                width: 72,
-                height: 72,
-                borderRadius: 22,
-                backgroundColor: b.earned ? c.trophy : c.surface,
-                borderWidth: b.earned ? 0 : 1.5,
-                borderStyle: 'dashed',
-                borderColor: c.text3,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon
-                name={b.earned ? 'badge' : 'lock'}
-                size={28}
-                color={b.earned ? c.onTrophy : c.text3}
-              />
-            </View>
-            <Text
-              variant="caption"
-              weight="600"
-              color={b.earned ? c.text : c.text3}
-              align="center"
-            >
-              {b.name}
-            </Text>
-          </View>
-        ))}
-      </View>
 
       <Text variant="headline">Settings</Text>
       <View

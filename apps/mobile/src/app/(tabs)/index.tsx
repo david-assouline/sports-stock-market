@@ -6,8 +6,7 @@ import { LineChart } from '@/components/line-chart'
 import { Logo } from '@/components/logo'
 import { TeamRow } from '@/components/team-row'
 import { Text } from '@/components/text'
-import { ChallengeCard, Screen, StateNote, StreakChip } from '@/components/ui'
-import { gameLayer } from '@/data/mock'
+import { Screen, StateNote } from '@/components/ui'
 import { usePortfolio, usePortfolioHistory } from '@/lib/queries'
 import { useTheme } from '@/theme/theme'
 
@@ -35,7 +34,6 @@ export default function HomeScreen() {
         }}
       >
         <Logo size={30} />
-        <StreakChip days={gameLayer.streakDays} compact />
       </View>
 
       {!p ? (
@@ -123,8 +121,6 @@ export default function HomeScreen() {
           </View>
         </>
       )}
-
-      <ChallengeCard {...gameLayer.challenge} />
 
       <Text variant="headline">Your teams</Text>
       {p && p.holdings.length === 0 ? (

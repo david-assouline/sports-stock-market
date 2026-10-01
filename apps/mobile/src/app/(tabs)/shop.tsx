@@ -1,6 +1,6 @@
 import { formatCoins, radius } from '@sporty/brand'
 import { useState } from 'react'
-import { Pressable, View } from 'react-native'
+import { View } from 'react-native'
 
 import { Coins } from '@/components/coin'
 import { Icon, type IconName } from '@/components/icon'
@@ -27,9 +27,23 @@ export default function ShopScreen() {
 
   return (
     <Screen refreshing={profile.refreshing} onRefresh={profile.refresh}>
-      <Text variant="title" weight="800">
-        Shop
-      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Text variant="title" weight="800">
+          Shop
+        </Text>
+        <View
+          style={{
+            paddingHorizontal: 8,
+            paddingVertical: 3,
+            borderRadius: radius.chip,
+            backgroundColor: c.surface,
+          }}
+        >
+          <Text variant="mono" color={c.text2}>
+            Opening soon
+          </Text>
+        </View>
+      </View>
 
       <View
         style={{
@@ -58,7 +72,7 @@ export default function ShopScreen() {
           align="right"
           style={{ maxWidth: 140 }}
         >
-          Earn more from title payouts and challenges
+          Save up now. Cosmetics unlock when the Shop opens
         </Text>
       </View>
 
@@ -66,12 +80,11 @@ export default function ShopScreen() {
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {list.map((p) => {
-          const affordable = balance >= p.price
           const progress = Math.min(1, balance / p.price)
           return (
-            <Pressable
+            // Not tappable until purchases ship: the Shop is a preview.
+            <View
               key={p.id}
-              accessibilityRole="button"
               accessibilityLabel={`${p.name}, ${formatCoins(p.price)} Sporty Coins`}
               style={{
                 width: '47.5%',
@@ -101,45 +114,29 @@ export default function ShopScreen() {
                 {p.name}
               </Text>
               <Coins value={p.price} variant="label" weight="700" />
-              {affordable ? (
+              <View
+                style={{
+                  height: 6,
+                  borderRadius: 999,
+                  backgroundColor: c.surface2,
+                }}
+              >
                 <View
                   style={{
-                    alignSelf: 'flex-start',
-                    paddingHorizontal: 7,
-                    paddingVertical: 3,
-                    borderRadius: radius.chip,
-                    backgroundColor: c.gainSoft,
-                  }}
-                >
-                  <Text variant="mono" color={c.gain}>
-                    You can unlock
-                  </Text>
-                </View>
-              ) : (
-                <View
-                  style={{
+                    width: `${Math.max(4, progress * 100)}%`,
                     height: 6,
                     borderRadius: 999,
-                    backgroundColor: c.surface2,
+                    backgroundColor: c.ink,
                   }}
-                >
-                  <View
-                    style={{
-                      width: `${Math.max(4, progress * 100)}%`,
-                      height: 6,
-                      borderRadius: 999,
-                      backgroundColor: c.ink,
-                    }}
-                  />
-                </View>
-              )}
-            </Pressable>
+                />
+              </View>
+            </View>
           )
         })}
       </View>
 
       <Text variant="caption" color={c.text3} align="center">
-        Cosmetic, in-app items only. Names and prices are placeholders.
+        Frames, flair, effects and themes for your profile. Cosmetic only.
       </Text>
     </Screen>
   )

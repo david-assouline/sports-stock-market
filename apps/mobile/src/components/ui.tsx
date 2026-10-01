@@ -108,10 +108,13 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
+  labels,
 }: {
   options: readonly T[]
   value: T
   onChange: (v: T) => void
+  /** Visible text per option; the option itself stays the accessibility label. */
+  labels?: Partial<Record<T, string>>
 }) {
   const { c } = useTheme()
   return (
@@ -130,6 +133,7 @@ export function Segmented<T extends string>({
           <Pressable
             key={o}
             accessibilityRole="tab"
+            accessibilityLabel={o}
             accessibilityState={{ selected: active }}
             onPress={() => onChange(o)}
             style={{
@@ -146,7 +150,7 @@ export function Segmented<T extends string>({
               weight="600"
               color={active ? c.text : c.text3}
             >
-              {o}
+              {labels?.[o] ?? o}
             </Text>
           </Pressable>
         )

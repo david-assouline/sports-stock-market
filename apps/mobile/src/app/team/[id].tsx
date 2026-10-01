@@ -132,9 +132,6 @@ export default function TeamScreen() {
               >
                 {team.fullName}
               </Text>
-              <Text variant="caption" color="#FFFFFFCC">
-                Title odds {(team.probability * 100).toFixed(1)}%
-              </Text>
             </View>
           </View>
           <Coins

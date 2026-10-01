@@ -112,3 +112,68 @@ Branch: `redesign/brand-book`. No commits unless asked.
   (caused a hydration mismatch); zoom no longer blocked.
 - Verified: type-check ✓, eslint ✓, `npm run build` ✓; visually checked home (desktop + mobile), team page
   (MTL), glossary, compare/nhl in the browser.
+
+## Pre-launch backlog (2026-10-01): finish everything before shipping
+
+Owner decision: no store release until all of this is done, including Apple + Google sign-in.
+(Temporary hiding of streak/challenge/badges/Google in the app is uncommitted; restore as each ships.)
+
+### 1. Sign-in & account
+
+- [ ] Google sign-in: Google Cloud OAuth clients (web + iOS + Android), Supabase Google provider,
+      redirect URL `sportystocks://auth/callback`, remove EXPO_PUBLIC_ENABLE_GOOGLE_SIGNIN gate
+- [ ] Sign in with Apple: App ID + Services ID + key in Apple Developer, Supabase Apple provider,
+      `usesAppleSignIn` entitlement, test on device (requires development build)
+- [ ] Forgot password / reset flow (deep link back into the app)
+- [ ] Email confirmation deep link (Supabase Site URL + redirect allow-list → app)
+- [ ] Onboarding: pick username (validate: 3–20 chars, no "@", unique), welcome screen with 1,000 SC
+- [ ] Edit profile (username, avatar), with the same validation
+
+### 2. Game layer (trophy yellow)
+
+- [ ] Daily streak: record app opens server-side (RPC), streak math in UTC days, at-risk state
+- [ ] Weekly challenges: definitions table, progress tracking, weekly cron to score + reset
+- [ ] Badges: catalogue + award triggers (first trade, 7-day streak, diamond hands, top 50, called it…)
+- [ ] SC rewards for streaks/challenges/badges (small vs the 1,000 SC start), as transactions
+- [ ] Celebration screens (badge unlocked, title payout, all-time high) with haptics
+
+### 3. Shop (cosmetic only)
+
+- [ ] Tables (shop_items, user_items), purchase RPC (atomic, SECURITY DEFINER)
+- [ ] Leaderboard adds back coins spent in the Shop (purchases must not lower rank)
+- [ ] Equip/unequip; render frames, name flair, effects, themes in the app
+- [ ] Final catalogue + prices (placeholders today)
+
+### 4. Social & growth
+
+- [ ] Follow / unfollow via RPC (broken since the RLS lockdown); followers/following lists
+- [ ] Public player profiles; Friends tab on Ranks
+- [ ] Referrals: invite codes + deep links, bonus crediting via RPC (broken since lockdown)
+- [ ] Share cards (title win, rank, big gain) to Instagram/iMessage
+- [ ] Leaderboard periods: This week / Season / Friends (only live all-time today)
+
+### 5. Core app gaps
+
+- [ ] Trade history screen (transactions), position detail
+- [ ] Next game + live score on team pages (games table exists)
+- [ ] Season-payout result in-app (who won, what you earned)
+- [ ] Push notifications (expo-notifications): price moves, game starting, streak at risk, payouts
+- [ ] Offline / error states pass; empty states pass; dark-mode pass
+- [ ] Analytics + crash reporting (e.g. PostHog + Sentry), privacy-label impact
+
+### 6. Release engineering
+
+- [ ] Development builds (EAS) for iOS + Android; device testing both platforms
+- [ ] Android emulator/device run (needs Android SDK emulator + Java, or a physical device)
+- [ ] iOS: bundle id + App Store Connect record; Android: keep com.sportystocks.twa, sign with existing upload key
+- [ ] Universal links / Android App Links (assetlinks.json exists for the TWA; update fingerprints)
+- [ ] Remove Capacitor wrapper (`android/`, capacitor deps, capacitor-* components) after the native app ships
+- [ ] Store listings + ASO (title, descriptions, screenshots, feature graphic) for both stores
+- [ ] Play Console: data safety, app access (test account), content rating, target audience (under-13 check)
+- [ ] App Store: privacy nutrition labels, review notes, demo account
+
+### 7. Website
+
+- [ ] Redesign proposal (canvas "Website" page) → implement after approval
+- [ ] Real public data for social proof (public leaderboard RPC instead of sample cards)
+- [ ] App Store URL once listed; official store badge artwork

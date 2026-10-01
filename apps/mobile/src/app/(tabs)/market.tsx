@@ -13,6 +13,7 @@ import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
 const LEAGUES = ['All', 'NFL', 'NBA', 'NHL', 'MLB'] as const
+const LEAGUE_EMOJI = { NFL: '🏈', NBA: '🏀', NHL: '🏒', MLB: '⚾' } as const
 
 export default function MarketScreen() {
   const { c } = useTheme()
@@ -67,7 +68,12 @@ export default function MarketScreen() {
         />
       </View>
 
-      <Segmented options={LEAGUES} value={league} onChange={setLeague} />
+      <Segmented
+        options={LEAGUES}
+        value={league}
+        onChange={setLeague}
+        labels={LEAGUE_EMOJI}
+      />
 
       {trending.length === 2 && !query && league === 'All' ? (
         <>
