@@ -1,0 +1,164 @@
+import { Link } from 'expo-router'
+import { Pressable, useWindowDimensions, View } from 'react-native'
+
+import { Coins } from '@/components/coin'
+import { LineChart } from '@/components/line-chart'
+import { Logo } from '@/components/logo'
+import { TeamRow } from '@/components/team-row'
+import { Text } from '@/components/text'
+import { ChallengeCard, Screen, StateNote, StreakChip } from '@/components/ui'
+import { gameLayer } from '@/data/mock'
+import { usePortfolio, usePortfolioHistory } from '@/lib/queries'
+import { useTheme } from '@/theme/theme'
+
+export default function HomeScreen() {
+  const { c } = useTheme()
+  const { width } = useWindowDimensions()
+  const portfolio = usePortfolio()
+  const history = usePortfolioHistory()
+  const p = portfolio.data
+  const up = (p?.dayChange ?? 0) >= 0
+  const series = [...(history.data ?? []), ...(p ? [p.total] : [])]
+
+  return (
+    <Screen
+      refreshing={portfolio.refreshing}
+      onRefresh={() => Promise.all([portfolio.refresh(), history.refresh()])}
+    >
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Logo size={30} />
+        <StreakChip days={gameLayer.streakDays} compact />
+      </View>
+
+      {!p ? (
+        <StateNote loading={portfolio.loading} error={portfolio.error} />
+      ) : (
+        <>
+          <View style={{ gap: 2 }}>
+            <Text variant="caption" color={c.text3}>
+              Portfolio · play money
+            </Text>
+            <Coins value={p.total} variant="hero" decimals={2} />
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+            >
+              <Text variant="label" color={up ? c.gain : c.loss}>
+                {up ? '▲' : '▼'}
+              </Text>
+              <Coins
+                value={Math.abs(p.dayChange)}
+                variant="label"
+                color={up ? c.gain : c.loss}
+                decimals={2}
+              />
+              <Text variant="label" color={up ? c.gain : c.loss}>
+                ({Math.abs(p.dayChangePct).toFixed(2)}%) today
+              </Text>
+            </View>
+          </View>
+
+          {series.length > 2 ? (
+            <LineChart
+              data={series}
+              width={width - 44}
+              height={130}
+              color={up ? c.gain : c.loss}
+            />
+          ) : (
+            <View
+              style={{
+                height: 96,
+                borderRadius: 20,
+                backgroundColor: c.surface,
+                alignItems: 'center',
+                justifyContent: 'center',
+                paddingHorizontal: 24,
+              }}
+            >
+              <Text variant="caption" color={c.text3} align="center">
+                Your chart fills in as daily snapshots come in.
+              </Text>
+            </View>
+          )}
+
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View
+              style={{
+                flex: 1,
+                borderRadius: 16,
+                backgroundColor: c.surface,
+                padding: 12,
+              }}
+            >
+              <Text variant="caption" color={c.text3}>
+                Balance
+              </Text>
+              <Coins value={p.balance} variant="headline" decimals={2} />
+            </View>
+            <View
+              style={{
+                flex: 1,
+                borderRadius: 16,
+                backgroundColor: c.surface,
+                padding: 12,
+              }}
+            >
+              <Text variant="caption" color={c.text3}>
+                In teams
+              </Text>
+              <Coins
+                value={p.total - p.balance}
+                variant="headline"
+                decimals={2}
+              />
+            </View>
+          </View>
+        </>
+      )}
+
+      <ChallengeCard {...gameLayer.challenge} />
+
+      <Text variant="headline">Your teams</Text>
+      {p && p.holdings.length === 0 ? (
+        <View style={{ gap: 12 }}>
+          <StateNote empty="You don't own any teams yet. Pick one to start." />
+          <Link href="/market" asChild>
+            <Pressable
+              accessibilityRole="button"
+              style={{
+                height: 52,
+                borderRadius: 16,
+                backgroundColor: c.ink,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Text variant="label" weight="700" color={c.onInk}>
+                Browse the market
+              </Text>
+            </Pressable>
+          </Link>
+        </View>
+      ) : (
+        <View style={{ gap: 14 }}>
+          {p?.holdings.map((h) =>
+            h.team ? (
+              <TeamRow
+                key={h.teamId}
+                team={h.team}
+                subtitle={`${h.quantity} shares`}
+                value={h.value}
+              />
+            ) : null
+          )}
+        </View>
+      )}
+    </Screen>
+  )
+}

@@ -5,17 +5,15 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/teams/', '/portfolio/', '/glossary/', '/compare/'],
-        disallow: [
-          '/sign-in',
-          '/sign-up',
-          '/dashboard',
-          '/auth/',
-          '/api/',
-          '/onboarding',
-          '/settings',
-          '/account/',
+        allow: [
+          '/',
+          '/teams/',
+          '/glossary/',
+          '/compare/',
+          '/app',
+          '/delete-account',
         ],
+        disallow: ['/sign-in', '/auth/', '/api/', '/admin'],
       },
     ],
     sitemap: 'https://sportystocks.com/sitemap.xml',

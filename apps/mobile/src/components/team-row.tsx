@@ -1,0 +1,65 @@
+import { formatPercent } from '@sporty/brand'
+import { Link } from 'expo-router'
+import { Pressable, View } from 'react-native'
+
+import { Coins } from '@/components/coin'
+import { LineChart } from '@/components/line-chart'
+import { TeamTile } from '@/components/team-tile'
+import { Text } from '@/components/text'
+import type { MarketTeam } from '@/lib/queries'
+import { useTheme } from '@/theme/theme'
+
+/** Team list row: tile, name, sparkline, price, % change. Opens the team page. */
+export function TeamRow({
+  team,
+  subtitle,
+  sparkline = false,
+  value,
+}: {
+  team: MarketTeam
+  subtitle?: string
+  sparkline?: boolean
+  value?: number
+}) {
+  const { c } = useTheme()
+  const up = team.changePct >= 0
+  return (
+    <Link href={{ pathname: '/team/[id]', params: { id: team.id } }} asChild>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${team.fullName}, open team`}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          minHeight: 48,
+        }}
+      >
+        <TeamTile ticker={team.ticker} color={team.color} />
+        <View style={{ flex: 1 }}>
+          <Text variant="label" numberOfLines={1}>
+            {team.teamName}
+          </Text>
+          <Text variant="caption" color={c.text3}>
+            {subtitle ?? team.league}
+          </Text>
+        </View>
+        {sparkline && team.sparkline.length > 1 ? (
+          <LineChart
+            data={team.sparkline}
+            width={56}
+            height={24}
+            color={up ? c.gain : c.loss}
+            baselineColor="transparent"
+          />
+        ) : null}
+        <View style={{ alignItems: 'flex-end', minWidth: 76 }}>
+          <Coins value={value ?? team.price} variant="label" decimals={2} />
+          <Text variant="caption" color={up ? c.gain : c.loss}>
+            {formatPercent(team.changePct)}
+          </Text>
+        </View>
+      </Pressable>
+    </Link>
+  )
+}

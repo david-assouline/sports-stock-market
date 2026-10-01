@@ -13,18 +13,12 @@ import {
   ChartTooltipContent,
 } from '@/components/ui/chart'
 import { TeamAvatar } from '@/components/team-avatar'
-import { TradeDialog } from '@/components/trade-dialog'
 import {
   type SerializedTeamWithPricing,
-  type TeamWithPricing,
   type PriceHistoryPoint,
-} from '@/app/market/actions'
+} from '@/lib/services/market-data'
 import { createClient } from '@/lib/supabase/client'
-import {
-  getHoldingForTeam,
-  type SerializedHolding,
-} from '@/app/market/trade-actions'
-import { getCurrentUserData } from '@/app/actions/user'
+import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config/app-links'
 import type { Sport } from '@/lib/supabase/types'
 
 interface SportConfig {
@@ -40,14 +34,6 @@ interface TeamPageContentProps {
   config: SportConfig
   sportDesc: string
   payoutMultiple: string
-}
-
-function toTeamWithPricing(s: SerializedTeamWithPricing): TeamWithPricing {
-  return {
-    ...s,
-    lastUpdated: new Date(s.lastUpdated),
-    lockedUntil: s.lockedUntil ? new Date(s.lockedUntil) : undefined,
-  }
 }
 
 const chartConfig = {
@@ -92,11 +78,6 @@ export function TeamPageContent({
   const [timeRange, setTimeRange] = React.useState<'7d' | '30d' | '90d'>('7d')
   const [chartData, setChartData] = React.useState<PriceHistoryPoint[]>([])
   const [isChartLoading, setIsChartLoading] = React.useState(true)
-  const [tradeDialogOpen, setTradeDialogOpen] = React.useState(false)
-  const [tradeMode, setTradeMode] = React.useState<'buy' | 'sell'>('buy')
-  const [holding, setHolding] = React.useState<SerializedHolding | null>(null)
-  const [userBalance, setUserBalance] = React.useState(0)
-  const [isLoggedIn, setIsLoggedIn] = React.useState<boolean | null>(null)
 
   React.useEffect(() => {
     let cancelled = false
@@ -129,33 +110,6 @@ export function TeamPageContent({
       cancelled = true
     }
   }, [team.id, timeRange])
-
-  React.useEffect(() => {
-    let cancelled = false
-    async function fetchUserData() {
-      const userData = await getCurrentUserData()
-      if (cancelled) return
-      setIsLoggedIn(userData !== null)
-      setUserBalance(userData?.balance ?? 0)
-      if (userData) {
-        const holdingData = await getHoldingForTeam(team.id)
-        if (!cancelled) setHolding(holdingData)
-      }
-    }
-    fetchUserData()
-    return () => {
-      cancelled = true
-    }
-  }, [team.id])
-
-  const handleTradeSuccess = React.useCallback(async () => {
-    const [holdingData, userData] = await Promise.all([
-      getHoldingForTeam(team.id),
-      getCurrentUserData(),
-    ])
-    setHolding(holdingData)
-    setUserBalance(userData?.balance ?? 0)
-  }, [team.id])
 
   const { priceChange, priceChangePercent, isPositive } = React.useMemo(() => {
     if (chartData.length === 0 || !chartData[0]) {
@@ -400,217 +354,151 @@ export function TeamPageContent({
           </div>
         )}
 
-        {/* Auth-conditional trade section */}
-        {isLoggedIn === null ? (
-          <div className="flex gap-3" aria-label="Loading trade options">
-            <div className="h-14 flex-1 rounded-xl bg-muted animate-pulse" />
-            <div className="h-14 flex-1 rounded-xl bg-muted animate-pulse" />
-          </div>
-        ) : isLoggedIn ? (
-          <section aria-label="Trade" className="space-y-4">
-            {holding && holding.quantity > 0 && (
-              <div className="rounded-xl bg-muted/40 border border-border p-4">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">
-                  Your position
-                </p>
-                <p className="text-xl font-bold">
-                  {holding.quantity}{' '}
-                  {holding.quantity === 1 ? 'share' : 'shares'}
-                </p>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Avg cost ${holding.averageCost.toFixed(2)} &bull; Value $
-                  {(holding.quantity * team.currentPrice).toFixed(2)}
-                </p>
-              </div>
-            )}
-            <div className="flex gap-3">
-              <Button
-                size="lg"
-                variant="success"
-                className="flex-1 h-14 text-base rounded-xl font-semibold"
-                disabled={team.isLocked}
-                onClick={() => {
-                  setTradeMode('buy')
-                  setTradeDialogOpen(true)
-                }}
-              >
-                Buy
-              </Button>
-              <Button
-                size="lg"
-                variant="destructive"
-                className="flex-1 h-14 text-base rounded-xl font-semibold"
-                disabled={team.isLocked || !holding || holding.quantity === 0}
-                onClick={() => {
-                  setTradeMode('sell')
-                  setTradeDialogOpen(true)
-                }}
-              >
-                Sell
-              </Button>
-            </div>
-          </section>
-        ) : (
-          <section
-            aria-label="Sign up to trade"
-            className="rounded-2xl border border-border bg-card p-6 text-center space-y-4"
-          >
-            <p className="text-xl font-bold">
-              Start Trading {team.abbreviation}
-            </p>
-            <p className="text-muted-foreground text-sm">
-              Get $10,000 in play money instantly. No credit card required.
-            </p>
+        {/* Trading lives in the app */}
+        <section
+          aria-label="Get the app"
+          className="rounded-2xl bg-muted p-6 text-center space-y-4"
+        >
+          <p className="text-xl font-bold">
+            Trade {team.abbreviation} in the app
+          </p>
+          <p className="text-muted-foreground text-sm">
+            Start with 1,000 Sporty Coins (SC) of play money. No real money,
+            ever.
+          </p>
+          <div className="flex flex-col gap-3 sm:flex-row">
             <Button
               asChild
               size="lg"
-              className="w-full h-14 rounded-xl text-base font-semibold"
+              className="h-14 flex-1 rounded-2xl text-base font-semibold"
             >
-              <Link href="/sign-up">Create Free Account</Link>
+              <a href={APP_STORE_URL}>Download on the App Store</a>
             </Button>
-            <p className="text-xs text-muted-foreground">
-              Already have an account?{' '}
-              <Link
-                href="/sign-in"
-                className="text-primary underline underline-offset-2"
-              >
-                Sign in
-              </Link>
-            </p>
-          </section>
-        )}
+            <Button
+              asChild
+              size="lg"
+              variant="secondary"
+              className="h-14 flex-1 rounded-2xl text-base font-semibold"
+            >
+              <a href={PLAY_STORE_URL}>Get it on Google Play</a>
+            </Button>
+          </div>
+        </section>
 
         {/* Stats row, How to Trade, About, FAQ, Related teams — SEO content hidden for authenticated users */}
-        {isLoggedIn === false && (
-          <>
-            <section
-              aria-label="Key statistics"
-              className="grid grid-cols-3 gap-4 pt-6 border-t border-border"
-            >
-              <div>
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                  {config.championship} Odds
-                </p>
-                <p className="text-xl font-bold mt-1">{oddsStr}</p>
+        <>
+          <section
+            aria-label="Key statistics"
+            className="grid grid-cols-3 gap-4 pt-6 border-t border-border"
+          >
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                {config.championship} Odds
+              </p>
+              <p className="text-xl font-bold mt-1">{oddsStr}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                Payout if Champion
+              </p>
+              <div className="flex items-center gap-1 mt-1">
+                <Trophy
+                  className="h-4 w-4 text-yellow-500"
+                  aria-hidden="true"
+                />
+                <p className="text-xl font-bold">$100/share</p>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                  Payout if Champion
-                </p>
-                <div className="flex items-center gap-1 mt-1">
-                  <Trophy
-                    className="h-4 w-4 text-yellow-500"
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                Last Updated
+              </p>
+              <p className="text-sm font-medium mt-1 text-muted-foreground">
+                {lastUpdatedFormatted}
+              </p>
+            </div>
+          </section>
+
+          {/* How to trade */}
+          <section className="pt-6 border-t border-border space-y-4">
+            <h2 className="text-lg font-semibold">
+              How to Trade {team.abbreviation} Shares
+            </h2>
+            <ol className="space-y-4" aria-label="Trading steps">
+              {[
+                {
+                  title: 'Sign up for free',
+                  desc: 'Get $10,000 in play money instantly. No credit card required.',
+                },
+                {
+                  title: `Buy ${team.abbreviation} shares`,
+                  desc: `Current price: ${priceStr} per share. Buy as many as you like up to 500 shares.`,
+                },
+                {
+                  title: `Win if they win the ${config.championship}`,
+                  desc: `Each share pays out $100 if ${team.fullName} win the championship — a potential return of ${payoutMultiple} at today's price.`,
+                },
+              ].map(({ title, desc }, i) => (
+                <li key={i} className="flex gap-4">
+                  <div
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold"
                     aria-hidden="true"
-                  />
-                  <p className="text-xl font-bold">$100/share</p>
-                </div>
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                  Last Updated
-                </p>
-                <p className="text-sm font-medium mt-1 text-muted-foreground">
-                  {lastUpdatedFormatted}
-                </p>
-              </div>
-            </section>
+                  >
+                    {i + 1}
+                  </div>
+                  <div>
+                    <p className="font-medium">{title}</p>
+                    <p className="text-sm text-muted-foreground">{desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
 
-            {/* How to trade */}
-            <section className="pt-6 border-t border-border space-y-4">
-              <h2 className="text-lg font-semibold">
-                How to Trade {team.abbreviation} Shares
-              </h2>
-              <ol className="space-y-4" aria-label="Trading steps">
-                {[
-                  {
-                    title: 'Sign up for free',
-                    desc: 'Get $10,000 in play money instantly. No credit card required.',
-                  },
-                  {
-                    title: `Buy ${team.abbreviation} shares`,
-                    desc: `Current price: ${priceStr} per share. Buy as many as you like up to 500 shares.`,
-                  },
-                  {
-                    title: `Win if they win the ${config.championship}`,
-                    desc: `Each share pays out $100 if ${team.fullName} win the championship — a potential return of ${payoutMultiple} at today's price.`,
-                  },
-                ].map(({ title, desc }, i) => (
-                  <li key={i} className="flex gap-4">
-                    <div
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold"
-                      aria-hidden="true"
-                    >
-                      {i + 1}
-                    </div>
-                    <div>
-                      <p className="font-medium">{title}</p>
-                      <p className="text-sm text-muted-foreground">{desc}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
+          {/* About */}
+          <section className="pt-6 border-t border-border space-y-2">
+            <h2 className="text-lg font-semibold">About {team.fullName}</h2>
+            <p className="text-muted-foreground text-sm leading-relaxed">
+              The {team.fullName} are a professional {sportDesc} team competing
+              in the {config.fullName} ({config.name}). On Sporty Stocks,{' '}
+              {team.abbreviation} shares are priced based on their real-time{' '}
+              {config.championship} championship odds. A share currently costs{' '}
+              {priceStr}, reflecting a {oddsStr} probability of winning. If{' '}
+              {team.teamName} win the {config.championship}, each share pays out
+              $100 — a potential upside of {payoutMultiple} at today&apos;s
+              price.
+            </p>
+          </section>
 
-            {/* About */}
-            <section className="pt-6 border-t border-border space-y-2">
-              <h2 className="text-lg font-semibold">About {team.fullName}</h2>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                The {team.fullName} are a professional {sportDesc} team
-                competing in the {config.fullName} ({config.name}). On Sporty
-                Stocks, {team.abbreviation} shares are priced based on their
-                real-time {config.championship} championship odds. A share
-                currently costs {priceStr}, reflecting a {oddsStr} probability
-                of winning. If {team.teamName} win the {config.championship},
-                each share pays out $100 — a potential upside of{' '}
-                {payoutMultiple} at today&apos;s price.
-              </p>
-            </section>
+          {/* FAQ — GEO optimized */}
+          <section className="pt-6 border-t border-border space-y-2">
+            <h2 className="text-lg font-semibold">
+              Frequently Asked Questions
+            </h2>
+            <div role="list">
+              {faqs.map((faq) => (
+                <FaqItem
+                  key={faq.question}
+                  question={faq.question}
+                  answer={faq.answer}
+                />
+              ))}
+            </div>
+          </section>
 
-            {/* FAQ — GEO optimized */}
-            <section className="pt-6 border-t border-border space-y-2">
-              <h2 className="text-lg font-semibold">
-                Frequently Asked Questions
-              </h2>
-              <div role="list">
-                {faqs.map((faq) => (
-                  <FaqItem
-                    key={faq.question}
-                    question={faq.question}
-                    answer={faq.answer}
-                  />
-                ))}
-              </div>
-            </section>
-
-            {/* Related teams */}
-            <section className="pt-6 border-t border-border space-y-3">
-              <h2 className="text-lg font-semibold">
-                Other {config.name} Teams
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                Explore other {config.name} teams and their current{' '}
-                {config.championship} odds on Sporty Stocks.
-              </p>
-              <Button asChild variant="outline">
-                <Link href={`/teams/${sport}`}>
-                  View All {config.name} Teams
-                </Link>
-              </Button>
-            </section>
-          </>
-        )}
+          {/* Related teams */}
+          <section className="pt-6 border-t border-border space-y-3">
+            <h2 className="text-lg font-semibold">Other {config.name} Teams</h2>
+            <p className="text-sm text-muted-foreground">
+              Explore other {config.name} teams and their current{' '}
+              {config.championship} odds on Sporty Stocks.
+            </p>
+            <Button asChild variant="outline">
+              <Link href={`/teams/${sport}`}>View All {config.name} Teams</Link>
+            </Button>
+          </section>
+        </>
       </div>
-
-      {/* Trade dialog */}
-      <TradeDialog
-        mode={tradeMode}
-        team={toTeamWithPricing(team)}
-        currentHolding={holding}
-        userBalance={userBalance}
-        open={tradeDialogOpen}
-        onOpenChange={setTradeDialogOpen}
-        onSuccess={handleTradeSuccess}
-      />
     </div>
   )
 }

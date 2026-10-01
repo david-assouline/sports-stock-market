@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { TeamAvatar } from '@/components/team-avatar'
-import type { TeamWithPricing } from '@/app/market/actions'
+import type { TeamWithPricing } from '@/lib/services/market-data'
 import { useRouter } from 'next/navigation'
 import { useIsClient } from '@/hooks/use-is-client'
 

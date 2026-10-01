@@ -39,7 +39,7 @@ export function CapacitorAuthListener() {
           if (code) {
             const supabase = createClient()
             await supabase.auth.exchangeCodeForSession(code)
-            router.push('/dashboard')
+            router.push('/app')
             router.refresh()
           }
         }

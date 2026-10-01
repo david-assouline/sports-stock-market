@@ -1,0 +1,57 @@
+// Sporty Coins (SC): the only currency in the product. Never render "$".
+
+export const CURRENCY_NAME = 'Sporty Coins'
+export const CURRENCY_CODE = 'SC'
+export const STARTING_BALANCE = 1_000
+export const CHAMPION_PAYOUT_PER_SHARE = 100
+
+interface FormatCoinsOptions {
+  /** Decimal places. Defaults to 2 when the value has cents, else 0. */
+  decimals?: number
+  /** Prefix + or − for signed changes. */
+  signed?: boolean
+  /** Abbreviate large values (12.4K, 1.2M) for chart axes. */
+  compact?: boolean
+}
+
+/** Number only, no glyph. Pair with the coin glyph in UI. */
+export function formatCoins(
+  value: number,
+  opts: FormatCoinsOptions = {}
+): string {
+  const abs = Math.abs(value)
+  const decimals = opts.decimals ?? (Number.isInteger(abs) ? 0 : 2)
+  const body = opts.compact
+    ? new Intl.NumberFormat('en-US', {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+      }).format(abs)
+    : new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      }).format(abs)
+  const sign = value < 0 ? '−' : opts.signed && value > 0 ? '+' : ''
+  return `${sign}${body}`
+}
+
+/** Plain-text form for places that can't render the glyph (axes, push, email). */
+export function formatCoinsText(
+  value: number,
+  opts: FormatCoinsOptions = {}
+): string {
+  return `${formatCoins(value, opts)} ${CURRENCY_CODE}`
+}
+
+/** Spoken form for screen readers. */
+export function coinsLabel(value: number): string {
+  const n = formatCoins(value)
+  return `${value < 0 ? 'minus ' : ''}${n.replace('−', '')} ${CURRENCY_NAME}`
+}
+
+export function formatPercent(
+  value: number,
+  opts: { signed?: boolean } = {}
+): string {
+  const sign = value < 0 ? '−' : opts.signed !== false && value > 0 ? '+' : ''
+  return `${sign}${Math.abs(value).toFixed(2)}%`
+}

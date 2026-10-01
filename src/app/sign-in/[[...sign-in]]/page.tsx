@@ -39,7 +39,7 @@ export default function SignInPage() {
       setError(error.message)
       setLoading(false)
     } else {
-      router.push('/dashboard')
+      router.push('/admin')
       router.refresh()
     }
   }

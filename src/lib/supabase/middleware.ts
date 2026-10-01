@@ -40,8 +40,9 @@ export async function updateSession(request: NextRequest) {
   // Define public routes that don't require authentication
   const publicRoutes = [
     '/',
+    '/app',
+    '/delete-account',
     '/sign-in',
-    '/sign-up',
     '/auth/callback',
     '/privacy',
     '/terms',
@@ -51,19 +52,17 @@ export async function updateSession(request: NextRequest) {
   // Public route prefixes accessible without authentication (SEO-critical pages)
   const publicPrefixes = [
     '/sign-in',
-    '/sign-up',
     '/teams',
-    '/market',
-    '/leaderboard',
     '/about',
     '/how-to-play',
     '/learn',
     '/glossary',
     '/compare',
-    '/portfolio/',
-    '/offline',
+    '/delete-account',
     '/api/cron',
     '/api/webhooks',
+    // Mobile app endpoints authenticate with a Bearer token themselves.
+    '/api/account',
     '/sitemap',
     '/robots',
     '/.well-known',

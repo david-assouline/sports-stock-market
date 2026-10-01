@@ -467,6 +467,20 @@ export type Database = {
         Args: Record<string, never>
         Returns: number
       }
+      // supabase/migrations/20261001050527_create_trade_functions.sql
+      execute_buy: {
+        Args: { p_team_id: string; p_quantity: number }
+        Returns: Json
+      }
+      execute_sell: {
+        Args: { p_team_id: string; p_quantity: number }
+        Returns: Json
+      }
+      // supabase/migrations/20261001055502_create_delete_user_account_function.sql (service role only)
+      delete_user_account: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       sport: Sport

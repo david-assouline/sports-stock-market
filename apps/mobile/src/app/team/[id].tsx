@@ -1,0 +1,324 @@
+import {
+  accessibleTeamColor,
+  CHAMPION_PAYOUT_PER_SHARE,
+  radius,
+} from '@sporty/brand'
+import { Link, router, useLocalSearchParams } from 'expo-router'
+import { useState } from 'react'
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+
+import { Coins } from '@/components/coin'
+import { Icon } from '@/components/icon'
+import { LineChart } from '@/components/line-chart'
+import { TeamTile } from '@/components/team-tile'
+import { Text } from '@/components/text'
+import { ChangeChip, StateNote } from '@/components/ui'
+import { usePortfolio, useTeamHistory } from '@/lib/queries'
+import { useTheme } from '@/theme/theme'
+
+const RANGES = [
+  { label: '1W', days: 7 },
+  { label: '1M', days: 30 },
+  { label: '3M', days: 90 },
+] as const
+
+export default function TeamScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const { c } = useTheme()
+  const insets = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
+  const [range, setRange] = useState<(typeof RANGES)[number]>(RANGES[0])
+
+  const portfolio = usePortfolio()
+  const history = useTeamHistory(id, range.days)
+
+  // The market snapshot inside usePortfolio already holds every team.
+  const holding = portfolio.data?.holdings.find((h) => h.teamId === id)
+  const team = holding?.team ?? portfolioMarketTeam(portfolio.data, id)
+  const tint = accessibleTeamColor(team?.color)
+
+  if (!team) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: c.bg,
+          paddingTop: insets.top + 60,
+          paddingHorizontal: 22,
+        }}
+      >
+        <StateNote
+          loading={portfolio.loading}
+          error={portfolio.error ?? (portfolio.data ? 'Team not found.' : null)}
+        />
+      </View>
+    )
+  }
+
+  const points =
+    history.data && history.data.length > 1 ? history.data : team.sparkline
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: insets.bottom + 110 }}
+      >
+        <View
+          style={{
+            backgroundColor: tint,
+            paddingTop: insets.top + 8,
+            paddingHorizontal: 22,
+            paddingBottom: 22,
+            gap: 14,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Back"
+              onPress={() => router.back()}
+              hitSlop={8}
+              style={{ minHeight: 44, justifyContent: 'center' }}
+            >
+              <Text variant="label" weight="600" color="#FFFFFF">
+                ‹ Back
+              </Text>
+            </Pressable>
+            <View
+              style={{
+                paddingHorizontal: 8,
+                paddingVertical: 4,
+                borderRadius: 6,
+                backgroundColor: 'rgba(0,0,0,0.22)',
+              }}
+            >
+              <Text variant="mono" color="#FFFFFF">
+                {team.league}
+              </Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View
+              style={{
+                borderRadius: 15,
+                borderWidth: 2,
+                borderColor: 'rgba(255,255,255,0.35)',
+              }}
+            >
+              <TeamTile ticker={team.ticker} color={team.color} size={52} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text
+                variant="title"
+                color="#FFFFFF"
+                style={{ fontSize: 22, lineHeight: 28 }}
+                numberOfLines={2}
+              >
+                {team.fullName}
+              </Text>
+              <Text variant="caption" color="#FFFFFFCC">
+                Title odds {(team.probability * 100).toFixed(1)}%
+              </Text>
+            </View>
+          </View>
+          <Coins
+            value={team.price}
+            variant="hero"
+            color="#FFFFFF"
+            coinColor="#FFFFFF"
+            decimals={2}
+          />
+          <ChangeChip pct={team.changePct} onColor />
+        </View>
+
+        <View style={{ padding: 22, gap: 16 }}>
+          {points.length > 1 ? (
+            <LineChart
+              data={points}
+              width={width - 44}
+              height={140}
+              color={tint}
+            />
+          ) : (
+            <StateNote
+              loading={history.loading}
+              empty="No price history yet."
+            />
+          )}
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {RANGES.map((r) => (
+              <Pressable
+                key={r.label}
+                accessibilityRole="button"
+                accessibilityState={{ selected: r.label === range.label }}
+                onPress={() => setRange(r)}
+                style={{
+                  minWidth: 56,
+                  minHeight: 36,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 8,
+                  backgroundColor:
+                    r.label === range.label ? tint : 'transparent',
+                }}
+              >
+                <Text
+                  variant="mono"
+                  color={r.label === range.label ? '#FFFFFF' : c.text3}
+                >
+                  {r.label}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
+          {team.isLocked ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                gap: 10,
+                alignItems: 'center',
+                borderRadius: 16,
+                backgroundColor: c.surface,
+                padding: 14,
+              }}
+            >
+              <Icon name="lock" size={18} color={c.text} />
+              <Text variant="caption" color={c.text2} style={{ flex: 1 }}>
+                Trading is paused.{' '}
+                {team.lockReason ?? 'Game in progress or about to start.'}
+              </Text>
+            </View>
+          ) : null}
+
+          <View
+            style={{
+              borderRadius: radius.card - 2,
+              backgroundColor: c.surface,
+              padding: 16,
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              rowGap: 14,
+            }}
+          >
+            <Stat label="You own" value={`${holding?.quantity ?? 0} shares`} />
+            <Stat label="Market value" coins={holding?.value ?? 0} />
+            <Stat label="Avg cost" coins={holding?.averageCost ?? 0} />
+            <Stat
+              label="Payout if champs"
+              coins={(holding?.quantity ?? 0) * CHAMPION_PAYOUT_PER_SHARE}
+            />
+          </View>
+
+          <Text variant="caption" color={c.text3}>
+            If the {team.teamName} win the title, every share pays{' '}
+            {CHAMPION_PAYOUT_PER_SHARE} SC. Prices move with their championship
+            odds.
+          </Text>
+        </View>
+      </ScrollView>
+
+      <View
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          flexDirection: 'row',
+          gap: 10,
+          paddingHorizontal: 22,
+          paddingTop: 12,
+          paddingBottom: insets.bottom + 12,
+          backgroundColor: c.bg,
+        }}
+      >
+        <Link
+          href={{ pathname: '/trade', params: { id: team.id, side: 'buy' } }}
+          asChild
+          disabled={team.isLocked}
+        >
+          <Pressable
+            accessibilityRole="button"
+            disabled={team.isLocked}
+            style={{
+              flex: 1,
+              height: 54,
+              borderRadius: radius.button,
+              backgroundColor: tint,
+              opacity: team.isLocked ? 0.4 : 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text variant="label" weight="700" color="#FFFFFF">
+              Buy
+            </Text>
+          </Pressable>
+        </Link>
+        <Link
+          href={{ pathname: '/trade', params: { id: team.id, side: 'sell' } }}
+          asChild
+          disabled={team.isLocked || !holding}
+        >
+          <Pressable
+            accessibilityRole="button"
+            disabled={team.isLocked || !holding}
+            style={{
+              flex: 1,
+              height: 54,
+              borderRadius: radius.button,
+              backgroundColor: c.surface,
+              opacity: team.isLocked || !holding ? 0.4 : 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text variant="label" weight="700">
+              Sell
+            </Text>
+          </Pressable>
+        </Link>
+      </View>
+    </View>
+  )
+}
+
+function Stat({
+  label,
+  value,
+  coins,
+}: {
+  label: string
+  value?: string
+  coins?: number
+}) {
+  const { c } = useTheme()
+  return (
+    <View style={{ width: '50%', gap: 2 }}>
+      <Text variant="caption" color={c.text3}>
+        {label}
+      </Text>
+      {coins !== undefined ? (
+        <Coins value={coins} variant="label" weight="700" decimals={2} />
+      ) : (
+        <Text variant="label" weight="700">
+          {value}
+        </Text>
+      )}
+    </View>
+  )
+}
+
+function portfolioMarketTeam(
+  data: ReturnType<typeof usePortfolio>['data'],
+  id: string | undefined
+) {
+  return data?.market.find((t) => t.id === id)
+}

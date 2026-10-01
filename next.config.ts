@@ -5,6 +5,23 @@ const nextConfig: NextConfig = {
     // Show type errors during development and fail build on errors
     ignoreBuildErrors: false,
   },
+  // The logged-in web app was retired on 2026-10-01 in favour of the native app.
+  // Old links and bookmarks land on the download page.
+  async redirects() {
+    return [
+      '/sign-up',
+      '/sign-up/:path*',
+      '/dashboard',
+      '/market',
+      '/portfolio',
+      '/portfolio/:path*',
+      '/leaderboard',
+      '/settings',
+      '/onboarding',
+      '/offline',
+      '/account/:path*',
+    ].map((source) => ({ source, destination: '/app', permanent: false }))
+  },
   async headers() {
     return [
       {

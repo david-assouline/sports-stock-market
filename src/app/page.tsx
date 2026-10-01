@@ -1,5 +1,3 @@
-import { createClient } from '@/lib/supabase/server'
-import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
@@ -11,7 +9,7 @@ import { LandingLiveActivity } from '@/components/landing-live-activity'
 import { LandingFeatureComparison } from '@/components/landing-feature-comparison'
 import { LandingFAQ } from '@/components/landing-faq'
 import { LandingFooter } from '@/components/landing-footer'
-import { getTeamsWithPricing } from '@/app/market/actions'
+import { getTeamsWithPricing } from '@/lib/services/market-data'
 import type { Metadata } from 'next'
 import { Gamepad2, ShieldCheck } from 'lucide-react'
 import { IconBrandInstagram } from '@tabler/icons-react'
@@ -48,16 +46,6 @@ export const metadata: Metadata = {
 }
 
 export default async function HomePage() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  // If user is authenticated, redirect to dashboard
-  if (user) {
-    redirect('/dashboard')
-  }
-
   // Get Oklahoma City Thunder data for the interactive chart
   const teams = await getTeamsWithPricing()
   const thunder = teams.find((team) => team.abbreviation === 'OKC')

@@ -9,7 +9,7 @@ import type {
   TeamPrice,
   TeamPriceHistory,
 } from '@/lib/supabase/types'
-import type { SerializedTeamWithPricing } from '@/app/market/actions'
+import type { SerializedTeamWithPricing } from '@/lib/services/market-data'
 
 // Static anon client — no cookies, safe for generateStaticParams, generateMetadata, and SSG
 function createStaticClient() {

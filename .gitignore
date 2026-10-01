@@ -47,3 +47,7 @@ next-env.d.ts
 
 # supabase CLI scratch state
 supabase/.temp/
+backups/
+
+# Test account login (written by scripts/seed-test-account.ts)
+docs/test-account.credentials.md

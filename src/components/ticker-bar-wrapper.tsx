@@ -1,4 +1,4 @@
-import { getTeamsWithPricing } from '@/app/market/actions'
+import { getTeamsWithPricing } from '@/lib/services/market-data'
 import { TickerBar } from '@/components/ticker-bar'
 
 export async function TickerBarWrapper() {

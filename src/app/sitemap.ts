@@ -40,18 +40,6 @@ function staticPages(baseUrl: string): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${baseUrl}/market`,
-      lastModified: new Date(),
-      changeFrequency: 'hourly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/leaderboard`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.8,
-    },
-    {
       url: `${baseUrl}/teams`,
       lastModified: new Date(),
       changeFrequency: 'daily',

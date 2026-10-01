@@ -45,7 +45,7 @@ export default async function AdminPage() {
   } = await supabase.auth.getUser()
 
   if (!user || user.id !== ADMIN_USER_ID) {
-    redirect('/dashboard')
+    redirect('/')
   }
 
   // Service role client needed to bypass RLS on season_payouts

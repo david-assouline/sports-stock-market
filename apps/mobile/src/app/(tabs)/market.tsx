@@ -1,0 +1,143 @@
+import { accessibleTeamColor, radius } from '@sporty/brand'
+import { Link } from 'expo-router'
+import { useMemo, useState } from 'react'
+import { Pressable, TextInput, View } from 'react-native'
+
+import { Coins } from '@/components/coin'
+import { Icon } from '@/components/icon'
+import { TeamRow } from '@/components/team-row'
+import { Text } from '@/components/text'
+import { ChangeChip, Screen, Segmented, StateNote } from '@/components/ui'
+import { useMarket } from '@/lib/queries'
+import { sansFamily } from '@/theme/fonts'
+import { useTheme } from '@/theme/theme'
+
+const LEAGUES = ['All', 'NFL', 'NBA', 'NHL', 'MLB'] as const
+
+export default function MarketScreen() {
+  const { c } = useTheme()
+  const market = useMarket()
+  const [league, setLeague] = useState<(typeof LEAGUES)[number]>('All')
+  const [query, setQuery] = useState('')
+
+  const teams = market.data ?? []
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return (market.data ?? [])
+      .filter((t) => league === 'All' || t.league === league)
+      .filter(
+        (t) => !q || `${t.fullName} ${t.ticker}`.toLowerCase().includes(q)
+      )
+  }, [market.data, league, query])
+  const trending = [...teams]
+    .sort((a, b) => b.changePct - a.changePct)
+    .slice(0, 2)
+
+  return (
+    <Screen refreshing={market.refreshing} onRefresh={market.refresh}>
+      <Text variant="title" weight="800">
+        Market
+      </Text>
+
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 10,
+          height: 48,
+          paddingHorizontal: 14,
+          borderRadius: 14,
+          backgroundColor: c.surface,
+        }}
+      >
+        <Icon name="search" size={18} color={c.text3} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder={`Search ${teams.length || ''} teams`}
+          placeholderTextColor={c.text3}
+          accessibilityLabel="Search teams"
+          autoCorrect={false}
+          style={{
+            flex: 1,
+            fontFamily: sansFamily('400'),
+            fontSize: 16,
+            color: c.text,
+          }}
+        />
+      </View>
+
+      <Segmented options={LEAGUES} value={league} onChange={setLeague} />
+
+      {trending.length === 2 && !query && league === 'All' ? (
+        <>
+          <Text variant="overline" color={c.text3}>
+            Trending today
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {trending.map((t) => (
+              <Link
+                key={t.id}
+                href={{ pathname: '/team/[id]', params: { id: t.id } }}
+                asChild
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t.fullName}, trending`}
+                  style={{
+                    flex: 1,
+                    borderRadius: radius.card - 2,
+                    backgroundColor: accessibleTeamColor(t.color),
+                    padding: 14,
+                    gap: 10,
+                  }}
+                >
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text variant="label" weight="800" color="#FFFFFF">
+                      {t.ticker}
+                    </Text>
+                    <ChangeChip pct={t.changePct} onColor />
+                  </View>
+                  <Coins
+                    value={t.price}
+                    variant="headline"
+                    color="#FFFFFF"
+                    coinColor="#FFFFFF"
+                    decimals={2}
+                  />
+                  <Text variant="caption" color="#FFFFFFCC" numberOfLines={1}>
+                    {t.teamName}
+                  </Text>
+                </Pressable>
+              </Link>
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      <Text variant="overline" color={c.text3}>
+        {league === 'All' ? 'All teams' : league} · by price
+      </Text>
+      <StateNote
+        loading={market.loading}
+        error={market.error}
+        empty={
+          market.data && list.length === 0
+            ? `No teams match “${query}”.`
+            : undefined
+        }
+      />
+      <View style={{ gap: 14 }}>
+        {list.map((t) => (
+          <TeamRow key={t.id} team={t} sparkline />
+        ))}
+      </View>
+    </Screen>
+  )
+}

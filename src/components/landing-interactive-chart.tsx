@@ -21,7 +21,7 @@ import Link from 'next/link'
 import {
   getTeamPriceHistory,
   type PriceHistoryPoint,
-} from '@/app/market/actions'
+} from '@/lib/services/market-data'
 
 const chartConfig = {
   price: {
