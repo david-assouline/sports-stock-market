@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: '%s | Sports Stock Market',
     },
     description:
-      'Your teams, your colors. Buy shares in NFL, NBA, NHL and MLB teams with 1,000 Sporty Coins of play money. Every share pays 100 SC if your team wins the title. Free, no real money.',
+      'Your teams, your colors. Buy shares in teams across all major sports with 1,000 Sporty Coins of play money. Every share pays 100 SC if your team wins the title. Free, no real money.',
     keywords: [
       'sports stock market',
       'sports stocks',
@@ -42,11 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
       'sports teams stocks',
       'sport stock',
       'sporty trader',
-      'sporty trader nhl',
       'sporty trades',
-      'NFL stock market',
-      'NHL stock market',
-      'NBA stock market',
       'trade sports teams',
       'sports team shares',
       'fantasy stock market',
@@ -79,7 +75,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: 'en_US',
       url: 'https://sportystocks.com',
       siteName: 'Sports Stock Market by Sporty Stocks',
-      title: 'Sports Stock Market - Trade NFL, NHL & NBA Team Shares',
+      title: 'Sports Stock Market - Trade Team Shares in Every Major Sport',
       description:
         'Buy shares in your teams with 1,000 Sporty Coins of play money. Every share pays 100 SC if they win the title. Free, no real money.',
       images: [
@@ -93,7 +89,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'Sports Stock Market - Trade NFL, NHL & NBA Team Shares',
+      title: 'Sports Stock Market - Trade Team Shares in Every Major Sport',
       description:
         'Buy shares in your teams with play money. Every share pays 100 SC if they win the title. Free on iOS and Android.',
       images: ['/assets/meta-img.png'],

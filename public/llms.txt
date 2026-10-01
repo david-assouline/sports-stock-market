@@ -14,7 +14,7 @@ from its championship odds: price = probability x 100 SC x 0.95. Buy a team
 when you believe in it, sell when the price moves, or hold to the final.
 
 ## Key Facts
-- Shares of NFL, NHL, NBA and MLB teams
+- Shares of 124 teams across all major sports
 - Prices based on real sportsbook championship odds
 - 100 SC paid per share if the team wins the championship
 - Free to play with Sporty Coins, play money with no cash value
@@ -35,7 +35,7 @@ when you believe in it, sell when the price moves, or hold to the final.
 - Teaches market basics through sports
 
 ## Glossary
-Sporty Stocks has a glossary at /glossary with 25+ terms explained in the
+Sporty Stocks has a glossary at /glossary with 26 terms explained in the
 context of the sports stock market: sports stocks, championship probability,
 buy low sell high, diversification, risk management, momentum trading, value
 investing and more.
@@ -46,12 +46,10 @@ championship odds, price chart and FAQ.
 - /teams/nfl, /teams/nhl, /teams/nba, /teams/mlb
 
 ## Team Comparisons
-Compare any two teams side by side at /compare. Over 1,400 comparison pages
-across the NFL, NHL and NBA, each showing current prices, championship odds,
-24h changes and the potential return if either team wins.
-- /compare/nfl - All NFL team comparisons
-- /compare/nhl - All NHL team comparisons
-- /compare/nba - All NBA team comparisons
+Compare any two teams in the same league side by side at /compare. Each
+comparison page shows current prices, championship odds, 24h changes and the
+potential return if either team wins.
+- /compare/nfl, /compare/nhl, /compare/nba
 
 ## Website
 https://sportystocks.com - The Sports Stock Market

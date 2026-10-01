@@ -17,10 +17,7 @@ export default function TermsPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl px-6 py-16 md:py-24">
-        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
-          Legal
-        </p>
-        <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.045em] md:text-5xl">
+        <h1 className="text-4xl font-extrabold tracking-[-0.045em] md:text-5xl">
           Terms of Service
         </h1>
         <p className="mt-4 text-sm text-text-3">
@@ -73,8 +70,8 @@ export default function TermsPage() {
             <h2 className={h2}>Intellectual Property</h2>
             <p className="mt-3 text-text-2">
               All content, features, and functionality of Sporty Stocks are
-              owned by us and protected by intellectual property laws. NFL team
-              names and logos are trademarks of their respective owners.
+              owned by us and protected by intellectual property laws. Team and
+              league names and logos are trademarks of their respective owners.
             </p>
           </section>
 

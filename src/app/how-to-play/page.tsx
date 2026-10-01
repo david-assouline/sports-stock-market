@@ -1,18 +1,9 @@
-import {
-  RefreshCw,
-  ShoppingBag,
-  Smartphone,
-  TrendingUp,
-  Trophy,
-  Users,
-} from 'lucide-react'
 import type { Metadata } from 'next'
-import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Coins } from '@/components/coin'
 import { LandingFooter } from '@/components/landing-footer'
-import { GetAppButtons } from '@/components/marketing/get-app-buttons'
+import { PageCta } from '@/components/marketing/page-cta'
 import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
@@ -32,107 +23,80 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'How to Play Sporty Stocks | Beginner Guide',
     description:
-      'Step-by-step guide to trading NFL, NHL, and NBA team shares. Start with 1,000 Sporty Coins (SC) of play money.',
+      'Step-by-step guide to trading team shares across all major sports. Start with 1,000 Sporty Coins (SC) of play money.',
     url: 'https://sportystocks.com/how-to-play',
   },
 }
 
-type Step = {
-  title: string
-  icon: LucideIcon
-  body: ReactNode
-}
-
-const STEPS: Step[] = [
+const STEPS: { title: string; body: ReactNode }[] = [
   {
     title: 'Get the free app',
-    icon: Smartphone,
     body: (
       <>
         Download Sporty Stocks on iOS or Android and sign up in under a minute.
-        No credit card. You start with <Coins value={1000} /> of play money
-        right away.
+        You start with <Coins value={1000} /> of play money. No credit card.
       </>
     ),
   },
   {
-    title: 'Understand how prices work',
-    icon: TrendingUp,
+    title: 'Understand the price',
     body: (
       <>
-        Prices follow real championship odds from major sportsbooks. A team with
-        a 10% chance to win it all costs about <Coins value={9.5} /> (10% ×{' '}
-        <Coins value={100} /> payout, minus a 5% market fee). Better odds,
-        higher price.
+        Prices follow championship odds from major sportsbooks. A team with a
+        10% chance to win it all costs about <Coins value={9.5} />: 10% of the{' '}
+        <Coins value={100} /> payout, minus a 5% market fee.
       </>
     ),
   },
   {
     title: 'Buy your first shares',
-    icon: ShoppingBag,
     body: (
       <>
-        Find the teams you believe in. Tap a team to see its price history and
-        title odds, pick how many shares you want and buy. Orders fill instantly
-        at the current price.
+        Tap a team to see its price history and championship odds, choose how
+        many shares you want and buy. Orders fill instantly at the current
+        price.
       </>
     ),
   },
   {
     title: 'Trade all season',
-    icon: RefreshCw,
     body: (
       <>
-        As teams win and lose, their odds move and so do their prices. Buy when
-        a team is undervalued, sell when it is overvalued. Trade as often as you
-        like.
+        As teams win and lose, their odds and prices move. Buy when you think a
+        team is underpriced, sell when you think it is overpriced, as often as
+        you like.
       </>
     ),
   },
   {
-    title: 'Collect championship payouts',
-    icon: Trophy,
+    title: 'Collect the payout',
     body: (
       <>
-        If your team wins the Super Bowl, Stanley Cup or NBA Finals, every share
-        you own pays <Coins value={100} />. The trick is buying champions before
+        If your team wins the championship, every share you own pays{' '}
+        <Coins value={100} />. The edge comes from buying the champion before
         everyone else does.
       </>
     ),
   },
   {
     title: 'Climb the leaderboards',
-    icon: Users,
     body: (
       <>
-        See how you stack up on the weekly, monthly and all-time leaderboards.
-        Follow other fans, check their portfolios and climb the ranks.
+        Weekly, monthly and all-time leaderboards rank players by portfolio
+        value. Follow other fans and see what they hold.
       </>
     ),
   },
 ]
 
 const TIPS = [
-  {
-    title: 'Spread your coins',
-    body: 'Do not put every coin on one team. Spread your shares across several teams to lower your risk.',
-  },
-  {
-    title: 'Buy the dip',
-    body: 'When a good team drops a game, its price often falls further than it should. That can be your moment.',
-  },
-  {
-    title: 'Watch the odds',
-    body: 'Prices follow championship odds. If you disagree with the sportsbooks, that is your edge.',
-  },
-  {
-    title: 'Sell before elimination',
-    body: 'If your team is about to fall out of playoff contention, think about selling before the price crashes.',
-  },
+  'Spread your coins across several teams so one elimination does not sink you.',
+  'When a good team drops a game, its price often falls further than it should.',
+  'If you disagree with the sportsbooks, that disagreement is your edge.',
+  'Consider selling a team before it falls out of playoff contention.',
 ]
 
 export default function HowToPlayPage() {
-  // Structured Data for SEO
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
@@ -151,7 +115,7 @@ export default function HowToPlayPage() {
         '@type': 'HowToStep',
         position: 2,
         name: 'Browse the Market',
-        text: 'Explore 94 NFL, NHL, and NBA teams. Each team has a price based on its championship odds.',
+        text: 'Explore 124 teams across all major sports. Each team has a price based on its championship odds.',
       },
       {
         '@type': 'HowToStep',
@@ -182,68 +146,49 @@ export default function HowToPlayPage() {
       />
 
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl px-6 py-16 md:py-24">
-        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
-          How to play
-        </p>
-        <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.045em] md:text-6xl">
+      <main className="mx-auto w-full max-w-2xl px-6 py-16 md:py-24">
+        <h1 className="text-4xl font-extrabold tracking-[-0.045em] md:text-6xl">
           How to play Sporty Stocks
         </h1>
-        <p className="mt-6 text-lg text-text-2">
-          Buy shares in NFL, NHL and NBA teams like real stocks. You start with{' '}
-          <Coins value={1000} /> of Sporty Coins (SC), play money with no cash
-          value. Trade all season and win big if your teams take the title.
+        <p className="mt-6 text-xl leading-relaxed text-text-2">
+          Buy shares in teams across all major sports like you would buy stocks.
+          You start with <Coins value={1000} /> of Sporty Coins (SC), play money
+          with no cash value.
         </p>
 
-        <ol className="mt-12 space-y-4">
-          {STEPS.map(({ title, icon: Icon, body }, i) => (
-            <li key={title} className="rounded-xl bg-surface p-6">
-              <div className="flex items-center justify-between gap-4">
-                <span className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
-                  Step {String(i + 1).padStart(2, '0')}
-                </span>
-                <Icon className="h-5 w-5 text-text-3" aria-hidden="true" />
+        <ol className="mt-12 divide-y divide-border border-y border-border">
+          {STEPS.map(({ title, body }, i) => (
+            <li key={title} className="flex gap-5 py-6">
+              <span className="w-6 shrink-0 font-mono text-sm text-text-3 tabular-nums">
+                {i + 1}
+              </span>
+              <div>
+                <h2 className="text-xl font-extrabold tracking-[-0.045em]">
+                  {title}
+                </h2>
+                <p className="mt-2 text-lg leading-relaxed text-text-2">
+                  {body}
+                </p>
               </div>
-              <h2 className="mt-3 text-xl font-extrabold tracking-[-0.045em] md:text-2xl">
-                {title}
-              </h2>
-              <p className="mt-2 text-text-2">{body}</p>
             </li>
           ))}
         </ol>
 
-        <section className="mt-16">
-          <h2 className="text-2xl font-extrabold tracking-[-0.045em] md:text-3xl">
-            Trading tips
-          </h2>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {TIPS.map((tip) => (
-              <div key={tip.title} className="rounded-xl bg-surface p-6">
-                <h3 className="font-bold">{tip.title}</h3>
-                <p className="mt-2 text-sm text-text-2">{tip.body}</p>
-              </div>
-            ))}
-          </div>
-        </section>
+        <h2 className="mt-14 text-2xl font-extrabold tracking-[-0.045em] md:text-3xl">
+          A few tips
+        </h2>
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-lg leading-relaxed text-text-2">
+          {TIPS.map((tip) => (
+            <li key={tip}>{tip}</li>
+          ))}
+        </ul>
 
-        <p className="mt-10 text-sm text-text-3">
-          Sporty Coins are play money. They have no cash value.
-        </p>
+        <PageCta title="Ready to start?">
+          Get the free app and build your first portfolio with{' '}
+          <Coins value={1000} />. Sporty Coins are play money with no cash
+          value.
+        </PageCta>
       </main>
-
-      <section className="dark bg-background text-foreground">
-        <div className="mx-auto w-full max-w-3xl px-6 py-16 md:py-24">
-          <h2 className="text-3xl font-extrabold tracking-[-0.045em] md:text-5xl">
-            Ready to start trading?
-          </h2>
-          <p className="mt-4 text-lg text-text-2">
-            Get the free app, grab your{' '}
-            <Coins value={1000} coinClassName="text-white" /> and build your
-            portfolio today.
-          </p>
-          <GetAppButtons inverted className="mt-8" />
-        </div>
-      </section>
 
       <LandingFooter />
     </>

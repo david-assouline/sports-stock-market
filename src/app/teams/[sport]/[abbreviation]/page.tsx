@@ -11,6 +11,7 @@ import type {
 } from '@/lib/supabase/types'
 import type { SerializedTeamWithPricing } from '@/lib/services/market-data'
 import { formatCoinsText } from '@sporty/brand'
+import { formatOdds, getSportPage, returnIfChampion } from '../../sports'
 
 // Static anon client — no cookies, safe for generateStaticParams, generateMetadata, and SSG
 function createStaticClient() {
@@ -22,43 +23,6 @@ function createStaticClient() {
 
 interface TeamPageProps {
   params: Promise<{ sport: string; abbreviation: string }>
-}
-
-const sportConfig: Record<
-  string,
-  { name: string; fullName: string; championship: string; sport: Sport }
-> = {
-  nfl: {
-    name: 'NFL',
-    fullName: 'National Football League',
-    championship: 'Super Bowl',
-    sport: 'NFL',
-  },
-  nhl: {
-    name: 'NHL',
-    fullName: 'National Hockey League',
-    championship: 'Stanley Cup',
-    sport: 'NHL',
-  },
-  nba: {
-    name: 'NBA',
-    fullName: 'National Basketball Association',
-    championship: 'NBA Finals',
-    sport: 'NBA',
-  },
-  mlb: {
-    name: 'MLB',
-    fullName: 'Major League Baseball',
-    championship: 'World Series',
-    sport: 'MLB',
-  },
-}
-
-const sportDescription: Record<Sport, string> = {
-  NFL: 'American football',
-  NHL: 'ice hockey',
-  NBA: 'basketball',
-  MLB: 'baseball',
 }
 
 async function fetchTeamData(abbreviation: string, sport: Sport) {
@@ -150,22 +114,23 @@ export async function generateMetadata({
   params,
 }: TeamPageProps): Promise<Metadata> {
   const { sport, abbreviation } = await params
-  const config = sportConfig[sport.toLowerCase()]
-  if (!config) return { title: 'Team Not Found' }
+  const page = getSportPage(sport)
+  if (!page) return { title: 'Team Not Found' }
 
-  const team = await fetchTeamData(abbreviation.toUpperCase(), config.sport)
+  const team = await fetchTeamData(abbreviation.toUpperCase(), page.sport)
   if (!team) return { title: 'Team Not Found' }
 
   const priceStr = formatCoinsText(team.currentPrice, { decimals: 2 })
-  const oddsStr = `${(team.championshipProbability * 100).toFixed(1)}%`
+  const oddsStr = formatOdds(team.championshipProbability)
   const changeSign = team.priceChange >= 0 ? '+' : ''
   const changeStr = `${changeSign}${team.priceChangePercent.toFixed(2)}% today`
 
-  const title = `${team.fullName} Stock Price — ${priceStr} | Sporty Stocks`
+  const title = `${team.fullName} Stock Price: ${priceStr}`
   const description =
     `Back the ${team.fullName} (${team.abbreviation}) on Sporty Stocks. ` +
-    `Current price: ${priceStr} (${changeStr}). ${config.championship} odds: ${oddsStr}. ` +
-    `Each share pays 100 SC if the ${team.teamName} win. Free to play with Sporty Coins.`
+    `Current price: ${priceStr} (${changeStr}). Championship odds: ${oddsStr}. ` +
+    `Each share pays 100 SC if the ${team.teamName} win the championship. Free to play with Sporty Coins.`
+  const url = `https://sportystocks.com/teams/${page.slug}/${abbreviation.toLowerCase()}`
 
   return {
     title,
@@ -173,32 +138,28 @@ export async function generateMetadata({
     keywords: [
       `${team.fullName} stock`,
       `${team.abbreviation} shares`,
-      `${team.fullName} ${config.championship} odds`,
-      `${team.teamName} championship probability`,
-      `${config.name} stock market`,
+      `${team.fullName} championship odds`,
+      `${page.noun} stock market`,
       'sports stock market',
-      'fantasy sports trading',
       'Sporty Stocks',
     ],
-    alternates: {
-      canonical: `https://sportystocks.com/teams/${sport.toLowerCase()}/${abbreviation.toLowerCase()}`,
-    },
+    alternates: { canonical: url },
     openGraph: {
-      title: `${team.fullName} Stock — ${priceStr} | Sporty Stocks`,
+      title: `${team.fullName} Stock: ${priceStr} | Sporty Stocks`,
       description,
-      url: `https://sportystocks.com/teams/${sport.toLowerCase()}/${abbreviation.toLowerCase()}`,
+      url,
       images: [
         {
           url: '/assets/meta-img.png',
           width: 1200,
           height: 630,
-          alt: `${team.fullName} - Sports Stock Market`,
+          alt: `${team.fullName} on Sporty Stocks`,
         },
       ],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${team.fullName} Stock — ${priceStr} | Sporty Stocks`,
+      title: `${team.fullName} Stock: ${priceStr} | Sporty Stocks`,
       description,
       images: ['/assets/meta-img.png'],
     },
@@ -207,39 +168,41 @@ export async function generateMetadata({
 
 export default async function TeamPage({ params }: TeamPageProps) {
   const { sport, abbreviation } = await params
-  const config = sportConfig[sport.toLowerCase()]
-  if (!config) notFound()
+  const page = getSportPage(sport)
+  if (!page) notFound()
 
-  const team = await fetchTeamData(abbreviation.toUpperCase(), config.sport)
+  const team = await fetchTeamData(abbreviation.toUpperCase(), page.sport)
   if (!team) notFound()
 
-  const oddsStr = `${(team.championshipProbability * 100).toFixed(1)}%`
+  const oddsStr = formatOdds(team.championshipProbability)
   const priceStr = formatCoinsText(team.currentPrice, { decimals: 2 })
-  const payoutMultiple =
-    team.currentPrice > 0
-      ? `${((100 / team.currentPrice - 1) * 100).toFixed(0)}%`
-      : 'N/A'
-  const sportDesc = sportDescription[config.sport] ?? config.name
+  const upside = `${returnIfChampion(team.currentPrice).toFixed(0)}%`
+  const url = `https://sportystocks.com/teams/${page.slug}/${abbreviation.toLowerCase()}`
+
+  // One source for the visible FAQ and its structured data.
+  const faqs = [
+    {
+      question: `What happens if the ${team.teamName} win the championship?`,
+      answer: `Each ${team.abbreviation} share pays 100 SC. At today's price of ${priceStr}, that is a ${upside} return.`,
+    },
+    {
+      question: `Why does the ${team.abbreviation} price move?`,
+      answer: `Prices follow championship odds from real sportsbooks. The ${team.teamName} currently have a ${oddsStr} chance, so a share costs ${priceStr}. Better odds mean a higher price.`,
+    },
+    {
+      question: `Can I sell ${team.abbreviation} shares before the season ends?`,
+      answer: `Yes. Sell any time the market is open to lock in gains or cut losses. Trading may pause briefly during live games.`,
+    },
+  ]
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'SportsTeam',
-        '@id': `https://sportystocks.com/teams/${sport.toLowerCase()}/${abbreviation.toLowerCase()}#team`,
+        '@id': `${url}#team`,
         name: team.fullName,
-        sport:
-          config.sport === 'NFL'
-            ? 'American Football'
-            : config.sport === 'NHL'
-              ? 'Ice Hockey'
-              : config.sport === 'MLB'
-                ? 'Baseball'
-                : 'Basketball',
-        memberOf: {
-          '@type': 'SportsOrganization',
-          name: config.name,
-        },
+        sport: page.schemaSport,
       },
       {
         '@type': 'BreadcrumbList',
@@ -259,69 +222,24 @@ export default async function TeamPage({ params }: TeamPageProps) {
           {
             '@type': 'ListItem',
             position: 3,
-            name: config.name,
-            item: `https://sportystocks.com/teams/${sport.toLowerCase()}`,
+            name: page.label,
+            item: `https://sportystocks.com/teams/${page.slug}`,
           },
           {
             '@type': 'ListItem',
             position: 4,
             name: team.fullName,
-            item: `https://sportystocks.com/teams/${sport.toLowerCase()}/${abbreviation.toLowerCase()}`,
+            item: url,
           },
         ],
       },
       {
         '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: `What is the current ${team.fullName} stock price?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `The current ${team.fullName} stock price is ${priceStr} per share on Sporty Stocks. This price reflects their implied ${config.championship} championship probability of ${oddsStr}. Prices update in real time as odds change.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: `What are ${team.fullName}'s ${config.championship} odds?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `${team.fullName} currently have a ${oddsStr} implied probability of winning the ${config.championship}, based on real-time sports betting market data. Their stock price of ${priceStr} reflects these odds.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: `What happens if ${team.fullName} wins the ${config.championship}?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `If ${team.fullName} win the ${config.championship}, each share you hold pays 100 SC. At the current price of ${priceStr}, that is a potential return of ${payoutMultiple}. 100 SC is the most a share can pay.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: `How does ${team.abbreviation} stock work on Sporty Stocks?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `${team.abbreviation} shares on Sporty Stocks represent a prediction on ${team.fullName} winning the ${config.championship}. You buy shares with Sporty Coins, play money with no cash value (new players start with 1,000 SC). The share price moves up and down as their championship odds change. If the ${team.teamName} win the championship, each share pays 100 SC. You can also sell before the season ends to lock in gains or cut losses.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: `Can I sell ${team.abbreviation} shares before the ${config.championship}?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `Yes. You can buy and sell ${team.fullName} shares at any time the market is open. Prices fluctuate throughout the ${config.name} season as ${config.championship} odds change. Selling before the final allows you to take profits if ${team.teamName}'s odds improve, or limit losses if they decline.`,
-            },
-          },
-          {
-            '@type': 'Question',
-            name: `Is Sporty Stocks free to use?`,
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: `Yes. Sporty Stocks is completely free to play. Every new player gets 1,000 Sporty Coins, play money with no cash value, to buy shares of NFL, NBA, NHL and MLB teams. Sporty Coins have no cash value. Get the app on iOS or Android.`,
-            },
-          },
-        ],
+        mainEntity: faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
       },
     ],
   }
@@ -334,10 +252,9 @@ export default async function TeamPage({ params }: TeamPageProps) {
       />
       <TeamPageContent
         team={team}
-        sport={sport.toLowerCase()}
-        config={config}
-        sportDesc={sportDesc}
-        payoutMultiple={payoutMultiple}
+        sportSlug={page.slug}
+        sportLabel={page.label}
+        faqs={faqs}
       />
     </>
   )

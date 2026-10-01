@@ -1,14 +1,12 @@
 'use client'
 
 import * as React from 'react'
-import Link from 'next/link'
 import { CartesianGrid, Line, LineChart, XAxis, YAxis } from 'recharts'
 import { formatCoinsText, formatPercent } from '@sporty/brand'
 
 import { Coins } from '@/components/coin'
 import { TeamAvatar } from '@/components/team-avatar'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
   ChartContainer,
   ChartTooltip,
@@ -198,20 +196,6 @@ export function LandingInteractiveChart({
           </LineChart>
         </ChartContainer>
       )}
-
-      <div className="flex w-full gap-3">
-        <Button asChild size="lg" className="flex-1">
-          <Link href="/app">Buy</Link>
-        </Button>
-        <Button
-          asChild
-          size="lg"
-          variant="secondary"
-          className="flex-1 bg-background hover:bg-border"
-        >
-          <Link href="/app">Sell</Link>
-        </Button>
-      </div>
     </div>
   )
 }

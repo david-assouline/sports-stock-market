@@ -22,12 +22,12 @@ const LINK_GROUPS = [
     ],
   },
   {
-    title: 'Leagues',
+    title: 'Sports',
     links: [
-      { href: '/teams/nfl', label: 'NFL teams' },
-      { href: '/teams/nba', label: 'NBA teams' },
-      { href: '/teams/nhl', label: 'NHL teams' },
-      { href: '/teams/mlb', label: 'MLB teams' },
+      { href: '/teams/nfl', label: 'Football' },
+      { href: '/teams/nba', label: 'Basketball' },
+      { href: '/teams/nhl', label: 'Hockey' },
+      { href: '/teams/mlb', label: 'Baseball' },
     ],
   },
   {

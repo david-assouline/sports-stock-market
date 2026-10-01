@@ -3,9 +3,8 @@
 import * as React from 'react'
 import Link from 'next/link'
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
-import { ArrowLeft, Trophy, Lock, ChevronDown, ChevronUp } from 'lucide-react'
+import { ArrowLeft, Lock } from 'lucide-react'
 import { accessibleTeamColor, formatCoinsText } from '@sporty/brand'
-import { Badge } from '@/components/ui/badge'
 import {
   ChartConfig,
   ChartContainer,
@@ -19,60 +18,20 @@ import {
 } from '@/lib/services/market-data'
 import { createClient } from '@/lib/supabase/client'
 import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config/app-links'
-import type { Sport } from '@/lib/supabase/types'
-
-interface SportConfig {
-  name: string
-  fullName: string
-  championship: string
-  sport: Sport
-}
+import { formatOdds, returnIfChampion } from '../../sports'
 
 interface TeamPageContentProps {
   team: SerializedTeamWithPricing
-  sport: string
-  config: SportConfig
-  sportDesc: string
-  payoutMultiple: string
-}
-
-const EYEBROW = 'font-mono text-xs uppercase tracking-[0.12em] text-text-3'
-
-function FaqItem({ question, answer }: { question: string; answer: string }) {
-  const [open, setOpen] = React.useState(false)
-  return (
-    <div className="border-b border-border last:border-0" role="listitem">
-      <button
-        className="flex min-h-11 w-full items-center justify-between gap-4 py-4 text-left text-sm font-semibold transition-colors hover:text-text-2"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-      >
-        <span>{question}</span>
-        {open ? (
-          <ChevronUp
-            className="size-4 shrink-0 text-text-3"
-            aria-hidden="true"
-          />
-        ) : (
-          <ChevronDown
-            className="size-4 shrink-0 text-text-3"
-            aria-hidden="true"
-          />
-        )}
-      </button>
-      {open && (
-        <p className="pb-4 text-sm leading-relaxed text-text-2">{answer}</p>
-      )}
-    </div>
-  )
+  sportSlug: string
+  sportLabel: string
+  faqs: { question: string; answer: string }[]
 }
 
 export function TeamPageContent({
   team,
-  sport,
-  config,
-  sportDesc,
-  payoutMultiple,
+  sportSlug,
+  sportLabel,
+  faqs,
 }: TeamPageContentProps) {
   const [timeRange, setTimeRange] = React.useState<'7d' | '30d' | '90d'>('7d')
   const [chartData, setChartData] = React.useState<PriceHistoryPoint[]>([])
@@ -149,53 +108,26 @@ export function TeamPageContent({
     price: { label: 'Price', color: lineColor },
   } satisfies ChartConfig
 
-  const changeVariant =
-    priceChange > 0 ? 'gain' : priceChange < 0 ? 'loss' : 'mono'
+  const changeSign =
+    priceChangePercent > 0 ? '+' : priceChangePercent < 0 ? '−' : ''
 
   const lastUpdatedFormatted = new Date(team.lastUpdated).toLocaleDateString(
     'en-US',
     { month: 'short', day: 'numeric' }
   )
 
-  const oddsStr = `${(team.championshipProbability * 100).toFixed(1)}%`
   const priceStr = formatCoinsText(team.currentPrice, { decimals: 2 })
 
-  const faqs = [
+  const stats = [
     {
-      question: `What is the current ${team.fullName} stock price?`,
-      answer: `The current ${team.fullName} stock price is ${priceStr} per share on Sporty Stocks. This price reflects their implied ${config.championship} championship probability of ${oddsStr}. Prices update in real time as odds change.`,
+      label: 'Championship odds',
+      value: formatOdds(team.championshipProbability),
     },
     {
-      question: `What are ${team.fullName}'s ${config.championship} odds?`,
-      answer: `${team.fullName} currently have a ${oddsStr} implied probability of winning the ${config.championship}, based on real-time sports betting market data. Their stock price of ${priceStr} reflects these odds. A higher price means a stronger contender.`,
+      label: 'Return if champion',
+      value: `${returnIfChampion(team.currentPrice).toFixed(0)}%`,
     },
-    {
-      question: `What happens if ${team.fullName} win the ${config.championship}?`,
-      answer: `If ${team.fullName} win the ${config.championship}, each share pays 100 SC. At the current price of ${priceStr}, that is a potential return of ${payoutMultiple}. You can also sell any time before the final.`,
-    },
-    {
-      question: `How does ${team.abbreviation} stock work?`,
-      answer: `${team.abbreviation} shares are your call on ${team.fullName} winning the ${config.championship}. You buy with Sporty Coins, play money with no cash value. New players start with 1,000 SC. The price moves as odds change through the season. Each share pays 100 SC if the ${team.teamName} win it all, or sell early to lock in gains.`,
-    },
-    {
-      question: `Can I sell ${team.abbreviation} shares before the ${config.championship}?`,
-      answer: `Yes. You can trade ${team.fullName} shares any time the market is open. Selling early lets you take profits if ${team.teamName}'s odds improve, or cut losses if they decline. Shares may be temporarily locked during live games.`,
-    },
-  ]
-
-  const steps = [
-    {
-      title: 'Get the app',
-      desc: 'Free on iOS and Android. Start with 1,000 Sporty Coins, play money with no cash value.',
-    },
-    {
-      title: `Buy ${team.abbreviation} shares`,
-      desc: `Current price: ${priceStr} per share. Buy up to 500 shares.`,
-    },
-    {
-      title: `Collect if they win the ${config.championship}`,
-      desc: `Each share pays 100 SC if the ${team.teamName} win it all. That is a potential return of ${payoutMultiple} at today's price.`,
-    },
+    { label: 'Last updated', value: lastUpdatedFormatted },
   ]
 
   return (
@@ -204,30 +136,19 @@ export function TeamPageContent({
       <header className="text-white" style={{ backgroundColor: teamColor }}>
         <div className="mx-auto w-full max-w-2xl px-6 pb-8 pt-4">
           <Link
-            href={`/teams/${sport}`}
+            href={`/teams/${sportSlug}`}
             className="-ml-3 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-white"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
-            {config.name} Teams
+            {sportLabel} teams
           </Link>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-sm bg-white/15 px-2 py-0.5 font-mono text-[11px] tracking-wide">
-              {config.name}
-            </span>
-            <span className="rounded-sm bg-white/15 px-2 py-0.5 font-mono text-[11px] tracking-wide">
-              {team.abbreviation}
-            </span>
-            {team.isLocked && (
-              <span className="inline-flex items-center gap-1 rounded-sm bg-white/15 px-2 py-0.5 text-xs font-semibold">
-                <Lock className="size-3" aria-hidden="true" />
-                Locked
-              </span>
-            )}
-          </div>
-          <h1 className="mt-3 text-4xl font-extrabold leading-tight tracking-[-0.045em]">
+          <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-[-0.045em]">
             {team.fullName}
           </h1>
-          <div className="mt-4" aria-label={`Current price ${priceStr}`}>
+          <p className="mt-1 font-mono text-sm text-white/80">
+            {team.abbreviation}
+          </p>
+          <div className="mt-6" aria-label={`Current price ${priceStr}`}>
             <p className="text-5xl font-extrabold tracking-[-0.045em]">
               <Coins
                 value={team.currentPrice}
@@ -235,30 +156,27 @@ export function TeamPageContent({
                 coinClassName="text-white"
               />
             </p>
-            <div
-              className="mt-3 flex flex-wrap items-center gap-2"
+            <p
+              className="mt-2 text-sm font-semibold text-white/90"
               aria-live="polite"
             >
-              <Badge variant={changeVariant} className="text-xs">
-                <Coins value={priceChange} decimals={2} signed />
-              </Badge>
-              <Badge variant={changeVariant} className="text-xs">
-                {priceChangePercent > 0
-                  ? '+'
-                  : priceChangePercent < 0
-                    ? '−'
-                    : ''}
-                {Math.abs(priceChangePercent).toFixed(2)}%
-              </Badge>
-              <span className="font-mono text-xs text-white/80">
+              <Coins
+                value={priceChange}
+                decimals={2}
+                signed
+                coinClassName="text-white"
+              />{' '}
+              ({changeSign}
+              {Math.abs(priceChangePercent).toFixed(2)}%){' '}
+              <span className="font-normal text-white/75">
                 past {timeRange.toUpperCase()}
               </span>
-            </div>
+            </p>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto w-full max-w-2xl space-y-8 px-6 py-8">
+      <div className="mx-auto w-full max-w-2xl space-y-10 px-6 py-8">
         {/* Chart */}
         <section aria-label="Price chart">
           {isChartLoading ? (
@@ -373,14 +291,36 @@ export function TeamPageContent({
           </div>
         )}
 
+        {/* Stats */}
+        <dl className="grid grid-cols-3 gap-4 border-t border-border pt-8">
+          {stats.map(({ label, value }) => (
+            <div key={label}>
+              <dt className="text-sm text-text-2">{label}</dt>
+              <dd className="mt-1 text-xl font-extrabold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {/* FAQ */}
+        <section className="space-y-6 border-t border-border pt-8">
+          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
+            Questions
+          </h2>
+          {faqs.map(({ question, answer }) => (
+            <div key={question}>
+              <h3 className="font-semibold">{question}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-text-2">
+                {answer}
+              </p>
+            </div>
+          ))}
+        </section>
+
         {/* Trading lives in the app */}
-        <section
-          aria-label="Get the app"
-          className="space-y-4 rounded-xl bg-surface p-6 text-center"
-        >
-          <p className="text-2xl font-extrabold tracking-[-0.045em]">
+        <section className="space-y-4 border-t border-border pt-8 text-center">
+          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
             Back the {team.teamName} in the app.
-          </p>
+          </h2>
           <p className="text-sm text-text-2">
             Start with 1,000 Sporty Coins. Free play money, no cash value.
           </p>
@@ -394,112 +334,11 @@ export function TeamPageContent({
             </a>
             <a
               href={PLAY_STORE_URL}
-              className="inline-flex h-14 flex-1 items-center justify-center rounded-lg bg-background px-7 text-base font-semibold text-foreground hover:bg-border"
+              className="inline-flex h-14 flex-1 items-center justify-center rounded-lg bg-surface px-7 text-base font-semibold text-foreground hover:bg-border"
             >
               Get it on Google Play
             </a>
           </div>
-        </section>
-
-        {/* Stats row */}
-        <section
-          aria-label="Key statistics"
-          className="grid grid-cols-3 gap-4 border-t border-border pt-8"
-        >
-          <div>
-            <p className={EYEBROW}>{config.championship} odds</p>
-            <p className="mt-1 text-xl font-extrabold">{oddsStr}</p>
-          </div>
-          <div>
-            <p className={EYEBROW}>Payout if champion</p>
-            <div className="mt-1 flex items-center gap-1.5">
-              <Trophy className="size-4 text-text-3" aria-hidden="true" />
-              <p className="text-xl font-extrabold">
-                <Coins value={100} />
-                <span className="text-sm font-semibold text-text-2">
-                  /share
-                </span>
-              </p>
-            </div>
-          </div>
-          <div>
-            <p className={EYEBROW}>Last updated</p>
-            <p className="mt-1 text-sm font-medium text-text-2">
-              {lastUpdatedFormatted}
-            </p>
-          </div>
-        </section>
-
-        {/* How to play */}
-        <section className="space-y-4 border-t border-border pt-8">
-          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
-            How to Trade {team.abbreviation} Shares
-          </h2>
-          <ol className="space-y-4" aria-label="Trading steps">
-            {steps.map(({ title, desc }, i) => (
-              <li key={title} className="flex gap-4">
-                <div
-                  className="flex size-8 shrink-0 items-center justify-center rounded-sm bg-ink font-mono text-sm font-semibold text-on-ink"
-                  aria-hidden="true"
-                >
-                  {i + 1}
-                </div>
-                <div>
-                  <p className="font-semibold">{title}</p>
-                  <p className="text-sm text-text-2">{desc}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        {/* About */}
-        <section className="space-y-2 border-t border-border pt-8">
-          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
-            About the {team.fullName}
-          </h2>
-          <p className="text-sm leading-relaxed text-text-2">
-            The {team.fullName} are a professional {sportDesc} team competing in
-            the {config.fullName} ({config.name}). On Sporty Stocks,{' '}
-            {team.abbreviation} shares are priced from their real-time{' '}
-            {config.championship} championship odds. A share costs {priceStr}{' '}
-            right now, reflecting a {oddsStr} chance of winning. If the{' '}
-            {team.teamName} win the {config.championship}, each share pays 100
-            SC, a potential upside of {payoutMultiple} at today&apos;s price.
-          </p>
-        </section>
-
-        {/* FAQ */}
-        <section className="space-y-2 border-t border-border pt-8">
-          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
-            Frequently Asked Questions
-          </h2>
-          <div role="list">
-            {faqs.map((faq) => (
-              <FaqItem
-                key={faq.question}
-                question={faq.question}
-                answer={faq.answer}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Related teams */}
-        <section className="space-y-3 border-t border-border pt-8">
-          <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
-            Other {config.name} Teams
-          </h2>
-          <p className="text-sm text-text-2">
-            See every {config.name} team and its current {config.championship}{' '}
-            odds.
-          </p>
-          <Link
-            href={`/teams/${sport}`}
-            className="inline-flex h-11 items-center rounded-lg bg-surface px-5 text-sm font-semibold hover:bg-border"
-          >
-            View All {config.name} Teams
-          </Link>
         </section>
       </div>
     </div>

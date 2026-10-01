@@ -2,14 +2,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { LandingFooter } from '@/components/landing-footer'
-import { GetAppButtons } from '@/components/marketing/get-app-buttons'
+import { PageCta } from '@/components/marketing/page-cta'
 import { SiteHeader } from '@/components/marketing/site-header'
 import type { Metadata } from 'next'
-import {
-  glossaryTerms,
-  getGlossaryTermBySlug,
-  glossaryCategories,
-} from '@/lib/data/glossary-terms'
+import { glossaryTerms, getGlossaryTermBySlug } from '@/lib/data/glossary-terms'
+
+const h2 = 'mt-12 text-2xl font-extrabold tracking-[-0.045em]'
+const h2Small = 'text-sm font-semibold text-text-3'
+const p = 'mt-6 text-lg leading-relaxed text-text-2'
 
 interface GlossaryTermPageProps {
   params: Promise<{ term: string }>
@@ -70,7 +70,6 @@ export default async function GlossaryTermPage({
     notFound()
   }
 
-  const categoryInfo = glossaryCategories[term.category]
   const relatedTerms = term.relatedTerms
     .map((slug) => getGlossaryTermBySlug(slug))
     .filter((t): t is NonNullable<typeof t> => Boolean(t))
@@ -137,112 +136,72 @@ export default async function GlossaryTermPage({
       />
 
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl px-6 py-12">
-        <div className="mb-6">
-          <Link
-            href="/glossary"
-            className="-ml-3 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-2 hover:bg-surface hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            Glossary
-          </Link>
-        </div>
+      <main className="mx-auto w-full max-w-2xl px-6 py-12 md:py-16">
+        <Link
+          href="/glossary"
+          className="-ml-3 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-2 hover:bg-surface hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Glossary
+        </Link>
 
-        <header className="mb-10">
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-text-3">
-            {categoryInfo.label}
-          </p>
-          <h1 className="mb-3 text-4xl font-extrabold tracking-[-0.045em]">
+        <article className="mt-6">
+          <h1 className="text-4xl font-extrabold tracking-[-0.045em] md:text-5xl">
             {term.term}
           </h1>
-          <p className="text-lg text-text-2">{term.shortDefinition}</p>
-        </header>
+          <p className="mt-4 text-xl leading-relaxed text-text-2">
+            {term.shortDefinition}
+          </p>
 
-        <div className="space-y-10">
-          {/* Full Definition */}
-          <section>
-            <h2 className="mb-3 text-2xl font-extrabold tracking-[-0.045em]">
-              Definition
-            </h2>
-            <p className="text-text-2">{term.fullDefinition}</p>
-          </section>
+          <p className={p}>{term.fullDefinition}</p>
 
-          {/* Sporty Stocks Context */}
-          <section className="rounded-xl bg-surface p-6">
-            <h2 className="mb-3 text-2xl font-extrabold tracking-[-0.045em]">
-              How This Works on Sporty Stocks
-            </h2>
-            <p className="text-text-2">{term.sportyStocksContext}</p>
-          </section>
+          <h2 className={h2}>On Sporty Stocks</h2>
+          <p className={p}>{term.sportyStocksContext}</p>
 
-          {/* Example */}
-          <section>
-            <h2 className="mb-3 text-2xl font-extrabold tracking-[-0.045em]">
-              Example
-            </h2>
-            <div className="rounded-xl bg-surface p-5">
-              <p className="text-text-2">{term.example}</p>
-            </div>
-          </section>
+          <h2 className={h2}>Example</h2>
+          <p className="mt-4 border-l-2 border-border pl-5 text-lg leading-relaxed text-text-2">
+            {term.example}
+          </p>
 
-          {/* FAQ */}
           {term.faq.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.045em]">
-                Frequently Asked Questions
-              </h2>
-              <div className="space-y-3">
-                {term.faq.map((faq) => (
-                  <div key={faq.question} className="rounded-xl bg-surface p-5">
-                    <h3 className="mb-2 font-semibold">{faq.question}</h3>
-                    <p className="text-sm text-text-2">{faq.answer}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
+            <>
+              <h2 className={h2}>Questions</h2>
+              {term.faq.map((faq) => (
+                <div key={faq.question} className="mt-6">
+                  <h3 className="text-lg font-semibold">{faq.question}</h3>
+                  <p className="mt-2 text-lg leading-relaxed text-text-2">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </>
           )}
+        </article>
 
-          {/* Related Terms */}
-          {relatedTerms.length > 0 && (
-            <section>
-              <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.045em]">
-                Related Terms
-              </h2>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {relatedTerms.map((related) => (
-                  <Link
-                    key={related.slug}
-                    href={`/glossary/${related.slug}`}
-                    className="rounded-md bg-surface p-3 transition-colors hover:bg-border"
-                  >
-                    <p className="text-sm font-semibold">{related.term}</p>
-                    <p className="line-clamp-1 text-xs text-text-2">
-                      {related.shortDefinition}
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* CTA */}
-          <section className="dark rounded-xl bg-background p-8 text-center text-foreground">
-            <h2 className="mb-3 text-3xl font-extrabold tracking-[-0.045em]">
-              Now play it.
+        {relatedTerms.length > 0 && (
+          <nav aria-labelledby="related-terms" className="mt-14">
+            <h2 id="related-terms" className={h2Small}>
+              Related terms
             </h2>
-            <p className="mb-6 text-text-2">
-              Back NFL, NHL, NBA and MLB teams in the app. Start with 1,000
-              Sporty Coins, free play money with no cash value.
-            </p>
-            <GetAppButtons inverted className="justify-center" />
-            <Link
-              href="/how-to-play"
-              className="mt-4 inline-flex h-11 items-center px-3 text-sm font-semibold text-text-2 hover:text-foreground"
-            >
-              How to play
-            </Link>
-          </section>
-        </div>
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+              {relatedTerms.map((related) => (
+                <li key={related.slug}>
+                  <Link
+                    href={`/glossary/${related.slug}`}
+                    className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4"
+                  >
+                    {related.term}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        <PageCta title="Now try it.">
+          Back teams across all major sports in the app. Start with 1,000 Sporty
+          Coins, play money with no cash value.
+        </PageCta>
       </main>
       <LandingFooter />
     </>

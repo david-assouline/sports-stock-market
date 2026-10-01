@@ -18,10 +18,7 @@ export default function PrivacyPage() {
     <>
       <SiteHeader />
       <main className="mx-auto w-full max-w-3xl px-6 py-16 md:py-24">
-        <p className="font-mono text-xs uppercase tracking-[0.12em] text-text-3">
-          Legal
-        </p>
-        <h1 className="mt-3 text-4xl font-extrabold tracking-[-0.045em] md:text-5xl">
+        <h1 className="text-4xl font-extrabold tracking-[-0.045em] md:text-5xl">
           Privacy Policy
         </h1>
         <p className="mt-4 text-sm text-text-3">

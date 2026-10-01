@@ -1,28 +1,29 @@
 import Link from 'next/link'
+import { ChevronRight } from 'lucide-react'
+import type { Metadata } from 'next'
 import { LandingFooter } from '@/components/landing-footer'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { SiteHeader } from '@/components/marketing/site-header'
-import type { Metadata } from 'next'
+import { COMPARE_SPORTS } from './sports'
+
+const description =
+  'Compare team stocks side by side across all major sports. Share prices and championship odds, head to head.'
 
 export const metadata: Metadata = {
-  title: 'Compare Sports Stocks - Side-by-Side Team Analysis',
-  description:
-    'Compare NFL, NHL, and NBA team stocks side by side. See championship odds and share prices for 94 professional sports teams, head to head.',
+  title: 'Compare Sports Stocks - Teams Head to Head',
+  description,
   keywords: [
     'compare sports stocks',
     'team comparison',
-    'NFL team comparison',
-    'NHL team comparison',
-    'NBA team comparison',
-    'sports stock analysis',
+    'championship odds comparison',
+    'sports stock market',
   ],
   alternates: {
     canonical: 'https://sportystocks.com/compare',
   },
   openGraph: {
     title: 'Compare Sports Stocks | Sporty Stocks',
-    description:
-      'Side-by-side comparison of NFL, NHL, and NBA team stocks. Prices and championship odds, head to head.',
+    description,
     url: 'https://sportystocks.com/compare',
     images: [
       {
@@ -36,35 +37,10 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Compare Sports Stocks | Sporty Stocks',
-    description:
-      'Side-by-side comparison of NFL, NHL, and NBA team stocks. Prices and championship odds, head to head.',
+    description,
     images: ['/assets/meta-img.png'],
   },
 }
-
-const leagues = [
-  {
-    sport: 'nfl',
-    name: 'NFL',
-    teams: 32,
-    championship: 'Super Bowl',
-    comparisons: 496,
-  },
-  {
-    sport: 'nhl',
-    name: 'NHL',
-    teams: 32,
-    championship: 'Stanley Cup',
-    comparisons: 496,
-  },
-  {
-    sport: 'nba',
-    name: 'NBA',
-    teams: 30,
-    championship: 'NBA Finals',
-    comparisons: 435,
-  },
-]
 
 export default function ComparePage() {
   const jsonLd = {
@@ -73,7 +49,7 @@ export default function ComparePage() {
       {
         '@type': 'WebPage',
         name: 'Compare Sports Stocks',
-        description: 'Side-by-side comparison of NFL, NHL, and NBA team stocks',
+        description,
         url: 'https://sportystocks.com/compare',
       },
       {
@@ -104,73 +80,33 @@ export default function ComparePage() {
       />
 
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl px-6 py-12">
-        <div className="mb-8">
-          <p className="mb-3 font-mono text-xs uppercase tracking-[0.12em] text-text-3">
-            Head to head
-          </p>
-          <h1 className="mb-2 text-4xl font-extrabold tracking-[-0.045em]">
-            Compare Sports Stocks
-          </h1>
-          <p className="max-w-2xl text-text-2">
-            Put any two NFL, NHL or NBA teams side by side. Championship odds,
-            share prices and recent form, all in one place.
-          </p>
-        </div>
+      <main className="mx-auto w-full max-w-3xl px-6 py-12">
+        <h1 className="mb-2 text-4xl font-extrabold tracking-[-0.045em]">
+          Compare sports stocks
+        </h1>
+        <p className="mb-8 max-w-2xl text-text-2">
+          Put any two teams side by side. Each price follows the team&apos;s
+          championship odds, and every share pays 100 SC if they win it all.
+        </p>
 
-        {/* League Selection */}
-        <div className="mb-10 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {leagues.map((league) => (
-            <Link
-              key={league.sport}
-              href={`/compare/${league.sport}`}
-              className="h-full rounded-xl bg-surface p-6 text-center transition-colors hover:bg-border"
-            >
-              <h2 className="mb-2 font-mono text-2xl font-semibold">
-                {league.name}
-              </h2>
-              <p className="mb-1 text-sm text-text-2">
-                {league.teams} teams &bull; {league.championship}
-              </p>
-              <p className="text-xs text-text-3">
-                {league.comparisons.toLocaleString()} matchups
-              </p>
-            </Link>
+        <ul className="mb-12 divide-y divide-border border-y border-border">
+          {COMPARE_SPORTS.map(({ slug, label }) => (
+            <li key={slug}>
+              <Link
+                href={`/compare/${slug}`}
+                className="-mx-3 flex min-h-16 items-center justify-between rounded-lg px-3 text-lg font-semibold transition-colors hover:bg-surface"
+              >
+                {label}
+                <ChevronRight
+                  className="size-5 text-text-3"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        {/* How It Works */}
-        <section className="mb-10 rounded-xl bg-surface p-6">
-          <h2 className="mb-4 text-2xl font-extrabold tracking-[-0.045em]">
-            How Team Comparisons Work
-          </h2>
-          <div className="grid gap-6 md:grid-cols-3">
-            <div>
-              <h3 className="mb-1 font-semibold">Current price</h3>
-              <p className="text-sm text-text-2">
-                Each team is priced from its championship odds. Long shots are
-                cheap, favorites cost more.
-              </p>
-            </div>
-            <div>
-              <h3 className="mb-1 font-semibold">Championship odds</h3>
-              <p className="text-sm text-text-2">
-                The chance each team wins its league title, from real sportsbook
-                data.
-              </p>
-            </div>
-            <div>
-              <h3 className="mb-1 font-semibold">The upside</h3>
-              <p className="text-sm text-text-2">
-                A title pays 100 SC per share. See how much each team could pay
-                back, and how its price has moved lately.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="dark rounded-xl bg-background p-8 text-center text-foreground">
+        <section className="text-center">
           <h2 className="mb-3 text-3xl font-extrabold tracking-[-0.045em]">
             Pick a side.
           </h2>
@@ -178,7 +114,7 @@ export default function ComparePage() {
             Back your teams in the app with 1,000 Sporty Coins. Free play money,
             no cash value.
           </p>
-          <GetAppButtons inverted className="justify-center" />
+          <GetAppButtons className="justify-center" />
         </section>
       </main>
       <LandingFooter />
