@@ -51,20 +51,16 @@ export function LeaderboardContent({
 
   // Search users when query changes (debounced)
   useEffect(() => {
-    if (searchQuery.length >= 3) {
-      const timeoutId = setTimeout(() => {
-        startSearchTransition(async () => {
-          const results = await searchUsersByUsername(searchQuery)
-          setSearchResults(results)
-          setShowDropdown(true)
-        })
-      }, 300) // 300ms debounce
+    if (searchQuery.length < 3) return
+    const timeoutId = setTimeout(() => {
+      startSearchTransition(async () => {
+        const results = await searchUsersByUsername(searchQuery)
+        setSearchResults(results)
+        setShowDropdown(true)
+      })
+    }, 300) // 300ms debounce
 
-      return () => clearTimeout(timeoutId)
-    } else {
-      setSearchResults([])
-      setShowDropdown(false)
-    }
+    return () => clearTimeout(timeoutId)
   }, [searchQuery])
 
   // Close dropdown when clicking outside
@@ -83,7 +79,12 @@ export function LeaderboardContent({
   }, [])
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(e.target.value)
+    const value = e.target.value
+    setSearchQuery(value)
+    if (value.length < 3) {
+      setSearchResults([])
+      setShowDropdown(false)
+    }
   }
 
   const handleClearSearch = () => {
@@ -96,6 +97,7 @@ export function LeaderboardContent({
     router.push(`/portfolio/${username}`)
     setShowDropdown(false)
     setSearchQuery('')
+    setSearchResults([])
   }
 
   const formatCurrency = (value: number): string => {

@@ -4,6 +4,7 @@ import * as React from 'react'
 import { TeamAvatar } from '@/components/team-avatar'
 import type { TeamWithPricing } from '@/app/market/actions'
 import { useRouter } from 'next/navigation'
+import { useIsClient } from '@/hooks/use-is-client'
 
 const SPORT_EMOJI: Record<string, string> = {
   NFL: '🏈',
@@ -21,7 +22,7 @@ interface TickerBarProps {
 
 export function TickerBar({ teams }: TickerBarProps) {
   const router = useRouter()
-  const [mounted, setMounted] = React.useState(false)
+  const mounted = useIsClient()
   const trackRef = React.useRef<HTMLDivElement>(null)
   const offsetRef = React.useRef(0)
   const halfWidthRef = React.useRef(0)
@@ -33,10 +34,6 @@ export function TickerBar({ teams }: TickerBarProps) {
   const lastX = React.useRef(0)
   const lastT = React.useRef(0)
   const hasDragged = React.useRef(false)
-
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
 
   React.useEffect(() => {
     if (!mounted || !trackRef.current) return

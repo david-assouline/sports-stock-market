@@ -132,11 +132,11 @@ export function TradeDialog({
   }
 
   // Reset quantity when dialog opens
-  React.useEffect(() => {
-    if (open) {
-      setQuantity('1')
-    }
-  }, [open])
+  const [prevOpen, setPrevOpen] = React.useState(open)
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) setQuantity('1')
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

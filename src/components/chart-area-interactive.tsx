@@ -59,12 +59,13 @@ export function ChartAreaInteractive({
 }: ChartAreaInteractiveProps) {
   const isMobile = useIsMobile()
   const [timeRange, setTimeRange] = React.useState<TimeRange>(defaultTimeRange)
+  const [prevIsMobile, setPrevIsMobile] = React.useState(false)
 
-  React.useEffect(() => {
-    if (isMobile) {
-      setTimeRange('7d')
-    }
-  }, [isMobile])
+  // Switch to the 7-day view when the viewport becomes mobile
+  if (isMobile !== prevIsMobile) {
+    setPrevIsMobile(isMobile)
+    if (isMobile) setTimeRange('7d')
+  }
 
   const handleTimeRangeChange = (value: string) => {
     if (

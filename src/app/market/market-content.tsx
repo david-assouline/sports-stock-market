@@ -32,19 +32,26 @@ export function MarketContent({ teams, activeSports }: MarketContentProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [activeTab, setActiveTab] = useState<TabOption>('all')
   const [sportFilter, setSportFilter] = useState<SportFilter>('all')
-  const [expandedTeamId, setExpandedTeamId] = useState<string | null>(null)
+  const [expandedTeamId, setExpandedTeamId] = useState<string | null>(
+    teamIdFromUrl
+  )
+  const [prevTeamIdFromUrl, setPrevTeamIdFromUrl] = useState(teamIdFromUrl)
 
-  // Auto-expand team from URL query parameter and scroll to it
+  // Auto-expand team from URL query parameter
+  if (teamIdFromUrl !== prevTeamIdFromUrl) {
+    setPrevTeamIdFromUrl(teamIdFromUrl)
+    if (teamIdFromUrl) setExpandedTeamId(teamIdFromUrl)
+  }
+
+  // ...and scroll to it once it has rendered
   useEffect(() => {
-    if (teamIdFromUrl) {
-      setExpandedTeamId(teamIdFromUrl)
-      // Wait for render then scroll
-      setTimeout(() => {
-        document
-          .getElementById(`team-${teamIdFromUrl}`)
-          ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      }, 100)
-    }
+    if (!teamIdFromUrl) return
+    const timeoutId = setTimeout(() => {
+      document
+        .getElementById(`team-${teamIdFromUrl}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 100)
+    return () => clearTimeout(timeoutId)
   }, [teamIdFromUrl])
 
   const filteredTeams = teams.filter((team) => {

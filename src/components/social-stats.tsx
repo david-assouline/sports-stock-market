@@ -59,7 +59,7 @@ export function SocialStats({
       toast.success('Link copied', {
         description: 'Profile link copied to clipboard',
       })
-    } catch (error) {
+    } catch {
       toast.error('Error', {
         description: 'Failed to copy link',
       })

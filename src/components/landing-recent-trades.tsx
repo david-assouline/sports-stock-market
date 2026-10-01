@@ -240,15 +240,26 @@ function shuffleArray<T>(array: T[]): T[] {
   return shuffled
 }
 
-export function LandingRecentTrades() {
-  // Randomize trades on client side to show different data each refresh
-  const [displayTrades, setDisplayTrades] = React.useState<Trade[]>([])
+// Randomized once per page load, on the client only, so the server render
+// (empty) and hydration agree and each refresh shows different trades
+let clientTrades: Trade[] | null = null
+const noTrades: Trade[] = []
 
-  React.useEffect(() => {
-    const filtered = allTrades.filter((t) => activeSports.has(t.sport))
-    const shuffled = shuffleArray(filtered)
-    setDisplayTrades(shuffled.slice(0, 4))
-  }, [])
+function getClientTrades(): Trade[] {
+  clientTrades ??= shuffleArray(
+    allTrades.filter((t) => activeSports.has(t.sport))
+  ).slice(0, 4)
+  return clientTrades
+}
+
+const subscribeNoop = () => () => {}
+
+export function LandingRecentTrades() {
+  const displayTrades = React.useSyncExternalStore(
+    subscribeNoop,
+    getClientTrades,
+    () => noTrades
+  )
 
   if (displayTrades.length === 0) {
     return (
