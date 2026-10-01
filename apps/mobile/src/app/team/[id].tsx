@@ -2,6 +2,7 @@ import {
   accessibleTeamColor,
   CHAMPION_PAYOUT_PER_SHARE,
   radius,
+  sportEmoji,
 } from '@sporty/brand'
 import { Link, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
@@ -102,7 +103,7 @@ export default function TeamScreen() {
               }}
             >
               <Text variant="mono" color="#FFFFFF">
-                {team.league}
+                {sportEmoji(team.league)}
               </Text>
             </View>
           </View>

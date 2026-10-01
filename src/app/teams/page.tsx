@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { getAllTeams } from '@/lib/supabase/repositories/team'
 import { TeamAvatar } from '@/components/team-avatar'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
-import { SPORT_PAGES } from './sports'
+import { SPORT_PAGES, sportTag } from './sports'
 
 const description =
   'Browse every team on Sporty Stocks, across all major sports. Back your teams with Sporty Coins, free play money with no cash value.'
@@ -34,6 +34,7 @@ export default async function TeamsPage() {
 
   const bySport = SPORT_PAGES.map((page) => ({
     ...page,
+    tag: sportTag(page),
     teams: teams
       .filter((t) => t.sport === page.sport)
       .sort((a, b) => a.full_name.localeCompare(b.full_name)),
@@ -50,22 +51,22 @@ export default async function TeamsPage() {
       </p>
 
       <nav aria-label="Sports" className="mb-10 flex flex-wrap gap-2">
-        {bySport.map(({ slug, label }) => (
+        {bySport.map(({ slug, tag }) => (
           <Link
             key={slug}
             href={`/teams/${slug}`}
             className="inline-flex h-11 items-center rounded-lg bg-surface px-4 text-sm font-semibold hover:bg-border"
           >
-            {label}
+            {tag}
           </Link>
         ))}
       </nav>
 
-      {bySport.map(({ slug, label, teams: list }) => (
+      {bySport.map(({ slug, tag, teams: list }) => (
         <section key={slug} className="mb-10">
           <h2 className="mb-4 text-xl font-extrabold tracking-[-0.045em]">
             <Link href={`/teams/${slug}`} className="hover:text-text-2">
-              {label}
+              {tag}
             </Link>
           </h2>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">

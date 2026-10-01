@@ -11,7 +11,12 @@ import type {
 } from '@/lib/supabase/types'
 import type { SerializedTeamWithPricing } from '@/lib/services/market-data'
 import { formatCoinsText } from '@sporty/brand'
-import { formatOdds, getSportPage, returnIfChampion } from '../../sports'
+import {
+  formatOdds,
+  getSportPage,
+  returnIfChampion,
+  sportTag,
+} from '../../sports'
 
 // Static anon client — no cookies, safe for generateStaticParams, generateMetadata, and SSG
 function createStaticClient() {
@@ -253,7 +258,7 @@ export default async function TeamPage({ params }: TeamPageProps) {
       <TeamPageContent
         team={team}
         sportSlug={page.slug}
-        sportLabel={page.label}
+        sportLabel={sportTag(page)}
         faqs={faqs}
       />
     </>

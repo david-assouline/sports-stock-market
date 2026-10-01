@@ -1,4 +1,4 @@
-import { formatPercent } from '@sporty/brand'
+import { formatPercent, sportEmoji } from '@sporty/brand'
 import { Link } from 'expo-router'
 import { Pressable, View } from 'react-native'
 
@@ -41,7 +41,7 @@ export function TeamRow({
             {team.teamName}
           </Text>
           <Text variant="caption" color={c.text3}>
-            {subtitle ?? team.league}
+            {subtitle ?? sportEmoji(team.league)}
           </Text>
         </View>
         {sparkline && team.sparkline.length > 1 ? (

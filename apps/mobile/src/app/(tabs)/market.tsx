@@ -1,4 +1,9 @@
-import { accessibleTeamColor, radius } from '@sporty/brand'
+import {
+  accessibleTeamColor,
+  radius,
+  SPORT_EMOJI,
+  sportName,
+} from '@sporty/brand'
 import { Link } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { Pressable, TextInput, View } from 'react-native'
@@ -13,7 +18,6 @@ import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
 const LEAGUES = ['All', 'NFL', 'NBA', 'NHL', 'MLB'] as const
-const LEAGUE_EMOJI = { NFL: '🏈', NBA: '🏀', NHL: '🏒', MLB: '⚾' } as const
 
 export default function MarketScreen() {
   const { c } = useTheme()
@@ -72,7 +76,7 @@ export default function MarketScreen() {
         options={LEAGUES}
         value={league}
         onChange={setLeague}
-        labels={LEAGUE_EMOJI}
+        labels={SPORT_EMOJI}
       />
 
       {trending.length === 2 && !query && league === 'All' ? (
@@ -128,7 +132,7 @@ export default function MarketScreen() {
       ) : null}
 
       <Text variant="overline" color={c.text3}>
-        {league === 'All' ? 'All teams' : league} · by price
+        {league === 'All' ? 'All teams' : sportName(league)} · by price
       </Text>
       <StateNote
         loading={market.loading}

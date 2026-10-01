@@ -15,7 +15,7 @@ import {
   generateAllPairs,
 } from '@/lib/utils/comparison'
 import type { Database, Team, TeamPrice } from '@/lib/supabase/types'
-import { formatOdds, returnIfChampion } from '../../../teams/sports'
+import { formatOdds, returnIfChampion, sportTag } from '../../../teams/sports'
 import { COMPARE_SPORTS, getCompareSport } from '../../sports'
 
 function createStaticClient() {
@@ -369,7 +369,7 @@ export default async function MatchupPage({ params }: MatchupPageProps) {
           className="-ml-3 mb-6 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-2 hover:bg-surface hover:text-foreground"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          {page.label} matchups
+          {sportTag(page)} matchups
         </Link>
 
         <h1 className="mb-8 text-3xl font-extrabold tracking-[-0.045em] md:text-4xl">

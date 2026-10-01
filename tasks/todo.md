@@ -120,10 +120,11 @@ Owner decision: no store release until all of this is done, including Apple + Go
 
 ### 1. Sign-in & account
 
-- [ ] Google sign-in: Google Cloud OAuth clients (web + iOS + Android), Supabase Google provider,
-      redirect URL `sportystocks://auth/callback`, remove EXPO_PUBLIC_ENABLE_GOOGLE_SIGNIN gate
-- [ ] Sign in with Apple: App ID + Services ID + key in Apple Developer, Supabase Apple provider,
-      `usesAppleSignIn` entitlement, test on device (requires development build)
+- [x] Google sign-in configured: Supabase Google provider on, redirect URLs `sportystocks://auth/callback` + `exp://**/--/auth/callback` added, app gate removed (2026-10-01)
+- [ ] Google sign-in: end-to-end test with a real Google account (simulator + device)
+- [x] Sign in with Apple configured: App ID `com.sportystocks.app` with the capability, Supabase Apple
+      provider on (client ID = bundle ID), `usesAppleSignIn` + plugin in app.json (2026-10-01)
+- [ ] Sign in with Apple: test in a development build (not possible in Expo Go)
 - [ ] Forgot password / reset flow (deep link back into the app)
 - [ ] Email confirmation deep link (Supabase Site URL + redirect allow-list → app)
 - [ ] Onboarding: pick username (validate: 3–20 chars, no "@", unique), welcome screen with 1,000 SC
@@ -174,6 +175,8 @@ Owner decision: no store release until all of this is done, including Apple + Go
 
 ### 7. Website
 
-- [ ] Redesign proposal (canvas "Website" page) → implement after approval
-- [ ] Real public data for social proof (public leaderboard RPC instead of sample cards)
+- [x] Copy says "all major sports" (no league names; sport emoji labels); AI-look/busy audit done
+- [ ] Implement the approved Home v2 board (phone frame + Market shot, Try-it demo)
+- [x] Fake social proof removed (sample trades/leaderboard cards deleted, 2026-10-01)
+- [ ] Optional: real public leaderboard on the site via an RPC
 - [ ] App Store URL once listed; official store badge artwork

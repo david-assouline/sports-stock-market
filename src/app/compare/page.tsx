@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { LandingFooter } from '@/components/landing-footer'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { SiteHeader } from '@/components/marketing/site-header'
+import { sportTag } from '../teams/sports'
 import { COMPARE_SPORTS } from './sports'
 
 const description =
@@ -90,13 +91,13 @@ export default function ComparePage() {
         </p>
 
         <ul className="mb-12 divide-y divide-border border-y border-border">
-          {COMPARE_SPORTS.map(({ slug, label }) => (
-            <li key={slug}>
+          {COMPARE_SPORTS.map((page) => (
+            <li key={page.slug}>
               <Link
-                href={`/compare/${slug}`}
+                href={`/compare/${page.slug}`}
                 className="-mx-3 flex min-h-16 items-center justify-between rounded-lg px-3 text-lg font-semibold transition-colors hover:bg-surface"
               >
-                {label}
+                {sportTag(page)}
                 <ChevronRight
                   className="size-5 text-text-3"
                   aria-hidden="true"

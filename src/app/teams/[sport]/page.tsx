@@ -7,7 +7,7 @@ import { TeamAvatar } from '@/components/team-avatar'
 import { Coins } from '@/components/coin'
 import { getTeamsBySport } from '@/lib/supabase/repositories/team'
 import { getTeamPricesByIds } from '@/lib/supabase/repositories/team-price'
-import { SPORT_PAGES, formatOdds, getSportPage } from '../sports'
+import { SPORT_PAGES, formatOdds, getSportPage, sportTag } from '../sports'
 
 interface SportPageProps {
   params: Promise<{ sport: string }>
@@ -127,7 +127,7 @@ export default async function SportPage({ params }: SportPageProps) {
         </Link>
 
         <h1 className="mb-2 text-4xl font-extrabold tracking-[-0.045em]">
-          {page.label} stocks
+          {sportTag(page)} stocks
         </h1>
         <p className="mb-8 text-text-2">
           All {teams.length} {page.noun} teams. Prices follow each team&apos;s

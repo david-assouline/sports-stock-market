@@ -41,6 +41,11 @@ export const SPORT_PAGES: SportPage[] = [
   },
 ]
 
+/** Visible sport label: the sport name, never the league name. */
+export function sportTag(page: SportPage): string {
+  return page.label
+}
+
 export function getSportPage(slug: string): SportPage | undefined {
   return SPORT_PAGES.find((s) => s.slug === slug.toLowerCase())
 }
