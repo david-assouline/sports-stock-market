@@ -1,5 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import * as AppleAuthentication from 'expo-apple-authentication'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import * as Crypto from 'expo-crypto'
 import * as Linking from 'expo-linking'
 import * as WebBrowser from 'expo-web-browser'
 import {
@@ -7,46 +9,190 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useCallback,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
 
 import { supabase } from '@/lib/supabase'
+import {
+  fetchAccountProfile,
+  emailSchema,
+  passwordSchema,
+  validatedValue,
+  type AccountProfile,
+} from '@/lib/account'
+import { createAuthLinkCompleter } from '@/lib/auth-callback'
+
+const RECOVERY_KEY = 'sporty.recoveryUser'
 
 interface AuthValue {
   session: Session | null
   /** True until the stored session has been read on launch. */
   loading: boolean
+  recovering: boolean
+  profile: AccountProfile | null
+  profileError: string | null
+  refreshProfile: () => Promise<void>
+  acceptProfile: (profile: AccountProfile) => void
+  beginRecovery: (userId: string) => Promise<void>
 }
 
-const AuthContext = createContext<AuthValue>({ session: null, loading: true })
+const AuthContext = createContext<AuthValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const [recovering, setRecovering] = useState(false)
+  const [profileResult, setProfileResult] = useState<{
+    userId: string
+    data: AccountProfile | null
+    error: string | null
+  } | null>(null)
+  const uid = session?.user.id
+  const latestUser = useRef<string | undefined>(undefined)
+  const profileSequence = useRef(0)
+  const beginRecovery = useCallback(async (userId: string) => {
+    setRecovering(true)
+    try {
+      await AsyncStorage.setItem(RECOVERY_KEY, userId)
+    } catch {
+      // Do not leave a recovered session persisted without its navigation gate.
+      await supabase.auth.signOut({ scope: 'local' })
+      throw new Error(
+        'Could not save this recovery session. Request a new link.'
+      )
+    }
+  }, [])
+  const refreshProfile = useCallback(async () => {
+    if (!uid) return
+    const seq = ++profileSequence.current
+    try {
+      const data = await fetchAccountProfile()
+      if (seq === profileSequence.current && latestUser.current === uid)
+        setProfileResult({ userId: uid, data, error: null })
+    } catch (error) {
+      if (seq === profileSequence.current && latestUser.current === uid)
+        setProfileResult({
+          userId: uid,
+          data: null,
+          error:
+            error instanceof Error
+              ? error.message
+              : 'Could not load your profile.',
+        })
+    }
+  }, [uid])
+
+  const acceptProfile = useCallback(
+    (data: AccountProfile) => {
+      if (data.id !== uid) return
+      ++profileSequence.current
+      setProfileResult({ userId: data.id, data, error: null })
+    },
+    [uid]
+  )
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setLoading(false)
+    latestUser.current = uid
+    let active = true
+    void Promise.resolve().then(() => {
+      if (active) return refreshProfile()
     })
-    const { data } = supabase.auth.onAuthStateChange((_event, next) =>
-      setSession(next)
-    )
-    return () => data.subscription.unsubscribe()
-  }, [])
+    return () => {
+      active = false
+      latestUser.current = undefined
+    }
+  }, [uid, refreshProfile])
 
-  const value = useMemo(() => ({ session, loading }), [session, loading])
+  useEffect(() => {
+    let active = true
+    let changed = false
+    let latestSession: Session | null = null
+    let recoveryEvent = false
+    Promise.all([
+      supabase.auth.getSession(),
+      AsyncStorage.getItem(RECOVERY_KEY),
+    ])
+      .then(([{ data }, recoveryUser]) => {
+        if (!active) return
+        const restored = changed ? latestSession : data.session
+        setSession(restored)
+        setRecovering(
+          recoveryEvent || (!!restored && recoveryUser === restored.user.id)
+        )
+      })
+      .catch(() => {
+        if (active) {
+          setSession(null)
+          setRecovering(false)
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (event === 'INITIAL_SESSION') return
+      changed = true
+      latestSession = next
+      if (event === 'PASSWORD_RECOVERY') recoveryEvent = true
+      if (event === 'SIGNED_OUT') recoveryEvent = false
+      setSession(next)
+      if (event === 'PASSWORD_RECOVERY' && next)
+        void beginRecovery(next.user.id).catch(() => {
+          /* Keep this session gated in memory if persistence fails. */
+        })
+      else if (event === 'SIGNED_OUT') {
+        authLinks.clear()
+        setRecovering(false)
+        void AsyncStorage.removeItem(RECOVERY_KEY).catch(() => {})
+      }
+    })
+    return () => {
+      active = false
+      data.subscription.unsubscribe()
+    }
+  }, [beginRecovery])
+
+  const profile =
+    profileResult && profileResult.userId === uid ? profileResult.data : null
+  const profileError =
+    profileResult && profileResult.userId === uid ? profileResult.error : null
+  const value = useMemo(
+    () => ({
+      session,
+      loading,
+      recovering,
+      profile,
+      profileError,
+      refreshProfile,
+      acceptProfile,
+      beginRecovery,
+    }),
+    [
+      session,
+      loading,
+      recovering,
+      profile,
+      profileError,
+      refreshProfile,
+      acceptProfile,
+      beginRecovery,
+    ]
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 export function useAuth(): AuthValue {
-  return useContext(AuthContext)
+  const value = useContext(AuthContext)
+  if (!value) throw new Error('AuthProvider is required')
+  return value
 }
 
 export async function signInWithEmail(email: string, password: string) {
   const { error } = await supabase.auth.signInWithPassword({
-    email: email.trim(),
+    email: validatedValue(emailSchema, email.trim()),
     password,
   })
   if (error) throw error
@@ -54,8 +200,9 @@ export async function signInWithEmail(email: string, password: string) {
 
 export async function signUpWithEmail(email: string, password: string) {
   const { data, error } = await supabase.auth.signUp({
-    email: email.trim(),
-    password,
+    email: validatedValue(emailSchema, email.trim()),
+    password: validatedValue(passwordSchema, password),
+    options: { emailRedirectTo: Linking.createURL('auth/callback') },
   })
   if (error) throw error
   return { needsConfirmation: !data.session }
@@ -67,7 +214,13 @@ export async function signUpWithEmail(email: string, password: string) {
  * client id, and a development build (not Expo Go) to carry the entitlement.
  */
 export async function signInWithApple() {
+  const nonce = Crypto.randomUUID()
+  const hashedNonce = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    nonce
+  )
   const credential = await AppleAuthentication.signInAsync({
+    nonce: hashedNonce,
     requestedScopes: [
       AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
       AppleAuthentication.AppleAuthenticationScope.EMAIL,
@@ -78,6 +231,7 @@ export async function signInWithApple() {
   const { error } = await supabase.auth.signInWithIdToken({
     provider: 'apple',
     token: credential.identityToken,
+    nonce,
   })
   if (error) throw error
 }
@@ -98,15 +252,38 @@ export async function signInWithGoogle() {
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo)
   if (result.type !== 'success') return
 
-  const code = new URL(result.url).searchParams.get('code')
-  if (!code) throw new Error('Google sign-in was cancelled.')
-  const { error: exchangeError } =
-    await supabase.auth.exchangeCodeForSession(code)
-  if (exchangeError) throw exchangeError
+  await completeAuthLink(result.url)
+}
+
+const authLinks = createAuthLinkCompleter(supabase.auth)
+export const completeAuthLink = authLinks.complete
+
+export async function requestPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    validatedValue(emailSchema, email.trim()),
+    { redirectTo: Linking.createURL('auth/callback') }
+  )
+  if (error) throw error
+}
+export async function resendConfirmation(email: string) {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: validatedValue(emailSchema, email.trim()),
+    options: { emailRedirectTo: Linking.createURL('auth/callback') },
+  })
+  if (error) throw error
+}
+export async function updateRecoveredPassword(password: string) {
+  const { error } = await supabase.auth.updateUser({
+    password: validatedValue(passwordSchema, password),
+  })
+  if (error) throw error
+  await signOut()
 }
 
 export async function signOut() {
-  await supabase.auth.signOut()
+  const { error } = await supabase.auth.signOut()
+  if (error) throw error
 }
 
 export const API_URL =

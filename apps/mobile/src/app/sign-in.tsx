@@ -1,7 +1,8 @@
 import { formatCoins, radius, STARTING_BALANCE } from '@sporty/brand'
 import * as AppleAuthentication from 'expo-apple-authentication'
 import Constants, { ExecutionEnvironment } from 'expo-constants'
-import { useState } from 'react'
+import { router } from 'expo-router'
+import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -21,6 +22,7 @@ import {
   signInWithEmail,
   signInWithGoogle,
   signUpWithEmail,
+  resendConfirmation,
 } from '@/lib/auth'
 import { errorMessage } from '@/lib/supabase'
 import {
@@ -33,7 +35,7 @@ import { useTheme } from '@/theme/theme'
 
 const MODES = ['Sign in', 'Create account'] as const
 
-// Expo Go lacks the native Apple module; it works in development and store builds.
+// Use our own bundle entitlement and token audience in development/store builds.
 const APPLE_AVAILABLE =
   Platform.OS === 'ios' &&
   Constants.executionEnvironment !== ExecutionEnvironment.StoreClient
@@ -47,6 +49,22 @@ export default function SignInScreen() {
   const pendingInvite = usePendingInvite()
   const [typedInvite, setTypedInvite] = useState<string | null>(null)
   const inviteCode = typedInvite ?? pendingInvite ?? ''
+  const [appleAvailable, setAppleAvailable] = useState(false)
+  const [confirmationEmail, setConfirmationEmail] = useState<string | null>(
+    null
+  )
+  useEffect(() => {
+    let active = true
+    if (APPLE_AVAILABLE)
+      void AppleAuthentication.isAvailableAsync()
+        .then((available) => {
+          if (active) setAppleAvailable(available)
+        })
+        .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{
     tone: 'error' | 'info'
@@ -54,6 +72,7 @@ export default function SignInScreen() {
   } | null>(null)
 
   const run = async (fn: () => Promise<unknown>) => {
+    if (busy) return
     setBusy(true)
     setMessage(null)
     try {
@@ -77,11 +96,13 @@ export default function SignInScreen() {
         }
         setPendingInvite(code || null)
         const { needsConfirmation } = await signUpWithEmail(email, password)
-        if (needsConfirmation)
+        if (needsConfirmation) {
+          setConfirmationEmail(email.trim())
           setMessage({
             tone: 'info',
-            text: 'Check your email to confirm your account, then sign in.',
+            text: 'Check your email and open the confirmation link on this device.',
           })
+        }
       }
     })
 
@@ -123,7 +144,7 @@ export default function SignInScreen() {
           </Text>
         </View>
 
-        {APPLE_AVAILABLE ? (
+        {appleAvailable ? (
           <AppleAuthentication.AppleAuthenticationButton
             buttonType={
               AppleAuthentication.AppleAuthenticationButtonType.CONTINUE
@@ -140,6 +161,7 @@ export default function SignInScreen() {
         ) : null}
         <Pressable
           accessibilityRole="button"
+          disabled={busy}
           onPress={() => run(signInWithGoogle)}
           style={{
             height: 52,
@@ -181,14 +203,34 @@ export default function SignInScreen() {
           placeholder="Password"
           placeholderTextColor={c.text3}
           secureTextEntry
+          autoCapitalize="none"
+          autoCorrect={false}
           autoComplete={
             mode === 'Sign in' ? 'current-password' : 'new-password'
           }
           textContentType={mode === 'Sign in' ? 'password' : 'newPassword'}
           accessibilityLabel="Password"
+          accessibilityHint={
+            mode === 'Create account' ? 'Use at least 8 characters.' : undefined
+          }
           style={input}
           onSubmitEditing={submit}
         />
+        {mode === 'Create account' ? (
+          <Text
+            variant="caption"
+            accessibilityLiveRegion="polite"
+            color={
+              password.length > 0 && password.length < 8 ? c.loss : c.text2
+            }
+          >
+            {password.length === 0
+              ? 'Use at least 8 characters.'
+              : password.length < 8
+                ? `Add ${8 - password.length} more ${8 - password.length === 1 ? 'character' : 'characters'} (8 minimum).`
+                : 'Minimum password length met.'}
+          </Text>
+        ) : null}
         {mode === 'Create account' ? (
           <TextInput
             value={inviteCode}
@@ -204,6 +246,35 @@ export default function SignInScreen() {
           />
         ) : null}
 
+        {mode === 'Sign in' ? (
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={() => router.push('/forgot-password')}
+            style={{ minHeight: 44, justifyContent: 'center' }}
+          >
+            <Text variant="label">Forgot password?</Text>
+          </Pressable>
+        ) : null}
+        {confirmationEmail ? (
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={() =>
+              run(async () => {
+                await resendConfirmation(confirmationEmail)
+                setMessage({
+                  tone: 'info',
+                  text: 'Confirmation email sent. Open it on this device.',
+                })
+              })
+            }
+            style={{ minHeight: 44, justifyContent: 'center' }}
+          >
+            <Text variant="label">Resend confirmation email</Text>
+          </Pressable>
+        ) : null}
+
         {message ? (
           <Text
             variant="caption"
@@ -215,13 +286,22 @@ export default function SignInScreen() {
 
         <Pressable
           accessibilityRole="button"
-          disabled={busy || !email || password.length < 6}
+          disabled={
+            busy ||
+            !email ||
+            password.length < (mode === 'Create account' ? 8 : 1)
+          }
           onPress={submit}
           style={{
             height: 56,
             borderRadius: radius.button,
             backgroundColor: c.ink,
-            opacity: busy || !email || password.length < 6 ? 0.5 : 1,
+            opacity:
+              busy ||
+              !email ||
+              password.length < (mode === 'Create account' ? 8 : 1)
+                ? 0.5
+                : 1,
             alignItems: 'center',
             justifyContent: 'center',
           }}

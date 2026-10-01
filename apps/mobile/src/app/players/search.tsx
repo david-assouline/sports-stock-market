@@ -82,6 +82,7 @@ export default function PlayerSearchScreen() {
         <View style={{ gap: 4 }}>
           {rows.map((p) => (
             <PlayerRow
+              avatarKey={p.avatarKey}
               key={p.userId}
               userId={p.userId}
               username={p.username}

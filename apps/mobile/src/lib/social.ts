@@ -1,3 +1,4 @@
+import type { AvatarKey } from '@/lib/account'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Haptics from 'expo-haptics'
 import { useEffect, useState } from 'react'
@@ -16,6 +17,7 @@ export type Scope = 'everyone' | 'following'
 export type FollowKind = 'followers' | 'following'
 
 export interface LeaderRow {
+  avatarKey?: AvatarKey
   rank: number
   userId: string
   username: string
@@ -54,6 +56,7 @@ export interface PlayerTrade {
 }
 
 export interface PlayerProfile {
+  avatarKey: AvatarKey
   id: string
   username: string
   joinedAt: string
@@ -71,6 +74,7 @@ export interface PlayerProfile {
 }
 
 export interface PlayerRow {
+  avatarKey?: AvatarKey
   userId: string
   username: string
   isFollowing: boolean
@@ -91,6 +95,18 @@ export interface MyReferral {
 // Leaderboard
 // ---------------------------------------------------------------------------
 
+async function withAvatars<T extends { userId: string }>(
+  rows: T[]
+): Promise<(T & { avatarKey?: AvatarKey })[]> {
+  if (!rows.length) return rows
+  const { data, error } = await supabase.rpc('get_player_avatars', {
+    p_user_ids: rows.map((row) => row.userId),
+  })
+  if (error) throw new Error(error.message)
+  const avatars = data as Record<string, AvatarKey>
+  return rows.map((row) => ({ ...row, avatarKey: avatars[row.userId] }))
+}
+
 export function useLeaderboard(period: Period, scope: Scope, limit = 50) {
   return useQuery(
     `leaderboard:${period}:${scope}:${limit}`,
@@ -102,25 +118,27 @@ export function useLeaderboard(period: Period, scope: Scope, limit = 50) {
           p_scope: scope,
         })
       )
-      return (
-        rows as {
-          rank: number
-          user_id: string
-          username: string | null
-          total_value: number | string
-          gain_pct: number | string
-          is_me: boolean
-          is_following: boolean
-        }[]
-      ).map((r) => ({
-        rank: n(r.rank),
-        userId: r.user_id,
-        username: r.username ?? 'player',
-        totalValue: n(r.total_value),
-        gainPct: n(r.gain_pct),
-        isMe: r.is_me,
-        isFollowing: !!r.is_following,
-      }))
+      return withAvatars(
+        (
+          rows as {
+            rank: number
+            user_id: string
+            username: string | null
+            total_value: number | string
+            gain_pct: number | string
+            is_me: boolean
+            is_following: boolean
+          }[]
+        ).map((r) => ({
+          rank: n(r.rank),
+          userId: r.user_id,
+          username: r.username ?? 'player',
+          totalValue: n(r.total_value),
+          gainPct: n(r.gain_pct),
+          isMe: r.is_me,
+          isFollowing: !!r.is_following,
+        }))
+      )
     }
   )
 }
@@ -130,6 +148,7 @@ export function useLeaderboard(period: Period, scope: Scope, limit = 50) {
 // ---------------------------------------------------------------------------
 
 interface ProfileJson {
+  avatar_key: AvatarKey
   id: string
   username: string | null
   joined_at: string
@@ -182,6 +201,7 @@ export function usePlayerProfile(userId: string | undefined) {
       const p = data as ProfileJson
       return {
         id: p.id,
+        avatarKey: p.avatar_key,
         username: p.username ?? 'player',
         joinedAt: p.joined_at,
         totalValue: n(p.total_value),
@@ -238,18 +258,20 @@ export function usePlayerSearch(query: string) {
       const rows = await unwrap(
         supabase.rpc('search_players', { p_query: q, p_limit: 20 })
       )
-      return (
-        rows as {
-          user_id: string
-          username: string | null
-          is_following: boolean
-        }[]
-      ).map((r) => ({
-        userId: r.user_id,
-        username: r.username ?? 'player',
-        isFollowing: r.is_following,
-        isMe: false,
-      }))
+      return withAvatars(
+        (
+          rows as {
+            user_id: string
+            username: string | null
+            is_following: boolean
+          }[]
+        ).map((r) => ({
+          userId: r.user_id,
+          username: r.username ?? 'player',
+          isFollowing: r.is_following,
+          isMe: false,
+        }))
+      )
     },
     q.length >= 2
   )
@@ -265,19 +287,21 @@ export function useFollowList(userId: string | undefined, kind: FollowKind) {
           p_kind: kind,
         })
       )
-      return (
-        rows as {
-          user_id: string
-          username: string | null
-          is_following: boolean
-          is_me: boolean
-        }[]
-      ).map((r) => ({
-        userId: r.user_id,
-        username: r.username ?? 'player',
-        isFollowing: r.is_following,
-        isMe: r.is_me,
-      }))
+      return withAvatars(
+        (
+          rows as {
+            user_id: string
+            username: string | null
+            is_following: boolean
+            is_me: boolean
+          }[]
+        ).map((r) => ({
+          userId: r.user_id,
+          username: r.username ?? 'player',
+          isFollowing: r.is_following,
+          isMe: r.is_me,
+        }))
+      )
     },
     !!userId
   )

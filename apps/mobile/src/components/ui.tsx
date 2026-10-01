@@ -1,3 +1,4 @@
+import { AVATARS, type AvatarKey } from '@/lib/account'
 import { formatPercent, radius } from '@sporty/brand'
 import { router } from 'expo-router'
 import type { ReactNode } from 'react'
@@ -363,10 +364,12 @@ export function IconButton({
 /** Initial-letter avatar (no photos yet). */
 export function Avatar({
   name,
+  avatarKey = 'initials',
   size = 40,
   ring,
 }: {
   name: string
+  avatarKey?: AvatarKey
   size?: number
   /** Trophy ring for first place. */
   ring?: boolean
@@ -391,7 +394,7 @@ export function Avatar({
         color={c.text2}
         style={{ fontSize: size * 0.4, lineHeight: size * 0.5 }}
       >
-        {(name || '?').slice(0, 1).toUpperCase()}
+        {AVATARS[avatarKey] || (name || '?').slice(0, 1).toUpperCase()}
       </Text>
     </View>
   )

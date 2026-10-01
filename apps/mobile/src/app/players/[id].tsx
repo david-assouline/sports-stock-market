@@ -59,7 +59,7 @@ export default function PlayerScreen() {
     >
       <BackHeader />
       <View style={{ alignItems: 'center', gap: 8 }}>
-        <Avatar name={p.username} size={76} />
+        <Avatar name={p.username} avatarKey={p.avatarKey} size={76} />
         <Text variant="title" weight="800">
           {p.isMe ? `${p.username} (you)` : p.username}
         </Text>
@@ -240,6 +240,7 @@ export default function PlayerScreen() {
                 key={player.userId}
                 userId={player.userId}
                 username={player.username}
+                avatarKey={player.avatarKey}
                 detail={player.isMe ? 'You' : undefined}
               />
             ))}

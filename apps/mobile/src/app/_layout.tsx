@@ -21,7 +21,7 @@ SplashScreen.preventAutoHideAsync()
 
 function Root() {
   const { c, mode } = useTheme()
-  const { session, loading } = useAuth()
+  const { session, loading, recovering, profile, profileError } = useAuth()
   const url = Linking.useLinkingURL()
   const pendingInvite = usePendingInvite()
   const attemptedInvite = useRef<string | null>(null)
@@ -37,7 +37,8 @@ function Root() {
   }, [url])
 
   useEffect(() => {
-    if (!userId || !pendingInvite) return
+    if (!userId || !pendingInvite || recovering || !profile?.onboarded_at)
+      return
     const attempt = `${userId}:${pendingInvite}`
     if (attemptedInvite.current === attempt) return
     attemptedInvite.current = attempt
@@ -53,13 +54,14 @@ function Root() {
         if (/already used/i.test(message)) setPendingInvite(null)
         else Alert.alert('Invite code could not be applied', message)
       })
-  }, [pendingInvite, userId])
+  }, [pendingInvite, userId, recovering, profile?.onboarded_at])
 
+  const accountPending = !!session && !recovering && !profile && !profileError
   useEffect(() => {
-    if (!loading) SplashScreen.hideAsync()
-  }, [loading])
+    if (!loading && !accountPending) SplashScreen.hideAsync()
+  }, [loading, accountPending])
 
-  if (loading) return null
+  if (loading || accountPending) return null
 
   return (
     <>
@@ -70,10 +72,13 @@ function Root() {
           contentStyle: { backgroundColor: c.bg },
         }}
       >
-        <Stack.Protected guard={!!session}>
+        <Stack.Protected
+          guard={!!session && !recovering && !!profile?.onboarded_at}
+        >
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="team/[id]" />
           <Stack.Screen name="activity" />
+          <Stack.Screen name="edit-profile" />
           <Stack.Screen name="players/[id]" />
           <Stack.Screen name="players/search" />
           <Stack.Screen name="players/invite" />
@@ -88,10 +93,23 @@ function Root() {
             }}
           />
         </Stack.Protected>
+        <Stack.Protected guard={!!session && recovering}>
+          <Stack.Screen name="reset-password" />
+        </Stack.Protected>
+        <Stack.Protected guard={!!session && !recovering && !profile}>
+          <Stack.Screen name="account-loading" />
+        </Stack.Protected>
+        <Stack.Protected
+          guard={!!session && !recovering && !!profile && !profile.onboarded_at}
+        >
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
         <Stack.Protected guard={!session}>
           <Stack.Screen name="sign-in" />
+          <Stack.Screen name="forgot-password" />
         </Stack.Protected>
         <Stack.Screen name="i/[code]" />
+        <Stack.Screen name="auth/callback" />
       </Stack>
     </>
   )

@@ -1,3 +1,4 @@
+import type { AvatarKey } from '@/lib/account'
 import { radius } from '@sporty/brand'
 import { Link } from 'expo-router'
 import type { ReactNode } from 'react'
@@ -78,6 +79,7 @@ export function FollowPill({
 
 /** Player list row: avatar, name, optional detail and trailing slot. Opens the profile. */
 export function PlayerRow({
+  avatarKey,
   userId,
   username,
   detail,
@@ -86,6 +88,7 @@ export function PlayerRow({
 }: {
   userId: string
   username: string
+  avatarKey?: AvatarKey
   detail?: string
   trailing?: ReactNode
   highlight?: boolean
@@ -119,7 +122,7 @@ export function PlayerRow({
             minHeight: 44,
           }}
         >
-          <Avatar name={username} size={40} />
+          <Avatar name={username} avatarKey={avatarKey} size={40} />
           <View style={{ flex: 1 }}>
             <Text variant="label" weight="600" numberOfLines={1}>
               {username}

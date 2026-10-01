@@ -9,7 +9,7 @@ import { RealizedPnl } from '@/components/realized-pnl'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { UnrealizedPnl } from '@/components/unrealized-pnl'
-import { Screen, Segmented, StateNote } from '@/components/ui'
+import { Avatar, Screen, Segmented, StateNote } from '@/components/ui'
 import { deleteAccount, signOut, useAuth } from '@/lib/auth'
 import { usePortfolio } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
@@ -19,7 +19,7 @@ const APPEARANCE = ['Light', 'Dark'] as const
 
 export default function ProfileScreen() {
   const { c, mode, setMode } = useTheme()
-  const { session } = useAuth()
+  const { session, profile, refreshProfile } = useAuth()
   const portfolio = usePortfolio()
   const investing = useInvestingSummary()
   const p = portfolio.data
@@ -53,32 +53,39 @@ export default function ProfileScreen() {
   return (
     <Screen
       refreshing={portfolio.refreshing || investing.refreshing}
-      onRefresh={() => Promise.all([portfolio.refresh(), investing.refresh()])}
+      onRefresh={() =>
+        Promise.all([
+          portfolio.refresh(),
+          investing.refresh(),
+          refreshProfile(),
+        ])
+      }
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View
-          style={{
-            width: 64,
-            height: 64,
-            borderRadius: 32,
-            backgroundColor: c.surface2,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Text variant="title" weight="800" color={c.text2}>
-            {(p?.profile.username ?? '?').slice(0, 1).toUpperCase()}
-          </Text>
-        </View>
+        <Avatar
+          name={profile?.username ?? '?'}
+          avatarKey={profile?.avatar_key}
+          size={64}
+        />
         <View style={{ flex: 1 }}>
           <Text variant="title" weight="800" numberOfLines={1}>
-            {p?.profile.username ?? ' '}
+            {profile?.username ?? ' '}
           </Text>
           <Text variant="caption" color={c.text3} numberOfLines={1}>
             {session?.user.email ?? ''}
           </Text>
         </View>
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/edit-profile')}
+        style={{ minHeight: 48, justifyContent: 'center' }}
+      >
+        <Text variant="label" weight="700">
+          Edit profile
+        </Text>
+      </Pressable>
 
       <StateNote loading={portfolio.loading} error={portfolio.error} />
 

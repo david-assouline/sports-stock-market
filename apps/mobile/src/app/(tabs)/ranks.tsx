@@ -180,7 +180,12 @@ export default function RanksScreen() {
                 onPress={() => openPlayer(p.userId)}
                 style={{ flex: 1, alignItems: 'center', gap: 6 }}
               >
-                <Avatar name={p.username} size={48} ring={isFirst(i)} />
+                <Avatar
+                  name={p.username}
+                  avatarKey={p.avatarKey}
+                  size={48}
+                  ring={isFirst(i)}
+                />
                 <Text
                   variant="caption"
                   weight={p.isMe ? '800' : '600'}

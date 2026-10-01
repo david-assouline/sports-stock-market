@@ -120,15 +120,27 @@ Owner decision: no store release until all of this is done, including Apple + Go
 
 ### 1. Sign-in & account
 
+Account completion slice (2026-10-01):
+
+- [x] Implement one callback handler for PKCE, email confirmation and recovery; keep recovery sessions on the password screen.
+- [x] Add server-validated unique usernames, onboarding completion and profile editing.
+- [ ] In progress: provider/email device QA. Development build and iOS 27 scene startup fixed and cold launch verified; user performs authentication.
+- [ ] Verify authentication edge cases, database permissions and simulator screens; document device results separately.
+
+Acceptance: email links return to the app, recovery cannot land in gameplay before password change, usernames are 3–20 characters and unique ignoring case, account edits cannot alter balances, returning players retain their data, and sign-in cancellation/errors are recoverable. Real-device provider tests remain uncompleted until a device sign-in is observed.
+
 - [x] Google sign-in configured: Supabase Google provider on, redirect URLs `sportystocks://auth/callback` + `exp://**/--/auth/callback` added, app gate removed (2026-10-01)
-- [ ] Google sign-in: end-to-end test with a real Google account (simulator + device)
+- [x] Google sign-in: owner completed login in the iPhone development simulator; callback returned to Home, Google identity and recent login verified in hosted Supabase
+- [ ] Google sign-in: physical Android/device verification and cancellation/retry checks
 - [x] Sign in with Apple configured: App ID `com.sportystocks.app` with the capability, Supabase Apple
       provider on (client ID = bundle ID), `usesAppleSignIn` + plugin in app.json (2026-10-01)
-- [ ] Sign in with Apple: test in a development build (not possible in Expo Go)
-- [ ] Forgot password / reset flow (deep link back into the app)
-- [ ] Email confirmation deep link (Supabase Site URL + redirect allow-list → app)
-- [ ] Onboarding: pick username (validate: 3–20 chars, no "@", unique), welcome screen with 1,000 SC
-- [ ] Edit profile (username, avatar), with the same validation
+- [x] Sign in with Apple: owner completed authentication in the native iPhone simulator build; Apple identity and return to Home verified
+- [ ] Sign in with Apple: physical iPhone verification
+- [x] Forgot password / reset flow: owner confirmed email delivery, app return, password replacement and successful sign-in in the simulator
+- [x] Fresh-account email confirmation, password sign-in and username onboarding verified; cross-device consumed-link exit repaired
+- [ ] Fresh confirmation link direct return into the simulator (open first on that device) and resend QA
+- [x] Onboarding: unique username (3–20 chars, no "@"), built-in avatar and starting balance
+- [x] Edit profile (username, built-in avatar), validated through authenticated RPC
 
 ### 2. Game layer (trophy yellow)
 
@@ -136,7 +148,7 @@ Owner decision: no store release until all of this is done, including Apple + Go
 - [ ] Weekly challenges: definitions table, progress tracking, weekly cron to score + reset
 - [ ] Badges: catalogue + award triggers (first trade, 7-day streak, diamond hands, top 50, called it…)
 - [ ] SC rewards for streaks/challenges/badges (small vs the 1,000 SC start), as transactions
-- [ ] Celebration screens (badge unlocked, title payout, all-time high) with haptics
+- [ ] Celebration screens (badge unlocked, season payout, all-time high) with haptics
 
 ### 3. Shop (cosmetic only)
 
@@ -219,3 +231,44 @@ Acceptance: open-position P&L = market value minus remaining cost basis; percent
 - [x] Fake social proof removed (sample trades/leaderboard cards deleted, 2026-10-01)
 - [ ] Optional: real public leaderboard on the site via an RPC
 - [ ] App Store URL once listed; official store badge artwork
+
+Account results (2026-10-01): implemented confirmation/resend, reset/recovery navigation, onboarding and built-in avatars/profile editing. Hosted migration applied; account and social rollback checks pass; six callback tests pass; mobile/web typechecks and lint pass. iPhone simulator development build compiled and installed. Desktop control times out, so provider sign-in, inbox receipt and email/password round trips still require owner interaction. One recovery email request accepted for the authorized confirmed inbox. No confirmation state changed. See `docs/account-testing.md` for the release checklist; do not mark device authentication complete yet.
+
+Native startup blocker: iOS 27 traps apps built with Xcode 27 without the scene lifecycle. SDK 57 provides it behind `expo-build-properties` `ios.enableSceneSupport`; enabling this in source configuration and regenerating only mobile iOS. Provider QA is paused until launch is verified.
+
+Startup fix verified: SDK 57 scene support enabled through source config; mobile iOS regenerated and rebuilt. Replacement app reaches native sign-in and stays running without a new crash report. First-run developer menu remains for the owner to dismiss. Provider QA resumes; the earlier build-success statement alone was not evidence of startup.
+
+Google sign-in verification (2026-10-01, 4:23 p.m. Toronto): owner completed provider login in the native iPhone simulator build. Home displays 1,000 SC; hosted Supabase confirms the Google identity and completed onboarding. No provider credentials were handled by the agent. Physical-device verification remains open.
+
+Google session restoration also verified: terminated and relaunched `com.sportystocks.app`; the app returned to Home signed in with the same 1,000 SC balance.
+
+Apple sign-in verification (2026-10-01, 4:27 p.m. Toronto): owner completed Apple authentication; native Home rendered with 1,000 SC. Hosted Supabase confirms an Apple identity and a fresh completed sign-in for the onboarded profile. Physical iPhone QA remains pending.
+
+Password-reset QA (2026-10-01): owner found the reset email in Junk and confirmed the reset/new-password sign-in flow worked. Delivery and simulator round trip passed by owner report. Fresh-account confirmation, profile-edit UI verification and physical-device checks remain pending.
+
+Confirmation callback bugfix (2026-10-01):
+
+- [x] Route callback exits explicitly to sign-in, recovery, onboarding or Home; explain used/expired links.
+- [x] Add navigation/error regressions; nine auth tests, mobile typecheck and lint pass.
+- [x] Owner used the repaired callback exit and completed email sign-in/onboarding.
+      Acceptance: a signed-out player can leave an invalid-link screen; already-confirmed players can sign in normally; recovery never exits into gameplay. Hosted new-account email is confirmed but first password sign-in remains pending.
+
+Confirmation diagnosis: hosted alias account is already confirmed, without a completed sign-in. Owner reports first opening the link on the laptop, consistent with consuming confirmation before simulator login. Callback exits now choose an explicit accessible route; signed-out button is Go to sign in. Confirmation used/expired copy explains normal sign-in. No password or confirmation state was changed by the agent.
+
+Fresh-account QA (2026-10-01, 4:43 p.m. Toronto): owner reports successful sign-in after callback-exit repair. Hosted alias account is confirmed, has a fresh sign-in, completed onboarding as kingace, and retains its 1,000 SC starting balance. Profile-edit persistence was also owner-confirmed earlier. Direct confirmation-link session return opened first in the simulator, cancellation/retry/recovery edge cases and physical-device QA remain separate checks.
+
+### Continued account audit and Android build — 2026-10-01
+
+Acceptance: successful callbacks wait for the matching auth session, route new players to onboarding and keep recovery sessions in password reset; Android development APK compiles before phone testing.
+
+- [x] Fix successful callback navigation and add session/onboarding/recovery regressions.
+- [x] Verify callback tests, mobile types and lint (11 auth regressions; 17 combined auth/P&L/payout tests).
+- [x] Build Android development APK using existing SDK and Homebrew Java 21: Gradle succeeded in 4m 9s, 515 tasks. APK generated in ignored mobile native build output.
+- [ ] Owner-assisted fresh confirmation opened first in simulator.
+- [ ] Android physical-device QA deferred at owner request; retain compile check only.
+
+Continued audit results: fixed success navigation to wait for its matching auth session and respect onboarding/recovery. Eleven auth regressions and 17 combined tests pass; mobile typecheck/lint and diff whitespace check pass. Android arm64 development APK compiled successfully with dependency deprecation warnings. Owner deferred Android physical-device testing; no phone installation performed. Direct fresh confirmation opened first in the simulator remains owner-assisted QA. No commit or push.
+
+Password-length feedback: show the 8-character minimum directly below the create-account password field, remaining character count while short and a met state when valid. Sign-in keeps its existing password behavior. Verification: mobile typecheck/lint and whitespace check.
+
+Owner decision (2026-10-01): skip remaining account hands-on checks for now, including direct fresh-confirmation auto-return, recovery restart/cancel, provider cancellation/retry and physical devices. Retain these as unverified. Password-length feedback owner-confirmed. Account implementation is ready to commit; verification is not equivalent to completing those device checks.

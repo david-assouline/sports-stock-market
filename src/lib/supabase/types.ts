@@ -62,6 +62,8 @@ export type Database = {
           id: string
           email: string
           username: string
+          avatar_key: string
+          onboarded_at: string | null
           balance: number
           deposits: number
           email_notifications: boolean
@@ -84,6 +86,8 @@ export type Database = {
           id: string
           email: string
           username: string
+          avatar_key?: string
+          onboarded_at?: string | null
           balance?: number
           deposits?: number
           email_notifications?: boolean
@@ -105,6 +109,8 @@ export type Database = {
           id?: string
           email?: string
           username?: string
+          avatar_key?: string
+          onboarded_at?: string | null
           balance?: number
           deposits?: number
           email_notifications?: boolean
@@ -469,6 +475,13 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      get_account_profile: { Args: Record<string, never>; Returns: Json }
+      update_player_account: {
+        Args: { p_username: string; p_avatar_key?: string }
+        Returns: Json
+      }
+      get_player_avatars: { Args: { p_user_ids: string[] }; Returns: Json }
+
       get_investing_summary: {
         Args: { p_user_id?: string }
         Returns: Json
