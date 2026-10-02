@@ -1,6 +1,6 @@
 import { useFonts } from 'expo-font'
 import * as Linking from 'expo-linking'
-import { Stack } from 'expo-router'
+import { Stack, usePathname } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useRef } from 'react'
@@ -8,6 +8,10 @@ import { Alert } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { AuthProvider, useAuth } from '@/lib/auth'
+import { GameProvider } from '@/lib/game'
+import { trackScreen } from '@/lib/analytics'
+import { analyticsScreen } from '@/lib/analytics-screen'
+import { initializeCrashReporting, setCrashScreen } from '@/lib/crash-reporting'
 import { parseInviteLink } from '@/lib/invite-links'
 import {
   redeemReferralCode,
@@ -17,10 +21,18 @@ import {
 import { fontAssets } from '@/theme/fonts'
 import { ThemeProvider, useTheme } from '@/theme/theme'
 
+export { CrashRecovery as ErrorBoundary } from '@/components/crash-recovery'
+
 SplashScreen.preventAutoHideAsync()
 
 function Root() {
   const { c, mode } = useTheme()
+  const pathname = usePathname()
+  const screen = analyticsScreen(pathname)
+  useEffect(() => {
+    if (screen) void trackScreen(screen)
+    void setCrashScreen(pathname)
+  }, [screen, pathname])
   const { session, loading, recovering, profile, profileError } = useAuth()
   const url = Linking.useLinkingURL()
   const pendingInvite = usePendingInvite()
@@ -75,7 +87,9 @@ function Root() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="team/[id]" />
           <Stack.Screen name="activity" />
+          <Stack.Screen name="achievements" />
           <Stack.Screen name="edit-profile" />
+          <Stack.Screen name="feedback" />
           <Stack.Screen name="players/[id]" />
           <Stack.Screen name="players/search" />
           <Stack.Screen name="players/invite" />
@@ -113,16 +127,28 @@ function Root() {
 }
 
 export default function RootLayout() {
+  useEffect(() => {
+    void initializeCrashReporting()
+  }, [])
   const [fontsLoaded, fontError] = useFonts(fontAssets)
   if (!fontsLoaded && !fontError) return null
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider>
-        <AuthProvider>
+    <ThemeProvider>
+      <ThemedApp />
+    </ThemeProvider>
+  )
+}
+
+function ThemedApp() {
+  const { c } = useTheme()
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>
+      <AuthProvider>
+        <GameProvider>
           <Root />
-        </AuthProvider>
-      </ThemeProvider>
+        </GameProvider>
+      </AuthProvider>
     </GestureHandlerRootView>
   )
 }

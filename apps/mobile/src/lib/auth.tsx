@@ -16,6 +16,7 @@ import {
 } from 'react'
 
 import { supabase } from '@/lib/supabase'
+import { trackEvent } from '@/lib/analytics'
 import {
   fetchAccountProfile,
   emailSchema,
@@ -196,6 +197,7 @@ export async function signInWithEmail(email: string, password: string) {
     password,
   })
   if (error) throw error
+  void trackEvent({ name: 'login', method: 'email' })
 }
 
 export async function signUpWithEmail(email: string, password: string) {
@@ -234,6 +236,7 @@ export async function signInWithApple() {
     nonce,
   })
   if (error) throw error
+  void trackEvent({ name: 'login', method: 'apple' })
 }
 
 /**
@@ -253,6 +256,9 @@ export async function signInWithGoogle() {
   if (result.type !== 'success') return
 
   await completeAuthLink(result.url)
+  if ((await supabase.auth.getSession()).data.session) {
+    void trackEvent({ name: 'login', method: 'google' })
+  }
 }
 
 const authLinks = createAuthLinkCompleter(supabase.auth)

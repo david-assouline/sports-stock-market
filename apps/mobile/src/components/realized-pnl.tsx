@@ -14,7 +14,16 @@ export function RealizedPnl({
 }) {
   const { c } = useTheme()
   const p = query.data
-  if (!p) return <StateNote loading={query.loading} error={query.error} />
+  if (!p)
+    return (
+      <StateNote
+        loading={query.loading}
+        error={query.error}
+        onRetry={() => void query.refresh()}
+        retrying={query.refreshing}
+        stale={query.data !== undefined}
+      />
+    )
   const color = p.amount > 0 ? c.gain : p.amount < 0 ? c.loss : c.text2
   return (
     <View
@@ -25,6 +34,14 @@ export function RealizedPnl({
         gap: 6,
       }}
     >
+      {query.error ? (
+        <StateNote
+          error={query.error}
+          stale
+          onRetry={query.refresh}
+          retrying={query.refreshing}
+        />
+      ) : null}
       <Text variant="caption" color={c.text3}>
         Realized P&amp;L{p.unknown ? ' · recorded' : ''}
       </Text>

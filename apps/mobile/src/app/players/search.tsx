@@ -10,7 +10,7 @@ import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
 export default function PlayerSearchScreen() {
-  const { c } = useTheme()
+  const { c, mode } = useTheme()
   const insets = useSafeAreaInsets()
   const [text, setText] = useState('')
   const [query, setQuery] = useState('')
@@ -51,6 +51,8 @@ export default function PlayerSearchScreen() {
       >
         <Icon name="search" size={18} color={c.text3} />
         <TextInput
+          keyboardAppearance={mode}
+          selectionColor={c.text}
           value={text}
           onChangeText={setText}
           placeholder="Search by username"
@@ -70,13 +72,19 @@ export default function PlayerSearchScreen() {
         />
       </View>
 
+      {ready && results.error ? (
+        <StateNote
+          error={results.error}
+          onRetry={results.refresh}
+          retrying={results.refreshing}
+          stale={results.data !== undefined}
+        />
+      ) : null}
       {!ready ? (
         <StateNote empty="Type at least 2 letters of a username." />
       ) : !results.data && !results.error ? (
         <StateNote loading />
-      ) : results.error ? (
-        <StateNote error={results.error} />
-      ) : rows.length === 0 ? (
+      ) : !results.data ? null : rows.length === 0 ? (
         <StateNote empty={`No players match “${query}”.`} />
       ) : (
         <View style={{ gap: 4 }}>

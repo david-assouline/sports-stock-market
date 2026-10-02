@@ -1,3 +1,6 @@
+import { useEffect } from 'react'
+import { useGame } from '@/lib/game'
+import { GameProgress } from '@/components/game-progress'
 import { Link } from 'expo-router'
 import { Pressable, useWindowDimensions, View } from 'react-native'
 
@@ -9,7 +12,7 @@ import { Logo } from '@/components/logo'
 import { TeamRow } from '@/components/team-row'
 import { Text } from '@/components/text'
 import { UnrealizedPnl } from '@/components/unrealized-pnl'
-import { Screen, StateNote } from '@/components/ui'
+import { Screen, StateNote, StreakChip } from '@/components/ui'
 import { usePortfolio, usePortfolioHistory } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
 import { useTheme } from '@/theme/theme'
@@ -20,6 +23,12 @@ export default function HomeScreen() {
   const portfolio = usePortfolio()
   const history = usePortfolioHistory()
   const investing = useInvestingSummary()
+  const game = useGame()
+  const rewardTotal = game.data?.earned
+  const refreshPortfolio = portfolio.refresh
+  useEffect(() => {
+    if (rewardTotal !== undefined) void refreshPortfolio()
+  }, [rewardTotal, refreshPortfolio])
   const p = portfolio.data
   const up = (p?.dayChange ?? 0) >= 0
   const series = [...(history.data ?? []), ...(p ? [p.total] : [])]
@@ -28,12 +37,15 @@ export default function HomeScreen() {
 
   return (
     <Screen
-      refreshing={portfolio.refreshing}
+      refreshing={
+        portfolio.refreshing || history.refreshing || investing.refreshing
+      }
       onRefresh={() =>
         Promise.all([
           portfolio.refresh(),
           history.refresh(),
           investing.refresh(),
+          game.refresh(true),
         ])
       }
     >
@@ -45,10 +57,42 @@ export default function HomeScreen() {
         }}
       >
         <Logo size={30} />
+        {game.data ? (
+          <Link href="/achievements" asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="View streak and achievements"
+            >
+              <StreakChip days={game.data.streak} />
+            </Pressable>
+          </Link>
+        ) : null}
       </View>
 
+      {p && portfolio.error ? (
+        <StateNote
+          error={portfolio.error}
+          stale
+          onRetry={portfolio.refresh}
+          retrying={portfolio.refreshing}
+        />
+      ) : null}
+      {history.error ? (
+        <StateNote
+          error={history.error}
+          stale={history.data !== undefined}
+          onRetry={history.refresh}
+          retrying={history.refreshing}
+        />
+      ) : null}
       {!p ? (
-        <StateNote loading={portfolio.loading} error={portfolio.error} />
+        <StateNote
+          loading={portfolio.loading}
+          error={portfolio.error}
+          onRetry={() => void portfolio.refresh()}
+          retrying={portfolio.refreshing}
+          stale={portfolio.data !== undefined}
+        />
       ) : (
         <>
           <View style={{ gap: 2 }}>
@@ -176,6 +220,7 @@ export default function HomeScreen() {
           )}
         </View>
       )}
+      <GameProgress />
     </Screen>
   )
 }

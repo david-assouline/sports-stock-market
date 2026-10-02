@@ -123,7 +123,13 @@ export default function RanksScreen() {
           : `Ranked by return ${PERIOD_PHRASE[periodLabel]}.`}
       </Text>
 
-      <StateNote loading={board.loading} error={board.error} />
+      <StateNote
+        loading={board.loading}
+        error={board.error}
+        onRetry={() => void board.refresh()}
+        retrying={board.refreshing}
+        stale={board.data !== undefined}
+      />
 
       {followsNobody ? (
         <View

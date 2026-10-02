@@ -7,7 +7,7 @@ import { errorMessage } from '@/lib/supabase'
 import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 export default function ForgotPasswordScreen() {
-  const { c } = useTheme()
+  const { c, mode } = useTheme()
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
@@ -35,6 +35,8 @@ export default function ForgotPasswordScreen() {
           : 'Enter your email and we’ll send you a reset link.'}
       </Text>
       <TextInput
+        keyboardAppearance={mode}
+        selectionColor={c.text}
         value={email}
         onChangeText={setEmail}
         editable={!busy && !sent}

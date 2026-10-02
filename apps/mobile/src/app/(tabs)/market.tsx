@@ -20,7 +20,7 @@ import { useTheme } from '@/theme/theme'
 const LEAGUES = ['All', 'NFL', 'NBA', 'NHL', 'MLB'] as const
 
 export default function MarketScreen() {
-  const { c } = useTheme()
+  const { c, mode } = useTheme()
   const market = useMarket()
   const [league, setLeague] = useState<(typeof LEAGUES)[number]>('All')
   const [query, setQuery] = useState('')
@@ -57,6 +57,8 @@ export default function MarketScreen() {
       >
         <Icon name="search" size={18} color={c.text3} />
         <TextInput
+          keyboardAppearance={mode}
+          selectionColor={c.text}
           value={query}
           onChangeText={setQuery}
           placeholder={`Search ${teams.length || ''} teams`}
@@ -137,6 +139,9 @@ export default function MarketScreen() {
       <StateNote
         loading={market.loading}
         error={market.error}
+        onRetry={() => void market.refresh()}
+        retrying={market.refreshing}
+        stale={market.data !== undefined}
         empty={
           market.data && list.length === 0
             ? `No teams match “${query}”.`

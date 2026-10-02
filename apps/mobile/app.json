@@ -15,7 +15,8 @@
       "associatedDomains": [
         "applinks:www.sportystocks.com",
         "applinks:sportystocks.com"
-      ]
+      ],
+      "googleServicesFile": "./firebase/GoogleService-Info.plist"
     },
     "android": {
       "package": "com.sportystocks.twa",
@@ -45,7 +46,8 @@
           ],
           "category": ["BROWSABLE", "DEFAULT"]
         }
-      ]
+      ],
+      "googleServicesFile": "./firebase/google-services.json"
     },
     "plugins": [
       "expo-router",
@@ -67,10 +69,33 @@
         "expo-build-properties",
         {
           "ios": {
-            "enableSceneSupport": true
+            "enableSceneSupport": true,
+            "useFrameworks": "static",
+            "forceStaticLinking": [
+              "RNFBApp",
+              "RNFBAnalytics",
+              "RNFBCrashlytics"
+            ]
           }
         }
-      ]
+      ],
+      [
+        "@react-native-firebase/app",
+        {
+          "ios": {
+            "disableSPM": true
+          }
+        }
+      ],
+      [
+        "@react-native-firebase/analytics",
+        {
+          "ios": {
+            "withoutAdIdSupport": true
+          }
+        }
+      ],
+      "@react-native-firebase/crashlytics"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -1,6 +1,6 @@
 import { formatPercent, radius } from '@sporty/brand'
 import { router } from 'expo-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
@@ -13,6 +13,7 @@ import { Avatar, Screen, Segmented, StateNote } from '@/components/ui'
 import { deleteAccount, signOut, useAuth } from '@/lib/auth'
 import { usePortfolio } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
+import { useGame } from '@/lib/game'
 import { useTheme } from '@/theme/theme'
 
 const APPEARANCE = ['Light', 'Dark'] as const
@@ -22,6 +23,12 @@ export default function ProfileScreen() {
   const { session, profile, refreshProfile } = useAuth()
   const portfolio = usePortfolio()
   const investing = useInvestingSummary()
+  const game = useGame()
+  const rewardTotal = game.data?.earned
+  const refreshPortfolio = portfolio.refresh
+  useEffect(() => {
+    if (rewardTotal !== undefined) void refreshPortfolio()
+  }, [rewardTotal, refreshPortfolio])
   const p = portfolio.data
   const [deleting, setDeleting] = useState(false)
 
@@ -87,7 +94,13 @@ export default function ProfileScreen() {
         </Text>
       </Pressable>
 
-      <StateNote loading={portfolio.loading} error={portfolio.error} />
+      <StateNote
+        loading={portfolio.loading}
+        error={portfolio.error}
+        onRetry={() => void portfolio.refresh()}
+        retrying={portfolio.refreshing}
+        stale={portfolio.data !== undefined}
+      />
 
       {p ? (
         <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -154,11 +167,25 @@ export default function ProfileScreen() {
         <Text variant="headline" color={c.onInk}>
           Invite friends
         </Text>
-        <Text variant="body" color="#B4B9C6">
+        <Text variant="body" color={c.onInk}>
           You both get 100 Sporty Coins after their first trade.
         </Text>
       </Pressable>
 
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/achievements')}
+        style={{
+          minHeight: 54,
+          padding: 16,
+          borderRadius: 16,
+          backgroundColor: c.surface,
+        }}
+      >
+        <Text variant="label" weight="700">
+          Streaks, challenges &amp; badges →
+        </Text>
+      </Pressable>
       <Text variant="headline">Settings</Text>
       <View
         style={{
@@ -184,6 +211,26 @@ export default function ProfileScreen() {
           onChange={(v) => setMode(v === 'Dark' ? 'dark' : 'light')}
         />
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Send feedback"
+        onPress={() => router.push('/feedback')}
+        style={{
+          minHeight: 56,
+          padding: 16,
+          borderRadius: radius.button,
+          backgroundColor: c.surface,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Text variant="label" weight="700">
+          Send feedback
+        </Text>
+        <Icon name="chevron-right" size={18} color={c.text3} />
+      </Pressable>
 
       <Pressable
         accessibilityRole="button"

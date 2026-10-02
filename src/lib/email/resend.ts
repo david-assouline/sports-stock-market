@@ -196,9 +196,9 @@ export async function sendFeedbackNotification({
             <div class="container">
               <h2>New Feedback 💬</h2>
               <div class="meta">
-                <strong>${username}</strong> (${email})${page ? ` &mdash; on <code>${page}</code>` : ''}
+                <strong>${escapeHtml(username)}</strong> (${escapeHtml(email)})${page ? ` &mdash; on <code>${escapeHtml(page)}</code>` : ''}
               </div>
-              <div class="message-box">${message}</div>
+              <div class="message-box">${escapeHtml(message)}</div>
               <div class="footer">
                 <p>This is an automated notification from Sporty Stocks.</p>
               </div>

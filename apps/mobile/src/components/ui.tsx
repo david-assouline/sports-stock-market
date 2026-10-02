@@ -62,10 +62,16 @@ export function StateNote({
   loading,
   error,
   empty,
+  onRetry,
+  retrying,
+  stale,
 }: {
   loading?: boolean
   error?: string | null
   empty?: string
+  onRetry?: () => void
+  retrying?: boolean
+  stale?: boolean
 }) {
   const { c } = useTheme()
   if (loading)
@@ -74,15 +80,36 @@ export function StateNote({
   if (!text) return null
   return (
     <View
+      accessibilityLiveRegion="polite"
       style={{
         borderRadius: radius.card,
         backgroundColor: c.surface,
         padding: 18,
+        gap: 8,
       }}
     >
       <Text variant="body" color={error ? c.loss : c.text2} align="center">
+        {stale && error ? 'Showing last loaded data. ' : ''}
         {text}
       </Text>
+      {error && onRetry ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Retry loading"
+          accessibilityState={{ disabled: !!retrying }}
+          disabled={retrying}
+          onPress={onRetry}
+          style={{
+            minHeight: 44,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text variant="label" weight="700" color={c.text}>
+            {retrying ? 'Retrying…' : 'Retry'}
+          </Text>
+        </Pressable>
+      ) : null}
     </View>
   )
 }

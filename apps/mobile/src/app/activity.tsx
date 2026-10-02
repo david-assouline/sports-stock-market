@@ -75,6 +75,9 @@ export default function ActivityScreen() {
           <StateNote
             loading={seasons.loading}
             error={seasons.error}
+            onRetry={() => void seasons.refresh()}
+            retrying={seasons.refreshing}
+            stale={seasons.data !== undefined}
             empty={
               seasons.data?.length === 0
                 ? 'No completed seasons yet.'
@@ -107,6 +110,9 @@ export default function ActivityScreen() {
       <StateNote
         loading={query.loading}
         error={query.error}
+        onRetry={() => void query.refresh()}
+        retrying={query.refreshing}
+        stale={query.data !== undefined}
         empty={
           !query.loading && !query.error && rows.length === 0
             ? 'No activity here yet.'

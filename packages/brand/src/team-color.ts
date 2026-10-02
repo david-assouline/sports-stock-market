@@ -20,6 +20,36 @@ function luminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
 }
 
+export function contrastRatio(foreground: string, background: string): number {
+  const a = hexToRgb(foreground)
+  const b = hexToRgb(background)
+  if (!a || !b) return 1
+  const x = luminance(a)
+  const y = luminance(b)
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+}
+
+/** Chart strokes need 3:1 on their canvas, independently of team surfaces. */
+export function accessibleChartColor(
+  color: string,
+  background: string
+): string {
+  let rgb: [number, number, number] = hexToRgb(color) ?? [59, 64, 76]
+  const bg = hexToRgb(background)
+  if (!bg) return FALLBACK
+  const target = luminance(bg) < 0.18 ? 255 : 0
+  for (let i = 0; i < 40; i++) {
+    const candidate = toHex(rgb)
+    if (contrastRatio(candidate, background) >= 3) return candidate
+    rgb = rgb.map((channel) => channel + (target - channel) * 0.1) as [
+      number,
+      number,
+      number,
+    ]
+  }
+  return target === 255 ? '#FFFFFF' : '#000000'
+}
+
 export function contrastWithWhite(hex: string): number {
   const rgb = hexToRgb(hex)
   if (!rgb) return 1

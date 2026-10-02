@@ -8,7 +8,7 @@ import {
 } from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -18,6 +18,9 @@ import { CardHeadline, ShareCard, useShareCard } from '@/components/share-card'
 import { Text } from '@/components/text'
 import { StateNote } from '@/components/ui'
 import { trade, usePortfolio } from '@/lib/queries'
+import { useGame } from '@/lib/game'
+import { trackEvent } from '@/lib/analytics'
+import { TradeFailure, TradeSubmission } from '@/lib/trade-state'
 import { useTheme } from '@/theme/theme'
 
 const QUICK = [1, 5, 10] as const
@@ -31,7 +34,10 @@ export default function TradeSheet() {
   const { c } = useTheme()
   const insets = useSafeAreaInsets()
   const portfolio = usePortfolio()
+  const game = useGame()
   const [qty, setQty] = useState(1)
+  const submission = useRef(new TradeSubmission())
+  const [uncertain, setUncertain] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sale, setSale] = useState<{ gain: number; gainPct: number } | null>(
@@ -46,7 +52,14 @@ export default function TradeSheet() {
   if (!data || !team) {
     return (
       <View style={{ flex: 1, padding: 22, backgroundColor: c.bg }}>
-        <StateNote loading={portfolio.loading} error={portfolio.error} />
+        <StateNote
+          empty={data ? 'Team unavailable.' : undefined}
+          loading={portfolio.loading}
+          error={portfolio.error}
+          onRetry={() => void portfolio.refresh()}
+          retrying={portfolio.refreshing}
+          stale={portfolio.data !== undefined}
+        />
       </View>
     )
   }
@@ -64,35 +77,61 @@ export default function TradeSheet() {
       ? Math.round(((holding.totalCost * qty) / owned) * 100) / 100
       : 0
   const estimatedPnl = unrealizedPnl(total, saleCost)
-  const canSubmit = qty >= 1 && qty <= maxQty && !busy && !team.isLocked
+  const canSubmit =
+    qty >= 1 &&
+    qty <= maxQty &&
+    !busy &&
+    !uncertain &&
+    !team.isLocked &&
+    !portfolio.error &&
+    !portfolio.refreshing
 
   const set = (n: number) => {
+    if (busy || uncertain) return
     setError(null)
     setQty(Math.max(1, Math.min(n, Math.max(1, maxQty))))
   }
 
   const submit = async () => {
+    if (!canSubmit || !submission.current.begin()) return
     setBusy(true)
     setError(null)
+    let result: Awaited<ReturnType<typeof trade>>
     try {
-      const result = await trade(isBuy ? 'buy' : 'sell', team.id, qty)
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(
-        () => {}
-      )
-      if (!isBuy && result.realized_gain !== undefined) {
-        setSale({
-          gain: Number(result.realized_gain),
-          gainPct: Number(result.realized_gain_pct),
-        })
-      } else router.back()
+      result = await trade(isBuy ? 'buy' : 'sell', team.id, qty)
     } catch (e) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(
-        () => {}
+      submission.current.reject(e)
+      const unknown = !(e instanceof TradeFailure) || e.uncertain
+      setUncertain(unknown)
+      setError(
+        unknown
+          ? 'We could not confirm this trade. Check Activity before placing another order.'
+          : e.message
       )
-      setError(e instanceof Error ? e.message : 'Trade failed. Try again.')
-    } finally {
+      void Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Error
+      ).catch(() => {})
       setBusy(false)
+      return
     }
+    // The server confirmed the trade. Refresh/telemetry failure cannot undo it
+    // or unlock this sheet for another submission.
+    void trackEvent({
+      name: 'trade_complete',
+      side: isBuy ? 'buy' : 'sell',
+      sport: team.league,
+    })
+    void game.refresh().catch(() => {})
+    void Haptics.notificationAsync(
+      Haptics.NotificationFeedbackType.Success
+    ).catch(() => {})
+    if (!isBuy && result.realized_gain !== undefined) {
+      setSale({
+        gain: Number(result.realized_gain),
+        gainPct: Number(result.realized_gain_pct),
+      })
+      setBusy(false)
+    } else router.back()
   }
 
   if (sale) {
@@ -289,6 +328,25 @@ export default function TradeSheet() {
         ) : null}
       </View>
 
+      {portfolio.error ? (
+        <StateNote
+          error={portfolio.error}
+          stale
+          onRetry={portfolio.refresh}
+          retrying={portfolio.refreshing}
+        />
+      ) : null}
+      {uncertain ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.replace('/activity')}
+          style={{ minHeight: 44, justifyContent: 'center' }}
+        >
+          <Text variant="label" weight="700">
+            Check Activity
+          </Text>
+        </Pressable>
+      ) : null}
       {error ? (
         <Text variant="caption" color={c.loss}>
           {error}
@@ -320,7 +378,7 @@ export default function TradeSheet() {
         }}
       >
         {busy ? (
-          <ActivityIndicator color="#FFFFFF" />
+          <ActivityIndicator color={isBuy ? '#FFFFFF' : c.onInk} />
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Text

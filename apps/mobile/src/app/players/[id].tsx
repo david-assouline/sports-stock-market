@@ -9,6 +9,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useState, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 
+import { PlayerBadges } from '@/components/player-badges'
 import { Coins } from '@/components/coin'
 import { ActivityLinks } from '@/components/activity-links'
 import { RealizedPnl } from '@/components/realized-pnl'
@@ -45,7 +46,13 @@ export default function PlayerScreen() {
     return (
       <Screen refreshing={profile.refreshing} onRefresh={profile.refresh}>
         <BackHeader />
-        <StateNote loading={profile.loading} error={profile.error} />
+        <StateNote
+          loading={profile.loading}
+          error={profile.error}
+          onRetry={() => void profile.refresh()}
+          retrying={profile.refreshing}
+          stale={profile.data !== undefined}
+        />
       </Screen>
     )
   }
@@ -58,6 +65,14 @@ export default function PlayerScreen() {
       onRefresh={() => Promise.all([profile.refresh(), investing.refresh()])}
     >
       <BackHeader />
+      {profile.error ? (
+        <StateNote
+          error={profile.error}
+          stale
+          onRetry={profile.refresh}
+          retrying={profile.refreshing}
+        />
+      ) : null}
       <View style={{ alignItems: 'center', gap: 8 }}>
         <Avatar name={p.username} avatarKey={p.avatarKey} size={76} />
         <Text variant="title" weight="800">
@@ -114,6 +129,7 @@ export default function PlayerScreen() {
 
       <RealizedPnl query={investing} />
       <ActivityLinks userId={p.id} />
+      <PlayerBadges userId={p.id} />
 
       <Section title="Teams held">
         {p.holdings.length ? (
@@ -232,7 +248,13 @@ export default function PlayerScreen() {
           value={connection}
           onChange={setConnection}
         />
-        <StateNote loading={list.loading} error={list.error} />
+        <StateNote
+          loading={list.loading}
+          error={list.error}
+          onRetry={() => void list.refresh()}
+          retrying={list.refreshing}
+          stale={list.data !== undefined}
+        />
         {list.data?.length ? (
           <View style={{ gap: 4 }}>
             {list.data.map((player) => (

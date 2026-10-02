@@ -186,6 +186,8 @@ export default function SignInScreen() {
 
         <Segmented options={MODES} value={mode} onChange={setMode} />
         <TextInput
+          keyboardAppearance={colorMode}
+          selectionColor={c.text}
           value={email}
           onChangeText={setEmail}
           placeholder="Email"
@@ -198,6 +200,8 @@ export default function SignInScreen() {
           style={input}
         />
         <TextInput
+          keyboardAppearance={colorMode}
+          selectionColor={c.text}
           value={password}
           onChangeText={setPassword}
           placeholder="Password"
@@ -233,6 +237,8 @@ export default function SignInScreen() {
         ) : null}
         {mode === 'Create account' ? (
           <TextInput
+            keyboardAppearance={colorMode}
+            selectionColor={c.text}
             value={inviteCode}
             onChangeText={(value) => setTypedInvite(normalizeInviteCode(value))}
             placeholder="Invite code (optional)"

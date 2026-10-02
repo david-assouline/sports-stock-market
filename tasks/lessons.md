@@ -61,3 +61,33 @@
 
 - Detection: invite extraction accepted a valid six-character prefix followed by an extra route, and route normalization could strip punctuation into a different valid code.
 - Prevention: parse exact supported invite URLs and code alphabet before storing pending referrals; use the same validation in the invite route. Keep typing normalization separate from link validation.
+
+## 2026-10-02 — Reward triggers must not overwrite trading balances
+
+- Detection: buy/sell and season settlement functions hold local balance values, so a money-crediting transaction trigger could be overwritten by subsequent writes or return a stale balance.
+- Prevention: triggers persist eligibility/progress only; the separately locked, idempotent game sync credits rewards after financial operations complete. Use a server reset duration instead of the device clock to schedule midnight refresh.
+
+## 2026-10-02 — Deferred features retain their designs
+
+- Correction: marking the Shop coming soon should preserve its designed catalogue for later work.
+- Prevention: keep the dormant component in source as well as Git history; remove its live entry point, not the reusable design.
+
+## 2026-10-02 — Native Analytics needs regenerated build configuration
+
+- Detection: installing RNFirebase before regenerating the native app left the old Podfile incompatible with the new SDK’s default SPM linkage.
+- Prevention: configure Expo plugins first, regenerate the iOS project, then build. For the supported CocoaPods route explicitly disable SPM and force static linkage for both RNFB modules. Verify SDK startup and delivery separately from compilation.
+
+## 2026-10-02 — Preserve read data and isolate confirmed mutations
+
+- Detection: failed refresh erased useful data; a post-trade reward refresh could enter the same error handler as an order failure.
+- Prevention: retain data only for the exact account/query, reject late requests, and treat server-confirmed trades separately from follow-up refreshes. Lock submissions synchronously and never retry an unknown trade outcome automatically.
+
+## 2026-10-02 — Dark mode includes inverted and native surfaces
+
+- Detection: inverted invite card copy and sell loading indicator used fixed pale/white colors on the dark theme's light ink surface. Team tints optimized for white text were reused as chart strokes on a dark canvas.
+- Prevention: use onInk for inverted controls, restore the explicit theme before mounting screens, synchronize native appearance/keyboards, and evaluate chart contrast against its actual canvas separately from team-card contrast.
+
+## 2026-10-02 — Prove crash delivery and symbolication separately
+
+- Detection: Crashlytics detected the SDK but the debug crash trigger was disabled; after enabling test collection, the received crash needed a debug-dylib dSYM before Firebase could process it.
+- Prevention: rebuild after native config changes, detach the debugger, force a crash and relaunch, then verify both ingestion and readable frames. Remove test triggers and restore development collection defaults before release export.

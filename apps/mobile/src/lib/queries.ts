@@ -1,5 +1,9 @@
 import { useFocusEffect } from 'expo-router'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useReducer } from 'react'
+
+import { AppState } from 'react-native'
+import { boundedRead, readReducer } from '@/lib/query-state'
+import { TradeFailure } from '@/lib/trade-state'
 
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
@@ -22,59 +26,57 @@ export function useQuery<T>(
   fetcher: () => Promise<T>,
   enabled = true
 ): QueryState<T> {
-  const [result, setResult] = useState<{
-    key: string
-    data?: T
-    error: string | null
-  }>()
-  const [refreshing, setRefreshing] = useState(false)
+  const { session } = useAuth()
+  // Even public queries must not keep a previous account's personalized output.
+  const scopedKey = `${session?.user.id ?? 'guest'}:${key}`
+  const [result, dispatch] = useReducer(readReducer<T>, undefined)
   const fetcherRef = useRef(fetcher)
   useEffect(() => {
     fetcherRef.current = fetcher
   })
-
-  // Only the latest request may write state, so a slow response for an old
-  // key (a previous filter or search) can't overwrite a newer one.
   const seqRef = useRef(0)
 
   const run = useCallback(async () => {
-    const seq = ++seqRef.current
+    if (!enabled) return
+    const request = ++seqRef.current
+    dispatch({ type: 'start', key: scopedKey, request })
     try {
-      const result = await fetcherRef.current()
-      if (seq !== seqRef.current) return
-      setResult({ key, data: result, error: null })
-    } catch (e) {
-      if (seq !== seqRef.current) return
-      setResult({
-        key,
-        error:
-          e instanceof Error ? e.message : 'Could not load. Pull to retry.',
-      })
+      const data = await boundedRead(() => fetcherRef.current())
+      if (request === seqRef.current)
+        dispatch({ type: 'success', key: scopedKey, request, data })
+    } catch {
+      if (request === seqRef.current)
+        dispatch({
+          type: 'failure',
+          key: scopedKey,
+          request,
+          error:
+            'Could not load the latest data. Check your connection and retry.',
+        })
     }
-  }, [key])
+  }, [scopedKey, enabled])
 
   useFocusEffect(
     useCallback(() => {
-      if (enabled) run()
+      void run()
+      const sub = AppState.addEventListener('change', (state) => {
+        if (state === 'active') void run()
+      })
       return () => {
-        ++seqRef.current
+        sub.remove()
+        const request = seqRef.current++
+        dispatch({ type: 'cancel', request })
       }
-    }, [enabled, run])
+    }, [run])
   )
 
-  const refresh = useCallback(async () => {
-    setRefreshing(true)
-    await run()
-    setRefreshing(false)
-  }, [run])
-
-  const current = enabled && result?.key === key ? result : undefined
+  const current = enabled && result?.key === scopedKey ? result : undefined
   return {
     data: current?.data,
     error: current?.error ?? null,
-    loading: enabled && !current,
-    refreshing,
-    refresh,
+    loading: enabled && current?.data === undefined && !current?.error,
+    refreshing: current?.pending ?? false,
+    refresh: run,
   }
 }
 
@@ -230,6 +232,7 @@ export function usePortfolio() {
           .limit(1)
           .maybeSingle(),
       ])
+      if (previous.error) throw new Error(previous.error.message)
       const byId = new Map(market.map((t) => [t.id, t]))
       const holdings: Holding[] = holdingRows.map((h) => {
         const team = byId.get(h.team_id)
@@ -320,9 +323,11 @@ export async function trade(
   if (error) {
     // P0001 = our own RAISE EXCEPTION with a player-facing message
     // (locked team, not enough coins, …). Anything else is unexpected.
-    if (error.code === 'P0001') throw new Error(error.message)
-    console.warn('[trade] unexpected error', error)
-    throw new Error('Trade failed. Try again in a moment.')
+    if (error.code === 'P0001') throw new TradeFailure(error.message, false)
+    throw new TradeFailure(
+      'We could not confirm this trade. Check Activity before placing another order.',
+      true
+    )
   }
   return data as {
     balance_after: number

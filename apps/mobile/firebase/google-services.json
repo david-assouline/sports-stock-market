@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "380046281789",
+    "project_id": "sportystocks",
+    "storage_bucket": "sportystocks.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:380046281789:android:89aa07121ceb6d0d2e6e54",
+        "android_client_info": {
+          "package_name": "com.sportystocks.twa"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "380046281789-n23a02279b98lkfojneiposgs0vnfc88.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyArm5pJrUepbZ3vh3wCa9sA4rrG8W1fkrA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "380046281789-n23a02279b98lkfojneiposgs0vnfc88.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

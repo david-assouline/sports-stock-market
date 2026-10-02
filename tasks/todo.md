@@ -144,13 +144,15 @@ Acceptance: email links return to the app, recovery cannot land in gameplay befo
 
 ### 2. Game layer (trophy yellow)
 
-- [ ] Daily streak: record app opens server-side (RPC), streak math in UTC days, at-risk state
-- [ ] Weekly challenges: definitions table, progress tracking, weekly cron to score + reset
-- [ ] Badges: catalogue + award triggers (first trade, 7-day streak, diamond hands, top 50, called it…)
-- [ ] SC rewards for streaks/challenges/badges (small vs the 1,000 SC start), as transactions
-- [ ] Celebration screens (badge unlocked, season payout, all-time high) with haptics
+- [x] Daily streak: server-recorded app opens, owner-selected local calendar, current/best streak and at-risk state
+- [x] Weekly participation challenges: definitions, durable progress and local Monday rollover; completed past weeks remain claimable without a cron
+- [x] Badges: first trade, 7/30-day streak, diamond hands, four sports and championship payout; rank badge deferred in this participation-focused release
+- [x] SC rewards: 5 daily / 25 challenge / 50 badge, exactly once as BONUS transactions
+- [x] Reward, badge, season payout and portfolio-high celebrations with success haptics
 
-### 3. Shop (cosmetic only)
+### 3. Shop (cosmetic only — deferred)
+
+Owner decision (2026-10-02): skip Shop implementation for this release. Keep the tab as a clear Coming soon screen; no placeholder catalogue or prices. The unchecked items below are future work, not launch blockers.
 
 - [ ] Tables (shop_items, user_items), purchase RPC (atomic, SECURITY DEFINER)
 - [ ] Leaderboard adds back coins spent in the Shop (purchases must not lower rank)
@@ -297,3 +299,84 @@ Acceptance: invite survives sign-in/onboarding, first eligible buy pays both pla
 Social verification checkpoint: owner confirmed invite text/link and rank image share sheets. Live invite landing and deployed association files verified; hosted reward/eligibility/follow/email-limit fixtures pass with rollback. Exact link validation and share-error handling repaired. Authorized email accepted by provider; owner confirmed receipt and email → website → app round trip. Full fresh-account universal-link device path and position/sale cards remain unverified; see `docs/social-verification.md`.
 
 Social email round trip (2026-10-02): owner confirmed the invite email’s website/app button opens Sporty Stocks. This verifies the custom-scheme fallback; direct HTTPS universal-link dispatch and fresh signup → first-buy payout remain distinct device checks.
+
+### Game layer — 2026-10-02
+
+Acceptance: server-authoritative daily opens and streaks; weekly challenges use real gameplay; rewards are atomic, exactly once and recorded as BONUS transactions; earned badges persist; app shows progress, reset time and celebrations without fake data. Owner choices: local calendar, 5 SC daily, 25 SC weekly challenges, 50 SC milestone badges; participation challenges.
+
+- [x] Define reward/time boundaries and inspect existing accounting.
+- [x] Add hosted migrations, RLS, idempotent rewards, challenge progress and badge rules.
+- [x] Integrate foreground tracking, Home progress, achievement screen and celebrations.
+- [x] Verify rollover/retries/reward accounting/permissions with rolled-back hosted fixtures; types/lint/iOS bundle and simulator review.
+
+Game layer results: three hosted migrations applied. Server-owned local calendar, idempotent BONUS rewards, persistent weekly progress and six badges are live; Home/Profile/public badges/celebrations integrated. Rolled-back game/social/investing suites, 19 Node regressions, mobile/web types/lint and iOS production bundle pass. Owner confirmed the simulator progress screen and real daily reward. Physical haptics/dark/large-text/offline checks remain release QA. Details: `docs/game-layer.md`. No commit/push.
+
+### Release polish — 2026-10-02
+
+Acceptance: failures retain same-account data with a visible stale/error state; retry/reconnect works; offline actions never report success or replay trades; dark theme restores before first paint and key surfaces remain legible; analytics/crash reporting use a real configured service, redact credentials and have documented privacy implications.
+
+- [ ] In progress: inspect UI/query/theme defects and discover real telemetry integrations.
+- [ ] Implement retry/offline/stale/empty-state fixes and fatal screen recovery.
+- [ ] Audit dark mode and persisted startup appearance.
+- [ ] Provision/configure analytics and crash reporting; verify delivery or record required provider setup.
+- [ ] Run meaningful regressions, mobile/web types and lint, production bundle and simulator review.
+
+### Google Analytics — 2026-10-02
+
+- [x] Inspect existing website tracking and native configuration. Website already loads GA4; mobile has no Firebase registration files.
+- [x] Check Marketplace installation: Google Analytics is not offered by the installed Vercel CLI. Use the owner-requested Google provider directly through Firebase.
+- [x] Resolve Firebase project and register iOS `com.sportystocks.app` / Android `com.sportystocks.twa` with Analytics enabled.
+- [x] Install/configure the native Analytics SDK against the real registered apps; add sanitized screen and successful-action events.
+- [x] Rebuild the iOS development app, verify screen delivery in Analytics DebugView, and update the website privacy policy.
+- [ ] Release QA: verify successful-action events, Android delivery, and store data disclosure forms.
+- [x] Preserve the deferred Shop catalogue at `apps/mobile/src/components/deferred/shop-preview.tsx`; live Shop remains Coming soon.
+
+Analytics checkpoint: existing project `sportystocks` linked to GA4 property `557174592`; both native app streams verified and configuration downloaded. Native screen/login/onboarding/trade events implemented; identifier sanitization regressions pass. iOS native build succeeds; GA4 DebugView confirms screen_view with the sanitized home name and non_personalized_ads=1. Mobile/web types, mobile lint, privacy lint, two screen sanitization tests and the iOS production bundle pass. Action events and Android delivery remain release QA; store disclosure forms are pending.
+
+### Loading, errors and trade recovery — 2026-10-02
+
+Acceptance: failed reads retain only matching-account/query data, late responses never overwrite a new query, reads leave loading within a bounded time, visible errors provide retry, foreground return refetches focused reads. Trade taps submit once; transport failures explain unknown outcome and never automatically retry; post-trade refresh failure never reports a confirmed trade as failed.
+
+- [x] Repair query lifecycle and regression-test stale data, races and account isolation.
+- [x] Add retry/stale notices to core and investing/social screens.
+- [x] Guard trade submission and ambiguous-result recovery.
+- [x] Run mobile lint/types, focused regressions and iOS export; document device verification limits.
+- [ ] Device QA: airplane mode after data load, restore connectivity and retry, account switch while reads are pending, and trade response loss.
+
+Recovery results: query reducer preserves same-account/key data and ignores cancelled/late results; read timeout is 15 seconds; focused reads refresh on foreground return. Core/social/investing error surfaces offer Retry and stale notices. Trade submission has an immediate lock, explicit server rejection can be corrected, unknown outcomes route to Activity, and post-confirmation reward refresh is isolated. Six Node regressions, mobile types/lint and iOS export pass. Simulator native deep-link prompt prevents interactive offline verification; device QA remains pending. No connectivity listener or persistent offline cache was added: reconnect uses Retry or foreground/focus refetch. No commit/push.
+
+### Dark theme and startup — 2026-10-02
+
+Acceptance: restore the saved explicit light/dark choice before mounting app screens; failed theme reads fall back to light; native backgrounds/dialogs/keyboards match the app; inverted cards/buttons remain legible; team chart lines meet 3:1 on the screen background.
+
+- [x] Gate startup on theme restoration and synchronize native appearance.
+- [x] Audit active screen code; fix inverted-surface text/spinners, keyboard appearance and chart contrast.
+- [x] Verify restore/error fallback and contrast regressions; mobile/web types, mobile lint and iOS export.
+- [x] Simulator: explicit dark preference survives a full terminate/relaunch; Home capture inspected.
+- [ ] Device QA: keyboard/dialog appearance and all-screen visual review; release-build splash timing.
+
+Dark-theme results: screens mount only after saved preference/native appearance restoration; read/native startup failures have bounded fallbacks. Native root/gesture backgrounds, appearance and input keyboards follow the explicit choice. Invite card copy and sell spinner use onInk; team chart strokes are adjusted to 3:1 against the active canvas. Four theme/contrast regressions, mobile/web types, lint and iOS export pass. Owner selected Dark; cold launch reopened dark Home. See docs/dark-theme-audit.md for review scope and remaining device QA. No commit/push.
+
+### Profile feedback — 2026-10-02
+
+Acceptance: Profile opens a branded native feedback form; empty/oversized messages rejected; double taps submit once; successful submission stores feedback for the authenticated player and schedules the existing admin notification; failures retain the draft with clear retry guidance. No messages sent during automated checks.
+
+- [x] Restore authenticated feedback endpoint using existing feedback table and notification.
+- [x] Add native form and Profile entry with light/dark styling.
+- [x] Verify validation, types/lint and endpoint unauthenticated rejection; document deployment requirement.
+
+Feedback results: Profile → Send feedback opens native form (2,000-character limit). Authenticated /api/feedback persists the existing table and schedules the existing Resend notification via after(); submission UUIDs make identical retries safe, and a three-per-minute per-player check bounds normal use. Email HTML escapes message/profile content. Mobile/web types, mobile/targeted web lint and iOS export pass; local HTTP checks confirm 401 signed-out and 400 empty/oversized requests. No feedback row or email was created during tests. Native API_URL defaults to the production domain, so this new web endpoint needs deployment before live mobile submission; authenticated save/email round trip remains unverified. No commit/push.
+
+## Crash reporting — 2026-10-02
+
+Acceptance: native crashes and unhandled JS failures captured by Firebase; render failures offer recovery without exposing raw errors; no custom player identifiers; production build contains no test-crash trigger.
+
+- [x] Review existing Firebase configuration and current SDK documentation.
+- [x] Configure Crashlytics native plugins and reporting.
+- [x] Add render recovery and technical diagnostic context.
+- [x] Verify types/lint, native build and a delivered test crash.
+- [x] Document privacy disclosure and release verification limits.
+
+Crash reporting results: RNFirebase Crashlytics 26.4.0 added with Expo config and static linkage. Root recovery boundary reports sanitized nonfatal render errors; fixed screen/build context only. Simulator native crash received (Firebase initially displayed one unprocessed crash), debug-dylib symbols uploaded successfully. Firebase confirmed two “Screen rendering failed” nonfatal events; SDK logs confirmed completed submissions. Final mobile lint/types, web types/targeted privacy lint, four diagnostic/screen tests, iOS production export and native build passed. All temporary crash/render triggers removed and normal debug collection default restored.
+
+Remaining release QA: inspect the native crash's processed stack after backend symbol processing; physically tap recovery/retry (development red overlay prevented visual inspection and Simulator controls unavailable). Android device testing skipped at user request. Publish privacy changes and include diagnostics in store disclosure. Signed archive symbol upload still requires verification.

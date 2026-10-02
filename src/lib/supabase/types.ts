@@ -558,6 +558,18 @@ export type Database = {
         Returns: number
       }
       // supabase/migrations/20261001050527_create_trade_functions.sql
+      get_game_layer: {
+        Args: Record<string, never>
+        Returns: Json
+      }
+      sync_game_layer: {
+        Args: { p_timezone?: string; p_record_open?: boolean }
+        Returns: Json
+      }
+      ack_game_events: {
+        Args: { p_ids: string[] }
+        Returns: undefined
+      }
       execute_buy: {
         Args: { p_team_id: string; p_quantity: number }
         Returns: Json

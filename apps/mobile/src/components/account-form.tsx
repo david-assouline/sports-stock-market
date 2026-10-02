@@ -12,6 +12,7 @@ import {
 } from '@/lib/account'
 import { signOut, useAuth } from '@/lib/auth'
 import { errorMessage } from '@/lib/supabase'
+import { trackEvent } from '@/lib/analytics'
 import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
@@ -22,7 +23,7 @@ export function AccountForm({
   profile: AccountProfile
   onboarding?: boolean
 }) {
-  const { c } = useTheme()
+  const { c, mode } = useTheme()
   const { acceptProfile } = useAuth()
   const [username, setUsername] = useState(onboarding ? '' : profile.username)
   const [avatar, setAvatar] = useState<AvatarKey>(profile.avatar_key)
@@ -35,6 +36,7 @@ export function AccountForm({
     try {
       const saved = await saveAccountProfile(username, avatar)
       acceptProfile(saved)
+      if (onboarding) void trackEvent({ name: 'onboarding_complete' })
       if (!onboarding) router.back()
     } catch (e) {
       setError(errorMessage(e))
@@ -68,6 +70,8 @@ export function AccountForm({
       </View>
       <Text variant="label">Username</Text>
       <TextInput
+        keyboardAppearance={mode}
+        selectionColor={c.text}
         value={username}
         onChangeText={setUsername}
         editable={!busy}

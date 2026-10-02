@@ -64,6 +64,7 @@ export async function updateSession(request: NextRequest) {
     '/api/webhooks',
     // Mobile app endpoints authenticate with a Bearer token themselves.
     '/api/account',
+    '/api/feedback',
     '/api/invite',
     // Invite landing pages (/i/CODE).
     '/i/',

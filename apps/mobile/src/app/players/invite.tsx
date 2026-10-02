@@ -17,7 +17,7 @@ import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
 export default function InviteScreen() {
-  const { c } = useTheme()
+  const { c, mode } = useTheme()
   const referral = useMyReferral()
   const [email, setEmail] = useState('')
   const [sending, setSending] = useState(false)
@@ -95,7 +95,13 @@ export default function InviteScreen() {
         </Text>
       </View>
 
-      <StateNote loading={referral.loading} error={referral.error} />
+      <StateNote
+        loading={referral.loading}
+        error={referral.error}
+        onRetry={() => void referral.refresh()}
+        retrying={referral.refreshing}
+        stale={referral.data !== undefined}
+      />
       {referral.data ? (
         <>
           <View
@@ -128,6 +134,8 @@ export default function InviteScreen() {
             <View style={{ gap: 10 }}>
               <Text variant="headline">Have a friend’s code?</Text>
               <TextInput
+                keyboardAppearance={mode}
+                selectionColor={c.text}
                 value={code}
                 onChangeText={(value) =>
                   setTypedCode(normalizeInviteCode(value))
@@ -159,6 +167,8 @@ export default function InviteScreen() {
           <View style={{ gap: 10 }}>
             <Text variant="headline">Email an invite</Text>
             <TextInput
+              keyboardAppearance={mode}
+              selectionColor={c.text}
               value={email}
               onChangeText={setEmail}
               placeholder="Friend’s email"

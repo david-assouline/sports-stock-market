@@ -1,5 +1,6 @@
 import {
   accessibleTeamColor,
+  accessibleChartColor,
   CHAMPION_PAYOUT_PER_SHARE,
   formatCoinsText,
   formatPercent,
@@ -64,6 +65,8 @@ export default function TeamScreen() {
         <StateNote
           loading={portfolio.loading}
           error={portfolio.error ?? (portfolio.data ? 'Team not found.' : null)}
+          onRetry={portfolio.refresh}
+          retrying={portfolio.refreshing}
         />
       </View>
     )
@@ -162,17 +165,33 @@ export default function TeamScreen() {
         </View>
 
         <View style={{ padding: 22, gap: 16 }}>
+          {portfolio.error ? (
+            <StateNote
+              error={portfolio.error}
+              stale
+              onRetry={portfolio.refresh}
+              retrying={portfolio.refreshing}
+            />
+          ) : null}
+          {history.error ? (
+            <StateNote
+              error={history.error}
+              stale={history.data !== undefined}
+              onRetry={history.refresh}
+              retrying={history.refreshing}
+            />
+          ) : null}
           {points.length > 1 ? (
             <LineChart
               data={points}
               width={width - 44}
               height={140}
-              color={tint}
+              color={accessibleChartColor(tint, c.bg)}
             />
           ) : (
             <StateNote
               loading={history.loading}
-              empty="No price history yet."
+              empty={history.error ? undefined : 'No price history yet.'}
             />
           )}
           <View style={{ flexDirection: 'row', gap: 8 }}>

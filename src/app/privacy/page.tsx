@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mt-4 text-sm text-text-3">
-          Last updated: October 1, 2026
+          Last updated: October 2, 2026
         </p>
 
         <div className="mt-12 space-y-10">
@@ -55,6 +55,42 @@ export default function PrivacyPage() {
               <li>Send important updates and notifications</li>
               <li>Analyze usage patterns to enhance features</li>
             </ul>
+          </section>
+
+          <section>
+            <h2 className={h2}>Analytics</h2>
+            <p className="mt-3 text-text-2">
+              We use Google Analytics on our website and Google Analytics for
+              Firebase in our iOS and Android apps to understand usage and
+              improve Sporty Stocks. Google processes usage events, app
+              installation identifiers, device information and approximate
+              location derived from network information. App events include
+              screen views, successful sign-ins, onboarding completion and
+              completed trades.
+            </p>
+            <p className="mt-3 text-text-2">
+              Our custom app events do not include your email, username,
+              password, authentication tokens or portfolio amounts. We disable
+              advertising identifier collection and personalized advertising in
+              the mobile Analytics configuration. Learn more in{' '}
+              <a href="https://policies.google.com/privacy" className={link}>
+                Google’s privacy policy
+              </a>
+              .
+            </p>
+          </section>
+
+          <section>
+            <h2 className={h2}>Crash diagnostics</h2>
+            <p className="mt-3 text-text-2">
+              Our iOS and Android apps use Firebase Crashlytics to diagnose
+              crashes and improve reliability. Google processes crash stack
+              traces, technical error details, app version, device and operating
+              system information, and installation identifiers. We do not attach
+              your email, username, account ID or portfolio balances to crash
+              reports. Our screen context uses fixed screen names rather than
+              links containing account information.
+            </p>
           </section>
 
           <section>

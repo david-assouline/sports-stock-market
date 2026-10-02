@@ -7,7 +7,7 @@ import { errorMessage } from '@/lib/supabase'
 import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 export default function ResetPasswordScreen() {
-  const { c } = useTheme()
+  const { c, mode } = useTheme()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
@@ -40,6 +40,8 @@ export default function ResetPasswordScreen() {
         { label: 'Confirm password', value: confirm, set: setConfirm },
       ].map((field) => (
         <TextInput
+          keyboardAppearance={mode}
+          selectionColor={c.text}
           key={field.label}
           value={field.value}
           onChangeText={field.set}

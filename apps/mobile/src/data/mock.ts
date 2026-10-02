@@ -1,16 +1,6 @@
 // Placeholders for features whose backend isn't built yet. Everything else in
 // the app (balances, holdings, market, leaderboard, trades) is live Supabase data.
 
-/** Game layer — replaced when streaks / challenges / badges ship (phase 6). */
-export const gameLayer = {
-  streakDays: 1,
-  challenge: {
-    title: 'Weekly challenge',
-    detail: 'Coming soon: beat 60% of traders',
-    progress: 0,
-  },
-}
-
 export type PrizeCategory = 'Frames' | 'Flair' | 'Effects' | 'Themes'
 
 /**
@@ -55,7 +45,7 @@ export const prizes: {
   },
   {
     id: 'fx-fireworks',
-    name: 'Title fireworks',
+    name: 'Victory fireworks',
     price: 600,
     category: 'Effects',
   },
@@ -71,13 +61,4 @@ export const prizes: {
     price: 1200,
     category: 'Themes',
   },
-]
-
-export const badges = [
-  { id: 'first-trade', name: 'First Trade', earned: false },
-  { id: 'diamond-hands', name: 'Diamond Hands', earned: false },
-  { id: 'streak-7', name: '7-Day Streak', earned: false },
-  { id: 'top-50', name: 'Top 50', earned: false },
-  { id: 'called-it', name: 'Called It', earned: false },
-  { id: 'four-sports', name: 'Four Sports', earned: false },
 ]
