@@ -40,3 +40,24 @@
 
 - Correction: the create-account button was disabled for short passwords without explaining the minimum length.
 - Prevention: show the requirement beside the password field before typing, remaining characters while short, and a clear met state; do not rely on button opacity or a submit-time error.
+
+## 2026-10-02 — Website numbers and marketing copy
+
+- Correction: the owner wants all website numbers in Onest, matching the demo value, and Los Angeles Dodgers as the demo default.
+- Prevention: unify the website numeric font token, keep sport labels neutral, and confirm current default-team requirements before reusing earlier examples.
+- Correction: remove the redundant hypothetical-change/no-cash-value footer in the demo; keep clear hypothetical wording in the interaction itself and the shared site explanation.
+
+## 2026-10-02 — Preserve verified screenshot captures
+
+- Failure: overwrote a verified Market capture while cleaning development overlays; relaunch reintroduced a native deep-link prompt.
+- Prevention: save the verified capture before changing simulator state. Do not overwrite a marketing asset until its replacement has been inspected.
+
+## 2026-10-02 — Test anonymous database access through RLS
+
+- Detection: checking table SELECT grants alone falsely flagged account access despite row-level security.
+- Prevention: verify actual anonymous row visibility as well as function grants and output fields.
+
+## 2026-10-02 — Validate complete invite destinations
+
+- Detection: invite extraction accepted a valid six-character prefix followed by an extra route, and route normalization could strip punctuation into a different valid code.
+- Prevention: parse exact supported invite URLs and code alphabet before storing pending referrals; use the same validation in the invite route. Keep typing normalization separate from link validation.

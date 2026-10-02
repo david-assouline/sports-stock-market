@@ -1,13 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect } from 'react'
 import { useAuth } from '@/lib/auth'
-import { normalizeInviteCode, setPendingInvite } from '@/lib/social'
+import { setPendingInvite } from '@/lib/social'
+import { parseInviteLink } from '@/lib/invite-links'
 import { BackHeader, Screen, StateNote } from '@/components/ui'
 
 export default function InviteLinkScreen() {
   const { code } = useLocalSearchParams<{ code: string }>()
   const { session, loading } = useAuth()
-  const normalized = normalizeInviteCode(code ?? '')
+  const normalized =
+    parseInviteLink(`sportystocks://i/${encodeURIComponent(code ?? '')}`) ?? ''
   useEffect(() => {
     if (loading || normalized.length !== 6) return
     setPendingInvite(normalized)

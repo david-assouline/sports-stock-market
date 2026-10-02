@@ -8,8 +8,8 @@ import { Alert } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { AuthProvider, useAuth } from '@/lib/auth'
+import { parseInviteLink } from '@/lib/invite-links'
 import {
-  normalizeInviteCode,
   redeemReferralCode,
   setPendingInvite,
   usePendingInvite,
@@ -29,11 +29,8 @@ function Root() {
 
   useEffect(() => {
     if (!url) return
-    const parsed = Linking.parse(url)
-    const path = [parsed.hostname, parsed.path].filter(Boolean).join('/')
-    const match = path.match(/(?:^|\/)i\/([A-Z0-9-]+)/i)
-    const code = match?.[1] ? normalizeInviteCode(match[1]) : ''
-    if (code.length === 6) setPendingInvite(code)
+    const code = parseInviteLink(url)
+    if (code) setPendingInvite(code)
   }, [url])
 
   useEffect(() => {

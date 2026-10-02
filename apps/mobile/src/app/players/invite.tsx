@@ -21,6 +21,7 @@ export default function InviteScreen() {
   const referral = useMyReferral()
   const [email, setEmail] = useState('')
   const [sending, setSending] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const pending = usePendingInvite()
   const [typedCode, setTypedCode] = useState<string | null>(null)
@@ -49,8 +50,16 @@ export default function InviteScreen() {
   }
 
   const share = async () => {
-    if (!referral.data) return
-    await Share.share({ message: inviteMessage(referral.data.code) })
+    if (!referral.data || sharing) return
+    setSharing(true)
+    setNotice(null)
+    try {
+      await Share.share({ message: inviteMessage(referral.data.code) })
+    } catch {
+      setNotice('Could not share the invite. Try again.')
+    } finally {
+      setSharing(false)
+    }
   }
 
   const send = async () => {
@@ -109,7 +118,11 @@ export default function InviteScreen() {
             </Text>
           </View>
 
-          <PressableButton label="Share invite" onPress={share} />
+          <PressableButton
+            label={sharing ? 'Opening share…' : 'Share invite'}
+            onPress={share}
+            disabled={sharing}
+          />
 
           {referral.data.canRedeem ? (
             <View style={{ gap: 10 }}>

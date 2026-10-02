@@ -227,9 +227,9 @@ Acceptance: open-position P&L = market value minus remaining cost basis; percent
 ### 7. Website
 
 - [x] Copy says "all major sports" (no league names; sport emoji labels); AI-look/busy audit done
-- [ ] Implement the approved Home v2 board (phone frame + Market shot, Try-it demo)
+- [x] Implement the approved Home v2 board (phone frame + Market shot, Try-it demo)
 - [x] Fake social proof removed (sample trades/leaderboard cards deleted, 2026-10-01)
-- [ ] Optional: real public leaderboard on the site via an RPC
+- [x] Real public leaderboard on the site via a bounded RPC
 - [ ] App Store URL once listed; official store badge artwork
 
 Account results (2026-10-01): implemented confirmation/resend, reset/recovery navigation, onboarding and built-in avatars/profile editing. Hosted migration applied; account and social rollback checks pass; six callback tests pass; mobile/web typechecks and lint pass. iPhone simulator development build compiled and installed. Desktop control times out, so provider sign-in, inbox receipt and email/password round trips still require owner interaction. One recovery email request accepted for the authorized confirmed inbox. No confirmation state changed. See `docs/account-testing.md` for the release checklist; do not mark device authentication complete yet.
@@ -272,3 +272,28 @@ Continued audit results: fixed success navigation to wait for its matching auth 
 Password-length feedback: show the 8-character minimum directly below the create-account password field, remaining character count while short and a met state when valid. Sign-in keeps its existing password behavior. Verification: mobile typecheck/lint and whitespace check.
 
 Owner decision (2026-10-01): skip remaining account hands-on checks for now, including direct fresh-confirmation auto-return, recovery restart/cancel, provider cancellation/retry and physical devices. Retain these as unverified. Password-length feedback owner-confirmed. Account implementation is ready to commit; verification is not equivalent to completing those device checks.
+
+### Website v2 implementation — 2026-10-02
+
+Acceptance: dark app-colored marketing pages; real Market screenshot framed as a phone; interactive simulated trade using current Dodgers price; anonymous leaderboard exposes public gameplay only; official store artwork and verified destinations; usable desktop/mobile layouts.
+
+- [x] Implement hero, market phone capture and interactive demo.
+- [x] Add bounded public leaderboard RPC and verify anonymous access/privacy.
+- [ ] Replace handmade store badges; actual iOS listing pending owner URL.
+- [x] Audit all public pages and fix clutter/copy/navigation defects.
+- [x] Typecheck/lint/build and desktop/mobile browser verification.
+
+Slogan approval (2026-10-02): “Your teams. Your portfolio.” applied to the homepage hero, footer and default/social metadata. No commit or push authorized.
+
+### Social end-to-end verification — 2026-10-02
+
+Acceptance: invite survives sign-in/onboarding, first eligible buy pays both players 100 SC exactly once, invalid/self/repeated codes fail safely, native shares open with the correct content, and public invite links resolve with valid app associations.
+
+- [x] Audit referral/link/share paths and run hosted rollback regressions.
+- [x] Fix discovered failures and add meaningful regression coverage.
+- [ ] Verify simulator invite navigation and native share sheet, public landing and deployed association files.
+- [x] Run mobile/web types and lint; document completed checks and concrete release gaps.
+
+Social verification checkpoint: owner confirmed invite text/link and rank image share sheets. Live invite landing and deployed association files verified; hosted reward/eligibility/follow/email-limit fixtures pass with rollback. Exact link validation and share-error handling repaired. Authorized email accepted by provider; owner confirmed receipt and email → website → app round trip. Full fresh-account universal-link device path and position/sale cards remain unverified; see `docs/social-verification.md`.
+
+Social email round trip (2026-10-02): owner confirmed the invite email’s website/app button opens Sporty Stocks. This verifies the custom-scheme fallback; direct HTTPS universal-link dispatch and fresh signup → first-buy payout remain distinct device checks.

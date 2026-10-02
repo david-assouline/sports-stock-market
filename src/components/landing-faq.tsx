@@ -25,12 +25,12 @@ export const faqData: FAQItem[] = [
   {
     question: 'What happens if my team wins the championship?',
     answer:
-      'Each share pays 100 SC when your team wins the title. Buy early, while the price is low, and you collect the most.',
+      'Each share pays 100 SC when your team wins the championship. Shares from the completed season are then retired.',
   },
   {
     question: 'Can I trade shares anytime?',
     answer:
-      'Yes. Buy and sell throughout the season at the current price. There are no lock-in periods.',
+      'Buy and sell throughout the season at the current price. Trading pauses around games; the app shows when a team is locked.',
   },
   {
     question: 'What sports are available?',

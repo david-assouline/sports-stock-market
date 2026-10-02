@@ -475,6 +475,32 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      get_public_leaderboard: {
+        Args: Record<string, never>
+        Returns: {
+          rank: number
+          username: string
+          total_value: number
+          gain_pct: number
+        }[]
+      }
+      get_market: {
+        Args: Record<string, never>
+        Returns: {
+          id: string
+          full_name: string
+          team_name: string
+          abbreviation: string
+          sport: Sport
+          color: string
+          price: number
+          prev_price: number | null
+          probability: number
+          is_locked: boolean
+          lock_reason: string | null
+          sparkline: number[]
+        }[]
+      }
       get_account_profile: { Args: Record<string, never>; Returns: Json }
       update_player_account: {
         Args: { p_username: string; p_avatar_key?: string }

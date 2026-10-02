@@ -142,7 +142,6 @@ function TeamStatCard({
     <Link
       href={`/teams/${sportSlug}/${team.team_abbreviation.toLowerCase()}`}
       className="flex flex-col gap-5 rounded-xl bg-surface p-5 transition-colors hover:bg-border"
-      style={{ borderTop: `4px solid ${team.color}` }}
     >
       <div className="flex items-center gap-3">
         <TeamAvatar

@@ -77,7 +77,7 @@ export function LandingFooter() {
               </span>
             </Link>
             <p className="text-2xl font-extrabold leading-none tracking-[-0.045em]">
-              Your teams, your colors.
+              Your teams. Your portfolio.
             </p>
             <div className="flex gap-1">
               {SOCIAL_LINKS.map(({ href, label, Icon }) => (

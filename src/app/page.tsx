@@ -1,26 +1,31 @@
 import Link from 'next/link'
+import Image from 'next/image'
+import { formatPercent } from '@sporty/brand'
 import type { Metadata } from 'next'
 
 import { Coins } from '@/components/coin'
 import { LandingFAQ, faqData } from '@/components/landing-faq'
 import { LandingFooter } from '@/components/landing-footer'
-import { LandingInteractiveChart } from '@/components/landing-interactive-chart'
+import { TeamDemo } from '@/components/marketing/team-demo'
+import { TeamAvatar } from '@/components/team-avatar'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { SiteHeader } from '@/components/marketing/site-header'
-import { TickerBarWrapper } from '@/components/ticker-bar-wrapper'
-import { getTeamsWithPricing } from '@/lib/services/market-data'
+import {
+  getWebsiteMarket,
+  getPublicLeaderboard,
+} from '@/lib/services/website-data'
 
 export const metadata: Metadata = {
   title: 'Sports Stock Market Game - Free App for Every Major Sport',
   description:
-    'Your teams, your colors. Sporty Stocks is the free sports stock market game: buy shares of teams across all major sports with 1,000 SC of play money (Sporty Coins, no cash value). Collect 100 SC per share when your team wins it all.',
+    'Your teams. Your portfolio. Sporty Stocks is the free sports stock market game: buy shares of teams across all major sports with 1,000 SC of play money (Sporty Coins, no cash value). Collect 100 SC per share when your team wins it all.',
   alternates: {
     canonical: 'https://sportystocks.com',
   },
   openGraph: {
-    title: 'Sporty Stocks - Your teams, your colors.',
+    title: 'Sporty Stocks - Your teams. Your portfolio.',
     description:
-      'The free sports stock market game. Own shares of teams across all major sports with Sporty Coins, play money with no cash value. Safe for all ages.',
+      'The free sports stock market game. Own shares of teams across all major sports with Sporty Coins, play money with no cash value.',
     url: 'https://sportystocks.com',
     type: 'website',
     images: [
@@ -34,7 +39,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Sporty Stocks - Your teams, your colors.',
+    title: 'Sporty Stocks - Your teams. Your portfolio.',
     description:
       'The free sports stock market game for fans of every major sport. Play money only (Sporty Coins). Collect 100 SC per share when your team wins it all.',
     images: ['/assets/meta-img.png'],
@@ -67,9 +72,21 @@ const STEPS = [
 ]
 
 export default async function HomePage() {
-  // Homepage example team: Montréal Canadiens (owner's pick)
-  const teams = await getTeamsWithPricing()
-  const featured = teams.find((team) => team.abbreviation === 'MTL')
+  const [teams, leaderboard] = await Promise.all([
+    getWebsiteMarket(),
+    getPublicLeaderboard(),
+  ])
+  const demoTeams = teams.filter(
+    (team) => team.price > 0 && team.price <= 1000 && !team.is_locked
+  )
+  const moving = [...teams]
+    .filter((team) => team.prev_price !== null && team.prev_price > 0)
+    .sort(
+      (a, b) =>
+        Math.abs((b.price - b.prev_price!) / b.prev_price!) -
+        Math.abs((a.price - a.prev_price!) / a.prev_price!)
+    )
+    .slice(0, 4)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -184,120 +201,247 @@ export default async function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+        }}
       />
-
       <SiteHeader />
-
-      <aside
-        className="w-full overflow-hidden"
-        aria-label="Team prices across all major sports"
-      >
-        <TickerBarWrapper />
-      </aside>
-
-      <div className="w-full overflow-x-hidden bg-background">
-        <main className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-32 px-6 pt-20 pb-24">
-          {/* Hero */}
-          <section
-            className="flex flex-col items-center gap-6 text-center"
-            aria-labelledby="hero-heading"
-          >
+      <main className="mx-auto w-full max-w-6xl px-6 pb-24">
+        <section
+          className="grid items-center gap-12 py-16 lg:grid-cols-[1.2fr_1fr] lg:gap-20 lg:py-24"
+          aria-labelledby="hero-heading"
+        >
+          <div>
+            <p className="mb-6 text-sm text-text-2">
+              The sports stock market game
+            </p>
             <h1
               id="hero-heading"
-              className="text-balance text-5xl font-extrabold leading-none tracking-[-0.045em] sm:text-7xl"
+              className="max-w-xl text-5xl font-extrabold leading-[1.02] tracking-[-0.055em] sm:text-7xl"
             >
-              Your teams, your colors.
+              Your teams.
+              <br />
+              Your portfolio.
             </h1>
-            <p className="max-w-xl text-pretty text-lg text-text-2 sm:text-xl">
-              Buy shares of teams across all major sports and watch them move
-              with real championship odds. Free, with play money.
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-text-2">
+              You already have an opinion on who wins. Build a portfolio around
+              it. Trade team shares across all major sports, with play money.
             </p>
-            <GetAppButtons className="justify-center" />
-            <p className="text-sm text-text-3">
-              Start with{' '}
-              <Coins value={1000} className="font-semibold text-foreground" />.
-              Sporty Coins have no cash value.
+            <GetAppButtons className="mt-6" />
+            <p className="mt-3 text-sm text-text-3">
+              Start with <Coins value={1000} />. Free to play. No cash value.
             </p>
-          </section>
-
-          {/* Real price data for one team */}
-          {featured && (
-            <section
-              className="mx-auto w-full max-w-3xl"
-              aria-label={`${featured.fullName} share price`}
-            >
-              <LandingInteractiveChart
-                teamId={featured.id}
-                teamName={featured.fullName}
-                teamTicker={featured.abbreviation}
-                teamColor={featured.color}
-                currentPrice={featured.currentPrice}
+          </div>
+          <figure className="mx-auto w-full max-w-[300px] sm:max-w-[320px]">
+            <div className="overflow-hidden rounded-[2.8rem] border-[8px] border-[#292c34] bg-surface ring-1 ring-white/15">
+              <Image
+                src="/assets/app/market-v2.png"
+                alt="Sporty Stocks Market screen with sport emoji filters, team prices and the floating bottom navigation"
+                width={1206}
+                height={2622}
+                sizes="(max-width: 640px) 284px, 304px"
+                preload
+                className="h-auto w-full"
               />
-            </section>
-          )}
+            </div>
+            <figcaption className="mt-4 text-center text-xs text-text-3">
+              The Market in Sporty Stocks · prices change throughout the season
+            </figcaption>
+          </figure>
+        </section>
 
-          {/* How it works */}
-          <section aria-labelledby="how-it-works-heading">
-            <h2 id="how-it-works-heading" className={`${sectionHeading} mb-10`}>
-              How it works
+        <section
+          className="border-t border-border py-16"
+          aria-labelledby="demo-heading"
+        >
+          <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <h2 id="demo-heading" className={sectionHeading}>
+              Try it. Pick a team.
             </h2>
-            <ol className="grid gap-10 sm:grid-cols-3 sm:gap-8">
-              {STEPS.map((step, index) => (
-                <li key={step.title} className="flex flex-col gap-2">
-                  <span className="font-mono text-sm text-text-3">
-                    {index + 1}
+            <p className="max-w-sm text-sm text-text-2">
+              Choose your shares. See what a price move would mean for your
+              portfolio.
+            </p>
+          </div>
+          <TeamDemo teams={demoTeams} />
+        </section>
+
+        <section
+          className="border-t border-border py-16"
+          aria-labelledby="how-it-works-heading"
+        >
+          <h2 id="how-it-works-heading" className={`${sectionHeading} mb-10`}>
+            A season to make your calls.
+          </h2>
+          <ol className="grid gap-8 sm:grid-cols-3">
+            {STEPS.map((step, index) => (
+              <li key={step.title}>
+                <span className="font-mono text-xs text-text-3">
+                  0{index + 1}
+                </span>
+                <h3 className="mt-4 text-lg font-bold">{step.title}</h3>
+                <p className="mt-3 leading-relaxed text-text-2">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section
+          className="border-t border-border py-16"
+          aria-labelledby="sports-heading"
+        >
+          <h2 id="sports-heading" className={sectionHeading}>
+            Whoever you root for.
+          </h2>
+          <p className="mt-4 max-w-xl text-text-2">
+            Follow the teams you know. Discover the ones you don’t. One
+            portfolio across all major sports.
+          </p>
+          <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {SPORTS.map((sport, i) => (
+              <li key={sport.href}>
+                <Link
+                  href={sport.href}
+                  className="flex min-h-16 items-center gap-3 rounded-lg px-3 hover:bg-surface"
+                >
+                  <span aria-hidden="true" className="text-2xl">
+                    {['🏈', '🏀', '🏒', '⚾'][i]}
                   </span>
-                  <h3 className="text-xl font-bold tracking-[-0.02em]">
-                    {step.title}
-                  </h3>
-                  <p className="text-text-2">{step.text}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
+                  <span className="font-semibold">{sport.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-          {/* Play money */}
-          <section className="max-w-2xl" aria-labelledby="play-money-heading">
-            <h2 id="play-money-heading" className={`${sectionHeading} mb-4`}>
-              A game, not a sportsbook.
+        <section
+          className="border-t border-border py-16"
+          aria-labelledby="leaderboard-heading"
+        >
+          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <h2 id="leaderboard-heading" className={sectionHeading}>
+              A little friendly competition.
             </h2>
-            <p className="text-lg text-text-2">
-              Everything runs on Sporty Coins, play money with no cash value. No
-              deposits, no withdrawals, no credit card. You can&apos;t win or
-              lose real money, so it&apos;s safe for all ages and a good way to
-              learn how markets work.
+            <p className="text-sm text-text-2">
+              This week · ranked by portfolio return
+            </p>
+          </div>
+          {leaderboard === null ? (
+            <p className="text-text-2">
+              The leaderboard is temporarily unavailable. Please try again
+              shortly.
+            </p>
+          ) : leaderboard.length === 0 ? (
+            <p className="text-text-2">
+              The leaderboard is waiting for its first players.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <caption className="sr-only">
+                  Real players’ weekly portfolio returns. Equal returns share a
+                  rank.
+                </caption>
+                <thead className="border-b border-border text-left text-xs text-text-3">
+                  <tr>
+                    <th scope="col" className="py-4 pr-4">
+                      Rank
+                    </th>
+                    <th scope="col" className="py-4">
+                      Player
+                    </th>
+                    <th scope="col" className="py-4 text-right">
+                      Value (SC)
+                    </th>
+                    <th scope="col" className="py-4 pl-4 text-right">
+                      Return
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {leaderboard.map((player, index) => (
+                    <tr
+                      key={`${player.username}:${index}`}
+                      className="border-b border-border"
+                    >
+                      <td className="py-5 pr-4 font-mono text-text-3">
+                        {player.rank}
+                      </td>
+                      <th scope="row" className="py-5 text-left font-semibold">
+                        {player.username}
+                      </th>
+                      <td className="py-5 text-right font-mono">
+                        <Coins value={player.total_value} decimals={2} />
+                      </td>
+                      <td
+                        className={`py-5 pl-4 text-right font-mono ${player.gain_pct > 0 ? 'text-gain' : player.gain_pct < 0 ? 'text-loss' : 'text-text-2'}`}
+                      >
+                        {formatPercent(player.gain_pct)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-4 text-xs text-text-3">
+                Real game data at page load. Weeks begin Monday, Eastern time.
+                Equal returns share a rank.
+              </p>
+            </div>
+          )}
+        </section>
+
+        {moving.length > 0 ? (
+          <section
+            className="border-t border-border py-16"
+            aria-labelledby="moving-heading"
+          >
+            <h2 id="moving-heading" className={`${sectionHeading} mb-8`}>
+              Moving today
+            </h2>
+            <ul className="divide-y divide-border">
+              {moving.map((team) => {
+                const change = team.prev_price
+                  ? ((team.price - team.prev_price) / team.prev_price) * 100
+                  : 0
+                return (
+                  <li key={team.id}>
+                    <Link
+                      href={`/teams/${team.sport.toLowerCase()}/${team.abbreviation.toLowerCase()}`}
+                      className="flex min-h-20 items-center gap-3 py-4 hover:opacity-80"
+                    >
+                      <TeamAvatar
+                        ticker={team.abbreviation}
+                        color={team.color}
+                        size="sm"
+                      />
+                      <span className="flex-1 text-sm font-semibold">
+                        {team.full_name}
+                      </span>
+                      <Coins
+                        value={team.price}
+                        decimals={2}
+                        className="text-sm font-mono"
+                      />
+                      <span
+                        className={`w-20 text-right text-xs font-mono ${change < 0 ? 'text-loss' : change > 0 ? 'text-gain' : 'text-text-2'}`}
+                      >
+                        {formatPercent(change)}
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="mt-4 text-xs text-text-3">
+              Change from the latest recorded price at least 24 hours ago.
             </p>
           </section>
+        ) : null}
 
-          {/* Browse by sport */}
-          <section aria-labelledby="browse-sports-heading">
-            <h2 id="browse-sports-heading" className={`${sectionHeading} mb-8`}>
-              Browse teams
-            </h2>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {SPORTS.map((sport) => (
-                <li key={sport.href}>
-                  <Link
-                    href={sport.href}
-                    className="flex min-h-11 flex-col gap-1 rounded-xl bg-surface p-5 transition-colors hover:bg-border"
-                  >
-                    <span className="text-lg font-bold tracking-[-0.02em]">
-                      {sport.label}
-                    </span>
-                    <span className="text-sm text-text-3">
-                      {sport.teams} teams
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-
+        <section className="border-t border-border pt-16">
           <LandingFAQ />
-        </main>
-      </div>
-
+        </section>
+      </main>
       <LandingFooter />
     </>
   )

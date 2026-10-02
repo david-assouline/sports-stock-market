@@ -16,12 +16,20 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Upload key lives outside the repo; see ~/Documents/sportystocks-upload-key/keystore.properties
+    def keystorePropsFile = file(System.getenv('SPORTYSTOCKS_KEYSTORE_PROPERTIES') ?: "${System.getProperty('user.home')}/Documents/sportystocks-upload-key/keystore.properties")
+    def keystoreProps = new Properties()
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.withInputStream { keystoreProps.load(it) }
+    }
     signingConfigs {
         release {
-            storeFile file("C:\\Users\\david\\OneDrive\\Desktop\\signing.keystore")
-            storePassword "oBbzgy5labJj"
-            keyAlias "my-key-alias"
-            keyPassword "oBbzgy5labJj"
+            if (keystorePropsFile.exists()) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
         }
     }
     buildTypes {

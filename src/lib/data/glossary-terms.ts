@@ -52,7 +52,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'On Sporty Stocks, you can trade shares of teams across all major sports. Each team has a stock price calculated from real sportsbook championship odds. If a team wins the championship, each share pays 100 Sporty Coins (SC), play money with no cash value.',
     example:
-      'If the Kansas City Chiefs have a 15% chance to win the title, their stock might be priced around 14.25 SC per share. If they win a big game and their odds improve to 20%, the stock price rises to about 19.00 SC. Fans who bought at 14.25 SC can sell for a profit.',
+      'If the Kansas City Chiefs have a 15% chance to win the championship, their stock might be priced around 14.25 SC per share. If they win a big game and their odds improve to 20%, the stock price rises to about 19.00 SC. Fans who bought at 14.25 SC can sell for a profit.',
     relatedTerms: [
       'sports-stock-market',
       'team-shares',
@@ -213,7 +213,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'On Sporty Stocks, you can buy and sell shares of any of the 124 teams on the market. There is no minimum or maximum number of shares you must buy. Each share of a championship-winning team pays 100 SC. Your portfolio tracks all the shares you own across different teams.',
     example:
-      'You buy 50 shares of the Philadelphia Eagles at 12.00 SC each, spending 600 SC. Each share will pay 100 SC if the Eagles win the title. If they do win, your 50 shares pay 5,000 SC, a profit of 4,400 SC on your 600 SC.',
+      'You buy 50 shares of the Philadelphia Eagles at 12.00 SC each, spending 600 SC. Each share will pay 100 SC if the Eagles win the championship. If they do win, your 50 shares pay 5,000 SC, a profit of 4,400 SC on your 600 SC.',
     relatedTerms: [
       'sports-stocks',
       'championship-payout',
@@ -253,7 +253,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'Stock prices on Sporty Stocks are calculated using the formula: Price = Championship Probability x 100 SC x 0.95. This means a team with a 50% championship probability would be priced at 47.50 SC. The 0.95 multiplier represents the house edge, similar to how real markets have transaction costs.',
     example:
-      'The Oklahoma City Thunder have a 25% chance to win the basketball title. Their stock price would be 0.25 x 100 SC x 0.95 = 23.75 SC per share. If an injury to a key player drops their probability to 18%, the price adjusts to 0.18 x 100 SC x 0.95 = 17.10 SC.',
+      'The Oklahoma City Thunder have a 25% chance to win the basketball championship. Their stock price would be 0.25 x 100 SC x 0.95 = 23.75 SC per share. If an injury to a key player drops their probability to 18%, the price adjusts to 0.18 x 100 SC x 0.95 = 17.10 SC.',
     relatedTerms: [
       'championship-probability',
       'price-history',
@@ -293,7 +293,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'On Sporty Stocks, each share pays exactly 100 Sporty Coins (SC) if the team wins its league championship. This fixed payout is what determines stock prices. If you buy a team at 10 SC and they win, you collect 100 SC per share, a 10x return.',
     example:
-      'You own 200 shares of the Edmonton Oilers, purchased at an average price of 5.00 SC (total cost: 1,000 SC). The Oilers win the title. Each of your 200 shares pays 100 SC, giving you 20,000 SC. Your profit is 19,000 SC.',
+      'You own 200 shares of the Edmonton Oilers, purchased at an average price of 5.00 SC (total cost: 1,000 SC). The Oilers win the championship. Each of your 200 shares pays 100 SC, giving you 20,000 SC. Your profit is 19,000 SC.',
     relatedTerms: [
       'championship-probability',
       'team-shares',
@@ -371,7 +371,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'Play money trading, also known as paper trading or simulated trading, uses play money to practice trading strategies without financial risk. It provides a realistic trading experience where you can learn market mechanics, test strategies, make mistakes, and build confidence before ever risking real capital. It is a common way for beginners to learn how markets work.',
     sportyStocksContext:
-      'Sporty Stocks runs on Sporty Coins (SC), play money with no cash value. Every new player starts with 1,000 SC. There are no deposits, no withdrawals and no credit card required, which keeps it safe for all ages, including teenagers learning about markets.',
+      'Sporty Stocks runs on Sporty Coins (SC), play money with no cash value. Every new player starts with 1,000 SC. There are no deposits, no withdrawals and no credit card required, so every trade uses play money.',
     example:
       'You get the Sporty Stocks app and start with 1,000 SC. You put 500 SC into a few football teams before the season starts. Some picks do well, others do not. You learn from your mistakes without risking anything real, then apply those lessons next season.',
     relatedTerms: [
@@ -700,7 +700,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     sportyStocksContext:
       'On Sporty Stocks, an underdog might have a 2-3% championship probability, pricing their stock at just 1.90-2.85 SC per share. If that team pulls off a Cinderella run and wins the championship, each 1.90 SC share pays 100 SC, a return of over 50x.',
     example:
-      'You buy 500 shares of a longshot hockey team at 2.00 SC each (1,000 SC total). If they win the title, you receive 50,000 SC (500 x 100 SC). Even buying a small position in several underdogs gives you a chance at a massive payout.',
+      'You buy 500 shares of a longshot hockey team at 2.00 SC each (1,000 SC total). If they win the championship, you receive 50,000 SC (500 x 100 SC). Even buying a small position in several underdogs gives you a chance at a massive payout.',
     relatedTerms: [
       'championship-payout',
       'risk-management',

@@ -4,7 +4,7 @@ import * as React from 'react'
 import Link from 'next/link'
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
 import { ArrowLeft, Lock } from 'lucide-react'
-import { accessibleTeamColor, formatCoinsText } from '@sporty/brand'
+import { formatCoinsText } from '@sporty/brand'
 import {
   ChartConfig,
   ChartContainer,
@@ -17,7 +17,7 @@ import {
   type PriceHistoryPoint,
 } from '@/lib/services/market-data'
 import { createClient } from '@/lib/supabase/client'
-import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config/app-links'
+import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { formatOdds, returnIfChampion } from '../../sports'
 
 interface TeamPageContentProps {
@@ -99,11 +99,8 @@ export function TeamPageContent({
     return [Math.max(0, min - pad), max + pad]
   }, [chartDataWithCurrent])
 
-  // Teams bring the color: header band, chart line and primary CTA.
-  const teamColor = accessibleTeamColor(team.color)
-  // On the graphite page a line needs the brighter raw team color; the darkened
-  // teamColor is only for surfaces that carry white text.
-  const lineColor = team.color || teamColor
+  // Marketing chrome stays in app colors; direction carries chart color.
+  const lineColor = priceChangePercent < 0 ? 'var(--loss)' : 'var(--gain)'
   const chartConfig = {
     price: { label: 'Price', color: lineColor },
   } satisfies ChartConfig
@@ -133,11 +130,11 @@ export function TeamPageContent({
   return (
     <div className="bg-background">
       {/* Team header band */}
-      <header className="text-white" style={{ backgroundColor: teamColor }}>
+      <header className="border-b border-border bg-background text-foreground">
         <div className="mx-auto w-full max-w-2xl px-6 pb-8 pt-4">
           <Link
             href={`/teams/${sportSlug}`}
-            className="-ml-3 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-white/90 hover:bg-white/10 hover:text-white"
+            className="-ml-3 inline-flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-text-2 hover:bg-surface hover:text-foreground"
           >
             <ArrowLeft className="size-4" aria-hidden="true" />
             {sportLabel} teams
@@ -168,7 +165,7 @@ export function TeamPageContent({
               />{' '}
               ({changeSign}
               {Math.abs(priceChangePercent).toFixed(2)}%){' '}
-              <span className="font-normal text-white/75">
+              <span className="font-normal text-text-2">
                 past {timeRange.toUpperCase()}
               </span>
             </p>
@@ -324,21 +321,7 @@ export function TeamPageContent({
           <p className="text-sm text-text-2">
             Start with 1,000 Sporty Coins. Free play money, no cash value.
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <a
-              href={APP_STORE_URL}
-              className="inline-flex h-14 flex-1 items-center justify-center rounded-lg px-7 text-base font-semibold text-white hover:opacity-90"
-              style={{ backgroundColor: teamColor }}
-            >
-              Download on the App Store
-            </a>
-            <a
-              href={PLAY_STORE_URL}
-              className="inline-flex h-14 flex-1 items-center justify-center rounded-lg bg-surface px-7 text-base font-semibold text-foreground hover:bg-border"
-            >
-              Get it on Google Play
-            </a>
-          </div>
+          <GetAppButtons className="justify-center" />
         </section>
       </div>
     </div>

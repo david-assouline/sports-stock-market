@@ -4,6 +4,8 @@ DO $$
 DECLARE
   a UUID := gen_random_uuid();
   b UUID := gen_random_uuid();
+  c UUID := gen_random_uuid();
+  expired UUID := gen_random_uuid();
   t UUID;
   code TEXT;
   result JSONB;
@@ -11,14 +13,27 @@ DECLARE
   before_b NUMERIC;
   price NUMERIC;
   board_gain NUMERIC;
+  send_number INTEGER;
 BEGIN
   INSERT INTO auth.users(id, email) VALUES
     (a, 'social-a-' || a || '@example.invalid'),
-    (b, 'social-b-' || b || '@example.invalid');
+    (b, 'social-b-' || b || '@example.invalid'),
+    (c, 'social-c-' || c || '@example.invalid'),
+    (expired, 'social-expired-' || expired || '@example.invalid');
   SELECT referral_code INTO code FROM users WHERE id = a;
   IF length(code) <> 6 THEN RAISE EXCEPTION 'Invalid generated code'; END IF;
   PERFORM set_config('request.jwt.claim.sub', b::text, true);
   SET LOCAL ROLE authenticated;
+  BEGIN
+    PERFORM redeem_referral_code('!!!!!!');
+    RAISE EXCEPTION 'Invalid code accepted' USING ERRCODE = 'P0002';
+  EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL;
+  END;
+  BEGIN
+    PERFORM redeem_referral_code((get_my_referral()->>'code'));
+    RAISE EXCEPTION 'Self invite accepted' USING ERRCODE = 'P0002';
+  EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL;
+  END;
   result := redeem_referral_code(code);
   IF result->>'status' <> 'PENDING' THEN RAISE EXCEPTION 'Invite not pending'; END IF;
   IF (SELECT bonus FROM referrals WHERE referred_id = b) <> 100 THEN
@@ -63,6 +78,16 @@ BEGIN
   IF (SELECT balance FROM users WHERE id = a) <> before_a + 100 THEN
     RAISE EXCEPTION 'Repeat trade paid twice';
   END IF;
+  IF (SELECT count(*) FROM transactions WHERE user_id IN (a,b) AND type = 'BONUS') <> 2
+    OR (SELECT balance FROM users WHERE id = b) <> before_b - price * 2 + 100 THEN
+    RAISE EXCEPTION 'Referral ledger or repeat recipient reward is wrong';
+  END IF;
+  SET LOCAL ROLE authenticated;
+  IF (get_my_referral()->>'can_redeem')::boolean
+    OR (SELECT count(*) FROM get_follow_list(a, 'following') WHERE user_id=b) <> 1 THEN
+    RAISE EXCEPTION 'Completed referral eligibility or following list is wrong';
+  END IF;
+  RESET ROLE;
   PERFORM set_config('request.jwt.claim.sub', a::text, true);
   SET LOCAL ROLE authenticated;
   result := get_player_profile(b);
@@ -86,6 +111,28 @@ BEGIN
   IF (result->>'realized_gain')::numeric <> price - round(price / 2, 2) THEN
     RAISE EXCEPTION 'Executed gain is wrong';
   END IF;
+  -- Entering a code after the first buy (within 14 days) pays once immediately.
+  PERFORM set_config('request.jwt.claim.sub', c::text, true);
+  SET LOCAL ROLE authenticated;
+  PERFORM execute_buy(t, 1);
+  result := redeem_referral_code(code);
+  RESET ROLE;
+  IF result->>'status' <> 'COMPLETED'
+    OR (SELECT balance FROM users WHERE id=c) <> 1100-price
+    OR (SELECT count(*) FROM transactions WHERE user_id=c AND type='BONUS') <> 1 THEN
+    RAISE EXCEPTION 'Post-buy invite did not complete exactly once';
+  END IF;
+  UPDATE users SET created_at=NOW()-INTERVAL '15 days' WHERE id=expired;
+  PERFORM set_config('request.jwt.claim.sub', expired::text, true);
+  SET LOCAL ROLE authenticated;
+  BEGIN
+    PERFORM redeem_referral_code(code);
+    RAISE EXCEPTION 'Expired eligibility accepted' USING ERRCODE='P0002';
+  EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL;
+  END;
+  RESET ROLE;
+  -- Restore referrer total for the independent period-baseline assertion below.
+  UPDATE users SET balance=1100 WHERE id=a;
   -- The last close before the period must win over a later snapshot.
   INSERT INTO portfolio_history(user_id, total_value, cash_balance, holdings_value,
     unrealized_gain_loss, unrealized_gain_loss_percent, snapshot_at)
@@ -98,6 +145,14 @@ BEGIN
   BEGIN
     PERFORM reserve_invite_email(a, 'rate-limit-' || a || '@example.invalid');
     RAISE EXCEPTION 'Duplicate email allowed' USING ERRCODE = 'P0002';
+  EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL;
+  END;
+  FOR send_number IN 2..10 LOOP
+    PERFORM reserve_invite_email(a, 'limit-' || send_number || '-' || a || '@example.invalid');
+  END LOOP;
+  BEGIN
+    PERFORM reserve_invite_email(a, 'limit-eleven-' || a || '@example.invalid');
+    RAISE EXCEPTION 'Daily email limit exceeded' USING ERRCODE='P0002';
   EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL;
   END;
   IF has_function_privilege('authenticated', 'public.reserve_invite_email(uuid,text)', 'EXECUTE')

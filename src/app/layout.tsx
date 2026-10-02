@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { headers } from 'next/headers'
-import { Martian_Mono, Onest } from 'next/font/google'
+import { Onest } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { Suspense } from 'react'
@@ -10,14 +10,9 @@ import { GoogleAnalytics } from '@/components/google-analytics'
 import { CapacitorAuthListener } from '@/components/capacitor-auth-listener'
 import { CapacitorLinkHandler } from '@/components/capacitor-link-handler'
 
-// Brand book type: Onest for everything, Martian Mono for tickers and overlines.
+// Website typography: Onest for copy and numbers (owner-approved).
 const onest = Onest({
   variable: '--font-onest',
-  subsets: ['latin'],
-})
-
-const martianMono = Martian_Mono({
-  variable: '--font-martian-mono',
   subsets: ['latin'],
 })
 
@@ -30,11 +25,11 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL('https://sportystocks.com'),
     title: {
       default:
-        'Sporty Stocks: Your teams, your colors | Sports Stock Market Game',
+        'Sporty Stocks: Your teams. Your portfolio. | Sports Stock Market Game',
       template: '%s | Sports Stock Market',
     },
     description:
-      'Your teams, your colors. Buy shares in teams across all major sports with 1,000 Sporty Coins of play money. Every share pays 100 SC if your team wins the title. Free, no real money.',
+      'Your teams. Your portfolio. Buy shares in teams across all major sports with 1,000 Sporty Coins of play money. Every share pays 100 SC if your team wins the championship. Free, no real money.',
     keywords: [
       'sports stock market',
       'sports stocks',
@@ -77,7 +72,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: 'Sports Stock Market by Sporty Stocks',
       title: 'Sports Stock Market - Trade Team Shares in Every Major Sport',
       description:
-        'Buy shares in your teams with 1,000 Sporty Coins of play money. Every share pays 100 SC if they win the title. Free, no real money.',
+        'Buy shares in your teams with 1,000 Sporty Coins of play money. Every share pays 100 SC if they win the championship. Free, no real money.',
       images: [
         {
           url: '/assets/meta-img.png',
@@ -91,7 +86,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: 'summary_large_image',
       title: 'Sports Stock Market - Trade Team Shares in Every Major Sport',
       description:
-        'Buy shares in your teams with play money. Every share pays 100 SC if they win the title. Free on iOS and Android.',
+        'Buy shares in your teams with play money. Every share pays 100 SC if they win the championship. Free to play.',
       images: ['/assets/meta-img.png'],
       creator: '@sportystocks',
     },
@@ -119,9 +114,7 @@ export default function RootLayout({
   return (
     // The marketing site uses the brand's graphite (dark) theme.
     <html lang="en" className="dark">
-      <body
-        className={`font-sans antialiased ${onest.variable} ${martianMono.variable}`}
-      >
+      <body className={`font-sans antialiased ${onest.variable}`}>
         <GoogleAnalytics />
         <Suspense fallback={<LoadingSpinner />}>
           {children}
