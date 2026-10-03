@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nav option D · Tab bar with live strip</title>
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&amp;family=Martian+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1000px; height: 1150px; box-sizing: border-box; padding: 64px 80px; display: flex; flex-direction: column; gap: 36px; background: #E9EBEF; color: #0C0E14; font-family: 'Onest', system-ui, sans-serif">
+  <div style="display: flex; gap: 40px; justify-content: space-between">
+    <div><div style="font-family: 'Martian Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #5D6270">Option D</div><h2 style="margin: 6px 0 0; font-size: 44px; font-weight: 800; letter-spacing: -0.045em">Tab bar + live strip</h2></div>
+    <p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 1.5; color: #3B404C">Option A's tab bar, plus a "now playing" strip (like Apple Music's mini player). It appears when a team you hold is playing live and follows you on every tab. Tap it to open that team. It hides when nothing is live.</p>
+  </div>
+  <div style="display: flex; gap: 60px; justify-content: center">
+    <div style="display: flex; flex-direction: column; gap: 12px; align-items: center">
+      <div style="width: 390px; height: 844px; border-radius: 48px; overflow: hidden; background: #FFFFFF; position: relative; box-shadow: 0 30px 70px rgba(12,14,20,0.14)">
+        <div style="padding: 56px 22px 0; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; justify-content: space-between; align-items: center"><img src="../../assets/logo-hex-s.png" alt="Sporty Stocks" style="width: 28px; height: 28px"><span style="display: inline-flex; align-items: center; height: 30px; padding: 0 11px; border-radius: 999px; background: #FFD23F; font-size: 13px; font-weight: 700">7 days</span></div>
+          <div style="font-size: 14px; color: #5D6270">Portfolio</div>
+          <div style="font-size: 44px; font-weight: 700; letter-spacing: -0.045em; margin-top: -10px"><img src="../../assets/coin-green-alt.svg" alt="coins" style="height: 0.8em; width: auto; vertical-align: -0.08em; margin-right: 0.06em">12,480.52</div>
+          <div style="font-size: 15px; font-weight: 600; color: #1A7F36; margin-top: -8px">▲ 2.39% today</div>
+          <svg viewBox="0 0 346 110" style="width: 346px; height: 110px" aria-hidden="true"><path d="M0 98 L30 92 L60 96 L90 78 L120 84 L150 68 L180 72 L210 50 L240 56 L270 34 L300 40 L346 16" fill="none" stroke="#1A7F36" stroke-width="2.5"></path></svg>
+          <div style="font-size: 18px; font-weight: 700">Your teams</div>
+          <div style="display: flex; align-items: center; gap: 12px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #007AC1; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">OKC</div><div style="flex-grow: 1; font-weight: 600">Thunder</div><span style="color: #1A7F36; font-weight: 600">+4.21%</span></div>
+          <div style="display: flex; align-items: center; gap: 12px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #E31837; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">KC</div><div style="flex-grow: 1; font-weight: 600">Chiefs</div><span style="color: #C2410C; font-weight: 600">−1.10%</span></div>
+        </div>
+        <div style="position: absolute; left: 0; right: 0; bottom: 0">
+          <a href="#" style="margin: 0 10px 8px; height: 58px; border-radius: 16px; background: #007AC1; color: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-decoration: none; box-shadow: 0 8px 20px rgba(0,90,145,0.30)">
+            <span style="display: inline-flex; align-items: center; gap: 5px; font-family: 'Martian Mono', monospace; font-size: 10px; padding: 3px 6px; border-radius: 6px; background: rgba(0,0,0,0.25)"><span style="width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF"></span>LIVE</span>
+            <div style="flex-grow: 1"><div style="font-weight: 700; font-size: 15px">OKC 98 – 91 DEN</div><div style="font-size: 12px; color: #E6F1FA">Q4 2:14 · you hold 12</div></div>
+            <span style="font-family: 'Martian Mono', monospace; font-size: 13px; padding: 4px 8px; border-radius: 8px; background: #FFFFFF; color: #146A2C">+4.2%</span>
+          </a>
+          <nav style="padding: 8px 6px 30px; background: rgba(250,250,252,0.88); backdrop-filter: blur(20px); border-top: 0.5px solid #D5D8DF; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+            <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; color: #0C0E14; text-decoration: none; font-size: 10px; font-weight: 600"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0C0E14" stroke="#0C0E14" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"></path></svg>Home</a>
+            <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; color: #8D93A3; text-decoration: none; font-size: 10px; font-weight: 600"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8D93A3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg>Market</a>
+            <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; color: #8D93A3; text-decoration: none; font-size: 10px; font-weight: 600"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8D93A3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 13H6.2z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>Shop</a>
+            <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; color: #8D93A3; text-decoration: none; font-size: 10px; font-weight: 600"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8D93A3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path></svg>Ranks</a>
+            <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 48px; justify-content: center; color: #8D93A3; text-decoration: none; font-size: 10px; font-weight: 600"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8D93A3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg>Profile</a>
+          </nav>
+        </div>
+      </div>
+      <div style="font-family: 'Martian Mono', monospace; font-size: 12px; color: #5D6270">iOS · live game you hold</div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px; align-items: center">
+      <div style="width: 390px; height: 844px; border-radius: 32px; overflow: hidden; background: #FFFFFF; position: relative; box-shadow: 0 30px 70px rgba(12,14,20,0.14)">
+        <div style="padding: 48px 22px 0; display: flex; flex-direction: column; gap: 14px">
+          <h1 style="margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.04em">Market</h1>
+          <div style="display: flex; align-items: center; gap: 12px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #007A33; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">BOS</div><div style="flex-grow: 1; font-weight: 600">Celtics</div><b><img src="../../assets/coin-green-alt.svg" alt="coins" style="height: 0.8em; width: auto; vertical-align: -0.08em; margin-right: 0.06em">29.88</b></div>
+          <div style="display: flex; align-items: center; gap: 12px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #0E2240; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">DEN</div><div style="flex-grow: 1; font-weight: 600">Nuggets</div><b><img src="../../assets/coin-green-alt.svg" alt="coins" style="height: 0.8em; width: auto; vertical-align: -0.08em; margin-right: 0.06em">19.04</b></div>
+          <div style="display: flex; align-items: center; gap: 12px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #041E42; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">EDM</div><div style="flex-grow: 1; font-weight: 600">Oilers</div><b><img src="../../assets/coin-green-alt.svg" alt="coins" style="height: 0.8em; width: auto; vertical-align: -0.08em; margin-right: 0.06em">17.42</b></div>
+        </div>
+        <div style="position: absolute; left: 0; right: 0; bottom: 0">
+          <a href="#" style="margin: 0 10px 8px; height: 58px; border-radius: 16px; background: #E31837; color: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-decoration: none">
+            <span style="display: inline-flex; align-items: center; gap: 5px; font-family: 'Martian Mono', monospace; font-size: 10px; padding: 3px 6px; border-radius: 6px; background: rgba(0,0,0,0.25)"><span style="width: 6px; height: 6px; border-radius: 50%; background: #FFFFFF"></span>LIVE</span>
+            <div style="flex-grow: 1"><div style="font-weight: 700; font-size: 15px">KC 17 – 20 BUF</div><div style="font-size: 12px; color: #FFE3E7">3rd 8:40 · you hold 8</div></div>
+            <span style="font-family: 'Martian Mono', monospace; font-size: 13px; padding: 4px 8px; border-radius: 8px; background: #FFFFFF; color: #A1330A">−1.1%</span>
+          </a>
+          <nav style="height: 96px; padding: 12px 8px 16px; box-sizing: border-box; background: #F2F3F6; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+            <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #3B404C; text-decoration: none; font-size: 12px; font-weight: 500"><span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B404C" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"></path></svg></span>Home</a>
+            <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #0C0E14; text-decoration: none; font-size: 12px; font-weight: 700"><span style="width: 64px; height: 32px; border-radius: 16px; background: #DADDE5; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0C0E14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"></path></svg></span>Market</a>
+            <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #3B404C; text-decoration: none; font-size: 12px; font-weight: 500"><span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B404C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 13H6.2z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></span>Shop</a>
+            <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #3B404C; text-decoration: none; font-size: 12px; font-weight: 500"><span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B404C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path></svg></span>Ranks</a>
+            <a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #3B404C; text-decoration: none; font-size: 12px; font-weight: 500"><span style="width: 64px; height: 32px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B404C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4 4-6 8-6s7 2 8 6"></path></svg></span>Profile</a>
+          </nav>
+        </div>
+      </div>
+      <div style="font-family: 'Martian Mono', monospace; font-size: 12px; color: #5D6270">Android · strip follows you to Market</div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1000,"height":1150}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

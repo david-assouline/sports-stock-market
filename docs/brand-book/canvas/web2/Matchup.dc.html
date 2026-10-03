@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Web redesign · Matchup</title>
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&amp;family=Martian+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F4F5F8}a:hover{color:#FFFFFF}
+.eyebrow{font-family:'Martian Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.coin{height:.8em;width:auto;vertical-align:-.08em;margin-right:.06em}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);align-items:center;padding:18px 0;border-bottom:1px solid #262A35;font-size:20px}
+.stat span:nth-child(2){text-align:center;font-family:'Martian Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8D93A3}
+.stat span:last-child{text-align:right}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1500px; background: #0C0E14; color: #F4F5F8; font-family: 'Onest', system-ui, sans-serif; overflow: hidden">
+  <header style="height: 72px; border-bottom: 1px solid #262A35; display: flex; align-items: center; justify-content: space-between; padding: 0 80px">
+    <div style="display: flex; align-items: center; gap: 10px"><img src="../../assets/logo-hex-s.png" alt="" style="width: 30px; height: 30px"><span style="font-size: 19px; font-weight: 700; letter-spacing: -0.035em">Sporty Stocks</span></div>
+    <a href="#" style="display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 16px; background: #F4F5F8; color: #0C0E14; font-weight: 700; text-decoration: none">Get the app</a>
+  </header>
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: 460px; position: relative">
+    <div style="background: #AF1E2D; padding: 56px 80px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px"><span class="eyebrow" style="color: #FFE3E7">Montréal</span><h2 style="margin: 0; font-size: 76px; line-height: .92; font-weight: 800; letter-spacing: -.05em">Canadiens</h2><span style="font-size: 52px; font-weight: 700; letter-spacing: -.04em"><img class="coin" src="../../assets/coin-green.svg" alt="">3.30</span></div>
+    <div style="background: #00205B; padding: 56px 80px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 10px; text-align: right"><span class="eyebrow" style="color: #C6CEDB">Toronto</span><h2 style="margin: 0; font-size: 76px; line-height: .92; font-weight: 800; letter-spacing: -.05em">Maple Leafs</h2><span style="font-size: 52px; font-weight: 700; letter-spacing: -.04em"><img class="coin" src="../../assets/coin-green.svg" alt="">4.80</span></div>
+    <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 96px; height: 96px; border-radius: 50%; background: #0C0E14; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; box-shadow: 0 0 0 6px #0C0E14">VS</div>
+  </section>
+  <section style="padding: 32px 80px">
+    <div class="stat"><span><b>3.5%</b></span><span>Cup odds</span><span><b>5.1%</b></span></div>
+    <div class="stat"><span style="color: #FF7A66; font-family: 'Martian Mono', monospace">−6.78%</span><span>7-day move</span><span style="color: #7FE38A; font-family: 'Martian Mono', monospace">+1.20%</span></div>
+    <div class="stat"><span><b>30×</b></span><span>Pays if champion</span><span><b>21×</b></span></div>
+    <div class="stat"><span>[n] fans</span><span>Backing in the app</span><span>[n] fans</span></div>
+  </section>
+  <section style="padding: 16px 80px 48px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center">
+    <h3 style="margin: 0; font-size: 48px; font-weight: 800; letter-spacing: -.045em">Which side are you on?</h3>
+    <div style="display: flex; gap: 12px"><span style="display: inline-flex; align-items: center; height: 56px; padding: 0 28px; border-radius: 16px; background: #AF1E2D; font-weight: 700">Back the Canadiens</span><span style="display: inline-flex; align-items: center; height: 56px; padding: 0 28px; border-radius: 16px; background: #00205B; font-weight: 700">Back the Leafs</span></div>
+    <span style="font-size: 14px; color: #8D93A3">Both open the app on that team (deep link), or the store if it isn't installed.</span>
+  </section>
+  <section style="padding: 0 80px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <div style="border-radius: 24px; background: #171A22; padding: 24px"><b>Head to head</b><p style="margin: 8px 0 0; color: #B4B9C6; line-height: 1.5">Short, fan-voice take on the rivalry and what the odds say. SEO content, written to be read.</p></div>
+    <div style="border-radius: 24px; background: #171A22; padding: 24px"><b>Share this matchup</b><p style="margin: 8px 0 0; color: #B4B9C6; line-height: 1.5">One-tap share card in both team colors, made for group chats.</p></div>
+    <div style="border-radius: 24px; background: #171A22; padding: 24px"><b>More rivalries</b><p style="margin: 8px 0 0; color: #B4B9C6; line-height: 1.5">MTL vs BOS · TOR vs OTT · EDM vs CGY →</p></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

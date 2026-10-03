@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Landing page</title>
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&amp;family=Martian+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}a{color:#0C0E14}a:hover{color:#3B404C}</style>
+</helmet>
+<div style="background: #FFFFFF; color: #0C0E14; font-family: 'Onest', system-ui, sans-serif">
+  <header style="max-width: 1200px; margin: 0 auto; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+    <div style="display: flex; align-items: center; gap: 10px"><img src="../../assets/logo-hex-s.png" alt="" style="width: 32px; height: 32px"><span style="font-size: 20px; font-weight: 700; letter-spacing: -0.035em">Sporty Stocks</span></div>
+    <nav style="display: flex; align-items: center; gap: 8px"><a href="#" style="padding: 12px 14px; font-weight: 600; text-decoration: none">Sign in</a><a href="#" style="display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 14px; background: #0C0E14; color: #FFFFFF; font-weight: 700; text-decoration: none">Play free</a></nav>
+  </header>
+
+  <section style="max-width: 1200px; margin: 0 auto; padding: 56px 24px 80px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 56px; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 22px">
+      <span style="align-self: flex-start; font-family: 'Martian Mono', monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 10px; border-radius: 8px; background: #F2F3F6; color: #3B404C">Free · play money only</span>
+      <h1 style="margin: 0; font-size: clamp(3rem, 7vw, 5.5rem); line-height: 0.95; font-weight: 800; letter-spacing: -0.055em">Your teams,<br>your colors.</h1>
+      <p style="margin: 0; max-width: 520px; font-size: 1.2rem; line-height: 1.5; color: #3B404C">Buy shares in NFL, NBA, NHL and MLB teams. Prices move with championship odds. If your team wins the title, every share pays <img src="../../assets/coin-green-alt.svg" alt="coins" style="height: 0.8em; width: auto; vertical-align: -0.08em; margin-right: 0.06em">100.</p>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap"><a href="#" style="display: inline-flex; align-items: center; height: 56px; padding: 0 28px; border-radius: 16px; background: #0C0E14; color: #FFFFFF; font-weight: 700; font-size: 17px; text-decoration: none">Start with <img src="../../assets/coin-green.svg" alt="coins" style="height: 0.8em; width: auto; vertical-align: -0.08em; margin: 0 0.06em 0 0.3em">10,000</a><a href="#" style="display: inline-flex; align-items: center; height: 56px; padding: 0 24px; border-radius: 16px; background: #F2F3F6; font-weight: 700; font-size: 17px; text-decoration: none">How it works</a></div>
+    </div>
+    <div style="justify-self: center; width: 340px; max-width: 100%; border-radius: 44px; overflow: hidden; border: 1px solid #E2E4EA; box-shadow: 0 40px 90px rgba(12,14,20,0.14)">
+      <div style="background: #007AC1; color: #FFFFFF; padding: 32px 22px 22px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 12px"><div style="width: 46px; height: 46px; border-radius: 14px; background: #EF3B24; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px">OKC</div><div><div style="font-size: 19px; font-weight: 700">Oklahoma City Thunder</div><div style="font-size: 13px; color: #E6F1FA">Title odds 21%</div></div></div>
+        <div style="font-size: 46px; font-weight: 700; letter-spacing: -0.045em"><img src="../../assets/coin-green.svg" alt="coins" style="height: 0.8em; width: auto; vertical-align: -0.08em; margin-right: 0.06em">38.20</div>
+        <span style="align-self: flex-start; font-family: 'Martian Mono', monospace; font-size: 12px; padding: 4px 9px; border-radius: 8px; background: #FFFFFF; color: #146A2C">▲ +4.21% today</span>
+      </div>
+      <div style="padding: 18px 22px 24px; display: flex; flex-direction: column; gap: 14px; background: #FFFFFF">
+        <svg viewBox="0 0 296 100" style="width: 100%; height: 100px" aria-hidden="true"><path d="M0 86 L26 80 L52 84 L78 66 L104 72 L130 56 L156 60 L182 40 L208 46 L234 26 L260 32 L296 10" fill="none" stroke="#007AC1" stroke-width="2.5"></path></svg>
+        <div style="display: flex; gap: 8px"><span style="flex-grow: 1; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 14px; background: #007AC1; color: #FFFFFF; font-weight: 700">Buy</span><span style="flex-grow: 1; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 14px; background: #F2F3F6; font-weight: 700">Sell</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background: #0C0E14; color: #F4F5F8; padding: 18px 0; overflow: hidden">
+    <div style="display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; font-family: 'Martian Mono', monospace; font-size: 14px; padding: 0 24px">
+      <span>OKC <span style="color: #7FE38A">▲ 4.21%</span></span><span>KC <span style="color: #FF7A66">▼ 1.10%</span></span><span>BOS <span style="color: #7FE38A">▲ 2.02%</span></span><span>EDM <span style="color: #FF7A66">▼ 0.65%</span></span><span>PHI <span style="color: #7FE38A">▲ 1.70%</span></span><span>FLA <span style="color: #7FE38A">▲ 0.84%</span></span>
+    </div>
+  </section>
+
+  <section style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px">
+    <h2 style="margin: 0; font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.045em">Three steps. One season.</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+      <div style="border-radius: 24px; background: #F2F3F6; padding: 28px; display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'Martian Mono', monospace; font-size: 13px; color: #5D6270">01</span><div style="font-size: 24px; font-weight: 700; letter-spacing: -0.03em">Get <img src="../../assets/coin-green-alt.svg" alt="coins" style="height: 0.8em; width: auto; vertical-align: -0.08em; margin-right: 0.06em">10,000</div><div style="font-size: 16px; line-height: 1.5; color: #3B404C">Every new player starts with the same play-money balance. Free, forever.</div></div>
+      <div style="border-radius: 24px; background: #F2F3F6; padding: 28px; display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'Martian Mono', monospace; font-size: 13px; color: #5D6270">02</span><div style="font-size: 24px; font-weight: 700; letter-spacing: -0.03em">Buy your teams</div><div style="font-size: 16px; line-height: 1.5; color: #3B404C">Prices rise and fall with each team's odds of winning it all. Buy low, ride the run.</div></div>
+      <div style="border-radius: 24px; background: #F2F3F6; padding: 28px; display: flex; flex-direction: column; gap: 10px"><span style="font-family: 'Martian Mono', monospace; font-size: 13px; color: #5D6270">03</span><div style="font-size: 24px; font-weight: 700; letter-spacing: -0.03em">Cash in on a title</div><div style="font-size: 16px; line-height: 1.5; color: #3B404C">When the champion is crowned, every share of that team pays <img src="../../assets/coin-green-alt.svg" alt="coins" style="height: 0.8em; width: auto; vertical-align: -0.08em; margin-right: 0.06em">100.</div></div>
+    </div>
+  </section>
+
+  <section style="max-width: 1200px; margin: 0 auto; padding: 0 24px 96px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; align-items: center">
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.045em">Come back for the streak. Stay for the leaderboard.</h2>
+      <p style="margin: 0; font-size: 1.1rem; line-height: 1.5; color: #3B404C">Daily streaks, weekly challenges and badges like Diamond Hands turn a season into a game you play every day, against your friends and everyone else.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div style="border-radius: 20px; background: #0C0E14; color: #FFFFFF; padding: 18px; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: center; gap: 12px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #FFD23F; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0C0E14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"></path></svg></div><div><div style="font-weight: 700">Weekly challenge</div><div style="font-size: 13px; color: #B4B9C6">Beat 60% of traders</div></div></div><div style="height: 8px; border-radius: 999px; background: #262A35"><div style="width: 72%; height: 8px; border-radius: 999px; background: #FFD23F"></div></div></div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap"><span style="display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 999px; background: #FFD23F; font-weight: 700">7-day streak</span><span style="display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #0C0E14; font-weight: 600">First Trade</span><span style="display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #0C0E14; font-weight: 600">Diamond Hands</span></div>
+    </div>
+  </section>
+
+  <section style="background: #0C0E14; color: #F4F5F8">
+    <div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center">
+      <img src="../../assets/logo-hex-s.png" alt="" style="width: 64px; height: 64px">
+      <h2 style="margin: 0; font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 800; letter-spacing: -0.05em">Own your team.</h2>
+      <a href="#" style="display: inline-flex; align-items: center; height: 56px; padding: 0 30px; border-radius: 16px; background: #F4F5F8; color: #0C0E14; font-weight: 700; font-size: 17px; text-decoration: none">Play free</a>
+    </div>
+  </section>
+
+  <footer style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 48px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 14px; color: #5D6270">
+    <span>Sporty Stocks is a free game using play money only. No real money is involved.</span>
+    <span style="display: flex; gap: 18px"><a href="#" style="color: #3B404C">Privacy</a><a href="#" style="color: #3B404C">Terms</a><a href="#" style="color: #3B404C">Contact</a></span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2480}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

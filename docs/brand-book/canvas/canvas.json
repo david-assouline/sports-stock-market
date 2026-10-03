@@ -1,0 +1,531 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Clubhouse.dc.html": {
+      "h": 1040,
+      "page": "directions",
+      "title": "03 · Clubhouse — playful game",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Editorial.dc.html": {
+      "h": 1040,
+      "page": "directions",
+      "title": "04 · Front Page — editorial sports",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "Floodlight.dc.html": {
+      "h": 1040,
+      "page": "directions",
+      "title": "02 · Floodlight — trading floor energy",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "HomeColorsPlus.dc.html": {
+      "h": 1040,
+      "page": "directions",
+      "title": "06 · Home Colors+ — 05 + light mode from 01 + game layer from 03",
+      "w": 2200,
+      "x": 0,
+      "y": 1460
+    },
+    "Main.dc.html": {
+      "h": 1040,
+      "page": "directions",
+      "title": "01 · Prime Time — premium fintech",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "TeamColors.dc.html": {
+      "h": 1040,
+      "page": "directions",
+      "title": "05 · Home Colors — teams lead",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "book/Color.dc.html": {
+      "h": 1040,
+      "page": "book",
+      "title": "1.2 Color",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "book/Components.dc.html": {
+      "h": 1040,
+      "page": "book",
+      "title": "1.6 Components",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "book/Cover.dc.html": {
+      "h": 1040,
+      "page": "book",
+      "title": "1.0 Cover & principles",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "book/Currency.dc.html": {
+      "h": 1040,
+      "page": "book",
+      "title": "1.2b Currency",
+      "w": 1440,
+      "x": 10640,
+      "y": 0
+    },
+    "book/IconsMotion.dc.html": {
+      "h": 1040,
+      "page": "book",
+      "title": "1.4 Icons & motion",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "book/Logo.dc.html": {
+      "h": 1040,
+      "page": "book",
+      "title": "1.1 Logo",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "book/Type.dc.html": {
+      "h": 1040,
+      "page": "book",
+      "title": "1.3 Typography",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "book/Voice.dc.html": {
+      "h": 1040,
+      "page": "book",
+      "title": "1.5 Voice & tone",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "marketing/AppStore.dc.html": {
+      "h": 1120,
+      "page": "book",
+      "title": "4.2 App Store screenshots",
+      "w": 1800,
+      "x": 1520,
+      "y": 4144
+    },
+    "marketing/Handoff.dc.html": {
+      "h": 1400,
+      "page": "book",
+      "title": "5.0 Developer handoff · tokens",
+      "w": 1440,
+      "x": 5240,
+      "y": 4144
+    },
+    "marketing/Landing.dc.html": {
+      "expand": "fill",
+      "h": 2480,
+      "page": "book",
+      "title": "4.1 Landing page",
+      "w": 1440,
+      "x": 0,
+      "y": 4144
+    },
+    "marketing/Social.dc.html": {
+      "h": 1120,
+      "page": "book",
+      "title": "4.3 Social templates",
+      "w": 1760,
+      "x": 3400,
+      "y": 4144
+    },
+    "mobile/Celebrate.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "book",
+      "radius": 44,
+      "title": "2.5 Celebration",
+      "w": 390,
+      "x": 1880,
+      "y": 1460
+    },
+    "mobile/Home.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "book",
+      "radius": 44,
+      "title": "2.1 Home",
+      "w": 390,
+      "x": 0,
+      "y": 1460
+    },
+    "mobile/HomeDark.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "book",
+      "radius": 44,
+      "title": "2.8 Home · dark",
+      "w": 390,
+      "x": 3290,
+      "y": 1460
+    },
+    "mobile/Leaderboard.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "book",
+      "radius": 44,
+      "title": "2.6 Leaderboard",
+      "w": 390,
+      "x": 2350,
+      "y": 1460
+    },
+    "mobile/Market.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "book",
+      "radius": 44,
+      "title": "2.2 Market",
+      "w": 390,
+      "x": 470,
+      "y": 1460
+    },
+    "mobile/Profile.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "book",
+      "radius": 44,
+      "title": "2.7 Profile & badges",
+      "w": 390,
+      "x": 2820,
+      "y": 1460
+    },
+    "mobile/Team.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "book",
+      "radius": 44,
+      "title": "2.3 Team stock",
+      "w": 390,
+      "x": 940,
+      "y": 1460
+    },
+    "mobile/Trade.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "book",
+      "radius": 44,
+      "title": "2.4 Trade sheet",
+      "w": 390,
+      "x": 1410,
+      "y": 1460
+    },
+    "nav/A-TabBar.dc.html": {
+      "h": 1150,
+      "page": "nav",
+      "title": "A · Classic tab bar",
+      "w": 1000,
+      "x": 0,
+      "y": 0
+    },
+    "nav/B-FloatingPill.dc.html": {
+      "h": 1150,
+      "page": "nav",
+      "title": "B · Floating pill",
+      "w": 1000,
+      "x": 1080,
+      "y": 0
+    },
+    "nav/C-CenterTrade.dc.html": {
+      "h": 1150,
+      "page": "nav",
+      "title": "C · Center trade button",
+      "w": 1000,
+      "x": 2160,
+      "y": 0
+    },
+    "nav/D-LiveStrip.dc.html": {
+      "h": 1150,
+      "page": "nav",
+      "title": "D · Tab bar + live strip",
+      "w": 1000,
+      "x": 3240,
+      "y": 0
+    },
+    "shop/Redeem.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "nav",
+      "radius": 44,
+      "title": "Redeem sheet",
+      "w": 390,
+      "x": 470,
+      "y": 1570
+    },
+    "shop/Shop.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "page": "nav",
+      "radius": 44,
+      "title": "Shop",
+      "w": 390,
+      "x": 0,
+      "y": 1570
+    },
+    "web/Dashboard.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "book",
+      "title": "3.1 Web dashboard",
+      "w": 1440,
+      "x": 0,
+      "y": 2724
+    },
+    "web/Leaderboard.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "book",
+      "title": "3.3 Web leaderboard",
+      "w": 1440,
+      "x": 3040,
+      "y": 2724
+    },
+    "web/Market.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "page": "book",
+      "title": "3.2 Web market",
+      "w": 1440,
+      "x": 1520,
+      "y": 2724
+    },
+    "web2/Glossary.dc.html": {
+      "h": 1400,
+      "page": "web",
+      "title": "Glossary term",
+      "w": 1440,
+      "x": 6550,
+      "y": 0
+    },
+    "web2/Home.dc.html": {
+      "h": 2600,
+      "page": "web",
+      "title": "Home · desktop",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "web2/HomeMobile.dc.html": {
+      "h": 1900,
+      "page": "web",
+      "title": "Home · phone",
+      "w": 390,
+      "x": 1520,
+      "y": 0
+    },
+    "web2/HomeV2.dc.html": {
+      "h": 2860,
+      "is_interactive": true,
+      "page": "web",
+      "title": "Home v2 · less template, more team",
+      "w": 1440,
+      "x": 0,
+      "y": 3020
+    },
+    "web2/League.dc.html": {
+      "h": 1500,
+      "page": "web",
+      "title": "League · NHL title race",
+      "w": 1440,
+      "x": 3510,
+      "y": 0
+    },
+    "web2/Matchup.dc.html": {
+      "h": 1500,
+      "page": "web",
+      "title": "Matchup · MTL vs TOR",
+      "w": 1440,
+      "x": 5030,
+      "y": 0
+    },
+    "web2/Team.dc.html": {
+      "h": 1900,
+      "page": "web",
+      "title": "Team page · Canadiens",
+      "w": 1440,
+      "x": 1990,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-10-01T09:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "page": "web",
+    "view": "canvas"
+  },
+  "notes": {
+    "dirs": {
+      "kind": "title1",
+      "maxW": 7520,
+      "page": "directions",
+      "text": "Five directions",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "f": {
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "book",
+      "text": "1 · Foundations",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "k": {
+      "kind": "title1",
+      "maxW": 6680,
+      "page": "book",
+      "text": "4 · Marketing & 5 · Handoff",
+      "w": 240,
+      "x": 0,
+      "y": 3844
+    },
+    "m": {
+      "kind": "title1",
+      "maxW": 3680,
+      "page": "book",
+      "text": "2 · Mobile app",
+      "w": 240,
+      "x": 0,
+      "y": 1160
+    },
+    "n1": {
+      "kind": "title1",
+      "maxW": 4240,
+      "page": "nav",
+      "text": "Bottom bar — pick one",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "n2": {
+      "kind": "title1",
+      "maxW": 1800,
+      "page": "nav",
+      "text": "Shop (placeholder prizes)",
+      "w": 240,
+      "x": 0,
+      "y": 1270
+    },
+    "rec": {
+      "kind": "title1",
+      "maxW": 2200,
+      "page": "directions",
+      "text": "Chosen: Home Colors+",
+      "w": 240,
+      "x": 0,
+      "y": 1160
+    },
+    "w": {
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "book",
+      "text": "3 · Web app",
+      "w": 240,
+      "x": 0,
+      "y": 2424
+    },
+    "webtitle": {
+      "kind": "title1",
+      "maxW": 7990,
+      "page": "web",
+      "text": "Website redesign · \"Arena\"",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "webv2": {
+      "kind": "title1",
+      "maxW": 1440,
+      "page": "web",
+      "text": "Home v2",
+      "w": 240,
+      "x": 0,
+      "y": 2720
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Floodlight.dc.html",
+    "Clubhouse.dc.html",
+    "Editorial.dc.html",
+    "TeamColors.dc.html",
+    "HomeColorsPlus.dc.html",
+    "book/Cover.dc.html",
+    "book/Logo.dc.html",
+    "book/Color.dc.html",
+    "book/Currency.dc.html",
+    "book/Type.dc.html",
+    "book/IconsMotion.dc.html",
+    "book/Voice.dc.html",
+    "book/Components.dc.html",
+    "mobile/Home.dc.html",
+    "mobile/Market.dc.html",
+    "mobile/Team.dc.html",
+    "mobile/Trade.dc.html",
+    "mobile/Celebrate.dc.html",
+    "mobile/Leaderboard.dc.html",
+    "mobile/Profile.dc.html",
+    "mobile/HomeDark.dc.html",
+    "web/Dashboard.dc.html",
+    "web/Market.dc.html",
+    "web/Leaderboard.dc.html",
+    "marketing/Landing.dc.html",
+    "marketing/AppStore.dc.html",
+    "marketing/Social.dc.html",
+    "marketing/Handoff.dc.html",
+    "nav/A-TabBar.dc.html",
+    "nav/B-FloatingPill.dc.html",
+    "nav/C-CenterTrade.dc.html",
+    "nav/D-LiveStrip.dc.html",
+    "shop/Shop.dc.html",
+    "shop/Redeem.dc.html",
+    "web2/Home.dc.html",
+    "web2/HomeMobile.dc.html",
+    "web2/Team.dc.html",
+    "web2/League.dc.html",
+    "web2/Matchup.dc.html",
+    "web2/Glossary.dc.html",
+    "web2/HomeV2.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "directions",
+      "name": "Directions"
+    },
+    {
+      "id": "book",
+      "name": "Brand Book"
+    },
+    {
+      "id": "nav",
+      "name": "Navigation & Shop"
+    },
+    {
+      "id": "web",
+      "name": "Website redesign"
+    }
+  ],
+  "title": "Sporty Stocks Brand Book"
+}

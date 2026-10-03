@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Developer handoff</title>
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&amp;family=Martian+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1440px; height: 1400px; box-sizing: border-box; padding: 72px 80px; display: flex; flex-direction: column; gap: 28px; background: #FFFFFF; color: #0C0E14; font-family: 'Onest', system-ui, sans-serif">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end">
+    <div><div style="font-family: 'Martian Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #5D6270">5.0</div><h2 style="margin: 6px 0 0; font-size: 56px; font-weight: 800; letter-spacing: -0.045em">Developer handoff</h2></div>
+    <p style="margin: 0; max-width: 560px; font-size: 17px; line-height: 1.5; color: #3B404C">Drop-in values for <span style="font-family: 'Martian Mono', monospace; font-size: 14px">src/app/globals.css</span>, mapped onto the existing shadcn variable names so components restyle without code changes.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; flex-grow: 1">
+    <pre style="margin: 0; border-radius: 20px; background: #0C0E14; color: #D9DCE3; padding: 28px; font-family: 'Martian Mono', monospace; font-size: 13px; line-height: 1.65; overflow: hidden; white-space: pre">:root {
+  --radius: 1rem;
+  --background: #FFFFFF;
+  --foreground: #0C0E14;
+  --card: #FFFFFF;
+  --card-foreground: #0C0E14;
+  --popover: #FFFFFF;
+  --popover-foreground: #0C0E14;
+  --primary: #0C0E14;          /* ink buttons */
+  --primary-foreground: #FFFFFF;
+  --secondary: #F2F3F6;
+  --secondary-foreground: #0C0E14;
+  --muted: #F2F3F6;
+  --muted-foreground: #5D6270;
+  --accent: #F2F3F6;
+  --accent-foreground: #0C0E14;
+  --border: #E2E4EA;
+  --input: #E2E4EA;
+  --ring: #0C0E14;
+
+  /* money */
+  --success: #1A7F36;          /* gain */
+  --destructive: #C2410C;      /* loss */
+  --brand: #58CF5C;            /* logo only */
+  --coin: #23963F;             /* coin glyph */
+
+  /* game layer */
+  --trophy: #FFD23F;
+  --trophy-soft: #FFF8DC;
+  --trophy-foreground: #0C0E14;
+
+  /* set per team page */
+  --team: #007AC1;
+  --team-foreground: #FFFFFF;
+}</pre>
+    <pre style="margin: 0; border-radius: 20px; background: #0C0E14; color: #D9DCE3; padding: 28px; font-family: 'Martian Mono', monospace; font-size: 13px; line-height: 1.65; overflow: hidden; white-space: pre">.dark {
+  --background: #0C0E14;
+  --foreground: #F4F5F8;
+  --card: #171A22;
+  --card-foreground: #F4F5F8;
+  --popover: #171A22;
+  --popover-foreground: #F4F5F8;
+  --primary: #F4F5F8;
+  --primary-foreground: #0C0E14;
+  --secondary: #171A22;
+  --secondary-foreground: #F4F5F8;
+  --muted: #1F232D;
+  --muted-foreground: #8D93A3;
+  --accent: #1F232D;
+  --accent-foreground: #F4F5F8;
+  --border: #262A35;
+  --input: #262A35;
+  --ring: #F4F5F8;
+  --success: #7FE38A;
+  --destructive: #FF7A66;
+  --coin: #FFFFFF;
+}
+
+/* fonts: layout.tsx */
+Onest({ subsets: ['latin'],
+  variable: '--font-sans' })
+Martian_Mono({ subsets: ['latin'],
+  variable: '--font-mono' })
+
+/* numbers */
+.tabular { font-variant-numeric:
+  tabular-nums; letter-spacing: -0.045em }</pre>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <div style="border-radius: 20px; background: #F2F3F6; padding: 20px"><div style="font-weight: 700">&lt;Coin /&gt; + formatCoins()</div><div style="font-size: 14px; line-height: 1.5; color: #3B404C; margin-top: 6px">One inline-SVG component filled with <span style="font-family: 'Martian Mono', monospace; font-size: 12px">--coin</span>. Replace every <span style="font-family: 'Martian Mono', monospace; font-size: 12px">$</span> formatter; aria-label reads "N coins".</div></div>
+    <div style="border-radius: 20px; background: #F2F3F6; padding: 20px"><div style="font-weight: 700">Team theming</div><div style="font-size: 14px; line-height: 1.5; color: #3B404C; margin-top: 6px">Set <span style="font-family: 'Martian Mono', monospace; font-size: 12px">--team</span> on the team page wrapper from the teams table; run the 4.5:1 check at build time and store the passing color.</div></div>
+    <div style="border-radius: 20px; background: #F2F3F6; padding: 20px"><div style="font-weight: 700">Green guard</div><div style="font-size: 14px; line-height: 1.5; color: #3B404C; margin-top: 6px">Primary buttons move from green to ink. Green is now only <span style="font-family: 'Martian Mono', monospace; font-size: 12px">--success</span>, <span style="font-family: 'Martian Mono', monospace; font-size: 12px">--brand</span> and <span style="font-family: 'Martian Mono', monospace; font-size: 12px">--coin</span>.</div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

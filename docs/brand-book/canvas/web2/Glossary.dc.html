@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Web redesign · Glossary term</title>
+<script src="../support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&amp;family=Martian+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#F4F5F8}a:hover{color:#FFFFFF}
+.eyebrow{font-family:'Martian Mono',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8D93A3}
+.coin{height:.8em;width:auto;vertical-align:-.08em;margin-right:.06em}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1400px; background: #0C0E14; color: #F4F5F8; font-family: 'Onest', system-ui, sans-serif; overflow: hidden">
+  <header style="height: 72px; border-bottom: 1px solid #262A35; display: flex; align-items: center; justify-content: space-between; padding: 0 80px">
+    <div style="display: flex; align-items: center; gap: 10px"><img src="../../assets/logo-hex-s.png" alt="" style="width: 30px; height: 30px"><span style="font-size: 19px; font-weight: 700; letter-spacing: -0.035em">Sporty Stocks</span></div>
+    <a href="#" style="display: inline-flex; align-items: center; height: 44px; padding: 0 20px; border-radius: 16px; background: #F4F5F8; color: #0C0E14; font-weight: 700; text-decoration: none">Get the app</a>
+  </header>
+  <div style="padding: 64px 80px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 64px">
+    <article style="display: flex; flex-direction: column; gap: 24px; max-width: 760px">
+      <span class="eyebrow">Glossary · Sports market</span>
+      <h1 style="margin: 0; font-size: 72px; line-height: .95; font-weight: 800; letter-spacing: -.05em">Championship payout</h1>
+      <div style="border-radius: 24px; background: #171A22; padding: 24px 28px; display: flex; gap: 20px; align-items: center">
+        <span style="font-size: 48px; font-weight: 800; letter-spacing: -.04em; white-space: nowrap"><img class="coin" src="../../assets/coin-green.svg" alt="">100</span>
+        <p style="margin: 0; font-size: 18px; line-height: 1.5; color: #B4B9C6"><b style="color: #F4F5F8">In one line:</b> when a team wins the title, every share of that team pays 100 Sporty Coins.</p>
+      </div>
+      <p style="margin: 0; font-size: 19px; line-height: 1.7; color: #B4B9C6">Long-form explanation set for reading: 19px, 1.7 line height, 70-character measure. Examples use real current prices pulled at build time, like “a Canadiens share costs 3.30 SC today, so 10 shares would pay 1,000 SC if they win the Cup.”</p>
+      <div style="border-radius: 24px; background: #AF1E2D; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center">
+        <div><span class="eyebrow" style="color: #FFE3E7">Live example</span><div style="font-size: 22px; font-weight: 700; margin-top: 6px">10 Canadiens shares → <img class="coin" src="../../assets/coin-green.svg" alt="">1,000 if they win</div></div>
+        <span style="display: inline-flex; align-items: center; height: 48px; padding: 0 20px; border-radius: 16px; background: #fff; color: #AF1E2D; font-weight: 700">Try it in the app</span>
+      </div>
+      <p style="margin: 0; font-size: 19px; line-height: 1.7; color: #B4B9C6">Followed by FAQ (rendered as FAQPage JSON-LD), then related terms.</p>
+    </article>
+    <aside style="display: flex; flex-direction: column; gap: 16px">
+      <div style="border-radius: 24px; background: #171A22; padding: 24px; display: flex; flex-direction: column; gap: 12px"><span class="eyebrow">Related terms</span><a href="#" style="font-weight: 600">Championship odds</a><a href="#" style="font-weight: 600">Share price</a><a href="#" style="font-weight: 600">Long shot</a><a href="#" style="font-weight: 600">Sporty Coins</a></div>
+      <div style="border-radius: 24px; background: #F4F5F8; color: #0C0E14; padding: 24px; display: flex; flex-direction: column; gap: 10px"><b style="font-size: 20px">Learn by playing.</b><span style="color: #3B404C">1,000 Sporty Coins, free. No real money.</span><span style="display: inline-flex; align-self: flex-start; height: 48px; align-items: center; padding: 0 20px; border-radius: 16px; background: #0C0E14; color: #fff; font-weight: 700">Get the app</span></div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

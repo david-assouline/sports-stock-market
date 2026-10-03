@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction 02 · Floodlight</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;family=Barlow:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6BEA6F}a:hover{color:#9CF59F}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1040px; box-sizing: border-box; display: flex; flex-direction: column; background: #07090A; color: #F2F5F3; font-family: 'Barlow', system-ui, sans-serif">
+  <div style="height: 44px; flex-shrink: 0; background: #111517; border-bottom: 1px solid #22292C; display: flex; align-items: center; gap: 36px; padding: 0 80px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; white-space: nowrap; overflow: hidden">
+    <span>OKC <span style="color: #6BEA6F">38.20 ▲4.21</span></span>
+    <span>KC <span style="color: #FF6B4A">21.05 ▼1.10</span></span>
+    <span>FLA <span style="color: #6BEA6F">14.60 ▲0.84</span></span>
+    <span>BOS <span style="color: #6BEA6F">29.88 ▲2.02</span></span>
+    <span>EDM <span style="color: #FF6B4A">17.42 ▼0.65</span></span>
+    <span>PHI <span style="color: #6BEA6F">11.30 ▲1.70</span></span>
+    <span>DEN <span style="color: #FF6B4A">19.04 ▼3.12</span></span>
+  </div>
+  <div style="flex-grow: 1; box-sizing: border-box; padding: 56px 80px 64px; display: flex; gap: 80px">
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 44px; min-width: 0">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #FFB020">Direction 02 · Live</div>
+        <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 120px; line-height: 0.88; font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em">Floodlight</h1>
+        <p style="margin: 0; max-width: 560px; font-size: 19px; line-height: 1.5; color: #A9B3AE">Dark-first, scoreboard-bright. The ticker never stops, prices flash on every move, and game nights feel like a trading floor under stadium lights.</p>
+      </div>
+
+      <div style="display: flex; gap: 24px; align-items: center">
+        <div style="width: 120px; height: 120px; border-radius: 8px; background: #111517; border: 1px solid #22292C; display: flex; align-items: center; justify-content: center">
+          <img src="../assets/logo-hex-s.png" alt="Sporty Stocks logo" style="width: 92px; height: 92px">
+        </div>
+        <div style="width: 120px; height: 120px; border-radius: 8px; background: #58CF5C; display: flex; align-items: center; justify-content: center">
+          <img src="../assets/logo-hex-s.png" alt="Sporty Stocks logo on green" style="width: 92px; height: 92px; filter: brightness(0)">
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px; padding-left: 16px">
+          <img src="../assets/logo-hex-s.png" alt="" style="width: 48px; height: 48px">
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-size: 40px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em">Sporty Stocks</span>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #7D8984">Color</div>
+        <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+          <div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 88px; border-radius: 6px; background: #07090A; border: 1px solid #22292C"></div><div style="font-size: 14px; font-weight: 600">Night</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #7D8984">#07090A</div></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 88px; border-radius: 6px; background: #111517; border: 1px solid #22292C"></div><div style="font-size: 14px; font-weight: 600">Turf</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #7D8984">#111517</div></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 88px; border-radius: 6px; background: #F2F5F3"></div><div style="font-size: 14px; font-weight: 600">Chalk</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #7D8984">#F2F5F3</div></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 88px; border-radius: 6px; background: #6BEA6F"></div><div style="font-size: 14px; font-weight: 600">Floodlight</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #7D8984">#6BEA6F</div></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 88px; border-radius: 6px; background: #FFB020"></div><div style="font-size: 14px; font-weight: 600">Scoreboard</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #7D8984">#FFB020</div></div>
+          <div style="display: flex; flex-direction: column; gap: 8px"><div style="height: 88px; border-radius: 6px; background: #FF6B4A"></div><div style="font-size: 14px; font-weight: 600">Sell-off</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #7D8984">#FF6B4A</div></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #7D8984">Type · Barlow Condensed / Barlow / IBM Plex Mono</div>
+        <div style="display: flex; align-items: baseline; gap: 32px">
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 84px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; color: #6BEA6F">12,480</div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 700; text-transform: uppercase">Game on. Market's open.</div>
+            <div style="font-size: 16px; color: #A9B3AE">Body copy is punchy and present-tense.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; align-items: center">
+        <a href="#" style="display: inline-flex; align-items: center; height: 52px; padding: 0 28px; border-radius: 6px; background: #6BEA6F; color: #07090A; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none">Buy</a>
+        <a href="#" style="display: inline-flex; align-items: center; height: 52px; padding: 0 28px; border-radius: 6px; border: 1.5px solid #3A4448; color: #F2F5F3; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase; letter-spacing: 0.04em; text-decoration: none">Sell</a>
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 4px; background: #2A1F08; color: #FFB020; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFB020"></span>LIVE · Q4 2:14</span>
+      </div>
+    </div>
+
+    <div style="width: 390px; flex-shrink: 0; border-radius: 48px; background: #07090A; border: 1px solid #2A3236; box-shadow: 0 0 0 8px #111517, 0 40px 100px rgba(107,234,111,0.10); padding: 40px 24px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; align-self: center; height: 844px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <img src="../assets/logo-hex-s.png" alt="Sporty Stocks" style="width: 28px; height: 28px">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #FFB020">● 3 GAMES LIVE</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <div style="font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #7D8984">Portfolio</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 44px; font-weight: 600; letter-spacing: -0.04em"><img src="../assets/coin-green.svg" alt="coins" style="height: 0.8em; width: auto; vertical-align: -0.08em; margin-right: 0.06em">12,480.52</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #6BEA6F">▲ +291.40 (+2.39%)</div>
+      </div>
+      <svg viewBox="0 0 342 150" style="width: 342px; height: 150px" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6BEA6F" stop-opacity="0.28"></stop><stop offset="1" stop-color="#6BEA6F" stop-opacity="0"></stop></linearGradient></defs><path d="M0 120 L30 112 L60 118 L90 96 L120 102 L150 84 L180 90 L210 64 L240 70 L270 44 L300 52 L342 24 L342 150 L0 150 Z" fill="url(#fl)"></path><path d="M0 120 L30 112 L60 118 L90 96 L120 102 L150 84 L180 90 L210 64 L240 70 L270 44 L300 52 L342 24" fill="none" stroke="#6BEA6F" stroke-width="2.5"></path><circle cx="342" cy="24" r="5" fill="#6BEA6F"></circle></svg>
+      <div style="display: flex; justify-content: space-between; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #7D8984"><span>1D</span><span style="color: #07090A; background: #6BEA6F; padding: 3px 9px; border-radius: 4px">1W</span><span>1M</span><span>3M</span><span>SZN</span></div>
+      <div style="border-radius: 10px; background: #111517; border: 1px solid #22292C; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between">
+        <div><div style="font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700">OKC 98 – 91 DEN</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #FFB020">Q4 2:14 · you hold OKC</div></div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; color: #6BEA6F">▲4.21%</div>
+      </div>
+      <div style="display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #1A2023"><div style="width: 6px; height: 34px; border-radius: 2px; background: #007AC1"></div><div style="flex-grow: 1"><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase">OKC</div><div style="font-size: 13px; color: #7D8984">12 sh</div></div><div style="text-align: right; font-family: 'IBM Plex Mono', monospace"><div style="font-size: 15px">38.20</div><div style="font-size: 13px; color: #6BEA6F">+4.21%</div></div></div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #1A2023"><div style="width: 6px; height: 34px; border-radius: 2px; background: #E31837"></div><div style="flex-grow: 1"><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase">KC</div><div style="font-size: 13px; color: #7D8984">8 sh</div></div><div style="text-align: right; font-family: 'IBM Plex Mono', monospace"><div style="font-size: 15px">21.05</div><div style="font-size: 13px; color: #FF6B4A">−1.10%</div></div></div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0"><div style="width: 6px; height: 34px; border-radius: 2px; background: #C8102E"></div><div style="flex-grow: 1"><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; text-transform: uppercase">FLA</div><div style="font-size: 13px; color: #7D8984">20 sh</div></div><div style="text-align: right; font-family: 'IBM Plex Mono', monospace"><div style="font-size: 15px">14.60</div><div style="font-size: 13px; color: #6BEA6F">+0.84%</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
