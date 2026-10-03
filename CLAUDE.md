@@ -132,10 +132,10 @@ The project is configured to fail compilation on type errors:
 
 ## Authentication Flow
 
-- **Public Routes**: `/`, `/sign-in`, `/sign-up`, `/privacy`, `/terms`, `/contact`
-- **Protected Routes**: `/dashboard` and all other routes require authentication
+- **Public routes**: the marketing site (`/`, `/app`, `/teams`, `/about`, `/how-to-play`, `/learn`, `/glossary`, `/compare`, legal pages), `/sign-in`, invite links (`/i/CODE`), `/delete-account`, and the API routes the mobile app calls (`/api/account`, `/api/feedback`, `/api/invite`), which check a Bearer token themselves. The full list is in `src/lib/supabase/middleware.ts`.
+- **Protected routes**: anything else (e.g. `/admin`) redirects to `/sign-in`.
+- **Logged-in play happens in the Expo app**, not on the website. The website's job is marketing and SEO, and `/app` sends people to the stores.
 - **Middleware**: Configured in `src/proxy.ts` with logic in `src/lib/supabase/middleware.ts`
-- **After Sign-in/Sign-up**: Users redirect to `/dashboard`
 
 ### Key Files
 
@@ -188,32 +188,40 @@ The PostgreSQL schema is defined in `supabase/migrations/001_initial_schema.sql`
 
 ## Project Structure
 
+One repo holds the website (repo root, deployed by Vercel), the mobile app and shared code.
+
 ```
-src/
-  app/                    # Next.js App Router pages and layouts
-    layout.tsx            # Root layout with Geist fonts and Analytics
-    page.tsx              # Home page
-    globals.css           # Global styles with Tailwind
-    api/cron/             # Cron job API routes
-    auth/callback/        # OAuth callback handler
-    sign-in/              # Sign-in page
-    sign-up/              # Sign-up page
-    dashboard/            # Main dashboard
-    market/               # Stock market view
-    portfolio/            # User portfolio
-    leaderboard/          # Rankings
+src/                      # Next.js website (marketing, SEO pages, admin, API for the app)
+  app/                    # App Router pages; api/ holds cron jobs and mobile endpoints
   lib/
-    supabase/             # Supabase client utilities
-      client.ts           # Browser client
-      server.ts           # Server client
-      middleware.ts        # Session middleware
-      types.ts             # Database types
-      repositories/       # Data access layer
-    email/                # Email utilities (Resend)
-    config/               # App configuration
-    services/             # Business logic services
-  components/             # React components
+    supabase/             # Supabase clients, types, repositories/
+    email/                # Resend
+    services/             # Business logic (pricing, season payouts…)
+  components/
+apps/mobile/              # Expo (React Native) app: all logged-in play. See apps/mobile/AGENTS.md
+  src/app/                # Expo Router screens; (tabs)/ is the floating pill tab bar
+  app.json, eas.json      # Native config and EAS build/submit profiles
+packages/brand/           # @sporty/brand: design tokens, coin formatting, team colors, sport labels
+docs/brand-book/          # Home Colors+ brand book (canvas source + PNG renders)
+docs/store-listing/       # App Store / Play copy and screenshots
 ```
+
+## Mobile App (Expo)
+
+- Read `apps/mobile/AGENTS.md` before touching the app. Expo APIs change every SDK, so check the versioned docs instead of trusting memory.
+- Add packages with `npx expo install`, never `npm install`. Never hand-edit `apps/mobile/ios/` or `apps/mobile/android/`; they are generated from `app.json` and config plugins.
+- Before calling app work done, run `npx tsc --noEmit` and `npx expo lint` in `apps/mobile` as well as the root checks.
+- Builds and store submissions go through EAS (`npx eas-cli@latest build|submit`). Bump the iOS `buildNumber` and Android `versionCode` in `app.json` for every store build, and commit that change before building.
+- The root `android/` folder is the old Capacitor wrapper (package `com.sportystocks.twa`), separate from the Expo app.
+
+## Brand Rules
+
+The brand book is `docs/brand-book/` (start with its README). Tokens live in `packages/brand/src/tokens.ts`, shared by the app and the website. These rules come up constantly:
+
+- Amounts are Sporty Coins, shown with the coin glyph. Never `$`, "USD", "dollars" or "cash".
+- Never show league names (NHL, NBA, NFL, MLB). Use the sport name or its emoji from `packages/brand/src/sports.ts`.
+- Never write "title odds". "Championship odds" is fine.
+- Green means gains only (plus the logo); primary buttons are ink. Trophy yellow is only for the game layer.
 
 ## Architecture Notes
 
@@ -221,7 +229,7 @@ src/
 - **Cron Jobs**: API routes in `src/app/api/cron/` for scheduled tasks (snapshot-portfolios, update-prices, sync-games)
 - **Service Role Key**: Cron jobs must use `SUPABASE_SERVICE_ROLE_KEY` to bypass RLS
 - **Zod Validation**: All data validation uses Zod schemas
-- **Font Loading**: Geist Sans and Geist Mono fonts via next/font/google
+- **Font Loading**: Onest (and Martian Mono where used) via next/font/google; the app loads the same fonts
 - **Row Level Security**: Database-level authorization via Supabase RLS
 
 ## Season Payout Pattern
