@@ -16,7 +16,7 @@
     "ios": {
       "bundleIdentifier": "com.sportystocks.app",
       "supportsTablet": true,
-      "buildNumber": "4",
+      "buildNumber": "5",
       "usesAppleSignIn": true,
       "associatedDomains": [
         "applinks:www.sportystocks.com",
@@ -33,7 +33,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 20,
+      "versionCode": 21,
       "intentFilters": [
         {
           "action": "VIEW",

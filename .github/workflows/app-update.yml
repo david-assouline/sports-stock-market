@@ -1,0 +1,57 @@
+# Ships the Expo app's JavaScript to players over the air whenever master
+# changes the app. A push to master means "ready for players" (owner, 2026-10-04).
+# Native changes (new native packages, app.json native config, SDK upgrades)
+# change the fingerprint runtime version, so their updates only reach builds
+# made from that commit on; those still need a store build.
+name: Publish app update
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/brand/**'
+      - '!apps/mobile/ios/**'
+      - '!apps/mobile/android/**'
+      - '!apps/mobile/**/*.md'
+  workflow_dispatch:
+
+concurrency:
+  group: eas-update-production
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npx expo lint
+
+      - name: Publish to the production channel
+        env:
+          # Passed through env, never interpolated into the shell command.
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message || 'Manual publish' }}
+        run: |
+          message="$(printf '%s' "$COMMIT_MESSAGE" | head -n 1)"
+          npm run update:production -- --message "$message" --non-interactive

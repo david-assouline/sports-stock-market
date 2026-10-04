@@ -1,6 +1,8 @@
 import {
   accessibleTeamColor,
+  canBuyAt,
   formatCoinsText,
+  MIN_BUY_PRICE,
   formatPercent,
   radius,
   unrealizedPnl,
@@ -82,6 +84,7 @@ export default function TradeSheet() {
     !busy &&
     !uncertain &&
     !team.isLocked &&
+    !(isBuy && !canBuyAt(team.price)) &&
     !portfolio.error &&
     !portfolio.refreshing
 
@@ -402,6 +405,28 @@ export default function TradeSheet() {
         <Text variant="caption" color={c.loss}>
           {error}
         </Text>
+      ) : isBuy && !canBuyAt(team.price) ? (
+        <View
+          style={{
+            flexDirection: 'row',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 4,
+          }}
+        >
+          <Text variant="caption" color={c.text3}>
+            Under
+          </Text>
+          <Coins
+            value={MIN_BUY_PRICE}
+            variant="caption"
+            color={c.text3}
+            decimals={2}
+          />
+          <Text variant="caption" color={c.text3}>
+            , a team can only be sold.
+          </Text>
+        </View>
       ) : maxQty === 0 ? (
         isBuy ? (
           <View

@@ -72,7 +72,9 @@ Proof: docs/store-listing/play-review-submitted.png, docs/store-listing/play-unp
 
 Builds from iOS 4 and Android 19 on include `expo-updates`. Each launch checks the build's channel (`production` or `preview`, set per profile in `eas.json`) and applies a downloaded JS update on the next launch. Builds made before this (iOS 1–3, Android 16–18) can never receive updates.
 
-- Publish a JS-only change: `npm run update:production -- --message "what changed"` from `apps/mobile`, after mobile tsc and lint pass. The script passes the profile's `EXPO_PUBLIC_*` values from `eas.json`, because `eas update` does not read a profile's `env` and the app throws on launch without them.
+- **Automatic:** every push to `master` that touches `apps/mobile/` or `packages/brand/` publishes to the `production` channel (`.github/workflows/app-update.yml`), after mobile tsc and lint pass. A push to master means the change is ready for players. Needs the `EXPO_TOKEN` repository secret. It can also be run from the Actions tab (Run workflow).
+- Manual publish (same thing, from your machine): `npm run update:production -- --message "what changed"` from `apps/mobile`, after mobile tsc and lint pass. The script passes the profile's `EXPO_PUBLIC_*` values from `eas.json`, because `eas update` does not read a profile's `env` and the app throws on launch without them.
+- `apps/mobile/fingerprint.config.js` keeps release-only edits out of the fingerprint: build numbers, `.gitignore`, package.json scripts and `eas.json`. Before it existed, bumping the iOS build number or editing submit settings silently cut every installed build off from updates (iOS 4 and Android 20 can never receive one).
 - `runtimeVersion` uses the `fingerprint` policy, so any native change (new native package, permissions, app.json native config, SDK upgrade) gives a new runtime version. Updates only reach builds with a matching fingerprint, which means those changes still need a store build.
 - Updates must still follow App Review rules: no changing the app's primary purpose over the air.
 

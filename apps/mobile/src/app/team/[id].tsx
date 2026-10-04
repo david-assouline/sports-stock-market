@@ -1,9 +1,11 @@
 import {
   accessibleTeamColor,
   accessibleChartColor,
+  canBuyAt,
   CHAMPION_PAYOUT_PER_SHARE,
   formatCoinsText,
   formatPercent,
+  MIN_BUY_PRICE,
   radius,
   unrealizedPnl,
 } from '@sporty/brand'
@@ -228,6 +230,35 @@ export default function TeamScreen() {
             ))}
           </View>
 
+          {!team.isLocked && !canBuyAt(team.price) ? (
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                gap: 4,
+                alignItems: 'center',
+                borderRadius: radius.card,
+                backgroundColor: c.surface,
+                padding: 14,
+              }}
+            >
+              <Icon name="lock" size={18} color={c.text} />
+              <Text variant="caption" color={c.text2}>
+                {' '}
+                Under
+              </Text>
+              <Coins
+                value={MIN_BUY_PRICE}
+                variant="caption"
+                color={c.text2}
+                decimals={2}
+              />
+              <Text variant="caption" color={c.text2}>
+                , this team can only be sold.
+              </Text>
+            </View>
+          ) : null}
+
           {team.isLocked ? (
             <View
               style={{
@@ -320,7 +351,10 @@ export default function TeamScreen() {
       >
         <Pressable
           accessibilityRole="button"
-          disabled={team.isLocked}
+          disabled={team.isLocked || !canBuyAt(team.price)}
+          accessibilityState={{
+            disabled: team.isLocked || !canBuyAt(team.price),
+          }}
           onPress={() => {
             // Guests sign up first and land back on this team.
             if (
@@ -339,7 +373,7 @@ export default function TeamScreen() {
             height: 54,
             borderRadius: radius.button,
             backgroundColor: tint,
-            opacity: team.isLocked ? 0.4 : 1,
+            opacity: team.isLocked || !canBuyAt(team.price) ? 0.4 : 1,
             alignItems: 'center',
             justifyContent: 'center',
           }}

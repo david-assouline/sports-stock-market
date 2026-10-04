@@ -5,6 +5,14 @@ export const CURRENCY_CODE = 'SC'
 export const STARTING_BALANCE = 1_000
 export const CHAMPION_PAYOUT_PER_SHARE = 100
 
+/**
+ * Teams priced under this can only be sold, not bought (long shots near
+ * elimination). Enforced by execute_buy in the database; keep in step.
+ */
+export const MIN_BUY_PRICE = 0.5
+
+export const canBuyAt = (price: number) => price >= MIN_BUY_PRICE
+
 interface FormatCoinsOptions {
   /** Decimal places. Defaults to 2 when the value has cents, else 0. */
   decimals?: number
