@@ -9,7 +9,10 @@ import {
 } from '@sporty/brand'
 import { Link, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native'
+import { Pressable, useWindowDimensions, View } from 'react-native'
+// Gesture handler's ScrollView so the chart's scrub and the page scroll
+// negotiate who owns a touch.
+import { ScrollView } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { StatusBar } from 'expo-status-bar'
 
@@ -18,6 +21,7 @@ import { ActivityLinks } from '@/components/activity-links'
 import { TeamGameCard } from '@/components/team-game'
 import { Icon } from '@/components/icon'
 import { LineChart } from '@/components/line-chart'
+import { PriceChart } from '@/components/price-chart'
 import {
   CardHeadline,
   CardSparkline,
@@ -83,8 +87,8 @@ export default function TeamScreen() {
     )
   }
 
-  const points =
-    history.data && history.data.length > 1 ? history.data : team.sparkline
+  const series = history.data && history.data.length > 1 ? history.data : null
+  const points = series?.map((p) => p.price) ?? team.sparkline
   const returnPct =
     holding && holding.totalCost > 0
       ? ((holding.value - holding.totalCost) / holding.totalCost) * 100
@@ -192,11 +196,20 @@ export default function TeamScreen() {
               retrying={history.refreshing}
             />
           ) : null}
-          {points.length > 1 ? (
+          {series ? (
+            <PriceChart
+              data={series}
+              width={width - 44}
+              height={200}
+              color={accessibleChartColor(tint, c.bg)}
+              showTime={range.days <= 7}
+            />
+          ) : points.length > 1 ? (
+            // Market sparkline until the dated history arrives.
             <LineChart
               data={points}
               width={width - 44}
-              height={140}
+              height={200}
               color={accessibleChartColor(tint, c.bg)}
             />
           ) : (

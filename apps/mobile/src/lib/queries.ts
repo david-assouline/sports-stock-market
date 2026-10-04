@@ -302,7 +302,10 @@ export function useTeamHistory(teamId: string | undefined, days: number) {
           p_days: days,
         })
       )
-      return (rows as { ts: string; price: number }[]).map((r) => n(r.price))
+      return (rows as { ts: string; price: number }[]).map((r) => ({
+        t: Date.parse(r.ts),
+        price: n(r.price),
+      }))
     },
     !!teamId
   )
