@@ -91,3 +91,23 @@
 
 - Detection: Crashlytics detected the SDK but the debug crash trigger was disabled; after enabling test collection, the received crash needed a debug-dylib dSYM before Firebase could process it.
 - Prevention: rebuild after native config changes, detach the debugger, force a crash and relaunch, then verify both ingestion and readable frames. Remove test triggers and restore development collection defaults before release export.
+
+## 2026-10-02 — Discover the current simulator app name
+
+- Detection: `com.apple.iphonesimulator` was invalid, but the app inventory listed Device Hub (`com.apple.dt.Devices`) with the iPhone window and fully usable controls.
+- Prevention: inspect the native app inventory before declaring simulator control unavailable; use the current app identifier, then verify the visible device window.
+
+## 2026-10-02 — Validate EAS archives and signing setup
+
+- Detection: leaf-path ignore checks passed but EAS archived zero files because parent directory exceptions did not match traversal; non-interactive build generated an Android key despite freeze-credentials.
+- Prevention: inspect the actual archive and assert required files before starting cloud builds. Check existing credentials explicitly; freeze-credentials does not prevent initial key generation. Never use a new key for an existing Play app.
+
+## 2026-10-03 — Keep the stock market proposition explicit
+
+- Correction: the owner wants more mention of stock market in the store listing.
+- Prevention: name the sports stock market game early, use shares/stock prices/portfolio language naturally, and keep the real-money distinction clear without keyword repetition.
+
+## 2026-10-03 — White app-icon background
+
+- Correction: owner wants the app logo/icon on white.
+- Prevention: keep the original green vector mark, export native and store icons consistently, and rebuild binaries when their packaged icon changes.

@@ -379,4 +379,90 @@ Acceptance: native crashes and unhandled JS failures captured by Firebase; rende
 
 Crash reporting results: RNFirebase Crashlytics 26.4.0 added with Expo config and static linkage. Root recovery boundary reports sanitized nonfatal render errors; fixed screen/build context only. Simulator native crash received (Firebase initially displayed one unprocessed crash), debug-dylib symbols uploaded successfully. Firebase confirmed two “Screen rendering failed” nonfatal events; SDK logs confirmed completed submissions. Final mobile lint/types, web types/targeted privacy lint, four diagnostic/screen tests, iOS production export and native build passed. All temporary crash/render triggers removed and normal debug collection default restored.
 
-Remaining release QA: inspect the native crash's processed stack after backend symbol processing; physically tap recovery/retry (development red overlay prevented visual inspection and Simulator controls unavailable). Android device testing skipped at user request. Publish privacy changes and include diagnostics in store disclosure. Signed archive symbol upload still requires verification.
+Simulator crash QA completed below: readable Firebase native stack and actual recovery/retry verified. Android device testing skipped at user request. Publish privacy changes and include diagnostics in store disclosure. Signed archive symbol upload still requires verification.
+
+## Finish crash QA — 2026-10-02
+
+Acceptance: inspect a readable native crash in Firebase; drive a rendering failure → recovery → successful retry; remove QA controls and return simulator to normal app.
+
+- [x] Inspect native processing and symbols.
+- [x] Run controlled native crash and render recovery via Device Hub.
+- [x] Remove QA code, verify normal app and document evidence.
+
+Results: Firebase processed the controlled EXC_BAD_ACCESS and displays RNFBCrashlyticsModule.mm:90 with readable native bridge frames; matching dSYMs show Uploaded/processed. Nonfatal rendering events received. Device Hub verified recovery → Try again → Home with session and 1,005 Sporty Coins preserved. Temporary QA route removed, debug collection restored to false, normal simulator app rebuilt and relaunched. Mobile types/lint, four diagnostic/screen tests, production iOS export, native build and git diff --check passed. Proof and issue link documented in docs/crash-reporting.md. No commit/push; feedback deployment left to owner.
+
+## Release builds — 2026-10-02
+
+Acceptance: signed store-format iOS IPA and Android AAB using production services and existing app identifiers; verify signing, versions and crash symbol generation. No store submission or publishing. Feedback verified by owner.
+
+- [x] Audit configuration, cloud authentication, existing signing and upload scope.
+- [ ] Run release preflight and create production builds.
+- [ ] Verify artifacts/signatures and record download locations and remaining store checks.
+
+Release checkpoint: feedback confirmed working by owner. Mobile types/lint and Expo Doctor (21/21) pass. Production iOS/Android Hermes bundles and source maps exported to /tmp/sporty-release-bundles-20261002. EAS production explicitly targets store distribution/production environment. Repository-root .easignore includes mobile/shared brand, excludes credentials, local environments, generated native projects and unrelated website/root Android. Verified rules using the installed EAS ignore implementation. EAS CLI is signed out, so cloud build/archive inspection requires owner login. Mac has ScoreSync distribution identity but only a HockeySync provisioning profile; no Sporty Stocks store profile or Android upload keystore located. Signed IPA/AAB not produced yet. Owner asked to run EAS login; existing Android upload key must be reused, not replaced. No publishing or commit/push.
+
+Release signing checkpoint: owner signed into EAS; app linked to @scoresyncinc/sporty-stocks (d70a00ab-5c99-4623-869d-15a003ee2eb1). Initial archive exclusions corrected; actual archive validated (96 files). Initial Android setup generated a new remote key despite freeze-credentials; queued build 43ec0ca0-162b-4d63-8d3b-d3e161736cbb canceled. Do not use that key for Play update. iOS credentials absent. Owner asked to configure production iOS signing and replace Android credentials with existing upload key using EAS CLI. IPA/AAB creation awaits that setup; no store submission.
+
+Production build checkpoint: owner confirmed signing ready. Both EAS builds started with production profile and configured credentials. Android 133fd197-9026-4239-97ac-96661e949361, iOS 275e0cc6-08be-4546-b34c-0ac06042de8d. Archive 426 KB. Await compilation and artifact verification; no submission.
+
+iOS production result: signed IPA built/downloaded (24 MB), codesign verification passes, ScoreSync App Store profile and Apple sign-in/domain entitlements correct, 2.0.0 (1), release scene/Firebase/JS/privacy manifests included. Firebase confirms matching release dSYM UUID 1D4D0510-101A-347D-A37B-8C8B13F83153 Uploaded/processed. Android production accepted but waiting in Expo free-tier queue (~38.3-minute queue estimate); completion watcher will download and verify AAB into ignored backups/releases/2026-10-02 and write android-verification.txt. Android artifact remains pending. No store submission or commit/push.
+
+## Play Store update upload — 2026-10-02
+
+Acceptance: upload verified 2.0.0 (16) AAB to the existing com.sportystocks.twa listing, prepare clear release notes, inspect Play validation and preserve rollout approval. Owner also requested re-enabling the unpublished app; asked whether to wait for 2.0.0 approval rather than expose old 1.10.
+
+- [x] Locate existing listing and production release (previous build 15).
+- [ ] Upload verified AAB, save production draft and inspect errors/warnings.
+- [ ] Apply requested publication timing and record next review/rollout step.
+
+Console app ID 4973026521923924814, developer 7618006090430394152. Production draft form open, name 2.0.0 and en-US notes prepared. Android compilation remains in progress. No public rollout or availability change performed yet.
+
+## Store listing redesign — 2026-10-02
+
+Acceptance: owner-approved title Sporty Stocks: Trade Teams, concise accurate English copy, fresh screenshots of the actual current app, matching feature graphic/icon, and a saved listing draft. Preserve unpublished state until 2.0.0 approval. No claims about live Shop, cash prizes, league affiliations or championship probabilities.
+
+- [ ] Audit existing listing and capture current app screens.
+- [ ] Build and visually verify store assets and copy against Play requirements.
+- [ ] Upload listing assets/copy and verified Android bundle; inspect console validation.
+
+Android release finished and AAB verified: com.sportystocks.twa 2.0.0 (16), debugging disabled, SHA256 c13ab8e1b98e26ecd336d62591592417624857c22de6162b615c25559464a809. Local file upload blocked by Chrome extension file URL permission; owner asked to enable it. No availability change.
+
+## White app icon and Play review — 2026-10-03
+
+Acceptance: retain original green vector logo on white native/store icons; rebuild as Android 2.0.0 (18), iOS 2.0.0 (2); verify signing, upload replacement, finish accurate declarations and submit for review. Keep app unpublished until approval.
+
+- [x] Export and verify white native/store icons from original vector source.
+- [ ] Build replacement store artifacts with existing credentials.
+- [ ] Complete data safety, app access and rating checks; upload replacement and submit.
+
+Checkpoint: original-key Android build 16 accepted by Play; target SDK36, no release errors. Warnings: 26 non-phone devices removed; optional R8 map missing (minification defaults false). Native symbols attached. New listing saved with five real-app dark screenshots and feature graphic; legacy tablet/PC assets removed. AI-assisted promotional layouts declared; original logo unchanged. Data-safety draft now includes Firebase/profile/feedback categories and corrected https://www.sportystocks.com/delete-account. Managed publishing unavailable while unpublished, so availability remains unchanged. Owner requests white app icon before final review.
+
+Review checkpoint: owner explicitly authorized updating Play reviewer credentials; current documented appreview account saved in Sign in details (password never displayed). Store settings retain Game → Simulation, sport/simulation tags and valid contact website. Current release contains no ads. Build 16 included unused SDK advertising permissions despite disabled Firebase ID collection; Android 17 canceled and replacement 18 blocks AD_ID, ACCESS_ADSERVICES_AD_ID and ACCESS_ADSERVICES_ATTRIBUTION. Build 18 is compiling; iOS white-icon build 2 queued. Do not submit old build 16. Future ads require updating Ads, advertising ID, data safety and consent together with the ad integration.
+
+## Submit corrected Play release — 2026-10-03
+
+Acceptance: verified original-key Android 18 replaces 16, advertising-ID check clears, all saved listing/data-safety/access changes submitted, app remains unpublished. No commit/push.
+
+- [x] Verify build 18 certificate, bundle, version, disabled debugging and absence of advertising permissions.
+- [x] Upload corrected AAB and inspect Play checks.
+- [x] Submit review and verify unpublished status; record proof.
+
+Results: Android 2.0.0 (18) accepted; original certificate, bundle structure, debugging disabled, white launcher icon and absence of advertising permissions verified. Production release contains 18, previous 15 not retained, 16 draft superseded. Advertising-ID blocker cleared; 12 changes submitted and console shows Changes in review, pending final automated quick checks (up to 13 minutes displayed). App availability remains Unpublished; re-enable only after approval. Nonblocking warnings: 26 non-phone devices unsupported and optional deobfuscation map absent. Proof: docs/store-listing/play-review-submitted.png and play-unpublished.png. No commit/push.
+
+## App Store listing — 2026-10-03
+
+Acceptance: prepare Apple-specific name/subtitle/keywords/copy and correctly sized screenshots, populate App Store Connect draft, verify saved fields and document remaining build/privacy/review requirements. No automatic publishing or git commit/push.
+
+- [ ] Inspect App Store Connect app record and current status (in progress).
+- [ ] Prepare validated iPhone assets and Apple metadata.
+- [ ] Populate/save listing and identify remaining release requirements.
+
+## Tablet store screenshots — 2026-10-03
+
+Acceptance: capture real tablet UI, export store-valid assets, upload to Play 7-inch/10-inch and Apple iPad slots; verify saved images. Do not submit a new release or commit/push.
+
+- [ ] Resolve iPad support (current production config is iPhone-only; owner asked whether to enable native iPad).
+- [ ] Prepare Android tablet emulator and capture actual tablet layout.
+- [ ] Export, inspect and upload tablet assets to both store drafts.
+
+Checkpoint: Android SDK is installed but has no emulator/image. Preparing official emulator packages using existing SDK licenses. Apple metadata drafted and saved separately; tablet uploads require accurate screenshots rather than stretched phone captures.

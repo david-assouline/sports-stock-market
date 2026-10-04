@@ -14,8 +14,14 @@ References: https://rnfirebase.io/crashlytics/usage and https://firebase.google.
 
 ## Verified on 2026-10-02
 
-- Native simulator crash received by Firebase; its initial unprocessed event required UUID E9D3F444-C661-301D-842C-8E1A7E353268. Debug-dylib symbols uploaded successfully; final native frame inspection remains pending backend processing.
-- Two sanitized “Screen rendering failed” nonfatal events appeared in the dashboard. Development's error overlay prevented direct inspection/tapping of the recovery screen; user confirmation remains pending.
+- Native simulator crash fully processed by Firebase. Matching dSYMs show Uploaded/processed, and the fatal issue displays `RNFBCrashlyticsModule.mm:90`, `-[RNFBCrashlyticsModule crash]`, and the React native bridge frames. Issue: https://console.firebase.google.com/project/sportystocks/crashlytics/app/ios:com.sportystocks.app/issues/e13f2e89ac559bd33984063099d364c1
+- Six sanitized “Screen rendering failed” nonfatal events appeared in the dashboard. Device Hub controls verified the actual recovery screen after dismissing the development overlay. Tapping Try again returned to Home with the authenticated session and 1,005 Sporty Coins balance unchanged.
 - Native SDK logs confirmed completed report submissions.
 - Final mobile lint/types, web types/targeted lint, four diagnostic/screen tests, iOS production export and native build passed. All injected test triggers were removed.
 - Release build settings: `DEBUG_INFORMATION_FORMAT = dwarf-with-dsym`, `ENABLE_USER_SCRIPT_SANDBOXING = NO`; generated project includes RNFB Crashlytics symbol-upload phase. Signed archive verification is still required.
+
+QA evidence: `/tmp/sporty-native-crash-verified.png`, `/tmp/sporty-native-symbols-processed.png`, `/tmp/sporty-recovery-qa-before.png`, and `/tmp/sporty-recovery-qa-after.png`. Temporary routes were removed, debug collection disabled again, and the normal app rebuilt and relaunched. Simulator QA is complete; signed release archive symbol-upload verification remains a separate release check.
+
+## Signed iOS release verification — 2026-10-02
+
+EAS production archive build 275e0cc6-08be-4546-b34c-0ac06042de8d succeeded. Crashlytics build phase validated and generated dSYM. Firebase shows app release UUID 1D4D0510-101A-347D-A37B-8C8B13F83153 Uploaded/processed, matching the signed IPA executable. Signed archive symbol upload verified. Release-device crash execution is not claimed.
