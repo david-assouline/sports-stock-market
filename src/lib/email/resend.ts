@@ -224,6 +224,62 @@ export async function sendFeedbackNotification({
 }
 
 /**
+ * Email the admin about a player report. App Store guideline 1.2 expects
+ * reports of objectionable content to be acted on within 24 hours.
+ */
+export async function sendPlayerReportNotification({
+  reporter,
+  reportedUsername,
+  reportedId,
+  reason,
+  details,
+}: {
+  reporter: string
+  reportedUsername: string
+  reportedId: string
+  reason: string
+  details?: string | null
+}): Promise<{ success: boolean; error?: string }> {
+  if (!process.env.RESEND_API_KEY) {
+    console.error('RESEND_API_KEY is not set')
+    return { success: false, error: 'Email service not configured' }
+  }
+
+  try {
+    const { error } = await resend.emails.send({
+      from: 'Sporty Stocks <notifications@sportystocks.com>',
+      to: ['david.raphael.assouline@gmail.com'],
+      subject: `Player report: ${reportedUsername} (${reason})`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+          <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #1a1a1a; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h2>Player report</h2>
+            <p><strong>${escapeHtml(reportedUsername)}</strong> (<code>${escapeHtml(reportedId)}</code>) was reported by <strong>${escapeHtml(reporter)}</strong>.</p>
+            <p>Reason: <strong>${escapeHtml(reason)}</strong></p>
+            ${details ? `<p style="white-space: pre-wrap; background: #f6f7f9; padding: 16px; border-radius: 6px;">${escapeHtml(details)}</p>` : ''}
+            <p style="color: #6b7280; font-size: 14px;">Review within 24 hours. Reports are in the <code>player_reports</code> table; set <code>status</code> to actioned or dismissed when handled.</p>
+          </body>
+        </html>
+      `,
+    })
+
+    if (error) {
+      console.error('[RESEND] Error sending player report notification:', error)
+      return { success: false, error: error.message }
+    }
+
+    return { success: true }
+  } catch (error) {
+    console.error('[RESEND] Error sending player report notification:', error)
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to send email',
+    }
+  }
+}
+
+/**
  * Send notification email to admin when a new user signs up
  */
 export async function sendNewUserNotification({

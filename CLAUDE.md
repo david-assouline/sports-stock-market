@@ -132,7 +132,7 @@ The project is configured to fail compilation on type errors:
 
 ## Authentication Flow
 
-- **Public routes**: the marketing site (`/`, `/app`, `/teams`, `/about`, `/how-to-play`, `/learn`, `/glossary`, `/compare`, legal pages), `/sign-in`, invite links (`/i/CODE`), `/delete-account`, and the API routes the mobile app calls (`/api/account`, `/api/feedback`, `/api/invite`), which check a Bearer token themselves. The full list is in `src/lib/supabase/middleware.ts`.
+- **Public routes**: the marketing site (`/`, `/app`, `/teams`, `/about`, `/how-to-play`, `/learn`, `/glossary`, `/compare`, legal pages), `/sign-in`, invite links (`/i/CODE`), `/delete-account`, and the API routes the mobile app calls (`/api/account`, `/api/feedback`, `/api/invite`, `/api/report`), which check a Bearer token themselves. The full list is in `src/lib/supabase/middleware.ts`.
 - **Protected routes**: anything else (e.g. `/admin`) redirects to `/sign-in`.
 - **Logged-in play happens in the Expo app**, not on the website. The website's job is marketing and SEO, and `/app` sends people to the stores.
 - **Middleware**: Configured in `src/proxy.ts` with logic in `src/lib/supabase/middleware.ts`

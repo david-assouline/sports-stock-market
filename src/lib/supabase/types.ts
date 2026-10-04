@@ -57,6 +57,39 @@ export type Database = {
         }
         Relationships: []
       }
+      player_reports: {
+        Row: {
+          id: string
+          reporter_id: string | null
+          reported_id: string | null
+          reported_username: string
+          reason: 'username' | 'harassment' | 'cheating' | 'other'
+          details: string | null
+          status: 'open' | 'actioned' | 'dismissed'
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          reporter_id?: string | null
+          reported_id?: string | null
+          reported_username: string
+          reason: 'username' | 'harassment' | 'cheating' | 'other'
+          details?: string | null
+          status?: 'open' | 'actioned' | 'dismissed'
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          reporter_id?: string | null
+          reported_id?: string | null
+          reported_username?: string
+          reason?: 'username' | 'harassment' | 'cheating' | 'other'
+          details?: string | null
+          status?: 'open' | 'actioned' | 'dismissed'
+          created_at?: string
+        }
+        Relationships: []
+      }
       users: {
         Row: {
           id: string

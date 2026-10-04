@@ -93,6 +93,7 @@ function Root() {
           <Stack.Screen name="players/[id]" />
           <Stack.Screen name="players/search" />
           <Stack.Screen name="players/invite" />
+          <Stack.Screen name="players/report" />
           <Stack.Screen
             name="trade"
             options={{

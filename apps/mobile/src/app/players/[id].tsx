@@ -7,7 +7,7 @@ import {
 } from '@sporty/brand'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState, type ReactNode } from 'react'
-import { Pressable, View } from 'react-native'
+import { Alert, Pressable, View } from 'react-native'
 
 import { PlayerBadges } from '@/components/player-badges'
 import { Coins } from '@/components/coin'
@@ -23,7 +23,13 @@ import {
   Segmented,
   StateNote,
 } from '@/components/ui'
-import { timeAgo, useFollowList, usePlayerProfile } from '@/lib/social'
+import {
+  blockPlayer,
+  timeAgo,
+  unblockPlayer,
+  useFollowList,
+  usePlayerProfile,
+} from '@/lib/social'
 import { useTheme } from '@/theme/theme'
 import { useInvestingSummary } from '@/lib/investing'
 
@@ -41,6 +47,39 @@ export default function PlayerScreen() {
     p?.id,
     connection === 'Followers' ? 'followers' : 'following'
   )
+  const [safetyBusy, setSafetyBusy] = useState(false)
+
+  const setBlocked = async (block: boolean) => {
+    if (!p || safetyBusy) return
+    setSafetyBusy(true)
+    try {
+      await (block ? blockPlayer(p.id) : unblockPlayer(p.id))
+      await profile.refresh()
+    } catch (error) {
+      Alert.alert(
+        block ? 'Could not block' : 'Could not unblock',
+        error instanceof Error ? error.message : 'Try again.'
+      )
+    } finally {
+      setSafetyBusy(false)
+    }
+  }
+
+  const confirmBlock = () => {
+    if (!p) return
+    Alert.alert(
+      `Block ${p.username}?`,
+      'You will stop following each other, and they will be hidden from your leaderboards, search and follow lists. They are not told.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Block',
+          style: 'destructive',
+          onPress: () => void setBlocked(true),
+        },
+      ]
+    )
+  }
 
   if (!p) {
     return (
@@ -52,6 +91,28 @@ export default function PlayerScreen() {
           onRetry={() => void profile.refresh()}
           retrying={profile.refreshing}
           stale={profile.data !== undefined}
+        />
+      </Screen>
+    )
+  }
+
+  if (p.isBlocked) {
+    return (
+      <Screen refreshing={profile.refreshing} onRefresh={profile.refresh}>
+        <BackHeader />
+        <View style={{ alignItems: 'center', gap: 8 }}>
+          <Avatar name={p.username} avatarKey={p.avatarKey} size={76} />
+          <Text variant="title" weight="800">
+            {p.username}
+          </Text>
+          <Text color={c.text2} style={{ textAlign: 'center' }}>
+            You blocked this player. Unblock them to see their profile again.
+          </Text>
+        </View>
+        <SafetyButton
+          label={`Unblock ${p.username}`}
+          onPress={() => void setBlocked(false)}
+          busy={safetyBusy}
         />
       </Screen>
     )
@@ -99,6 +160,25 @@ export default function PlayerScreen() {
           following={p.isFollowing}
           wide
         />
+      ) : null}
+      {!p.isMe ? (
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <SafetyButton
+            label="Report"
+            onPress={() =>
+              router.push({
+                pathname: '/players/report',
+                params: { id: p.id, username: p.username },
+              })
+            }
+            busy={false}
+          />
+          <SafetyButton
+            label="Block"
+            onPress={confirmBlock}
+            busy={safetyBusy}
+          />
+        </View>
       ) : null}
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -272,6 +352,40 @@ export default function PlayerScreen() {
         ) : null}
       </Section>
     </Screen>
+  )
+}
+
+function SafetyButton({
+  label,
+  onPress,
+  busy,
+}: {
+  label: string
+  onPress: () => void
+  busy: boolean
+}) {
+  const { c } = useTheme()
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: busy, busy }}
+      disabled={busy}
+      onPress={onPress}
+      style={{
+        flex: 1,
+        minHeight: 44,
+        borderRadius: radius.button,
+        backgroundColor: c.surface,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: busy ? 0.45 : 1,
+      }}
+    >
+      <Text variant="label" weight="600" color={c.text2}>
+        {label}
+      </Text>
+    </Pressable>
   )
 }
 

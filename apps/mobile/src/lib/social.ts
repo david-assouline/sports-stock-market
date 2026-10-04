@@ -69,6 +69,8 @@ export interface PlayerProfile {
   isMe: boolean
   isFollowing: boolean
   followsMe: boolean
+  /** I blocked this player. Their profile shows only an unblock option. */
+  isBlocked: boolean
   holdings: PlayerHolding[]
   recentTrades: PlayerTrade[]
 }
@@ -111,13 +113,16 @@ export function useLeaderboard(period: Period, scope: Scope, limit = 50) {
   return useQuery(
     `leaderboard:${period}:${scope}:${limit}`,
     async (): Promise<LeaderRow[]> => {
-      const rows = await unwrap(
-        supabase.rpc('get_leaderboard', {
-          p_limit: limit,
-          p_period: period,
-          p_scope: scope,
-        })
-      )
+      const [rows, blocked] = await Promise.all([
+        unwrap(
+          supabase.rpc('get_leaderboard', {
+            p_limit: limit,
+            p_period: period,
+            p_scope: scope,
+          })
+        ),
+        myBlockedIds(),
+      ])
       return withAvatars(
         (
           rows as {
@@ -129,15 +134,17 @@ export function useLeaderboard(period: Period, scope: Scope, limit = 50) {
             is_me: boolean
             is_following: boolean
           }[]
-        ).map((r) => ({
-          rank: n(r.rank),
-          userId: r.user_id,
-          username: r.username ?? 'player',
-          totalValue: n(r.total_value),
-          gainPct: n(r.gain_pct),
-          isMe: r.is_me,
-          isFollowing: !!r.is_following,
-        }))
+        )
+          .map((r) => ({
+            rank: n(r.rank),
+            userId: r.user_id,
+            username: r.username ?? 'player',
+            totalValue: n(r.total_value),
+            gainPct: n(r.gain_pct),
+            isMe: r.is_me,
+            isFollowing: !!r.is_following,
+          }))
+          .filter((r) => !blocked.has(r.userId))
       )
     }
   )
@@ -193,9 +200,10 @@ export function usePlayerProfile(userId: string | undefined) {
   return useQuery(
     `player:${userId}`,
     async (): Promise<PlayerProfile> => {
-      const { data, error } = await supabase.rpc('get_player_profile', {
-        p_user_id: userId ?? '',
-      })
+      const [{ data, error }, blocked] = await Promise.all([
+        supabase.rpc('get_player_profile', { p_user_id: userId ?? '' }),
+        myBlockedIds(),
+      ])
       if (error) throw new Error(error.message)
       if (!data) throw new Error('Player not found.')
       const p = data as ProfileJson
@@ -213,6 +221,7 @@ export function usePlayerProfile(userId: string | undefined) {
         isMe: p.is_me,
         isFollowing: p.is_following,
         followsMe: p.follows_me,
+        isBlocked: blocked.has(p.id),
         holdings: (p.holdings ?? []).map((h) => ({
           teamId: h.team_id,
           ticker: h.ticker,
@@ -255,9 +264,10 @@ export function usePlayerSearch(query: string) {
   return useQuery(
     `search:${q}`,
     async (): Promise<PlayerRow[]> => {
-      const rows = await unwrap(
-        supabase.rpc('search_players', { p_query: q, p_limit: 20 })
-      )
+      const [rows, blocked] = await Promise.all([
+        unwrap(supabase.rpc('search_players', { p_query: q, p_limit: 20 })),
+        myBlockedIds(),
+      ])
       return withAvatars(
         (
           rows as {
@@ -265,12 +275,14 @@ export function usePlayerSearch(query: string) {
             username: string | null
             is_following: boolean
           }[]
-        ).map((r) => ({
-          userId: r.user_id,
-          username: r.username ?? 'player',
-          isFollowing: r.is_following,
-          isMe: false,
-        }))
+        )
+          .map((r) => ({
+            userId: r.user_id,
+            username: r.username ?? 'player',
+            isFollowing: r.is_following,
+            isMe: false,
+          }))
+          .filter((r) => !blocked.has(r.userId))
       )
     },
     q.length >= 2
@@ -281,12 +293,15 @@ export function useFollowList(userId: string | undefined, kind: FollowKind) {
   return useQuery(
     `follows:${userId}:${kind}`,
     async (): Promise<PlayerRow[]> => {
-      const rows = await unwrap(
-        supabase.rpc('get_follow_list', {
-          p_user_id: userId ?? '',
-          p_kind: kind,
-        })
-      )
+      const [rows, blocked] = await Promise.all([
+        unwrap(
+          supabase.rpc('get_follow_list', {
+            p_user_id: userId ?? '',
+            p_kind: kind,
+          })
+        ),
+        myBlockedIds(),
+      ])
       return withAvatars(
         (
           rows as {
@@ -295,12 +310,14 @@ export function useFollowList(userId: string | undefined, kind: FollowKind) {
             is_following: boolean
             is_me: boolean
           }[]
-        ).map((r) => ({
-          userId: r.user_id,
-          username: r.username ?? 'player',
-          isFollowing: r.is_following,
-          isMe: r.is_me,
-        }))
+        )
+          .map((r) => ({
+            userId: r.user_id,
+            username: r.username ?? 'player',
+            isFollowing: r.is_following,
+            isMe: r.is_me,
+          }))
+          .filter((r) => !blocked.has(r.userId))
       )
     },
     !!userId
@@ -367,6 +384,97 @@ export function useFollowToggle(userId: string, following: boolean) {
   }
 
   return { following: current, changed: current !== following, busy, toggle }
+}
+
+// ---------------------------------------------------------------------------
+// Blocking and reporting (App Store guideline 1.2)
+// ---------------------------------------------------------------------------
+
+/** Players I blocked. RLS only returns my own rows. */
+async function myBlockedIds(): Promise<Set<string>> {
+  const { data, error } = await supabase
+    .from('player_blocks')
+    .select('blocked_id')
+  if (error) throw new Error(error.message)
+  return new Set((data as { blocked_id: string }[]).map((r) => r.blocked_id))
+}
+
+/** Blocks a player and removes follows in both directions. */
+export async function blockPlayer(userId: string) {
+  const { error } = await supabase.rpc('block_player', { p_user_id: userId })
+  if (error) {
+    if (error.code === 'P0001') throw new Error(error.message)
+    console.warn('[block] failed', error)
+    throw new Error('Could not block this player. Try again.')
+  }
+}
+
+export async function unblockPlayer(userId: string) {
+  const { data } = await supabase.auth.getSession()
+  const me = data.session?.user.id
+  if (!me) throw new Error('Sign in to unblock players.')
+  const { error } = await supabase
+    .from('player_blocks')
+    .delete()
+    .match({ blocker_id: me, blocked_id: userId })
+  if (error) {
+    console.warn('[unblock] failed', error)
+    throw new Error('Could not unblock this player. Try again.')
+  }
+}
+
+export const REPORT_REASONS = [
+  { key: 'username', label: 'Offensive username' },
+  { key: 'harassment', label: 'Harassment or abuse' },
+  { key: 'cheating', label: 'Cheating or exploiting' },
+  { key: 'other', label: 'Something else' },
+] as const
+
+export type ReportReason = (typeof REPORT_REASONS)[number]['key']
+
+class ReportError extends Error {}
+
+/** Sends a report to the website, which stores it and emails the admin. */
+export async function reportPlayer(
+  playerId: string,
+  reason: ReportReason,
+  details: string
+) {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new Error('You are signed out. Sign in again.')
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 15_000)
+  try {
+    const res = await fetch(`${API_URL}/api/report`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        playerId,
+        reason,
+        details: details.trim() || undefined,
+      }),
+      signal: controller.signal,
+    })
+    const body = (await res.json().catch(() => null)) as {
+      received?: boolean
+      error?: string
+    } | null
+    if (!res.ok || body?.received !== true) {
+      throw new ReportError(
+        body?.error ?? 'Could not send the report. Try again.'
+      )
+    }
+  } catch (error) {
+    if (error instanceof ReportError) throw error
+    throw new Error('Could not send the report. Check your connection.')
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 // ---------------------------------------------------------------------------

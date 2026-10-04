@@ -66,6 +66,7 @@ export async function updateSession(request: NextRequest) {
     '/api/account',
     '/api/feedback',
     '/api/invite',
+    '/api/report',
     // Invite landing pages (/i/CODE).
     '/i/',
     '/sitemap',

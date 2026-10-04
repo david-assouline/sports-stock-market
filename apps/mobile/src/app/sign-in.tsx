@@ -2,6 +2,7 @@ import { formatCoins, radius, STARTING_BALANCE } from '@sporty/brand'
 import * as AppleAuthentication from 'expo-apple-authentication'
 import Constants, { ExecutionEnvironment } from 'expo-constants'
 import { router } from 'expo-router'
+import * as WebBrowser from 'expo-web-browser'
 import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
@@ -18,6 +19,7 @@ import { Logo } from '@/components/logo'
 import { Text } from '@/components/text'
 import { Segmented } from '@/components/ui'
 import {
+  API_URL,
   signInWithApple,
   signInWithEmail,
   signInWithGoogle,
@@ -320,6 +322,32 @@ export default function SignInScreen() {
             </Text>
           )}
         </Pressable>
+
+        <Text variant="caption" color={c.text3} style={{ textAlign: 'center' }}>
+          By continuing, you agree to the{' '}
+          <Text
+            variant="caption"
+            color={c.text2}
+            accessibilityRole="link"
+            onPress={() => void WebBrowser.openBrowserAsync(`${API_URL}/terms`)}
+            style={{ textDecorationLine: 'underline' }}
+          >
+            Terms
+          </Text>{' '}
+          and{' '}
+          <Text
+            variant="caption"
+            color={c.text2}
+            accessibilityRole="link"
+            onPress={() =>
+              void WebBrowser.openBrowserAsync(`${API_URL}/privacy`)
+            }
+            style={{ textDecorationLine: 'underline' }}
+          >
+            Privacy Policy
+          </Text>
+          . Abusive players and offensive usernames are not tolerated.
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   )

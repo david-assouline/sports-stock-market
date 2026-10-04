@@ -21,7 +21,7 @@ export default function TermsPage() {
           Terms of Service
         </h1>
         <p className="mt-4 text-sm text-text-3">
-          Last updated: October 1, 2026
+          Last updated: October 4, 2026
         </p>
 
         <div className="mt-12 space-y-10">
@@ -62,8 +62,18 @@ export default function TermsPage() {
               <li>Cheat, exploit bugs, or manipulate the game</li>
               <li>Use bots or automated tools</li>
               <li>Harass or abuse other users</li>
+              <li>
+                Choose a username that is offensive, hateful, sexual or
+                impersonates someone
+              </li>
               <li>Violate any applicable laws or regulations</li>
             </ul>
+            <p className="mt-3 text-text-2">
+              We have zero tolerance for objectionable content or abusive
+              players. You can block or report any player from their profile. We
+              review reports within 24 hours and may change offending usernames
+              or remove accounts without notice.
+            </p>
           </section>
 
           <section>
