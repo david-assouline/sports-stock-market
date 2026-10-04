@@ -1,7 +1,7 @@
 import { formatCoins, radius, STARTING_BALANCE } from '@sporty/brand'
 import * as AppleAuthentication from 'expo-apple-authentication'
 import Constants, { ExecutionEnvironment } from 'expo-constants'
-import { router } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
 import { useEffect, useState } from 'react'
 import {
@@ -45,7 +45,11 @@ const APPLE_AVAILABLE =
 export default function SignInScreen() {
   const { c, mode: colorMode } = useTheme()
   const insets = useSafeAreaInsets()
-  const [mode, setMode] = useState<(typeof MODES)[number]>('Sign in')
+  // Guests arrive here from an account-only action, usually to sign up.
+  const params = useLocalSearchParams<{ mode?: string }>()
+  const [mode, setMode] = useState<(typeof MODES)[number]>(
+    params.mode === 'create' ? 'Create account' : 'Sign in'
+  )
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const pendingInvite = usePendingInvite()
@@ -126,12 +130,29 @@ export default function SignInScreen() {
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
-          paddingTop: insets.top + 48,
+          paddingTop: insets.top + 8,
           paddingBottom: insets.bottom + 24,
           paddingHorizontal: 22,
           gap: 18,
         }}
       >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back to the market"
+          onPress={() =>
+            router.canGoBack() ? router.back() : router.replace('/market')
+          }
+          hitSlop={8}
+          style={{
+            minHeight: 44,
+            alignSelf: 'flex-start',
+            justifyContent: 'center',
+          }}
+        >
+          <Text variant="label" weight="600" color={c.text2}>
+            ‹ Back
+          </Text>
+        </Pressable>
         <Logo size={48} />
         <View style={{ gap: 8 }}>
           <Text variant="display" style={{ fontSize: 48, lineHeight: 50 }}>

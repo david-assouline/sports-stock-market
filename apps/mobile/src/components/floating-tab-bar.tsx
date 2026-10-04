@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Icon, type IconName } from '@/components/icon'
 import { Text } from '@/components/text'
+import { useAuth } from '@/lib/auth'
 import { useTheme } from '@/theme/theme'
 
 export const TABS: {
@@ -88,6 +89,9 @@ function TabButton({
 export function FloatingTabBar() {
   const { c } = useTheme()
   const insets = useSafeAreaInsets()
+  const { session } = useAuth()
+  // Home is the portfolio, so guests start on Market without it.
+  const tabs = session ? TABS : TABS.filter((tab) => tab.name !== 'index')
 
   return (
     <View
@@ -117,7 +121,7 @@ export function FloatingTabBar() {
           elevation: 12,
         }}
       >
-        {TABS.map((tab) => (
+        {tabs.map((tab) => (
           <TabTrigger key={tab.name} name={tab.name} asChild>
             <TabButton label={tab.label} icon={tab.icon} />
           </TabTrigger>

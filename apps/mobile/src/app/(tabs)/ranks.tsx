@@ -27,6 +27,8 @@ import {
   type Scope,
 } from '@/lib/social'
 import { useTheme } from '@/theme/theme'
+import { GuestGate } from '@/components/guest-gate'
+import { useAuth } from '@/lib/auth'
 
 const LIMIT = 50
 const PERIODS = ['Day', 'Week', 'Month', 'All time'] as const
@@ -46,7 +48,20 @@ const PERIOD_PHRASE: Record<PeriodLabel, string> = {
   'All time': 'all time',
 }
 
-export default function RanksScreen() {
+export default function RanksRoute() {
+  const { session } = useAuth()
+  if (session) return <RanksScreen />
+  return (
+    <GuestGate
+      title="Ranks"
+      icon="ranks"
+      detail="Create an account to see where you stand against other players and climb the weekly leaderboard."
+      returnTo="/ranks"
+    />
+  )
+}
+
+function RanksScreen() {
   const { c, mode } = useTheme()
   const [periodLabel, setPeriodLabel] = useState<PeriodLabel>('Week')
   const [scopeLabel, setScopeLabel] =

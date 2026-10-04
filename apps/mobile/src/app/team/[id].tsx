@@ -27,7 +27,9 @@ import {
 import { Text } from '@/components/text'
 import { UnrealizedPnl } from '@/components/unrealized-pnl'
 import { ChangeChip, StateNote } from '@/components/ui'
-import { usePortfolio, useTeamHistory } from '@/lib/queries'
+import { useAuth } from '@/lib/auth'
+import { useMarket, usePortfolio, useTeamHistory } from '@/lib/queries'
+import { useRequireAccount } from '@/lib/return-to'
 import { useTheme } from '@/theme/theme'
 
 const RANGES = [
@@ -44,12 +46,21 @@ export default function TeamScreen() {
   const [range, setRange] = useState<(typeof RANGES)[number]>(RANGES[0])
   const card = useShareCard()
 
+  const { session } = useAuth()
+  const guest = !session
+  const requireAccount = useRequireAccount()
+
+  // The market snapshot inside usePortfolio already holds every team; guests
+  // have no portfolio, so they read the public market directly.
   const portfolio = usePortfolio()
+  const market = useMarket(guest)
+  const teams = guest ? market : portfolio
   const history = useTeamHistory(id, range.days)
 
-  // The market snapshot inside usePortfolio already holds every team.
   const holding = portfolio.data?.holdings.find((h) => h.teamId === id)
-  const team = holding?.team ?? portfolioMarketTeam(portfolio.data, id)
+  const team =
+    holding?.team ??
+    (guest ? market.data : portfolio.data?.market)?.find((t) => t.id === id)
   const tint = accessibleTeamColor(team?.color)
 
   if (!team) {
@@ -63,10 +74,10 @@ export default function TeamScreen() {
         }}
       >
         <StateNote
-          loading={portfolio.loading}
-          error={portfolio.error ?? (portfolio.data ? 'Team not found.' : null)}
-          onRetry={portfolio.refresh}
-          retrying={portfolio.refreshing}
+          loading={teams.loading}
+          error={teams.error ?? (teams.data ? 'Team not found.' : null)}
+          onRetry={teams.refresh}
+          retrying={teams.refreshing}
         />
       </View>
     )
@@ -165,12 +176,12 @@ export default function TeamScreen() {
         </View>
 
         <View style={{ padding: 22, gap: 16 }}>
-          {portfolio.error ? (
+          {teams.error ? (
             <StateNote
-              error={portfolio.error}
+              error={teams.error}
               stale
-              onRetry={portfolio.refresh}
-              retrying={portfolio.refreshing}
+              onRetry={teams.refresh}
+              retrying={teams.refreshing}
             />
           ) : null}
           {history.error ? (
@@ -243,27 +254,35 @@ export default function TeamScreen() {
           {holding ? (
             <UnrealizedPnl value={holding.value} cost={holding.totalCost} />
           ) : null}
-          <ActivityLinks teamId={team.id} />
-          <TeamGameCard teamId={team.id} />
+          {/* Trade history, live games and positions are account-only reads. */}
+          {guest ? null : (
+            <>
+              <ActivityLinks teamId={team.id} />
+              <TeamGameCard teamId={team.id} />
 
-          <View
-            style={{
-              borderRadius: radius.card - 2,
-              backgroundColor: c.surface,
-              padding: 16,
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              rowGap: 14,
-            }}
-          >
-            <Stat label="You own" value={`${holding?.quantity ?? 0} shares`} />
-            <Stat label="Market value" coins={holding?.value ?? 0} />
-            <Stat label="Avg cost" coins={holding?.averageCost ?? 0} />
-            <Stat
-              label="Payout if champs"
-              coins={(holding?.quantity ?? 0) * CHAMPION_PAYOUT_PER_SHARE}
-            />
-          </View>
+              <View
+                style={{
+                  borderRadius: radius.card - 2,
+                  backgroundColor: c.surface,
+                  padding: 16,
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  rowGap: 14,
+                }}
+              >
+                <Stat
+                  label="You own"
+                  value={`${holding?.quantity ?? 0} shares`}
+                />
+                <Stat label="Market value" coins={holding?.value ?? 0} />
+                <Stat label="Avg cost" coins={holding?.averageCost ?? 0} />
+                <Stat
+                  label="Payout if champs"
+                  coins={(holding?.quantity ?? 0) * CHAMPION_PAYOUT_PER_SHARE}
+                />
+              </View>
+            </>
+          )}
 
           <Text variant="caption" color={c.text3}>
             If the {team.teamName} win the title, every share pays{' '}
@@ -313,29 +332,36 @@ export default function TeamScreen() {
           backgroundColor: c.bg,
         }}
       >
-        <Link
-          href={{ pathname: '/trade', params: { id: team.id, side: 'buy' } }}
-          asChild
+        <Pressable
+          accessibilityRole="button"
           disabled={team.isLocked}
+          onPress={() => {
+            // Guests sign up first and land back on this team.
+            if (
+              requireAccount({
+                pathname: '/team/[id]',
+                params: { id: team.id },
+              })
+            )
+              router.push({
+                pathname: '/trade',
+                params: { id: team.id, side: 'buy' },
+              })
+          }}
+          style={{
+            flex: 1,
+            height: 54,
+            borderRadius: radius.button,
+            backgroundColor: tint,
+            opacity: team.isLocked ? 0.4 : 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
         >
-          <Pressable
-            accessibilityRole="button"
-            disabled={team.isLocked}
-            style={{
-              flex: 1,
-              height: 54,
-              borderRadius: radius.button,
-              backgroundColor: tint,
-              opacity: team.isLocked ? 0.4 : 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text variant="label" weight="700" color="#FFFFFF">
-              Buy
-            </Text>
-          </Pressable>
-        </Link>
+          <Text variant="label" weight="700" color="#FFFFFF">
+            Buy
+          </Text>
+        </Pressable>
         <Link
           href={{ pathname: '/trade', params: { id: team.id, side: 'sell' } }}
           asChild
@@ -407,11 +433,4 @@ function Stat({
       )}
     </View>
   )
-}
-
-function portfolioMarketTeam(
-  data: ReturnType<typeof usePortfolio>['data'],
-  id: string | undefined
-) {
-  return data?.market.find((t) => t.id === id)
 }

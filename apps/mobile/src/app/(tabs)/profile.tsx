@@ -15,10 +15,24 @@ import { usePortfolio } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
 import { useGame } from '@/lib/game'
 import { useTheme } from '@/theme/theme'
+import { GuestGate } from '@/components/guest-gate'
 
 const APPEARANCE = ['Light', 'Dark'] as const
 
-export default function ProfileScreen() {
+export default function ProfileRoute() {
+  const { session } = useAuth()
+  if (session) return <ProfileScreen />
+  return (
+    <GuestGate
+      title="Profile"
+      icon="profile"
+      detail="Create an account to build a portfolio, earn badges and keep your streak going."
+      returnTo="/profile"
+    />
+  )
+}
+
+function ProfileScreen() {
   const { c, mode, setMode } = useTheme()
   const { session, profile, refreshProfile } = useAuth()
   const portfolio = usePortfolio()

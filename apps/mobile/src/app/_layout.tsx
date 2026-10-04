@@ -65,6 +65,7 @@ function Root() {
       })
   }, [pendingInvite, userId, recovering, profile?.onboarded_at])
 
+  const onboarded = !!profile?.onboarded_at
   const accountPending = !!session && !recovering && !profile && !profileError
   useEffect(() => {
     if (!loading && !accountPending) SplashScreen.hideAsync()
@@ -81,11 +82,12 @@ function Root() {
           contentStyle: { backgroundColor: c.bg },
         }}
       >
-        <Stack.Protected
-          guard={!!session && !recovering && !!profile?.onboarded_at}
-        >
+        {/* The market is open to guests so new players can look around first. */}
+        <Stack.Protected guard={!session || (!recovering && onboarded)}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="team/[id]" />
+        </Stack.Protected>
+        <Stack.Protected guard={!!session && !recovering && onboarded}>
           <Stack.Screen name="activity" />
           <Stack.Screen name="achievements" />
           <Stack.Screen name="edit-profile" />

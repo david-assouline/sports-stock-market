@@ -171,8 +171,8 @@ async function fetchMarket(): Promise<MarketTeam[]> {
 // Hooks
 // ---------------------------------------------------------------------------
 
-export function useMarket() {
-  return useQuery('market', fetchMarket)
+export function useMarket(enabled = true) {
+  return useQuery('market', fetchMarket, enabled)
 }
 
 export function useProfile() {

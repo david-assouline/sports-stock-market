@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useGame } from '@/lib/game'
 import { GameProgress } from '@/components/game-progress'
-import { Link } from 'expo-router'
+import { Link, Redirect } from 'expo-router'
 import { Pressable, useWindowDimensions, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
@@ -16,8 +16,15 @@ import { Screen, StateNote, StreakChip } from '@/components/ui'
 import { usePortfolio, usePortfolioHistory } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
 import { useTheme } from '@/theme/theme'
+import { useAuth } from '@/lib/auth'
 
-export default function HomeScreen() {
+// Guests have no portfolio yet, so they start on the market instead.
+export default function HomeRoute() {
+  const { session } = useAuth()
+  return session ? <HomeScreen /> : <Redirect href="/market" />
+}
+
+function HomeScreen() {
   const { c } = useTheme()
   const { width } = useWindowDimensions()
   const portfolio = usePortfolio()
