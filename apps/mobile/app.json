@@ -9,8 +9,8 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.sportystocks.app",
-      "supportsTablet": false,
-      "buildNumber": "1",
+      "supportsTablet": true,
+      "buildNumber": "3",
       "usesAppleSignIn": true,
       "associatedDomains": [
         "applinks:www.sportystocks.com",
@@ -21,13 +21,13 @@
     "android": {
       "package": "com.sportystocks.twa",
       "adaptiveIcon": {
-        "backgroundColor": "#0C0E14",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 16,
+      "versionCode": 18,
       "intentFilters": [
         {
           "action": "VIEW",
@@ -47,7 +47,12 @@
           "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
-      "googleServicesFile": "./firebase/google-services.json"
+      "googleServicesFile": "./firebase/google-services.json",
+      "blockedPermissions": [
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_AD_ID",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -100,6 +105,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "d70a00ab-5c99-4623-869d-15a003ee2eb1"
+      }
+    },
+    "owner": "scoresyncinc"
   }
 }

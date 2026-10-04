@@ -1,0 +1,36 @@
+# EAS archives the repository root; only the native app and shared brand are needed.
+/*
+!/apps
+/apps/*
+!/apps/mobile
+!/packages
+/packages/*
+!/packages/brand
+
+# Generate native projects from Expo config in the cloud.
+/apps/mobile/ios/
+/apps/mobile/android/
+
+# Local dependencies, credentials, development state and build output.
+**/node_modules/
+**/.env*
+**/credentials.json
+**/*.jks
+**/*.keystore
+**/*.p8
+**/*.p12
+**/*.key
+**/*.pem
+**/*.mobileprovision
+**/.claude/
+**/.expo/
+**/.DS_Store
+**/*.tsbuildinfo
+**/expo-env.d.ts
+**/dist/
+**/build/
+**/web-build/
+**/.kotlin/
+**/*.log
+**/*.orig.*
+**/.metro-health-check*
