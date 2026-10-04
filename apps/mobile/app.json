@@ -109,8 +109,8 @@
       [
         "./plugins/with-meta-sdk-android",
         {
-          "appID": "",
-          "clientToken": ""
+          "appID": "1280902063789192",
+          "clientToken": "24af3a071c4e79df57dfe97ae46dfc18"
         }
       ]
     ],
