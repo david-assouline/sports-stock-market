@@ -79,6 +79,8 @@ export default function MarketScreen() {
         value={league}
         onChange={setLeague}
         labels={SPORT_EMOJI}
+        // Screen readers say the sport, never the league name.
+        accessibilityLabel={sportName}
       />
 
       {trending.length === 2 && !query && league === 'All' ? (
