@@ -5,7 +5,6 @@ import {
   formatCoinsText,
   formatPercent,
   radius,
-  sportEmoji,
 } from '@sporty/brand'
 import { Link, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
@@ -110,59 +109,54 @@ export default function TeamScreen() {
             gap: 14,
           }}
         >
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-            }}
-          >
+          {/* One row for back, logo and name keeps the price above the fold. */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Back"
               onPress={() => router.back()}
               hitSlop={8}
-              style={{ minHeight: 44, justifyContent: 'center' }}
-            >
-              <Text variant="label" weight="600" color="#FFFFFF">
-                ‹ Back
-              </Text>
-            </Pressable>
-            <View
               style={{
-                paddingHorizontal: 8,
-                paddingVertical: 4,
-                borderRadius: 6,
-                backgroundColor: 'rgba(0,0,0,0.22)',
+                minWidth: 28,
+                minHeight: 44,
+                justifyContent: 'center',
               }}
             >
-              <Text variant="mono" color="#FFFFFF">
-                {sportEmoji(team.league)}
+              <Text
+                variant="title"
+                weight="600"
+                color="#FFFFFF"
+                style={{ fontSize: 40, lineHeight: 42 }}
+              >
+                ‹
               </Text>
-            </View>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            </Pressable>
             {/* Inverted tile so it stands out on the team-colored header. */}
             <View
               accessibilityLabel={`${team.ticker} team`}
               style={{
-                width: 52,
-                height: 52,
-                borderRadius: 14,
+                width: 40,
+                height: 40,
+                borderRadius: 11,
                 backgroundColor: '#FFFFFF',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Text variant="label" weight="800" color={tint}>
+              <Text
+                variant="label"
+                weight="800"
+                color={tint}
+                style={{ fontSize: 13 }}
+              >
                 {team.ticker.slice(0, 3)}
               </Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text
-                variant="title"
+                variant="headline"
                 color="#FFFFFF"
-                style={{ fontSize: 22, lineHeight: 28 }}
+                accessibilityRole="header"
                 numberOfLines={2}
               >
                 {team.fullName}
