@@ -67,3 +67,11 @@ Replacement Android 18 accepted and saved as production 2.0.0. Advertising-ID bl
 App availability verified Unpublished. Keep this setting until 2.0.0 approval, then re-enable. Existing users may receive the approved update; new users cannot find/install while unpublished. Managed publishing remains unavailable while unpublished. Nonblocking warnings: 26 non-phone devices lose compatibility, zero phones lost; optional R8 deobfuscation file absent (minification off). Native symbols attached.
 
 Proof: docs/store-listing/play-review-submitted.png, docs/store-listing/play-unpublished.png. No commit/push; no iOS submission.
+
+## Over-the-air updates (EAS Update) — added 2026-10-04
+
+Builds from iOS 4 and Android 19 on include `expo-updates`. Each launch checks the build's channel (`production` or `preview`, set per profile in `eas.json`) and applies a downloaded JS update on the next launch. Builds made before this (iOS 1–3, Android 16–18) can never receive updates.
+
+- Publish a JS-only change: `npm run update:production -- --message "what changed"` from `apps/mobile`, after mobile tsc and lint pass. The script passes the profile's `EXPO_PUBLIC_*` values from `eas.json`, because `eas update` does not read a profile's `env` and the app throws on launch without them.
+- `runtimeVersion` uses the `fingerprint` policy, so any native change (new native package, permissions, app.json native config, SDK upgrade) gives a new runtime version. Updates only reach builds with a matching fingerprint, which means those changes still need a store build.
+- Updates must still follow App Review rules: no changing the app's primary purpose over the air.

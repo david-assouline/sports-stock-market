@@ -7,6 +7,12 @@
     "icon": "./assets/images/icon.png",
     "scheme": "sportystocks",
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/d70a00ab-5c99-4623-869d-15a003ee2eb1"
+    },
     "ios": {
       "bundleIdentifier": "com.sportystocks.app",
       "supportsTablet": true,
