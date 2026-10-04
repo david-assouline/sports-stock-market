@@ -1,6 +1,5 @@
 import {
   accessibleTeamColor,
-  formatCoins,
   formatCoinsText,
   formatPercent,
   radius,
@@ -8,15 +7,15 @@ import {
 } from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useRef, useState } from 'react'
-import { ActivityIndicator, Pressable, View } from 'react-native'
+import { useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, Animated, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Coins } from '@/components/coin'
 import { TeamTile } from '@/components/team-tile'
 import { CardHeadline, ShareCard, useShareCard } from '@/components/share-card'
 import { Text } from '@/components/text'
-import { StateNote } from '@/components/ui'
+import { ChangeChip, StateNote } from '@/components/ui'
 import { trade, usePortfolio } from '@/lib/queries'
 import { useGame } from '@/lib/game'
 import { trackEvent } from '@/lib/analytics'
@@ -135,65 +134,111 @@ export default function TradeSheet() {
   }
 
   if (sale) {
+    const won = sale.gain > 0
     return (
       <View
         style={{
           flex: 1,
           padding: 22,
-          paddingTop: 32,
+          paddingTop: 40,
           paddingBottom: insets.bottom + 16,
           backgroundColor: c.bg,
-          gap: 18,
+          gap: 14,
+          alignItems: 'center',
         }}
       >
-        <Text variant="headline">
-          Sold {qty} shares of {team.teamName}
+        {/* Celebrate loudly, lose quietly: confetti only for a profit. */}
+        <View
+          style={{
+            width: '100%',
+            height: 120,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {won ? (
+            <Confetti
+              colors={[tint, team.secondaryColor ?? c.gain, c.gain, c.text3]}
+            />
+          ) : null}
+          <TeamTile
+            ticker={team.ticker}
+            color={team.color}
+            league={team.league}
+            secondary={team.secondaryColor}
+            size={64}
+          />
+        </View>
+        <Text variant="overline" color={c.text3}>
+          Sold · {team.ticker}
+        </Text>
+        <Text variant="title" align="center" accessibilityRole="header">
+          {won
+            ? `Cashed out on the ${team.teamName}.`
+            : `Sold ${qty} ${team.teamName} ${qty === 1 ? 'share' : 'shares'}.`}
         </Text>
         <Coins
           value={sale.gain}
           variant="display"
-          color={sale.gain > 0 ? c.gain : sale.gain < 0 ? c.loss : c.text2}
+          weight="800"
+          color={won ? c.gain : sale.gain < 0 ? c.loss : c.text2}
           signed
           decimals={2}
         />
-        <Text variant="body" color={c.text2}>
-          Realized P&amp;L · {formatPercent(sale.gainPct)}
+        {sale.gainPct !== 0 ? <ChangeChip pct={sale.gainPct} /> : null}
+        <Text variant="body" color={c.text2} align="center">
+          Realized P&amp;L on {qty} {qty === 1 ? 'share' : 'shares'}. Proceeds
+          are available to trade.
         </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Share your sale"
-          disabled={card.sharing}
-          onPress={() =>
-            card.share(
-              `Sold ${team.fullName}. Realized P&L: ${formatCoinsText(sale.gain, { signed: true })} (${formatPercent(sale.gainPct)}) on Sporty Stocks. sportystocks.com`
-            )
-          }
-          style={{
-            height: 54,
-            borderRadius: radius.button,
-            backgroundColor: c.ink,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Text variant="label" weight="700" color={c.onInk}>
-            {card.sharing ? 'Preparing…' : 'Share this trade'}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.back()}
-          style={{
-            minHeight: 48,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Text variant="label" weight="700">
-            Done
-          </Text>
-        </Pressable>
+        <View style={{ marginTop: 'auto', width: '100%', gap: 6 }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Share your sale"
+            disabled={card.sharing}
+            onPress={() =>
+              card.share(
+                `Sold ${team.fullName}. Realized P&L: ${formatCoinsText(sale.gain, { signed: true })} (${formatPercent(sale.gainPct)}) on Sporty Stocks. sportystocks.com`
+              )
+            }
+            style={{
+              height: 54,
+              borderRadius: radius.button,
+              backgroundColor: c.ink,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text variant="label" weight="700" color={c.onInk}>
+              {card.sharing
+                ? 'Preparing…'
+                : won
+                  ? 'Share the win'
+                  : 'Share this trade'}
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.back()}
+            style={{
+              minHeight: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text variant="label" weight="700">
+              Done
+            </Text>
+          </Pressable>
+        </View>
         <ShareCard cardRef={card.ref} background={tint}>
+          <TeamTile
+            ticker={team.ticker}
+            color={team.color}
+            league={team.league}
+            secondary={team.secondaryColor}
+            onTeamColor
+            size={56}
+          />
           <Text variant="overline" color="#FFFFFF">
             Sold {team.fullName}
           </Text>
@@ -226,7 +271,13 @@ export default function TradeSheet() {
       }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <TeamTile ticker={team.ticker} color={team.color} size={44} />
+        <TeamTile
+          ticker={team.ticker}
+          color={team.color}
+          league={team.league}
+          secondary={team.secondaryColor}
+          size={44}
+        />
         <View style={{ flex: 1 }}>
           <Text variant="headline">
             {isBuy ? 'Buy' : 'Sell'} {team.teamName}
@@ -286,17 +337,17 @@ export default function TradeSheet() {
 
       <View
         style={{
-          borderRadius: radius.card - 2,
+          borderRadius: radius.card,
           backgroundColor: c.surface,
           padding: 16,
           gap: 10,
         }}
       >
         <Row label={isBuy ? 'Cost' : 'You receive'} value={total} />
-        <Row label="Balance after" value={balanceAfter} />
+        <Row label="Available after" value={balanceAfter} />
         {!isBuy && holding && qty <= owned ? (
           <View style={{ gap: 4 }}>
-            <Text variant="caption" color={c.text3}>
+            <Text variant="overline" color={c.text3}>
               Estimated realized P&amp;L
             </Text>
             <View
@@ -352,11 +403,33 @@ export default function TradeSheet() {
           {error}
         </Text>
       ) : maxQty === 0 ? (
-        <Text variant="caption" color={c.text3}>
-          {isBuy
-            ? `You need at least ${formatCoins(team.price, { decimals: 2 })} SC for one share.`
-            : "You don't own any shares."}
-        </Text>
+        isBuy ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              gap: 4,
+            }}
+          >
+            <Text variant="caption" color={c.text3}>
+              You need at least
+            </Text>
+            <Coins
+              value={team.price}
+              variant="caption"
+              color={c.text3}
+              decimals={2}
+            />
+            <Text variant="caption" color={c.text3}>
+              for one share.
+            </Text>
+          </View>
+        ) : (
+          <Text variant="caption" color={c.text3}>
+            You don&apos;t own any shares.
+          </Text>
+        )
       ) : (
         <Text variant="caption" color={c.text3} align="center">
           Play money only. No real money is ever involved.
@@ -421,7 +494,7 @@ function Stepper({
       style={{
         width: 56,
         height: 56,
-        borderRadius: 18,
+        borderRadius: radius.button,
         backgroundColor: c.surface,
         alignItems: 'center',
         justifyContent: 'center',
@@ -450,7 +523,7 @@ function Chip({
       style={{
         flex: 1,
         minHeight: 44,
-        borderRadius: 12,
+        borderRadius: radius.avatar,
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: active ? c.ink : c.surface,
@@ -477,6 +550,69 @@ function Row({ label, value }: { label: string; value: number }) {
         {label}
       </Text>
       <Coins value={value} variant="label" weight="700" decimals={2} />
+    </View>
+  )
+}
+
+// Fixed spots around the crest so the burst reads the same every time.
+const CONFETTI = [
+  { x: -118, y: -38, w: 8, h: 14, r: -24 },
+  { x: -84, y: 30, w: 7, h: 7, r: 0 },
+  { x: -60, y: -52, w: 6, h: 6, r: 0 },
+  { x: -104, y: 4, w: 6, h: 12, r: 40 },
+  { x: 58, y: -50, w: 6, h: 6, r: 0 },
+  { x: 96, y: -30, w: 8, h: 14, r: 28 },
+  { x: 118, y: 14, w: 7, h: 7, r: 0 },
+  { x: 76, y: 38, w: 6, h: 12, r: -36 },
+] as const
+
+/** Static team-colored confetti that pops in once around the crest. */
+function Confetti({ colors }: { colors: string[] }) {
+  const [pop] = useState(() => new Animated.Value(0))
+  useEffect(() => {
+    Animated.spring(pop, {
+      toValue: 1,
+      friction: 5,
+      tension: 80,
+      useNativeDriver: true,
+    }).start()
+  }, [pop])
+
+  return (
+    <View
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={{ position: 'absolute', left: '50%', top: '50%' }}
+    >
+      {CONFETTI.map((p, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            position: 'absolute',
+            width: p.w,
+            height: p.h,
+            borderRadius: p.w === p.h ? p.w / 2 : 2,
+            backgroundColor: colors[i % colors.length],
+            opacity: pop,
+            transform: [
+              {
+                translateX: pop.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, p.x],
+                }),
+              },
+              {
+                translateY: pop.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, p.y],
+                }),
+              },
+              { rotate: `${p.r}deg` },
+            ],
+          }}
+        />
+      ))}
     </View>
   )
 }

@@ -1,4 +1,4 @@
-import { formatPercent } from '@sporty/brand'
+import { formatPercent, radius } from '@sporty/brand'
 import { View } from 'react-native'
 import { Coins } from '@/components/coin'
 import { Text } from '@/components/text'
@@ -29,7 +29,7 @@ export function RealizedPnl({
     <View
       style={{
         backgroundColor: c.surface,
-        borderRadius: 16,
+        borderRadius: radius.card,
         padding: 16,
         gap: 6,
       }}
@@ -42,8 +42,8 @@ export function RealizedPnl({
           retrying={query.refreshing}
         />
       ) : null}
-      <Text variant="caption" color={c.text3}>
-        Realized P&amp;L{p.unknown ? ' · recorded' : ''}
+      <Text variant="overline" color={c.text3}>
+        Realized P&amp;L
       </Text>
       <View
         style={{
@@ -64,20 +64,14 @@ export function RealizedPnl({
           ({p.cost > 0 ? formatPercent((p.amount / p.cost) * 100) : '—'})
         </Text>
       </View>
-      <Text variant="caption" color={c.text3}>
-        Sales + season settlements · since{' '}
+      <Text variant="caption" color={c.text3} numberOfLines={1}>
+        Since{' '}
         {new Date(p.since).toLocaleDateString(undefined, {
           month: 'short',
-          day: 'numeric',
           year: 'numeric',
         })}
+        {p.unknown ? ` · ${p.unknown} without cost basis left out` : ''}
       </Text>
-      {p.unknown ? (
-        <Text variant="caption" color={c.text3}>
-          {p.unknown} result{p.unknown === 1 ? '' : 's'} excluded: cost basis
-          unavailable.
-        </Text>
-      ) : null}
     </View>
   )
 }

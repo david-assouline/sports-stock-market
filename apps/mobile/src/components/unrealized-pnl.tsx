@@ -1,4 +1,4 @@
-import { formatPercent, unrealizedPnl } from '@sporty/brand'
+import { formatPercent, radius, unrealizedPnl } from '@sporty/brand'
 import { View } from 'react-native'
 
 import { Coins } from '@/components/coin'
@@ -28,14 +28,14 @@ export function UnrealizedPnl({
           ? { alignItems: 'flex-end', gap: 2 }
           : {
               backgroundColor: c.surface,
-              borderRadius: 16,
+              borderRadius: radius.card,
               padding: 16,
               gap: 6,
             }
       }
     >
       {showLabel ? (
-        <Text variant="caption" color={c.text3}>
+        <Text variant="overline" color={c.text3}>
           Unrealized P&amp;L
         </Text>
       ) : null}

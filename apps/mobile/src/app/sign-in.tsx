@@ -98,6 +98,16 @@ export default function SignInScreen() {
     }
   }
 
+  // Apple and Google can create a new account too, so a typed invite code must
+  // be saved before them as well as before email sign-up.
+  const keepInvite = () => {
+    const code = normalizeInviteCode(inviteCode)
+    if (inviteCode && code.length !== 6) {
+      throw new Error('Enter the 6-character invite code.')
+    }
+    if (code) setPendingInvite(code)
+  }
+
   const submit = () =>
     run(async () => {
       if (mode === 'Sign in') {
@@ -213,14 +223,24 @@ export default function SignInScreen() {
               }
               cornerRadius={radius.button}
               style={{ height: 52 }}
-              onPress={() => run(signInWithApple)}
+              onPress={() =>
+                run(async () => {
+                  keepInvite()
+                  await signInWithApple()
+                })
+              }
             />
           ) : null}
           <GoogleButton
             height={52}
             borderRadius={radius.button}
             disabled={busy}
-            onPress={() => run(signInWithGoogle)}
+            onPress={() =>
+              run(async () => {
+                keepInvite()
+                await signInWithGoogle()
+              })
+            }
           />
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

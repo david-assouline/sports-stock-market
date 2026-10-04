@@ -1,9 +1,8 @@
 import {
   formatCoins,
-  formatCoinsText,
   formatPercent,
   radius,
-  sportEmoji,
+  unrealizedPnl,
 } from '@sporty/brand'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useState, type ReactNode } from 'react'
@@ -11,11 +10,10 @@ import { Alert, Pressable, View } from 'react-native'
 
 import { PlayerBadges } from '@/components/player-badges'
 import { Coins } from '@/components/coin'
-import { ActivityLinks } from '@/components/activity-links'
-import { RealizedPnl } from '@/components/realized-pnl'
+import { PerformanceCard } from '@/components/performance-card'
 import { FollowButton, PlayerRow } from '@/components/player-row'
+import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
-import { UnrealizedPnl } from '@/components/unrealized-pnl'
 import {
   Avatar,
   BackHeader,
@@ -25,6 +23,8 @@ import {
 } from '@/components/ui'
 import {
   blockPlayer,
+  type PlayerHolding,
+  type PlayerTrade,
   timeAgo,
   unblockPlayer,
   useFollowList,
@@ -32,6 +32,7 @@ import {
 } from '@/lib/social'
 import { useTheme } from '@/theme/theme'
 import { useInvestingSummary } from '@/lib/investing'
+import { useMarket } from '@/lib/queries'
 
 const CONNECTIONS = ['Followers', 'Following'] as const
 
@@ -40,7 +41,11 @@ export default function PlayerScreen() {
   const { c } = useTheme()
   const profile = usePlayerProfile(id)
   const investing = useInvestingSummary(id)
+  const market = useMarket()
   const p = profile.data
+  const secondaryById = new Map(
+    (market.data ?? []).map((t) => [t.id, t.secondaryColor] as const)
+  )
   const [connection, setConnection] =
     useState<(typeof CONNECTIONS)[number]>('Followers')
   const list = useFollowList(
@@ -191,93 +196,24 @@ export default function PlayerScreen() {
         <Stat label="Portfolio" coins={p.totalValue} />
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Stat label="SC balance" coins={p.cash} />
-        <Stat
-          label="In teams"
-          coins={p.holdings.reduce(
-            (total, holding) => total + holding.value,
-            0
-          )}
-        />
-      </View>
-
-      <UnrealizedPnl
-        value={p.holdings.reduce((sum, h) => sum + h.value, 0)}
+      <PerformanceCard
+        balance={p.cash}
+        invested={p.holdings.reduce((sum, h) => sum + h.value, 0)}
         cost={p.holdings.reduce((sum, h) => sum + h.totalCost, 0)}
+        realized={investing}
+        userId={p.id}
       />
-
-      <RealizedPnl query={investing} />
-      <ActivityLinks userId={p.id} />
       <PlayerBadges userId={p.id} />
 
       <Section title="Teams held">
         {p.holdings.length ? (
-          <View style={{ gap: 4 }}>
+          <View style={{ gap: 6 }}>
             {p.holdings.map((holding) => (
-              <Pressable
+              <HoldingRow
                 key={holding.teamId}
-                accessibilityRole="button"
-                accessibilityLabel={`${holding.fullName}, open team`}
-                onPress={() =>
-                  router.push({
-                    pathname: '/team/[id]',
-                    params: { id: holding.teamId },
-                  })
-                }
-                style={{
-                  minHeight: 50,
-                  paddingVertical: 8,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  borderBottomWidth: 1,
-                  borderBottomColor: c.line,
-                }}
-              >
-                <View
-                  style={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 10,
-                    backgroundColor: holding.color,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginRight: 10,
-                  }}
-                >
-                  <Text variant="caption" weight="800" color="#FFFFFF">
-                    {holding.ticker.slice(0, 3)}
-                  </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text variant="label" weight="600" numberOfLines={1}>
-                    {holding.teamName}
-                  </Text>
-                  <Text variant="caption" color={c.text3}>
-                    {sportEmoji(holding.league)} ·{' '}
-                    {formatCoins(holding.quantity)} shares
-                  </Text>
-                  <Text variant="caption" color={c.text3}>
-                    Avg cost{' '}
-                    {formatCoinsText(holding.averageCost, { decimals: 2 })}
-                  </Text>
-                  <Text variant="caption" color={c.text3}>
-                    Total cost{' '}
-                    {formatCoinsText(holding.totalCost, { decimals: 2 })}
-                  </Text>
-                </View>
-                <View style={{ alignItems: 'flex-end', gap: 4 }}>
-                  <Coins value={holding.value} variant="label" decimals={2} />
-                  <UnrealizedPnl
-                    value={holding.value}
-                    cost={holding.totalCost}
-                    compact
-                  />
-                  <Text variant="caption" color={c.text3}>
-                    {formatCoinsText(holding.price, { decimals: 2 })}/share
-                  </Text>
-                </View>
-              </Pressable>
+                holding={holding}
+                secondary={secondaryById.get(holding.teamId)}
+              />
             ))}
           </View>
         ) : (
@@ -287,34 +223,13 @@ export default function PlayerScreen() {
 
       <Section title="Recent trades">
         {p.recentTrades.length ? (
-          <View style={{ gap: 4 }}>
+          <View style={{ gap: 6 }}>
             {p.recentTrades.map((trade) => (
-              <View
+              <TradeRow
                 key={trade.id}
-                style={{
-                  minHeight: 48,
-                  paddingVertical: 8,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  borderBottomWidth: 1,
-                  borderBottomColor: c.line,
-                }}
-              >
-                <View style={{ flex: 1 }}>
-                  <Text variant="label" weight="600">
-                    {trade.type === 'BUY' ? 'Bought' : 'Sold'} {trade.teamName}
-                  </Text>
-                  <Text variant="caption" color={c.text3}>
-                    {formatCoins(trade.quantity)} shares ·{' '}
-                    {timeAgo(trade.createdAt)}
-                  </Text>
-                  <Text variant="caption" color={c.text3}>
-                    {sportEmoji(trade.league)} ·{' '}
-                    {formatCoinsText(trade.price, { decimals: 2 })}/share
-                  </Text>
-                </View>
-                <Coins value={trade.amount} variant="label" decimals={2} />
-              </View>
+                trade={trade}
+                secondary={secondaryById.get(trade.teamId)}
+              />
             ))}
           </View>
         ) : (
@@ -416,12 +331,12 @@ function Stat({
         flex: 1,
         minHeight: 78,
         padding: 12,
-        borderRadius: radius.card - 2,
+        borderRadius: radius.card,
         backgroundColor: c.surface,
         gap: 4,
       }}
     >
-      <Text variant="caption" color={c.text3}>
+      <Text variant="overline" color={c.text3}>
         {label}
       </Text>
       {coins === undefined ? (
@@ -431,6 +346,135 @@ function Stat({
       ) : (
         <Coins value={coins} variant="label" weight="800" decimals={2} />
       )}
+    </View>
+  )
+}
+
+function HoldingRow({
+  holding,
+  secondary,
+}: {
+  holding: PlayerHolding
+  secondary: string | null | undefined
+}) {
+  const { c } = useTheme()
+  const pnl = unrealizedPnl(holding.value, holding.totalCost)
+  const pnlColor = pnl.amount > 0 ? c.gain : pnl.amount < 0 ? c.loss : c.text3
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${holding.fullName}, open team`}
+      onPress={() =>
+        router.push({
+          pathname: '/team/[id]',
+          params: { id: holding.teamId },
+        })
+      }
+      style={({ pressed }) => ({
+        minHeight: 52,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        opacity: pressed ? 0.6 : 1,
+      })}
+    >
+      <TeamTile
+        ticker={holding.ticker}
+        color={holding.color}
+        league={holding.league}
+        secondary={secondary}
+        size={40}
+      />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="label" weight="700" numberOfLines={1}>
+          {holding.teamName}
+        </Text>
+        <Text variant="caption" color={c.text3} numberOfLines={1}>
+          {formatCoins(holding.quantity)}{' '}
+          {holding.quantity === 1 ? 'share' : 'shares'}
+        </Text>
+      </View>
+      <View style={{ alignItems: 'flex-end', gap: 2 }}>
+        <Coins
+          value={holding.value}
+          variant="label"
+          weight="700"
+          decimals={2}
+        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Coins
+            value={pnl.amount}
+            signed
+            decimals={2}
+            variant="mono"
+            color={pnlColor}
+          />
+          {pnl.percent === null ? null : (
+            <Text variant="mono" color={pnlColor}>
+              {formatPercent(pnl.percent)}
+            </Text>
+          )}
+        </View>
+      </View>
+    </Pressable>
+  )
+}
+
+function TradeRow({
+  trade,
+  secondary,
+}: {
+  trade: PlayerTrade
+  secondary: string | null | undefined
+}) {
+  const { c } = useTheme()
+  const bought = trade.type === 'BUY'
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${bought ? 'Bought' : 'Sold'} ${formatCoins(trade.quantity)} ${trade.teamName} shares, ${timeAgo(trade.createdAt)}`}
+      style={{
+        minHeight: 52,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+      }}
+    >
+      <TeamTile
+        ticker={trade.ticker}
+        color={trade.color}
+        league={trade.league}
+        secondary={secondary}
+        size={40}
+      />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="label" weight="700" numberOfLines={1}>
+          {trade.teamName}
+        </Text>
+        <Text variant="overline" color={c.text3} numberOfLines={1}>
+          {bought ? 'Bought' : 'Sold'} · {timeAgo(trade.createdAt)}
+        </Text>
+      </View>
+      <View style={{ alignItems: 'flex-end', gap: 2 }}>
+        <Coins
+          value={bought ? -trade.amount : trade.amount}
+          signed
+          variant="label"
+          weight="700"
+          decimals={2}
+        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+          <Text variant="mono" color={c.text3}>
+            {formatCoins(trade.quantity)} ×
+          </Text>
+          <Coins
+            value={trade.price}
+            decimals={2}
+            variant="mono"
+            color={c.text3}
+          />
+        </View>
+      </View>
     </View>
   )
 }

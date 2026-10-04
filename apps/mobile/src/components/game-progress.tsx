@@ -1,4 +1,6 @@
+import { radius } from '@sporty/brand'
 import { router } from 'expo-router'
+import type { ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import { Coins } from '@/components/coin'
 import { Text } from '@/components/text'
@@ -46,7 +48,7 @@ export function GameProgress({ full = false }: { full?: boolean }) {
       <View
         style={{
           backgroundColor: c.surface,
-          borderRadius: 20,
+          borderRadius: radius.card,
           padding: 16,
           gap: 20,
         }}
@@ -63,29 +65,35 @@ export function GameProgress({ full = false }: { full?: boolean }) {
               <Text variant="label" weight="700" style={{ flex: 1 }}>
                 {challenge.name}
               </Text>
-              <View
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
-              >
-                <Text
-                  variant="caption"
-                  color={challenge.rewarded ? c.gain : c.text2}
+              {challenge.rewarded ? (
+                <TrophyChip>
+                  <Coins
+                    value={challenge.reward}
+                    variant="caption"
+                    weight="700"
+                    signed
+                    color={c.onTrophy}
+                    coinColor={c.onTrophy}
+                  />
+                </TrophyChip>
+              ) : (
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                  }}
                 >
-                  {challenge.rewarded
-                    ? '✓'
-                    : `${challenge.progress}/${challenge.target} ·`}
-                </Text>
-                <Coins
-                  value={challenge.reward}
-                  variant="caption"
-                  signed={challenge.rewarded}
-                  color={challenge.rewarded ? c.gain : c.text2}
-                />
-                {challenge.rewarded ? (
-                  <Text variant="caption" color={c.gain}>
-                    earned
+                  <Text variant="caption" color={c.text2}>
+                    {`${challenge.progress}/${challenge.target} ·`}
                   </Text>
-                ) : null}
-              </View>
+                  <Coins
+                    value={challenge.reward}
+                    variant="caption"
+                    color={c.text2}
+                  />
+                </View>
+              )}
             </View>
             {full ? (
               <Text variant="caption" color={c.text2}>
@@ -119,28 +127,20 @@ export function GameProgress({ full = false }: { full?: boolean }) {
           <Text variant="caption" color={c.text3}>
             Resets{' '}
             {new Date(data.resets_at).toLocaleDateString(undefined, {
-              weekday: 'long',
-              month: 'short',
-              day: 'numeric',
+              weekday: 'short',
               timeZone: data.timezone,
             })}{' '}
-            at midnight · {data.timezone}
+            at midnight, {cityName(data.timezone)} time
           </Text>
           <Text variant="headline">Badges</Text>
           {data.badges.map((badge) => (
             <BadgeRow key={badge.key} badge={badge} />
           ))}
-          <Text variant="caption" color={c.text2}>
+          <Text variant="caption" color={c.text3}>
             Each badge pays once. Weekly challenges pay once per week. Rewards
-            count toward your SC balance and game portfolio, and are separate
-            from investing P&amp;L.
+            add to your Sporty Coins balance and game portfolio, separate from
+            investing P&amp;L.
           </Text>
-          <View style={{ gap: 4 }}>
-            <Text variant="caption" color={c.text3}>
-              Game rewards earned
-            </Text>
-            <Coins value={data.earned} variant="title" />
-          </View>
         </>
       ) : null}
       {game.error ? (
@@ -154,8 +154,40 @@ export function GameProgress({ full = false }: { full?: boolean }) {
     </View>
   )
 }
+/** "America/Toronto" → "Toronto". */
+function cityName(timezone: string): string {
+  return (timezone.split('/').pop() ?? timezone).replaceAll('_', ' ')
+}
+
+/** Game layer: a trophy-yellow chip with a check, for completed items. */
+function TrophyChip({ children }: { children: ReactNode }) {
+  const { c } = useTheme()
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: radius.chip,
+        backgroundColor: c.trophy,
+      }}
+    >
+      <Icon name="check" size={12} color={c.onTrophy} strokeWidth={3} />
+      {children}
+    </View>
+  )
+}
+
 function BadgeRow({ badge }: { badge: GameBadge }) {
   const { c } = useTheme()
+  const earned = badge.earned_at
+    ? new Date(badge.earned_at).toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+      })
+    : null
   return (
     <View
       style={{
@@ -163,15 +195,11 @@ function BadgeRow({ badge }: { badge: GameBadge }) {
         gap: 12,
         alignItems: 'center',
         padding: 16,
-        borderRadius: 18,
+        borderRadius: radius.card,
         backgroundColor: c.surface,
       }}
     >
-      <Icon
-        name="badge"
-        size={28}
-        color={badge.earned_at ? c.trophy : c.text3}
-      />
+      <Icon name="badge" size={28} color={earned ? c.trophy : c.text3} />
       <View style={{ flex: 1, gap: 3 }}>
         <Text variant="label" weight="700">
           {badge.name}
@@ -179,12 +207,32 @@ function BadgeRow({ badge }: { badge: GameBadge }) {
         <Text variant="caption" color={c.text2}>
           {badge.detail}
         </Text>
-        <Text variant="caption" color={badge.earned_at ? c.gain : c.text3}>
-          {badge.earned_at
-            ? `Earned · ${new Date(badge.earned_at).toLocaleDateString()}`
-            : `${badge.reward} SC when unlocked`}
-        </Text>
       </View>
+      {earned ? (
+        <View accessibilityLabel={`Earned ${earned}`}>
+          <TrophyChip>
+            <Text variant="mono" color={c.onTrophy}>
+              {earned}
+            </Text>
+          </TrophyChip>
+        </View>
+      ) : (
+        <View
+          accessibilityLabel="Reward when unlocked"
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            paddingHorizontal: 8,
+            paddingVertical: 3,
+            borderRadius: radius.chip,
+            backgroundColor: c.bg,
+          }}
+        >
+          <Icon name="lock" size={12} color={c.text3} />
+          <Coins value={badge.reward} variant="caption" color={c.text2} />
+        </View>
+      )}
     </View>
   )
 }

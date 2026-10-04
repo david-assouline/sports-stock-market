@@ -5,6 +5,7 @@ import {
   formatCoinsText,
   formatPercent,
   radius,
+  unrealizedPnl,
 } from '@sporty/brand'
 import { Link, router, useLocalSearchParams } from 'expo-router'
 import { useState } from 'react'
@@ -27,8 +28,8 @@ import {
   ShareCard,
   useShareCard,
 } from '@/components/share-card'
+import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
-import { UnrealizedPnl } from '@/components/unrealized-pnl'
 import { ChangeChip, StateNote } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
 import { useMarket, usePortfolio, useTeamHistory } from '@/lib/queries'
@@ -131,27 +132,15 @@ export default function TeamScreen() {
                 ‹
               </Text>
             </Pressable>
-            {/* Inverted tile so it stands out on the team-colored header. */}
-            <View
-              accessibilityLabel={`${team.ticker} team`}
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 11,
-                backgroundColor: '#FFFFFF',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text
-                variant="label"
-                weight="800"
-                color={tint}
-                style={{ fontSize: 13 }}
-              >
-                {team.ticker.slice(0, 3)}
-              </Text>
-            </View>
+            {/* White ring so the crest stands out on the team-colored header. */}
+            <TeamTile
+              ticker={team.ticker}
+              color={team.color}
+              league={team.league}
+              secondary={team.secondaryColor}
+              onTeamColor
+              size={44}
+            />
             <View style={{ flex: 1 }}>
               <Text
                 variant="headline"
@@ -224,7 +213,7 @@ export default function TeamScreen() {
                   minHeight: 36,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  borderRadius: 8,
+                  borderRadius: radius.chip,
                   backgroundColor:
                     r.label === range.label ? tint : 'transparent',
                 }}
@@ -245,7 +234,7 @@ export default function TeamScreen() {
                 flexDirection: 'row',
                 gap: 10,
                 alignItems: 'center',
-                borderRadius: 16,
+                borderRadius: radius.card,
                 backgroundColor: c.surface,
                 padding: 14,
               }}
@@ -258,45 +247,35 @@ export default function TeamScreen() {
             </View>
           ) : null}
 
-          {holding ? (
-            <UnrealizedPnl value={holding.value} cost={holding.totalCost} />
+          {holding && holding.quantity > 0 ? (
+            <PositionCard
+              quantity={holding.quantity}
+              value={holding.value}
+              cost={holding.totalCost}
+              averageCost={holding.averageCost}
+            />
           ) : null}
-          {/* Trade history, live games and positions are account-only reads. */}
+
+          {/* Trade history and live games are account-only reads. */}
           {guest ? null : (
             <>
               <ActivityLinks teamId={team.id} />
               <TeamGameCard teamId={team.id} />
-
-              <View
-                style={{
-                  borderRadius: radius.card - 2,
-                  backgroundColor: c.surface,
-                  padding: 16,
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  rowGap: 14,
-                }}
-              >
-                <Stat
-                  label="You own"
-                  value={`${holding?.quantity ?? 0} shares`}
-                />
-                <Stat label="Market value" coins={holding?.value ?? 0} />
-                <Stat label="Avg cost" coins={holding?.averageCost ?? 0} />
-                <Stat
-                  label="Payout if champs"
-                  coins={(holding?.quantity ?? 0) * CHAMPION_PAYOUT_PER_SHARE}
-                />
-              </View>
             </>
           )}
 
-          <Text variant="caption" color={c.text3}>
-            If the {team.teamName} win the title, every share pays{' '}
-            {CHAMPION_PAYOUT_PER_SHARE} SC. Prices move with their championship
-            odds.
-          </Text>
-          {holding ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <Coins
+              value={CHAMPION_PAYOUT_PER_SHARE}
+              variant="caption"
+              color={c.text3}
+              decimals={0}
+            />
+            <Text variant="caption" color={c.text3} style={{ flexShrink: 1 }}>
+              per share if they win the title
+            </Text>
+          </View>
+          {holding && holding.quantity > 0 ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Share your position"
@@ -393,8 +372,16 @@ export default function TeamScreen() {
           </Pressable>
         </Link>
       </View>
-      {holding ? (
+      {holding && holding.quantity > 0 ? (
         <ShareCard cardRef={card.ref} background={tint}>
+          <TeamTile
+            ticker={team.ticker}
+            color={team.color}
+            league={team.league}
+            secondary={team.secondaryColor}
+            onTeamColor
+            size={56}
+          />
           <Text variant="overline" color="#FFFFFF">
             Backing {team.fullName}
           </Text>
@@ -416,14 +403,78 @@ export default function TeamScreen() {
   )
 }
 
+/** The player's stake: unrealized gain/loss up top, the numbers beneath. */
+function PositionCard({
+  quantity,
+  value,
+  cost,
+  averageCost,
+}: {
+  quantity: number
+  value: number
+  cost: number
+  averageCost: number
+}) {
+  const { c } = useTheme()
+  const pnl = unrealizedPnl(value, cost)
+  const color = pnl.amount > 0 ? c.gain : pnl.amount < 0 ? c.loss : c.text2
+
+  return (
+    <View
+      style={{
+        backgroundColor: c.surface,
+        borderRadius: radius.card,
+        padding: 16,
+        gap: 14,
+      }}
+    >
+      <Text variant="overline" color={c.text3}>
+        Your position
+      </Text>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: 10,
+        }}
+      >
+        <Coins
+          value={pnl.amount}
+          variant="title"
+          weight="800"
+          color={color}
+          signed
+          decimals={2}
+        />
+        {pnl.percent !== null && pnl.amount !== 0 ? (
+          <ChangeChip pct={pnl.percent} />
+        ) : null}
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 }}>
+        <Stat label="Shares" value={String(quantity)} />
+        <Stat label="Market value" coins={value} />
+        <Stat label="Avg cost" coins={averageCost} />
+        <Stat
+          label="Payout if they win"
+          coins={quantity * CHAMPION_PAYOUT_PER_SHARE}
+          decimals={0}
+        />
+      </View>
+    </View>
+  )
+}
+
 function Stat({
   label,
   value,
   coins,
+  decimals = 2,
 }: {
   label: string
   value?: string
   coins?: number
+  decimals?: number
 }) {
   const { c } = useTheme()
   return (
@@ -432,7 +483,7 @@ function Stat({
         {label}
       </Text>
       {coins !== undefined ? (
-        <Coins value={coins} variant="label" weight="700" decimals={2} />
+        <Coins value={coins} variant="label" weight="700" decimals={decimals} />
       ) : (
         <Text variant="label" weight="700">
           {value}

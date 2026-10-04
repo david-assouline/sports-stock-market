@@ -4,11 +4,9 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
-import { ActivityLinks } from '@/components/activity-links'
-import { RealizedPnl } from '@/components/realized-pnl'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
-import { UnrealizedPnl } from '@/components/unrealized-pnl'
+import { PerformanceCard } from '@/components/performance-card'
 import { Avatar, Screen, Segmented, StateNote } from '@/components/ui'
 import { deleteAccount, signOut, useAuth } from '@/lib/auth'
 import { usePortfolio } from '@/lib/queries'
@@ -121,13 +119,13 @@ function ProfileScreen() {
           <View
             style={{
               flex: 1,
-              borderRadius: 16,
+              borderRadius: radius.card,
               backgroundColor: c.surface,
-              padding: 12,
-              gap: 2,
+              padding: 16,
+              gap: 4,
             }}
           >
-            <Text variant="caption" color={c.text3}>
+            <Text variant="overline" color={c.text3}>
               Portfolio
             </Text>
             <Coins value={p.total} decimals={2} variant="headline" />
@@ -135,18 +133,24 @@ function ProfileScreen() {
           <View
             style={{
               flex: 1,
-              borderRadius: 16,
+              borderRadius: radius.card,
               backgroundColor: c.surface,
-              padding: 12,
-              gap: 2,
+              padding: 16,
+              gap: 4,
             }}
           >
-            <Text variant="caption" color={c.text3}>
+            <Text variant="overline" color={c.text3}>
               Return
             </Text>
             <Text
               variant="headline"
-              color={p.total >= p.profile.deposits ? c.gain : c.loss}
+              color={
+                p.total > p.profile.deposits
+                  ? c.gain
+                  : p.total < p.profile.deposits
+                    ? c.loss
+                    : c.text
+              }
             >
               {formatPercent(
                 p.profile.deposits > 0
@@ -159,13 +163,13 @@ function ProfileScreen() {
       ) : null}
 
       {p ? (
-        <UnrealizedPnl
-          value={p.total - p.balance}
+        <PerformanceCard
+          balance={p.balance}
+          invested={p.total - p.balance}
           cost={p.holdings.reduce((sum, h) => sum + h.totalCost, 0)}
+          realized={investing}
         />
       ) : null}
-      <RealizedPnl query={investing} />
-      <ActivityLinks />
 
       <Pressable
         accessibilityRole="button"
@@ -192,7 +196,7 @@ function ProfileScreen() {
         style={{
           minHeight: 54,
           padding: 16,
-          borderRadius: 16,
+          borderRadius: radius.card,
           backgroundColor: c.surface,
         }}
       >

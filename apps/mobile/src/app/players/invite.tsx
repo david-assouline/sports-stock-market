@@ -1,7 +1,8 @@
-import { formatCoins, formatCoinsText, radius } from '@sporty/brand'
+import { formatCoins, radius } from '@sporty/brand'
 import { useState } from 'react'
 import { Pressable, Share, TextInput, View } from 'react-native'
 
+import { Coins } from '@/components/coin'
 import { Text } from '@/components/text'
 import { BackHeader, Screen, StateNote } from '@/components/ui'
 import {
@@ -16,13 +17,20 @@ import {
 import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
+interface Notice {
+  ok: boolean
+  text: string
+  /** Bonus amount shown with the coin glyph after the text. */
+  bonus?: number
+}
+
 export default function InviteScreen() {
   const { c, mode } = useTheme()
   const referral = useMyReferral()
   const [email, setEmail] = useState('')
   const [sending, setSending] = useState(false)
   const [sharing, setSharing] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<Notice | null>(null)
   const pending = usePendingInvite()
   const [typedCode, setTypedCode] = useState<string | null>(null)
   const code = typedCode ?? pending ?? ''
@@ -36,14 +44,23 @@ export default function InviteScreen() {
       setTypedCode('')
       setNotice(
         result.status === 'COMPLETED'
-          ? `You joined ${result.referrer_username}’s invite. Your 100 SC bonus is in.`
-          : `You joined ${result.referrer_username}’s invite. Your bonus arrives after your first trade.`
+          ? {
+              ok: true,
+              text: `You joined ${result.referrer_username}’s invite. Your bonus is in:`,
+              bonus: 100,
+            }
+          : {
+              ok: true,
+              text: `You joined ${result.referrer_username}’s invite. Your bonus arrives after your first trade.`,
+            }
       )
       await referral.refresh()
     } catch (error) {
-      setNotice(
-        error instanceof Error ? error.message : 'Could not apply the code.'
-      )
+      setNotice({
+        ok: false,
+        text:
+          error instanceof Error ? error.message : 'Could not apply the code.',
+      })
     } finally {
       setRedeeming(false)
     }
@@ -56,7 +73,7 @@ export default function InviteScreen() {
     try {
       await Share.share({ message: inviteMessage(referral.data.code) })
     } catch {
-      setNotice('Could not share the invite. Try again.')
+      setNotice({ ok: false, text: 'Could not share the invite. Try again.' })
     } finally {
       setSharing(false)
     }
@@ -68,11 +85,12 @@ export default function InviteScreen() {
     try {
       await sendEmailInvite(email)
       setEmail('')
-      setNotice('Invite sent.')
+      setNotice({ ok: true, text: 'Invite sent.' })
     } catch (error) {
-      setNotice(
-        error instanceof Error ? error.message : 'Could not send invite.'
-      )
+      setNotice({
+        ok: false,
+        text: error instanceof Error ? error.message : 'Could not send invite.',
+      })
     } finally {
       setSending(false)
     }
@@ -112,16 +130,33 @@ export default function InviteScreen() {
               gap: 8,
             }}
           >
-            <Text variant="caption" color={c.text3}>
+            <Text variant="overline" color={c.text3}>
               Your invite code
             </Text>
-            <Text variant="display" weight="800" style={{ letterSpacing: 4 }}>
+            <Text
+              variant="title"
+              weight="700"
+              mono
+              selectable
+              style={{ fontSize: 40, lineHeight: 48, letterSpacing: 6 }}
+            >
               {referral.data.code}
             </Text>
-            <Text variant="caption" color={c.text2}>
-              {referral.data.completed} joined ·{' '}
-              {formatCoinsText(referral.data.earned)} earned
-            </Text>
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+            >
+              <Text variant="caption" color={c.text2}>
+                {referral.data.completed} joined ·
+              </Text>
+              <Coins
+                value={referral.data.earned}
+                variant="caption"
+                color={c.text2}
+              />
+              <Text variant="caption" color={c.text2}>
+                earned
+              </Text>
+            </View>
           </View>
 
           <PressableButton
@@ -149,7 +184,7 @@ export default function InviteScreen() {
                 style={{
                   height: 52,
                   paddingHorizontal: 16,
-                  borderRadius: 14,
+                  borderRadius: radius.button,
                   backgroundColor: c.surface,
                   color: c.text,
                   fontFamily: sansFamily('400'),
@@ -180,7 +215,7 @@ export default function InviteScreen() {
               accessibilityLabel="Friend’s email"
               style={{
                 height: 52,
-                borderRadius: 14,
+                borderRadius: radius.button,
                 backgroundColor: c.surface,
                 paddingHorizontal: 16,
                 fontFamily: sansFamily('400'),
@@ -194,16 +229,21 @@ export default function InviteScreen() {
               disabled={!canSend}
             />
             {notice ? (
-              <Text
-                variant="caption"
-                color={
-                  notice === 'Invite sent.' || notice.startsWith('You joined')
-                    ? c.gain
-                    : c.loss
-                }
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
               >
-                {notice}
-              </Text>
+                <Text variant="caption" color={notice.ok ? c.text : c.loss}>
+                  {notice.text}
+                </Text>
+                {notice.bonus ? (
+                  <Coins value={notice.bonus} variant="caption" />
+                ) : null}
+              </View>
             ) : null}
           </View>
         </>

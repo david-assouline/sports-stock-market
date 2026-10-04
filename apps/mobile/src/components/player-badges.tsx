@@ -1,3 +1,4 @@
+import { radius } from '@sporty/brand'
 import { View } from 'react-native'
 import { Text } from '@/components/text'
 import { Icon } from '@/components/icon'
@@ -39,7 +40,7 @@ export function PlayerBadges({ userId }: { userId: string }) {
           style={{
             backgroundColor: c.surface,
             padding: 14,
-            borderRadius: 16,
+            borderRadius: radius.card,
             flexDirection: 'row',
             alignItems: 'center',
             gap: 12,

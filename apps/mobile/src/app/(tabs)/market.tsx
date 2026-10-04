@@ -11,6 +11,7 @@ import { Pressable, TextInput, View } from 'react-native'
 import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
 import { TeamRow } from '@/components/team-row'
+import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import { ChangeChip, Screen, Segmented, StateNote } from '@/components/ui'
 import { useMarket } from '@/lib/queries'
@@ -51,7 +52,7 @@ export default function MarketScreen() {
           gap: 10,
           height: 48,
           paddingHorizontal: 14,
-          borderRadius: 14,
+          borderRadius: radius.button,
           backgroundColor: c.surface,
         }}
       >
@@ -106,7 +107,7 @@ export default function MarketScreen() {
                     gap: 10,
                   }}
                 >
-                  {/* Wraps the chip under the ticker when large text leaves no room. */}
+                  {/* Wraps the chip under the crest when large text leaves no room. */}
                   <View
                     style={{
                       flexDirection: 'row',
@@ -116,9 +117,14 @@ export default function MarketScreen() {
                       gap: 6,
                     }}
                   >
-                    <Text variant="label" weight="800" color="#FFFFFF">
-                      {t.ticker}
-                    </Text>
+                    <TeamTile
+                      ticker={t.ticker}
+                      color={t.color}
+                      league={t.league}
+                      secondary={t.secondaryColor}
+                      onTeamColor
+                      size={36}
+                    />
                     <ChangeChip pct={t.changePct} onColor />
                   </View>
                   <Coins

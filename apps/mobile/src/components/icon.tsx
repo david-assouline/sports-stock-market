@@ -12,6 +12,7 @@ export type IconName =
   | 'trophy'
   | 'badge'
   | 'lock'
+  | 'check'
   | 'chevron-right'
   | 'moon'
   | 'sun'
@@ -95,6 +96,7 @@ export function Icon({
           <Path {...p} d="M8.5 14 7 22l5-3 5 3-1.5-8" />
         </>
       )}
+      {name === 'check' && <Path {...p} d="M20 6 9 17l-5-5" />}
       {name === 'lock' && (
         <>
           <Rect {...p} x={5} y={11} width={14} height={10} rx={2} />

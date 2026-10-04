@@ -4,14 +4,14 @@ import { GameProgress } from '@/components/game-progress'
 import { Link, Redirect } from 'expo-router'
 import { Pressable, useWindowDimensions, View } from 'react-native'
 
+import { radius } from '@sporty/brand'
+
 import { Coins } from '@/components/coin'
-import { ActivityLinks } from '@/components/activity-links'
-import { RealizedPnl } from '@/components/realized-pnl'
 import { LineChart } from '@/components/line-chart'
 import { Logo } from '@/components/logo'
 import { TeamRow } from '@/components/team-row'
 import { Text } from '@/components/text'
-import { UnrealizedPnl } from '@/components/unrealized-pnl'
+import { PerformanceCard } from '@/components/performance-card'
 import { Screen, StateNote, StreakChip } from '@/components/ui'
 import { usePortfolio, usePortfolioHistory } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
@@ -103,7 +103,7 @@ function HomeScreen() {
       ) : (
         <>
           <View style={{ gap: 2 }}>
-            <Text variant="caption" color={c.text3}>
+            <Text variant="overline" color={c.text3}>
               Portfolio · play money
             </Text>
             <Coins value={p.total} variant="hero" decimals={2} />
@@ -136,7 +136,7 @@ function HomeScreen() {
             <View
               style={{
                 height: 96,
-                borderRadius: 20,
+                borderRadius: radius.card,
                 backgroundColor: c.surface,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -149,45 +149,12 @@ function HomeScreen() {
             </View>
           )}
 
-          <UnrealizedPnl
-            value={p.total - p.balance}
+          <PerformanceCard
+            balance={p.balance}
+            invested={p.total - p.balance}
             cost={p.holdings.reduce((sum, h) => sum + h.totalCost, 0)}
+            realized={investing}
           />
-          <RealizedPnl query={investing} />
-          <ActivityLinks />
-
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <View
-              style={{
-                flex: 1,
-                borderRadius: 16,
-                backgroundColor: c.surface,
-                padding: 12,
-              }}
-            >
-              <Text variant="caption" color={c.text3}>
-                Balance
-              </Text>
-              <Coins value={p.balance} variant="headline" decimals={2} />
-            </View>
-            <View
-              style={{
-                flex: 1,
-                borderRadius: 16,
-                backgroundColor: c.surface,
-                padding: 12,
-              }}
-            >
-              <Text variant="caption" color={c.text3}>
-                In teams
-              </Text>
-              <Coins
-                value={p.total - p.balance}
-                variant="headline"
-                decimals={2}
-              />
-            </View>
-          </View>
         </>
       )}
 
@@ -200,7 +167,7 @@ function HomeScreen() {
               accessibilityRole="button"
               style={{
                 height: 52,
-                borderRadius: 16,
+                borderRadius: radius.button,
                 backgroundColor: c.ink,
                 alignItems: 'center',
                 justifyContent: 'center',

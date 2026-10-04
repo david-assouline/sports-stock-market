@@ -1,3 +1,4 @@
+import { radius } from '@sporty/brand'
 import { useEffect, useState } from 'react'
 import { ScrollView, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -44,7 +45,7 @@ export default function PlayerSearchScreen() {
           alignItems: 'center',
           gap: 10,
           height: 52,
-          borderRadius: 14,
+          borderRadius: radius.button,
           backgroundColor: c.surface,
           paddingHorizontal: 16,
         }}

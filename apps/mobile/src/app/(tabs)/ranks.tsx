@@ -134,7 +134,7 @@ function RanksScreen() {
       />
       <Text variant="caption" color={c.text3}>
         {allTime
-          ? 'Total value: balance plus teams at today’s prices.'
+          ? 'Total value: available plus invested, at today’s prices.'
           : `Ranked by return ${PERIOD_PHRASE[periodLabel]}.`}
       </Text>
 

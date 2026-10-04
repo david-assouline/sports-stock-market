@@ -30,7 +30,7 @@ export function GuestGate({
       </Text>
       <View
         style={{
-          borderRadius: 24,
+          borderRadius: radius.card,
           backgroundColor: c.surface,
           padding: 28,
           gap: 14,
