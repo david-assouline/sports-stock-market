@@ -51,3 +51,6 @@ backups/
 
 # Test account login (written by scripts/seed-test-account.ts)
 docs/test-account.credentials.md
+
+# Google Play publishing key (service account)
+apps/mobile/google-service-account.json
