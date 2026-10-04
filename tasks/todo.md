@@ -1,5 +1,65 @@
 # Brand redesign + native app — "Home Colors+" (brand book v1.0)
 
+## Status — 2026-10-04 (current; supersedes the open checklists below)
+
+The sections further down are the dated work log. Their unchecked boxes are
+not maintained; this list is the source of truth for what's left.
+
+### Shipped / live
+
+- iOS 2.0.0 build 5 and Android 2.0.0 build 21 submitted for review (2026-10-04);
+  Android 20 is live on Play. Builds 5/21 carry the release-proof fingerprint
+  (`apps/mobile/fingerprint.config.js`), so OTA updates reach them.
+- OTA updates publish automatically on every app push to master
+  (`.github/workflows/app-update.yml`, `EXPO_TOKEN` set and verified).
+- Light store screenshots (Play phone, iPhone, iPad) uploaded to both stores;
+  homepage hero shows the Your teams screen.
+- Social (follows, profiles, invites, share cards, Day/Week/Month boards),
+  game layer (streaks, challenges, badges), My team in onboarding, team crests
+  with verified colors, under-0.50 sell-only rule, brand restyle across the app.
+- Capacitor wrapper removed (root android/, ios/, capacitor deps, codemagic).
+- Analytics + crash reporting finished in code (see `docs/analytics.md`).
+
+### Owner actions (accounts / consoles)
+
+- [ ] **Android developer verification in Play Console — deadline was Sep 30, 2026**
+      (Play warns unregistered apps are removed).
+- [ ] Play **Advertising ID declaration = Yes** and Data safety per `docs/analytics.md`
+      (the Meta SDK in Android 20/21 collects the advertising ID); App Store
+      privacy labels per the same doc.
+- [ ] Watch App Review (iOS 5) and Play review (Android 21); respond to any rejection.
+- [ ] Real App Store URL in `src/lib/config/app-links.ts` once iOS is live.
+- [ ] Supabase Auth redirect allow-list: drop `com.sportystocks.twa://auth/callback`
+      if nothing uses it after the Capacitor removal.
+- [ ] Decide: consent / opt-out for analytics (EU), and whether dev builds may
+      report to the production Firebase property.
+- [ ] GA4: register event parameters as custom dimensions (`quantity` as a metric).
+
+### Device verification (needs a real phone)
+
+- [ ] Apple and Google sign-in, email confirmation link, invite universal links,
+      native share sheet / share cards.
+- [ ] Firebase DebugView: every event in `docs/analytics.md` on iOS and Android;
+      a release-build crash shows in Crashlytics with user id + breadcrumbs.
+
+### Engineering — next
+
+- [x] Social & sign-in polish (audit 2026-10-04): shared TextField/Button; keyboard
+      Next/Go flow + show-password on sign-in/forgot/reset/username; Ranks "your
+      rank" hero + row avatars; player profile Report/Block into a "…" menu;
+      forgot-password sent-state dead end; Google button busy state; drop non-sport
+      avatar emoji (⭐ 🔥 🏁).
+- [ ] Light-only launch screen: ready as `tasks/next-store-build-light-launch.patch`
+      (drops the dark splash variant). Native change — apply with
+      `git apply tasks/next-store-build-light-launch.patch` only when cutting the next
+      store build, because it changes the fingerprint and would stop OTA updates
+      reaching builds 5/21.
+- [ ] My team personalization (owner to define where the team colors apply).
+- [ ] Push notifications (price moves, game starting, streak at risk, payouts).
+- [ ] Shop: tables + atomic purchase RPC, leaderboard adds back spend, equip/render
+      cosmetics, final catalogue (Shop shows "Coming soon" today).
+- [ ] Offline / stale-data pass on device (airplane mode, account switch mid-load).
+
 Source of truth: Design canvas https://claude.ai/artifact/PP8fypPC9eLCk9oxpZzK9L
 (pages: Directions · Brand Book · Navigation & Shop). Audit: `tasks/redesign-audit.md`.
 Branch: `redesign/brand-book`. No commits unless asked.
@@ -30,7 +90,7 @@ Branch: `redesign/brand-book`. No commits unless asked.
 - Fresh start: every existing player reset to 1,000 SC (holdings + snapshots cleared, history kept).
 - Logged-in web app deleted now (owner request), before app parity.
 
-## Still open
+## Still open (2026-10-01 — superseded by Status above)
 
 - [ ] Rebuild in the app on RPCs: follow/unfollow, referral bonus crediting
 - [ ] Supabase dashboard config for app sign-in: Apple provider (bundle id client id), Google provider,
@@ -40,8 +100,7 @@ Branch: `redesign/brand-book`. No commits unless asked.
       `POST /api/account/delete` (Bearer token) → `delete_user_account()` (tested in rollback). Needs a website
       deploy before the app's button works in production.
 - [x] Test account: `scripts/seed-test-account.ts` + `docs/test-account.md` (owner runs `--execute`)
-- [ ] Remove the Capacitor wrapper (`android/`, capacitor deps, capacitor-* components) once the Expo
-      Android build replaces it on Play
+- [x] Remove the Capacitor wrapper (`android/`, `ios/`, capacitor deps, capacitor-* components, codemagic.yaml); removed 2026-10-04
 - [ ] iOS bundle id (placeholder `com.sportystocks.app`); Android keeps `com.sportystocks.twa` to update the existing Play listing (needs the existing upload key)
 
 ## Phases (revised)
@@ -113,7 +172,7 @@ Branch: `redesign/brand-book`. No commits unless asked.
 - Verified: type-check ✓, eslint ✓, `npm run build` ✓; visually checked home (desktop + mobile), team page
   (MTL), glossary, compare/nhl in the browser.
 
-## Pre-launch backlog (2026-10-01): finish everything before shipping
+## Pre-launch backlog (2026-10-01 — superseded by Status above)
 
 Owner decision: no store release until all of this is done, including Apple + Google sign-in.
 (Temporary hiding of streak/challenge/badges/Google in the app is uncommitted; restore as each ships.)
@@ -202,7 +261,7 @@ Investing results (2026-10-01): authenticated public gameplay RPCs expose pagina
 
 - [ ] Push notifications (expo-notifications): price moves, game starting, streak at risk, payouts
 - [ ] Offline / error states pass; empty states pass; dark-mode pass
-- [ ] Analytics + crash reporting (e.g. PostHog + Sentry), privacy-label impact
+- [ ] Analytics + crash reporting (e.g. PostHog + Sentry), privacy-label impact — code done 2026-10-04 (Firebase Analytics event catalogue, Crashlytics user ID + recovery breadcrumbs, website GA production-only; `docs/analytics.md`). Open: DebugView check of each event on iOS + Android, store forms per `docs/analytics.md`
 
 ### 6. Release engineering
 
@@ -210,7 +269,7 @@ Investing results (2026-10-01): authenticated public gameplay RPCs expose pagina
 - [ ] Android emulator/device run (needs Android SDK emulator + Java, or a physical device)
 - [ ] iOS: bundle id + App Store Connect record; Android: keep com.sportystocks.twa, sign with existing upload key
 - [ ] Universal links / Android App Links (assetlinks.json exists for the TWA; update fingerprints)
-- [ ] Remove Capacitor wrapper (`android/`, capacitor deps, capacitor-* components) after the native app ships
+- [x] Remove Capacitor wrapper (`android/`, capacitor deps, capacitor-* components) after the native app ships
 - [ ] Store listings + ASO (title, descriptions, screenshots, feature graphic) for both stores
 - [ ] Play Console: data safety, app access (test account), content rating, target audience (under-13 check)
 - [ ] App Store: privacy nutrition labels, review notes, demo account

@@ -1,14 +1,8 @@
 import { Platform } from 'react-native'
 
-/** No player identifiers, amounts, codes, credentials or arbitrary properties. */
-type AnalyticsEvent =
-  | { name: 'login'; method: 'email' | 'apple' | 'google' }
-  | { name: 'onboarding_complete' }
-  | {
-      name: 'trade_complete'
-      side: 'buy' | 'sell'
-      sport: 'NFL' | 'NBA' | 'NHL' | 'MLB'
-    }
+import { eventParams, type AnalyticsEvent } from '@/lib/analytics-events'
+
+export type { AnalyticsEvent } from '@/lib/analytics-events'
 
 async function sdk() {
   // Lazy loading also keeps Expo Go / an older development binary usable.
@@ -33,19 +27,20 @@ export async function trackScreen(screen: string) {
   }
 }
 
+/** Fire and forget: call with `void`, only after the action succeeded. */
 export async function trackEvent(event: AnalyticsEvent) {
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
   try {
-    const { getAnalytics, logEvent, logLogin } = await sdk()
+    const { getAnalytics, logEvent, logLogin, logSignUp } = await sdk()
     const analytics = getAnalytics()
     if (event.name === 'login')
       await logLogin(analytics, { method: event.method })
-    else if (event.name === 'trade_complete') {
-      await logEvent(analytics, event.name, {
-        side: event.side,
-        sport: event.sport,
-      })
-    } else await logEvent(analytics, event.name)
+    else if (event.name === 'sign_up')
+      await logSignUp(analytics, { method: event.method })
+    else {
+      const name: string = event.name
+      await logEvent(analytics, name, eventParams(event))
+    }
   } catch {
     if (__DEV__) console.warn('Analytics event was not recorded.')
   }

@@ -1,7 +1,8 @@
-import { radius } from '@sporty/brand'
+import { radius, sportName } from '@sporty/brand'
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native'
+import { ActivityIndicator, Pressable, View } from 'react-native'
+import { Button, TextField } from '@/components/form'
 import { Text } from '@/components/text'
 import { Avatar, BackHeader, Screen } from '@/components/ui'
 import { Coins } from '@/components/coin'
@@ -10,7 +11,9 @@ import {
   FavoriteTeamSummary,
 } from '@/components/favorite-team-picker'
 import {
+  AVATAR_LABELS,
   AVATARS,
+  knownAvatar,
   saveAccountProfile,
   saveFavoriteTeam,
   usernameSchema,
@@ -22,10 +25,12 @@ import { signOut, useAuth } from '@/lib/auth'
 import { useMarket } from '@/lib/queries'
 import { errorMessage } from '@/lib/supabase'
 import { trackEvent } from '@/lib/analytics'
-import { sansFamily } from '@/theme/fonts'
+import { authMethod } from '@/lib/analytics-events'
 import { useTheme } from '@/theme/theme'
 
 type Step = 'profile' | 'team'
+
+const USERNAME = /^[A-Za-z0-9_.-]{3,20}$/
 
 export function AccountForm({
   profile,
@@ -34,11 +39,13 @@ export function AccountForm({
   profile: AccountProfile
   onboarding?: boolean
 }) {
-  const { c, mode } = useTheme()
-  const { acceptProfile } = useAuth()
+  const { c } = useTheme()
+  const { acceptProfile, session } = useAuth()
   const market = useMarket()
   const [username, setUsername] = useState(onboarding ? '' : profile.username)
-  const [avatar, setAvatar] = useState<AvatarKey>(profile.avatar_key)
+  const [avatar, setAvatar] = useState<AvatarKey>(
+    knownAvatar(profile.avatar_key)
+  )
   const [favoriteId, setFavoriteId] = useState<string | null>(
     profile.favorite_team_id
   )
@@ -56,6 +63,16 @@ export function AccountForm({
     ? (market.data?.find((t) => t.id === favoriteId) ?? null)
     : null
 
+  const handle = username.trim()
+  const usernameError = !handle
+    ? null
+    : handle.includes('@')
+      ? 'Usernames can’t contain @. Pick a name, not your email.'
+      : /[^A-Za-z0-9_.-]/.test(handle)
+        ? 'Use only letters, numbers, dots, underscores or hyphens.'
+        : null
+  const usernameReady = USERNAME.test(handle)
+
   const save = async (teamId: string | null) => {
     if (busy) return
     setBusy(true)
@@ -65,10 +82,26 @@ export function AccountForm({
       if (teamId !== savedFavoriteId) {
         await saveFavoriteTeam(teamId)
         setSavedFavoriteId(teamId)
+        const team = teamId
+          ? market.data?.find((t) => t.id === teamId)
+          : undefined
+        if (team)
+          void trackEvent({
+            name: 'my_team_set',
+            ticker: team.ticker,
+            sport: sportName(team.league),
+            source: onboarding ? 'onboarding' : 'profile',
+          })
       }
       const saved = await saveAccountProfile(username, avatar)
       acceptProfile(saved)
-      if (onboarding) void trackEvent({ name: 'onboarding_complete' })
+      if (onboarding) {
+        void trackEvent({
+          name: 'sign_up',
+          method: authMethod(session?.user.app_metadata.provider),
+        })
+        void trackEvent({ name: 'onboarding_complete', withTeam: !!teamId })
+      }
       if (!onboarding) router.back()
     } catch (e) {
       setError(errorMessage(e))
@@ -110,18 +143,20 @@ export function AccountForm({
           disabled={busy}
         />
         {errorNote}
-        <PrimaryButton
+        <Button
           label="Start playing"
           disabled={busy || !favoriteId}
           busy={busy}
           onPress={() => void save(favoriteId)}
         />
-        <SecondaryButton
+        <Button
+          variant="plain"
           label="Skip for now"
           disabled={busy}
           onPress={() => void save(null)}
         />
-        <SecondaryButton
+        <Button
+          variant="plain"
           label="Back"
           disabled={busy}
           onPress={() => {
@@ -161,35 +196,28 @@ export function AccountForm({
       <View style={{ alignItems: 'center' }}>
         <Avatar name={username || '?'} avatarKey={avatar} size={76} />
       </View>
-      <Text variant="overline" color={c.text3}>
-        Username
-      </Text>
-      <TextInput
-        keyboardAppearance={mode}
-        selectionColor={c.text}
+      <TextField
+        label="Username"
         value={username}
         onChangeText={setUsername}
         editable={!busy}
         autoCapitalize="none"
         autoCorrect={false}
+        spellCheck={false}
+        autoComplete="username-new"
+        textContentType="username"
         maxLength={20}
         accessibilityLabel="Public username"
         placeholder="Choose a username"
-        placeholderTextColor={c.text3}
-        style={{
-          height: 52,
-          borderRadius: radius.button,
-          paddingHorizontal: 16,
-          backgroundColor: c.surface,
-          color: c.text,
-          fontFamily: sansFamily('400'),
-          fontSize: 16,
+        error={usernameError}
+        hint="3–20 letters, numbers, dots, underscores or hyphens. Visible to everyone."
+        returnKeyType={onboarding ? 'next' : 'done'}
+        onSubmitEditing={() => {
+          if (!usernameReady || busy) return
+          if (onboarding) next()
+          else void save(favoriteId)
         }}
       />
-      <Text variant="caption" color={c.text3}>
-        3–20 letters, numbers, dots, underscores or hyphens. Visible to
-        everyone.
-      </Text>
       <Text variant="overline" color={c.text3}>
         Avatar
       </Text>
@@ -198,7 +226,7 @@ export function AccountForm({
           <Pressable
             key={key}
             accessibilityRole="button"
-            accessibilityLabel={`${key} avatar`}
+            accessibilityLabel={`Avatar: ${AVATAR_LABELS[key]}`}
             accessibilityState={{ selected: key === avatar }}
             disabled={busy}
             onPress={() => setAvatar(key)}
@@ -224,20 +252,20 @@ export function AccountForm({
             <FavoriteTeamSummary team={favorite} />
           )}
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <SecondaryButton
+            <Button
+              variant="secondary"
               label={
                 picking ? 'Done' : favoriteId ? 'Change team' : 'Pick a team'
               }
               disabled={busy}
               onPress={() => setPicking((p) => !p)}
-              tinted
             />
             {favoriteId ? (
-              <SecondaryButton
+              <Button
+                variant="secondary"
                 label="Clear"
                 disabled={busy}
                 onPress={() => setFavoriteId(null)}
-                tinted
               />
             ) : null}
           </View>
@@ -255,14 +283,15 @@ export function AccountForm({
         </>
       ) : null}
       {errorNote}
-      <PrimaryButton
+      <Button
         label={onboarding ? 'Next' : 'Save profile'}
-        disabled={busy || !username.trim()}
+        disabled={!usernameReady}
         busy={busy}
         onPress={onboarding ? next : () => void save(favoriteId)}
       />
       {onboarding ? (
-        <SecondaryButton
+        <Button
+          variant="plain"
           label="Sign out"
           disabled={busy}
           onPress={() => {
@@ -271,80 +300,5 @@ export function AccountForm({
         />
       ) : null}
     </Screen>
-  )
-}
-
-/** Ink primary button (brand rule: primary buttons are ink, never green). */
-function PrimaryButton({
-  label,
-  disabled,
-  busy,
-  onPress,
-}: {
-  label: string
-  disabled: boolean
-  busy: boolean
-  onPress: () => void
-}) {
-  const { c } = useTheme()
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled, busy }}
-      disabled={disabled}
-      onPress={onPress}
-      style={{
-        minHeight: 54,
-        paddingHorizontal: 16,
-        borderRadius: radius.button,
-        backgroundColor: c.ink,
-        opacity: disabled ? 0.5 : 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      {busy ? (
-        <ActivityIndicator color={c.onInk} />
-      ) : (
-        <Text variant="label" color={c.onInk} numberOfLines={1}>
-          {label}
-        </Text>
-      )}
-    </Pressable>
-  )
-}
-
-function SecondaryButton({
-  label,
-  disabled,
-  onPress,
-  tinted = false,
-}: {
-  label: string
-  disabled: boolean
-  onPress: () => void
-  /** Surface-tinted pill instead of a bare text button. */
-  tinted?: boolean
-}) {
-  const { c } = useTheme()
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={{
-        minHeight: tinted ? 44 : 48,
-        paddingHorizontal: tinted ? 16 : 0,
-        borderRadius: radius.pill,
-        backgroundColor: tinted ? c.surface : 'transparent',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text variant="label" color={tinted ? c.text : c.text2}>
-        {label}
-      </Text>
-    </Pressable>
   )
 }

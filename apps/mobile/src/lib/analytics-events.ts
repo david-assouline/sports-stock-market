@@ -1,0 +1,94 @@
+/**
+ * The complete analytics event catalogue (docs/analytics.md lists it too).
+ *
+ * Every parameter is a bounded category or a small number. Never add player
+ * IDs, usernames, emails, invite codes, balances, free text or URLs here.
+ */
+export type AuthMethod = 'email' | 'apple' | 'google'
+
+export type AnalyticsEvent =
+  | { name: 'login'; method: AuthMethod }
+  /** Account finished onboarding: the moment a new player exists. */
+  | { name: 'sign_up'; method: AuthMethod }
+  | { name: 'onboarding_complete'; withTeam: boolean }
+  | {
+      name: 'my_team_set'
+      ticker: string
+      sport: string
+      source: 'onboarding' | 'profile'
+    }
+  | {
+      name: 'trade_buy' | 'trade_sell'
+      ticker: string
+      /** Sport name ("Hockey"), never a league code. */
+      sport: string
+      quantity: number
+      /** Raw Sporty Coin total; only its bucket is sent. */
+      amount: number
+    }
+  | { name: 'invite_shared'; method: 'share_sheet' | 'email' }
+  | {
+      name: 'invite_redeemed'
+      source: 'link' | 'code'
+      /** completed = bonus paid now; pending = paid after the first trade. */
+      status: 'completed' | 'pending'
+    }
+  | { name: 'share_card_shared'; card: ShareCardKind }
+  | { name: 'challenge_complete' | 'badge_earned'; title: string }
+
+export type ShareCardKind = 'sale' | 'rank' | 'position'
+
+type Params = Record<string, string | number>
+
+/** Coarse Sporty Coin bands so a trade's exact size is never reported. */
+export function amountBucket(amount: number): string {
+  if (!Number.isFinite(amount) || amount <= 0) return '0'
+  if (amount < 10) return '<10'
+  if (amount < 50) return '10-49'
+  if (amount < 100) return '50-99'
+  if (amount < 500) return '100-499'
+  if (amount < 1000) return '500-999'
+  return '1000+'
+}
+
+/** GA4 caps parameter values at 100 characters. */
+const short = (value: string) => value.slice(0, 100)
+
+/** Parameters sent for an event (login is sent through logLogin). */
+export function eventParams(event: AnalyticsEvent): Params {
+  switch (event.name) {
+    case 'login':
+    case 'sign_up':
+      return { method: event.method }
+    case 'onboarding_complete':
+      return { with_team: event.withTeam ? 'yes' : 'no' }
+    case 'my_team_set':
+      return {
+        ticker: short(event.ticker),
+        sport: short(event.sport),
+        source: event.source,
+      }
+    case 'trade_buy':
+    case 'trade_sell':
+      return {
+        ticker: short(event.ticker),
+        sport: short(event.sport),
+        quantity: Math.max(0, Math.round(event.quantity)),
+        amount_bucket: amountBucket(event.amount),
+      }
+    case 'invite_shared':
+      return { method: event.method }
+    case 'invite_redeemed':
+      return { source: event.source, status: event.status }
+    case 'share_card_shared':
+      return { card: event.card }
+    case 'challenge_complete':
+    case 'badge_earned':
+      return { title: short(event.title) }
+  }
+}
+
+/** Supabase `app_metadata.provider` → a fixed method label. */
+export function authMethod(provider: unknown): AuthMethod {
+  return provider === 'apple' || provider === 'google' ? provider : 'email'
+}

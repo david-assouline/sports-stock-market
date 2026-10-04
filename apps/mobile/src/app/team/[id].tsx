@@ -50,7 +50,7 @@ export default function TeamScreen() {
   const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
   const [range, setRange] = useState<(typeof RANGES)[number]>(RANGES[0])
-  const card = useShareCard()
+  const card = useShareCard('position')
 
   const { session } = useAuth()
   const guest = !session

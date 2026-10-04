@@ -11,6 +11,7 @@ import { Alert, Pressable, View } from 'react-native'
 import { PlayerBadges } from '@/components/player-badges'
 import { Coins } from '@/components/coin'
 import { PerformanceCard } from '@/components/performance-card'
+import { PlayerMenu } from '@/components/player-menu'
 import { FollowButton, PlayerRow } from '@/components/player-row'
 import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
@@ -123,14 +124,33 @@ export default function PlayerScreen() {
     )
   }
 
-  const gainColor = p.gainPct >= 0 ? c.gain : c.loss
+  const gainColor = p.gainPct > 0 ? c.gain : p.gainPct < 0 ? c.loss : c.text3
+  const openReport = () =>
+    router.push({
+      pathname: '/players/report',
+      params: { id: p.id, username: p.username },
+    })
 
   return (
     <Screen
       refreshing={profile.refreshing || investing.refreshing}
       onRefresh={() => Promise.all([profile.refresh(), investing.refresh()])}
     >
-      <BackHeader />
+      <BackHeader
+        right={
+          !p.isMe ? (
+            <PlayerMenu
+              username={p.username}
+              blocked={p.isBlocked}
+              busy={safetyBusy}
+              onReport={openReport}
+              onToggleBlock={
+                p.isBlocked ? () => void setBlocked(false) : confirmBlock
+              }
+            />
+          ) : null
+        }
+      />
       {profile.error ? (
         <StateNote
           error={profile.error}
@@ -142,11 +162,11 @@ export default function PlayerScreen() {
       <View style={{ alignItems: 'center', gap: 8 }}>
         <Avatar name={p.username} avatarKey={p.avatarKey} size={76} />
         <Text variant="title" weight="800">
-          {p.isMe ? `${p.username} (you)` : p.username}
+          {p.username}
         </Text>
         <Text variant="caption" color={c.text3}>
           Joined{' '}
-          {new Date(p.joinedAt).toLocaleDateString('en-US', {
+          {new Date(p.joinedAt).toLocaleDateString(undefined, {
             month: 'short',
             year: 'numeric',
           })}
@@ -166,34 +186,26 @@ export default function PlayerScreen() {
           wide
         />
       ) : null}
-      {!p.isMe ? (
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <SafetyButton
-            label="Report"
-            onPress={() =>
-              router.push({
-                pathname: '/players/report',
-                params: { id: p.id, username: p.username },
-              })
-            }
-            busy={false}
+      <View
+        style={{
+          backgroundColor: c.surface,
+          borderRadius: radius.card,
+          padding: 16,
+          gap: 10,
+        }}
+      >
+        <Text variant="overline" color={c.text3}>
+          Portfolio value
+        </Text>
+        <Coins value={p.totalValue} variant="hero" decimals={2} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <MonoChip
+            label="Return"
+            value={formatPercent(p.gainPct)}
+            color={gainColor}
           />
-          <SafetyButton
-            label="Block"
-            onPress={confirmBlock}
-            busy={safetyBusy}
-          />
+          <MonoChip label="Rank" value={`#${p.rank}`} />
         </View>
-      ) : null}
-
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Stat label="Rank" value={`#${p.rank}`} />
-        <Stat
-          label="Return"
-          value={formatPercent(p.gainPct)}
-          color={gainColor}
-        />
-        <Stat label="Portfolio" coins={p.totalValue} />
       </View>
 
       <PerformanceCard
@@ -237,11 +249,18 @@ export default function PlayerScreen() {
         )}
       </Section>
 
-      <Section title={`${p.followers} followers · ${p.following} following`}>
+      <Section title="Connections">
         <Segmented
           options={CONNECTIONS}
           value={connection}
           onChange={setConnection}
+          labels={{
+            Followers: `Followers ${p.followers}`,
+            Following: `Following ${p.following}`,
+          }}
+          accessibilityLabel={(o) =>
+            `${o}, ${o === 'Followers' ? p.followers : p.following}`
+          }
         />
         <StateNote
           loading={list.loading}
@@ -305,47 +324,48 @@ function SafetyButton({
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const { c } = useTheme()
   return (
     <View style={{ gap: 10 }}>
-      <Text variant="headline">{title}</Text>
+      <Text variant="overline" color={c.text3}>
+        {title}
+      </Text>
       {children}
     </View>
   )
 }
 
-function Stat({
+/** Martian Mono label/value pill under the lead number. */
+function MonoChip({
   label,
   value,
-  coins,
   color,
 }: {
   label: string
-  value?: string
-  coins?: number
+  value: string
   color?: string
 }) {
   const { c } = useTheme()
   return (
     <View
+      accessible
+      accessibilityLabel={`${label} ${value}`}
       style={{
-        flex: 1,
-        minHeight: 78,
-        padding: 12,
-        borderRadius: radius.card,
-        backgroundColor: c.surface,
-        gap: 4,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 6,
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: radius.chip,
+        backgroundColor: c.bg,
       }}
     >
       <Text variant="overline" color={c.text3}>
         {label}
       </Text>
-      {coins === undefined ? (
-        <Text variant="label" weight="800" color={color} numberOfLines={1}>
-          {value}
-        </Text>
-      ) : (
-        <Coins value={coins} variant="label" weight="800" decimals={2} />
-      )}
+      <Text variant="mono" color={color ?? c.text}>
+        {value}
+      </Text>
     </View>
   )
 }

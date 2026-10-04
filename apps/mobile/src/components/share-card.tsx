@@ -7,6 +7,8 @@ import { Coin } from '@/components/coin'
 import { LineChart } from '@/components/line-chart'
 import { Logo } from '@/components/logo'
 import { Text } from '@/components/text'
+import { trackEvent } from '@/lib/analytics'
+import type { ShareCardKind } from '@/lib/analytics-events'
 
 export const CARD_WIDTH = 360
 export const CARD_HEIGHT = 450
@@ -17,7 +19,7 @@ export const INK = '#0C0E14'
  * Capture an offscreen <ShareCard> to PNG and open the share sheet. Falls back
  * to a plain-text share when image sharing isn't available.
  */
-export function useShareCard() {
+export function useShareCard(kind: ShareCardKind) {
   const ref = useRef<View>(null)
   const [sharing, setSharing] = useState(false)
 
@@ -39,6 +41,9 @@ export function useShareCard() {
       } else {
         await Share.share({ message: fallbackMessage, url: uri })
       }
+      // expo-sharing cannot tell a completed share from a dismissed sheet, so
+      // this counts share sheets opened with the card.
+      void trackEvent({ name: 'share_card_shared', card: kind })
     } catch (e) {
       console.warn('[share-card] image share failed', e)
       await Share.share({ message: fallbackMessage }).catch(() => {})

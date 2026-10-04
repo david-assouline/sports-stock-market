@@ -279,12 +279,15 @@ export async function resendConfirmation(email: string) {
   })
   if (error) throw error
 }
+/**
+ * Saves the new password. The recovery session stays open (and gated to the
+ * reset screen) so the screen can confirm; the caller signs out afterwards.
+ */
 export async function updateRecoveredPassword(password: string) {
   const { error } = await supabase.auth.updateUser({
     password: validatedValue(passwordSchema, password),
   })
   if (error) throw error
-  await signOut()
 }
 
 export async function signOut() {

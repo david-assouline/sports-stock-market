@@ -1,8 +1,9 @@
 import { formatCoins, radius } from '@sporty/brand'
 import { useState } from 'react'
-import { Pressable, Share, TextInput, View } from 'react-native'
+import { Share, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
+import { Button, TextField } from '@/components/form'
 import { Text } from '@/components/text'
 import { BackHeader, Screen, StateNote } from '@/components/ui'
 import {
@@ -14,7 +15,7 @@ import {
   useMyReferral,
   usePendingInvite,
 } from '@/lib/social'
-import { sansFamily } from '@/theme/fonts'
+import { trackEvent } from '@/lib/analytics'
 import { useTheme } from '@/theme/theme'
 
 interface Notice {
@@ -25,24 +26,34 @@ interface Notice {
 }
 
 export default function InviteScreen() {
-  const { c, mode } = useTheme()
+  const { c } = useTheme()
   const referral = useMyReferral()
   const [email, setEmail] = useState('')
   const [sending, setSending] = useState(false)
   const [sharing, setSharing] = useState(false)
-  const [notice, setNotice] = useState<Notice | null>(null)
+  // Each section reports its own outcome next to its own button.
+  const [shareNotice, setShareNotice] = useState<Notice | null>(null)
+  const [codeNotice, setCodeNotice] = useState<Notice | null>(null)
+  const [emailNotice, setEmailNotice] = useState<Notice | null>(null)
   const pending = usePendingInvite()
   const [typedCode, setTypedCode] = useState<string | null>(null)
   const code = typedCode ?? pending ?? ''
   const [redeeming, setRedeeming] = useState(false)
   const applyCode = async () => {
+    if (redeeming || code.length !== 6) return
     setRedeeming(true)
-    setNotice(null)
+    setCodeNotice(null)
     try {
+      const source = typedCode === null && pending ? 'link' : 'code'
       const result = await redeemReferralCode(code)
+      void trackEvent({
+        name: 'invite_redeemed',
+        source,
+        status: result.status === 'COMPLETED' ? 'completed' : 'pending',
+      })
       setPendingInvite(null)
       setTypedCode('')
-      setNotice(
+      setCodeNotice(
         result.status === 'COMPLETED'
           ? {
               ok: true,
@@ -56,7 +67,7 @@ export default function InviteScreen() {
       )
       await referral.refresh()
     } catch (error) {
-      setNotice({
+      setCodeNotice({
         ok: false,
         text:
           error instanceof Error ? error.message : 'Could not apply the code.',
@@ -69,25 +80,35 @@ export default function InviteScreen() {
   const share = async () => {
     if (!referral.data || sharing) return
     setSharing(true)
-    setNotice(null)
+    setShareNotice(null)
     try {
-      await Share.share({ message: inviteMessage(referral.data.code) })
+      const shared = await Share.share({
+        message: inviteMessage(referral.data.code),
+      })
+      // A dismissed sheet is not an invite (Android always reports shared).
+      if (shared.action === Share.sharedAction)
+        void trackEvent({ name: 'invite_shared', method: 'share_sheet' })
     } catch {
-      setNotice({ ok: false, text: 'Could not share the invite. Try again.' })
+      setShareNotice({
+        ok: false,
+        text: 'Could not share the invite. Try again.',
+      })
     } finally {
       setSharing(false)
     }
   }
 
   const send = async () => {
-    setNotice(null)
+    if (!canSend) return
+    setEmailNotice(null)
     setSending(true)
     try {
       await sendEmailInvite(email)
+      void trackEvent({ name: 'invite_shared', method: 'email' })
       setEmail('')
-      setNotice({ ok: true, text: 'Invite sent.' })
+      setEmailNotice({ ok: true, text: 'Invite sent.' })
     } catch (error) {
-      setNotice({
+      setEmailNotice({
         ok: false,
         text: error instanceof Error ? error.message : 'Could not send invite.',
       })
@@ -159,92 +180,61 @@ export default function InviteScreen() {
             </View>
           </View>
 
-          <PressableButton
-            label={sharing ? 'Opening share…' : 'Share invite'}
-            onPress={share}
-            disabled={sharing}
-          />
+          <Button label="Share invite" onPress={share} busy={sharing} />
+          <NoticeLine notice={shareNotice} />
 
           {referral.data.canRedeem ? (
             <View style={{ gap: 10 }}>
               <Text variant="headline">Have a friend’s code?</Text>
-              <TextInput
-                keyboardAppearance={mode}
-                selectionColor={c.text}
+              <TextField
                 value={code}
                 onChangeText={(value) =>
                   setTypedCode(normalizeInviteCode(value))
                 }
                 placeholder="6-character invite code"
-                placeholderTextColor={c.text3}
                 accessibilityLabel="Friend’s invite code"
                 autoCapitalize="characters"
                 autoCorrect={false}
+                spellCheck={false}
                 maxLength={6}
-                style={{
-                  height: 52,
-                  paddingHorizontal: 16,
-                  borderRadius: radius.button,
-                  backgroundColor: c.surface,
-                  color: c.text,
-                  fontFamily: sansFamily('400'),
-                  fontSize: 16,
-                }}
+                returnKeyType="go"
+                onSubmitEditing={() => void applyCode()}
               />
-              <PressableButton
-                label={redeeming ? 'Applying…' : 'Apply code'}
+              <Button
+                label="Apply code"
+                variant="secondary"
                 onPress={applyCode}
-                disabled={redeeming || code.length !== 6}
+                busy={redeeming}
+                disabled={code.length !== 6}
               />
+              <NoticeLine notice={codeNotice} />
             </View>
           ) : null}
 
           <View style={{ gap: 10 }}>
             <Text variant="headline">Email an invite</Text>
-            <TextInput
-              keyboardAppearance={mode}
-              selectionColor={c.text}
+            <TextField
               value={email}
               onChangeText={setEmail}
               placeholder="Friend’s email"
-              placeholderTextColor={c.text3}
+              accessibilityLabel="Friend’s email"
               autoCapitalize="none"
               autoCorrect={false}
+              spellCheck={false}
+              autoComplete="off"
               keyboardType="email-address"
               textContentType="emailAddress"
-              accessibilityLabel="Friend’s email"
-              style={{
-                height: 52,
-                borderRadius: radius.button,
-                backgroundColor: c.surface,
-                paddingHorizontal: 16,
-                fontFamily: sansFamily('400'),
-                fontSize: 16,
-                color: c.text,
-              }}
+              returnKeyType="send"
+              onSubmitEditing={() => void send()}
             />
-            <PressableButton
-              label={sending ? 'Sending…' : 'Send email invite'}
+            <Button
+              label="Send email invite"
+              variant="secondary"
               onPress={send}
+              busy={sending}
               disabled={!canSend}
             />
-            {notice ? (
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  gap: 4,
-                }}
-              >
-                <Text variant="caption" color={notice.ok ? c.text : c.loss}>
-                  {notice.text}
-                </Text>
-                {notice.bonus ? (
-                  <Coins value={notice.bonus} variant="caption" />
-                ) : null}
-              </View>
-            ) : null}
+            <NoticeLine notice={emailNotice} />
           </View>
         </>
       ) : null}
@@ -252,34 +242,23 @@ export default function InviteScreen() {
   )
 }
 
-function PressableButton({
-  label,
-  onPress,
-  disabled,
-}: {
-  label: string
-  onPress: () => void
-  disabled?: boolean
-}) {
+function NoticeLine({ notice }: { notice: Notice | null }) {
   const { c } = useTheme()
+  if (!notice) return null
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      disabled={disabled}
-      onPress={onPress}
+    <View
+      accessibilityLiveRegion="polite"
       style={{
-        height: 54,
-        borderRadius: radius.button,
-        backgroundColor: c.ink,
-        opacity: disabled ? 0.45 : 1,
+        flexDirection: 'row',
+        flexWrap: 'wrap',
         alignItems: 'center',
-        justifyContent: 'center',
+        gap: 4,
       }}
     >
-      <Text variant="label" weight="700" color={c.onInk}>
-        {label}
+      <Text variant="body" color={notice.ok ? c.text : c.loss}>
+        {notice.text}
       </Text>
-    </Pressable>
+      {notice.bonus ? <Coins value={notice.bonus} variant="body" /> : null}
+    </View>
   )
 }

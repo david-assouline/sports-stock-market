@@ -35,9 +35,34 @@ export async function setCrashScreen(pathname: string) {
   }
 }
 
+/**
+ * Tags reports with the opaque Supabase user ID (never email or username);
+ * null on sign-out clears it.
+ */
+export async function setCrashUser(userId: string | null) {
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
+  try {
+    const { getCrashlytics, setUserId } = await sdk()
+    await setUserId(getCrashlytics(), userId ?? '')
+  } catch {
+    // Diagnostics must not block sign-in or sign-out.
+  }
+}
+
+/** Breadcrumb attached to the next report (fixed strings only). */
+export async function logCrashBreadcrumb(message: 'Recovery retry tapped') {
+  try {
+    const { getCrashlytics, log } = await sdk()
+    log(getCrashlytics(), message)
+  } catch {
+    // Recovery remains usable if reporting is unavailable.
+  }
+}
+
 export async function reportRenderError(error: Error) {
   try {
-    const { getCrashlytics, recordError } = await sdk()
+    const { getCrashlytics, log, recordError } = await sdk()
+    log(getCrashlytics(), 'Recovery screen shown')
     // Keep stack locations for debugging, but remove arbitrary error messages
     // and URL query parameters, which could contain account data.
     recordError(

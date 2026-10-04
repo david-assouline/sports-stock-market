@@ -1,0 +1,169 @@
+# Analytics and crash reporting
+
+One page for what the app and website measure, where to see it, how to check
+it works, and what the store privacy forms must say. Setup history and the
+2026-10-02 verification evidence stay in `docs/google-analytics.md` and
+`docs/crash-reporting.md`.
+
+## What runs where
+
+| Surface      | Tool                                       | Where to look                                                                                                                         |
+| ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| iOS/Android  | Google Analytics for Firebase (RNFB 26.4)  | Firebase project `sportystocks` → Analytics, or GA4 property `557174592` (streams: iOS `15951932489`, Android `15952110113`)          |
+| iOS/Android  | Firebase Crashlytics                       | https://console.firebase.google.com/project/sportystocks/crashlytics                                                                  |
+| Android only | Meta SDK (`react-native-fbsdk-next`)       | Meta Events Manager for app ID `1280902063789192`. Install and app-open events only; no JavaScript calls it                           |
+| Website      | GA4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID`    | The website's own GA4 property (not `557174592`). Loads only when `VERCEL_ENV === 'production'`                                       |
+| Website      | Vercel Web Analytics (`@vercel/analytics`) | Vercel → `scoresync-projects/sporty-stocks` → Analytics. Sends nothing in local dev; previews are reported as the Preview environment |
+
+Code: `apps/mobile/src/lib/analytics-events.ts` (catalogue and parameters),
+`analytics.ts` (sending), `analytics-screen.ts` (screen names),
+`crash-reporting.ts`, `components/crash-recovery.tsx`, `firebase.json`;
+website `src/components/google-analytics.tsx` and `src/app/layout.tsx`.
+
+## Mobile event catalogue
+
+Events fire only after the action succeeded on the server. Analytics failures
+never block or fail the action. Analytics has **no user ID**: events are tied to
+the Firebase app-instance ID only.
+
+| Event                      | When                                                                                                  | Parameters                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `screen_view`              | Every route change (Expo Router pathname → fixed name)                                                | `screen_name`/`screen_class` from the allowlist below                       |
+| `login`                    | Successful email, Apple or Google sign-in                                                             | `method`: `email` \| `apple` \| `google`                                    |
+| `sign_up`                  | Onboarding saved: a new player now exists                                                             | `method` (from the Supabase identity provider)                              |
+| `onboarding_complete`      | Same moment as `sign_up`                                                                              | `with_team`: `yes` \| `no`                                                  |
+| `my_team_set`              | Favorite team saved (onboarding or Edit profile; clearing it is not logged)                           | `ticker`, `sport`, `source`: `onboarding` \| `profile`                      |
+| `trade_buy` / `trade_sell` | Server confirmed the trade                                                                            | `ticker`, `sport` (sport name, e.g. `Hockey`), `quantity`, `amount_bucket`  |
+| `invite_shared`            | Share sheet reported "shared" (iOS; Android always reports it) or invite email accepted by the server | `method`: `share_sheet` \| `email`                                          |
+| `invite_redeemed`          | Referral code accepted                                                                                | `source`: `link` \| `code`; `status`: `completed` (bonus paid) \| `pending` |
+| `share_card_shared`        | Share sheet opened with an image card (expo-sharing cannot tell share from dismiss)                   | `card`: `sale` \| `rank` \| `position`                                      |
+| `challenge_complete`       | Reward celebration acknowledged (once per reward)                                                     | `title`: server catalogue name of the challenge                             |
+| `badge_earned`             | Same, for badges                                                                                      | `title`: server catalogue name of the badge                                 |
+
+`amount_bucket` is the trade's Sporty Coin total in bands: `0`, `<10`,
+`10-49`, `50-99`, `100-499`, `500-999`, `1000+`. The exact total is never sent.
+
+Screen names: `home`, `market`, `shop`, `ranks`, `profile`, `trade`,
+`activity`, `achievements`, `edit_profile`, `feedback`, `onboarding`,
+`sign_in`, `forgot_password`, `reset_password`, `account_loading`,
+`auth_callback`, `player_search`, `invite_friends`, `report_player`, `team`,
+`player_profile`, `invite_link`. Unknown paths send nothing; IDs and invite
+codes in paths are never sent.
+
+Never send: email, username, Supabase user ID, invite/referral codes, balances
+or exact amounts, free text, URLs or error messages. Add new events to the
+union in `analytics-events.ts` and to this table.
+
+To use parameters in GA4 reports (not just DebugView), register them once in
+GA4 → Admin → Custom definitions: event-scoped dimensions `method`, `ticker`,
+`sport`, `source`, `status`, `card`, `title`, `with_team`, `amount_bucket`,
+and a custom metric `quantity`.
+
+`trade_complete` (side/league) was replaced by `trade_buy`/`trade_sell` on
+2026-10-04. Builds running older JavaScript still send the old event until
+they take the OTA update.
+
+## Crash reporting
+
+- Native crashes: captured by the Crashlytics SDK.
+- Uncaught JS errors and unhandled promise rejections: RNFB installs a global
+  handler when `getCrashlytics()` first runs (`initializeCrashReporting()` in
+  the root layout). `crashlytics_is_error_generation_on_js_crash_enabled` and
+  handler chaining are on in `firebase.json`.
+- Render errors: the root Expo Router `ErrorBoundary` (`CrashRecovery`) shows
+  the recovery screen, writes the breadcrumb `Recovery screen shown` and records
+  a non-fatal `Screen rendering failed` with the message stripped and URL query
+  strings removed from the stack. Tapping Try again writes `Recovery retry
+tapped`.
+- Context: custom key `screen` (fixed name), `build_type`, and the **user ID set
+  to the Supabase user UUID** while signed in (cleared on sign-out). No email or
+  username.
+- Development: `crashlytics_debug_enabled: false` keeps collection off in
+  `__DEV__` builds; RNFB skips `log`/`recordError` while collection is off.
+  Test with a preview or production build.
+
+## Opt-out and consent
+
+There is no in-app analytics or crash-reporting opt-out, and no consent
+prompt. Analytics and Crashlytics collection is on for all release users.
+Advertising ID, IDFV, ad personalization and ad-network registration are off
+in `firebase.json`; Android blocks the two ADSERVICES permissions. If you add
+an opt-out later, call `setAnalyticsCollectionEnabled` and
+`setCrashlyticsCollectionEnabled` from the toggle and answer "optional" on the
+Play form.
+
+Development builds also send Analytics events to the production property
+(needed for DebugView). Filter them in GA4 with the DebugView/developer traffic
+filter if they skew reports.
+
+## How to verify
+
+Analytics (DebugView: Firebase → Analytics → DebugView, or GA4 → Admin →
+DebugView):
+
+- iOS simulator/dev build: `xcrun simctl launch booted com.sportystocks.app -FIRDebugEnabled`
+  (or add `-FIRDebugEnabled` to the Xcode scheme's launch arguments). Turn off
+  with `-FIRDebugDisabled`.
+- Android device/emulator: `adb shell setprop debug.firebase.analytics.app com.sportystocks.twa`,
+  then relaunch the app. Turn off with `adb shell setprop debug.firebase.analytics.app .none.`
+- Do one of each: sign in, buy, sell, share an invite, open a share card, then
+  check each event and its parameters in DebugView and that nothing personal
+  appears.
+
+Crashlytics: in a preview/production build, trigger a render error or test
+crash, relaunch the app (reports upload on next launch), then confirm the
+issue, the `screen` key and the user ID in the Crashlytics console. Native
+symbols upload during EAS builds (verified for iOS); Hermes JS stacks need the
+build's source maps.
+
+Website: on the production domain, open DevTools → Network and confirm
+requests to `googletagmanager.com` and `/_vercel/insights`; on a preview URL or
+`npm run dev`, confirm there is no `googletagmanager.com` request.
+
+## Store privacy answers
+
+What the app collects through analytics/crash tools, in addition to the account
+data already declared (email, username/avatar, user ID, feedback, gameplay
+records). Re-check Google's own list at
+https://firebase.google.com/docs/android/play-data-disclosure when filling
+the forms.
+
+### App Store → App Privacy (iOS: Firebase only, no Meta SDK)
+
+Tracking: **No** (no IDFA, no ad network, no data shared with data brokers or
+for third-party ads).
+
+| Data type                           | Linked to user | Purposes                     | Why                                                    |
+| ----------------------------------- | -------------- | ---------------------------- | ------------------------------------------------------ |
+| Identifiers → User ID               | Yes            | App Functionality, Analytics | Account, and Crashlytics user ID on crash reports      |
+| Identifiers → Device ID             | Yes            | Analytics, App Functionality | Firebase app-instance and Crashlytics installation IDs |
+| Usage Data → Product Interaction    | No             | Analytics                    | Screen views and the events above (no user ID)         |
+| Diagnostics → Crash Data            | Yes            | App Functionality            | Crashlytics, tagged with the user ID                   |
+| Diagnostics → Other Diagnostic Data | Yes            | App Functionality            | Crashlytics device state, breadcrumbs, custom keys     |
+| Location → Coarse Location          | No             | Analytics                    | GA derives city/country from the IP address            |
+
+Not collected by these tools: precise location, contacts, purchases (Sporty
+Coins have no cash value), advertising data, health, browsing history.
+
+### Google Play → Data safety (Android: Firebase + Meta SDK)
+
+- Does the app collect or share user data: **Yes**. Encrypted in transit:
+  **Yes**. Users can request deletion: **Yes** (`https://www.sportystocks.com/delete-account`).
+- Collection is **required** (no opt-out exists).
+- Firebase is a service provider processing on our behalf, so its data counts
+  as **collected**, not shared. Meta uses data for its own ad measurement, so
+  data sent to Meta counts as **shared**.
+
+| Category → type                        | Collected | Shared (Meta) | Purposes                                                                |
+| -------------------------------------- | --------- | ------------- | ----------------------------------------------------------------------- |
+| Personal info → User IDs               | Yes       | No            | App functionality, Analytics (crash reports carry the user ID)          |
+| App activity → App interactions        | Yes       | Yes           | Analytics; shared for Advertising or marketing (installs/opens)         |
+| App info and performance → Crash logs  | Yes       | No            | App functionality, Analytics                                            |
+| App info and performance → Diagnostics | Yes       | No            | App functionality, Analytics                                            |
+| Device or other IDs                    | Yes       | Yes           | Analytics; Advertising ID shared with Meta for Advertising or marketing |
+| Location → Approximate location        | Yes       | No            | Analytics (derived from IP by Google Analytics)                         |
+
+Play Console → App content → **Advertising ID: Yes**, uses Analytics and
+Advertising or marketing (the Meta SDK reads it; `AD_ID` permission is not
+blocked). This changed from "No" when the Meta SDK was added; any Android
+build containing the Meta SDK needs this answer before review.

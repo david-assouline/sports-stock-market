@@ -1,4 +1,4 @@
-import { formatCoinsText, formatPercent, radius } from '@sporty/brand'
+import { formatCoinsText, formatPercent, palette, radius } from '@sporty/brand'
 import { Link, router } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, Pressable, View } from 'react-native'
@@ -62,14 +62,14 @@ export default function RanksRoute() {
 }
 
 function RanksScreen() {
-  const { c, mode } = useTheme()
+  const { c } = useTheme()
   const [periodLabel, setPeriodLabel] = useState<PeriodLabel>('Week')
   const [scopeLabel, setScopeLabel] =
     useState<(typeof SCOPES)[number]>('Everyone')
   const period = PERIOD[periodLabel]
   const scope: Scope = scopeLabel === 'Friends' ? 'following' : 'everyone'
   const board = useLeaderboard(period, scope, LIMIT)
-  const card = useShareCard()
+  const card = useShareCard('rank')
 
   const rows = board.data ?? []
   const top = rows.filter((r) => r.rank <= LIMIT)
@@ -86,6 +86,7 @@ function RanksScreen() {
   const level =
     top.length > 0 &&
     top.slice(0, 3).every((r) => metric(r) === metric(top[0] as LeaderRow))
+  const listRows = level || top.length < 3 ? top : top.slice(3)
   const followsNobody =
     scope === 'following' && !!board.data && rows.every((r) => r.isMe)
 
@@ -133,11 +134,88 @@ function RanksScreen() {
         value={scopeLabel}
         onChange={setScopeLabel}
       />
-      <Text variant="caption" color={c.text3}>
-        {allTime
-          ? 'Total value: available plus invested, at today’s prices.'
-          : `Ranked by return ${PERIOD_PHRASE[periodLabel]}.`}
-      </Text>
+
+      {me ? (
+        <View
+          style={{
+            backgroundColor: c.surface,
+            borderRadius: radius.card,
+            padding: 16,
+            gap: 10,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 8,
+            }}
+          >
+            <Text variant="overline" color={c.text3}>
+              Your rank · {PERIOD_PHRASE[periodLabel]}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Share your rank"
+              accessibilityState={{
+                disabled: card.sharing,
+                busy: card.sharing,
+              }}
+              onPress={shareRank}
+              disabled={card.sharing}
+              hitSlop={4}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: radius.pill,
+                backgroundColor: c.bg,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {card.sharing ? (
+                <ActivityIndicator color={c.text} />
+              ) : (
+                <Icon name="share" size={18} color={c.text} />
+              )}
+            </Pressable>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`You, rank ${me.rank}. Open your profile`}
+            onPress={() => openPlayer(me.userId)}
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'flex-end',
+              justifyContent: 'space-between',
+              gap: 12,
+              opacity: pressed ? 0.6 : 1,
+            })}
+          >
+            <Text variant="hero" weight="800">
+              #{me.rank}
+            </Text>
+            <View style={{ alignItems: 'flex-end', gap: 2, paddingBottom: 6 }}>
+              {allTime ? (
+                <Coins
+                  value={me.totalValue}
+                  variant="headline"
+                  weight="800"
+                  decimals={0}
+                />
+              ) : (
+                <Text variant="headline" weight="800" color={gainColor(me)}>
+                  {formatPercent(me.gainPct)}
+                </Text>
+              )}
+              <Text variant="overline" color={c.text3}>
+                {allTime ? 'Total value' : 'Return'}
+              </Text>
+            </View>
+          </Pressable>
+        </View>
+      ) : null}
 
       <StateNote
         loading={board.loading}
@@ -181,6 +259,14 @@ function RanksScreen() {
         </View>
       ) : null}
 
+      {scope === 'everyone' &&
+      !board.loading &&
+      !board.error &&
+      board.data !== undefined &&
+      rows.length === 0 ? (
+        <StateNote empty="No players on the board yet." />
+      ) : null}
+
       {level && !followsNobody && !board.loading ? (
         <StateNote
           empty={
@@ -219,8 +305,8 @@ function RanksScreen() {
                   style={{
                     width: '100%',
                     height: heights[i],
-                    borderTopLeftRadius: 14,
-                    borderTopRightRadius: 14,
+                    borderTopLeftRadius: radius.button,
+                    borderTopRightRadius: radius.button,
                     backgroundColor: isFirst(i) ? c.trophy : c.surface,
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -257,9 +343,24 @@ function RanksScreen() {
         </View>
       ) : null}
 
-      {!followsNobody ? (
-        <View>
-          {(level || top.length < 3 ? top : top.slice(3)).map((p) => (
+      {!followsNobody && listRows.length > 0 ? (
+        <View style={{ gap: 4 }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              paddingBottom: 4,
+            }}
+          >
+            <Text variant="overline" color={c.text3}>
+              Player
+            </Text>
+            <Text variant="overline" color={c.text3}>
+              {allTime ? 'Total value' : 'Return'} ·{' '}
+              {PERIOD_PHRASE[periodLabel]}
+            </Text>
+          </View>
+          {listRows.map((p) => (
             <Link
               key={p.userId}
               href={{ pathname: '/players/[id]', params: { id: p.userId } }}
@@ -272,19 +373,18 @@ function RanksScreen() {
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 12,
-                  minHeight: 48,
-                  paddingVertical: 10,
-                  paddingHorizontal: p.isMe ? 10 : 0,
-                  marginHorizontal: p.isMe ? -10 : 0,
-                  borderRadius: p.isMe ? 14 : 0,
-                  backgroundColor: p.isMe ? c.trophySoft : 'transparent',
-                  borderBottomWidth: p.isMe ? 0 : 1,
-                  borderBottomColor: c.line,
+                  minHeight: 52,
+                  paddingVertical: 8,
+                  paddingHorizontal: 10,
+                  marginHorizontal: -10,
+                  borderRadius: radius.button,
+                  backgroundColor: p.isMe ? c.surface : 'transparent',
                 }}
               >
-                <Text variant="mono" color={c.text3} style={{ width: 32 }}>
+                <Text variant="mono" color={c.text3} style={{ width: 28 }}>
                   {p.rank}
                 </Text>
+                <Avatar name={p.username} avatarKey={p.avatarKey} size={32} />
                 <Text
                   variant="label"
                   weight={p.isMe ? '700' : '600'}
@@ -311,76 +411,8 @@ function RanksScreen() {
       ) : null}
 
       {me ? (
-        <View
-          style={{
-            borderRadius: radius.card - 2,
-            backgroundColor: mode === 'light' ? INK : c.surface,
-            padding: 16,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 12,
-          }}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`You, rank ${me.rank}. Open your profile`}
-            onPress={() => openPlayer(me.userId)}
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-              minHeight: 44,
-            }}
-          >
-            <Text variant="mono" color={c.trophy}>
-              #{me.rank}
-            </Text>
-            <View style={{ flex: 1 }}>
-              <Text variant="label" weight="700" color="#FFFFFF">
-                You
-              </Text>
-              <Coins
-                value={me.totalValue}
-                variant="caption"
-                color="#B4B9C6"
-                coinColor="#FFFFFF"
-                decimals={2}
-              />
-            </View>
-            <Text
-              variant="mono"
-              color={me.gainPct >= 0 ? '#7FE38A' : '#FF7A66'}
-            >
-              {formatPercent(me.gainPct)}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Share your rank"
-            onPress={shareRank}
-            disabled={card.sharing}
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 22,
-              backgroundColor: 'rgba(255,255,255,0.12)',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {card.sharing ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Icon name="share" size={18} color="#FFFFFF" />
-            )}
-          </Pressable>
-        </View>
-      ) : null}
-
-      {me ? (
         <ShareCard cardRef={card.ref} background={INK}>
-          <Text variant="overline" color="#FFD23F">
+          <Text variant="overline" color={palette.dark.trophy}>
             {scope === 'following' ? 'Among friends' : 'Leaderboard'} ·{' '}
             {PERIOD_PHRASE[periodLabel]}
           </Text>
@@ -389,20 +421,26 @@ function RanksScreen() {
             <Coins
               value={me.totalValue}
               variant="title"
-              color="#FFFFFF"
-              coinColor="#FFFFFF"
+              color={palette.dark.text}
+              coinColor={palette.dark.coin}
               decimals={0}
             />
           ) : (
             <Text
               variant="title"
               weight="800"
-              color={me.gainPct >= 0 ? '#7FE38A' : '#FF7A66'}
+              color={
+                me.gainPct > 0
+                  ? palette.dark.gain
+                  : me.gainPct < 0
+                    ? palette.dark.loss
+                    : palette.dark.text
+              }
             >
               {formatPercent(me.gainPct)}
             </Text>
           )}
-          <Text variant="body" color="#B4B9C6">
+          <Text variant="body" color={palette.dark.text2}>
             {me.username} on Sporty Stocks
           </Text>
         </ShareCard>

@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { Appearance, Pressable, Text, View } from 'react-native'
 import { palette } from '@sporty/brand'
-import { reportRenderError } from '@/lib/crash-reporting'
+import { logCrashBreadcrumb, reportRenderError } from '@/lib/crash-reporting'
 
 /** Independent of providers/fonts so failures during startup can recover too. */
 export function CrashRecovery({ error, retry }: ErrorBoundaryProps) {
@@ -36,6 +36,7 @@ export function CrashRecovery({ error, retry }: ErrorBoundaryProps) {
       <Pressable
         accessibilityRole="button"
         onPress={() => {
+          void logCrashBreadcrumb('Recovery retry tapped')
           void retry().catch(() => {})
         }}
         style={{

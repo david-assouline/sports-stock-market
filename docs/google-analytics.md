@@ -1,5 +1,7 @@
 # Google Analytics
 
+Current event catalogue, verification steps and store answers: `docs/analytics.md`. This page is the setup history.
+
 ## Current status
 
 Firebase is enabled on the existing Google Cloud project `sportystocks`. Google Analytics account `294141140` contains the new property `557174592` (`sportystocks`). Registered streams:
@@ -28,7 +30,7 @@ Use the registered configuration with React Native Firebase's Expo config plugin
 
 Track screen views using a fixed screen-name allowlist. Do not send raw paths, callback URLs, query strings, invite codes, emails, usernames, passwords, session tokens, or free-form errors.
 
-Implemented events cover successful sign-in, completed onboarding and executed trades. Share-sheet and reward events are future additions. Keep sport, action type and share type as bounded categorical properties. Do not report a cancelled share as an invite accepted or referral completed. Failed or cancelled trades must never emit a successful trade event.
+The full event catalogue (sign-up/login, onboarding, My team, trades, invites, share cards, challenges and badges) is in `docs/analytics.md`. Keep sport, action type and share type as bounded categorical properties. Do not report a cancelled share as an invite accepted or referral completed. Failed or cancelled trades must never emit a successful trade event.
 
 Disable advertising identifier collection and personalized advertising. Update the privacy policy and store data disclosures to describe the actual SDK collection before release. Keep development traffic separate from production reporting.
 

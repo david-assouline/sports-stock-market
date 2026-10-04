@@ -54,7 +54,8 @@ export function GoogleButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Continue with Google"
-      disabled={disabled}
+      accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy }}
+      disabled={disabled || busy}
       onPress={onPress}
       style={({ pressed }) => ({
         height,
@@ -66,7 +67,7 @@ export function GoogleButton({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 10,
-        opacity: pressed ? 0.85 : 1,
+        opacity: disabled && !busy ? 0.5 : pressed ? 0.85 : 1,
       })}
     >
       {busy ? (

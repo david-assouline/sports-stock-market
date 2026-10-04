@@ -5,6 +5,7 @@ import {
   MIN_BUY_PRICE,
   formatPercent,
   radius,
+  sportName,
   unrealizedPnl,
 } from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
@@ -44,7 +45,7 @@ export default function TradeSheet() {
   const [sale, setSale] = useState<{ gain: number; gainPct: number } | null>(
     null
   )
-  const card = useShareCard()
+  const card = useShareCard('sale')
 
   const data = portfolio.data
   const team = data?.market.find((t) => t.id === id)
@@ -119,9 +120,11 @@ export default function TradeSheet() {
     // The server confirmed the trade. Refresh/telemetry failure cannot undo it
     // or unlock this sheet for another submission.
     void trackEvent({
-      name: 'trade_complete',
-      side: isBuy ? 'buy' : 'sell',
-      sport: team.league,
+      name: isBuy ? 'trade_buy' : 'trade_sell',
+      ticker: team.ticker,
+      sport: sportName(team.league),
+      quantity: qty,
+      amount: total,
     })
     void game.refresh().catch(() => {})
     void Haptics.notificationAsync(

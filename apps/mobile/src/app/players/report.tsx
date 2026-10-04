@@ -1,13 +1,9 @@
+import { radius } from '@sporty/brand'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useRef, useState } from 'react'
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  TextInput,
-  View,
-} from 'react-native'
+import { Alert, Pressable, View } from 'react-native'
 
+import { Button, TextField } from '@/components/form'
 import { Text } from '@/components/text'
 import { BackHeader, Screen } from '@/components/ui'
 import {
@@ -16,7 +12,6 @@ import {
   reportPlayer,
   type ReportReason,
 } from '@/lib/social'
-import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
 export default function ReportPlayerScreen() {
@@ -24,7 +19,7 @@ export default function ReportPlayerScreen() {
     id: string
     username?: string
   }>()
-  const { c, mode } = useTheme()
+  const { c } = useTheme()
   const name = username ?? 'this player'
   const [reason, setReason] = useState<ReportReason | null>(null)
   const [details, setDetails] = useState('')
@@ -81,21 +76,14 @@ export default function ReportPlayerScreen() {
             or follow lists.
           </Text>
         ) : (
-          <ActionButton
+          <Button
             label={`Also block ${name}`}
+            variant="secondary"
             onPress={block}
             busy={busy}
           />
         )}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.back()}
-          style={{ minHeight: 52, justifyContent: 'center' }}
-        >
-          <Text variant="label" weight="700">
-            Done
-          </Text>
-        </Pressable>
+        <Button label="Done" variant="plain" onPress={() => router.back()} />
       </Screen>
     )
   }
@@ -122,7 +110,7 @@ export default function ReportPlayerScreen() {
               style={{
                 minHeight: 52,
                 paddingHorizontal: 16,
-                borderRadius: 16,
+                borderRadius: radius.button,
                 justifyContent: 'center',
                 backgroundColor: selected ? c.ink : c.surface,
               }}
@@ -138,83 +126,26 @@ export default function ReportPlayerScreen() {
           )
         })}
       </View>
-      <TextInput
+      <TextField
         accessibilityLabel="Report details"
         placeholder="Add details (optional)"
-        placeholderTextColor={c.text3}
         multiline
         maxLength={500}
         editable={!busy}
         value={details}
         onChangeText={setDetails}
-        keyboardAppearance={mode}
-        selectionColor={c.text}
-        textAlignVertical="top"
-        style={{
-          minHeight: 110,
-          padding: 16,
-          borderRadius: 16,
-          backgroundColor: c.surface,
-          color: c.text,
-          fontFamily: sansFamily('400'),
-          fontSize: 16,
-          lineHeight: 24,
-        }}
       />
       {error ? (
         <Text accessibilityLiveRegion="polite" color={c.loss}>
           {error}
         </Text>
       ) : null}
-      <ActionButton
+      <Button
         label="Send report"
         onPress={submit}
         busy={busy}
         disabled={!reason}
-        primary
       />
     </Screen>
-  )
-}
-
-function ActionButton({
-  label,
-  onPress,
-  busy,
-  disabled,
-  primary,
-}: {
-  label: string
-  onPress: () => void
-  busy: boolean
-  disabled?: boolean
-  primary?: boolean
-}) {
-  const { c } = useTheme()
-  const off = busy || !!disabled
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: off, busy }}
-      disabled={off}
-      onPress={onPress}
-      style={{
-        minHeight: 52,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: 16,
-        backgroundColor: primary ? c.ink : c.surface,
-        opacity: off ? 0.45 : 1,
-      }}
-    >
-      {busy ? (
-        <ActivityIndicator color={primary ? c.onInk : c.text} />
-      ) : (
-        <Text variant="label" weight="700" color={primary ? c.onInk : c.text}>
-          {label}
-        </Text>
-      )}
-    </Pressable>
   )
 }

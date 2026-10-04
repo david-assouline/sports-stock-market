@@ -1,17 +1,16 @@
-import { radius } from '@sporty/brand'
 import { useEffect, useState } from 'react'
-import { ScrollView, TextInput, View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { TextField } from '@/components/form'
 import { Icon } from '@/components/icon'
 import { FollowButton, PlayerRow } from '@/components/player-row'
 import { BackHeader, StateNote } from '@/components/ui'
 import { usePlayerSearch } from '@/lib/social'
-import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
 export default function PlayerSearchScreen() {
-  const { c, mode } = useTheme()
+  const { c } = useTheme()
   const insets = useSafeAreaInsets()
   const [text, setText] = useState('')
   const [query, setQuery] = useState('')
@@ -31,6 +30,7 @@ export default function PlayerSearchScreen() {
       style={{ flex: 1, backgroundColor: c.bg }}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
       contentContainerStyle={{
         paddingTop: insets.top + 8,
         paddingHorizontal: 22,
@@ -39,39 +39,18 @@ export default function PlayerSearchScreen() {
       }}
     >
       <BackHeader title="Find players" />
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 10,
-          height: 52,
-          borderRadius: radius.button,
-          backgroundColor: c.surface,
-          paddingHorizontal: 16,
-        }}
-      >
-        <Icon name="search" size={18} color={c.text3} />
-        <TextInput
-          keyboardAppearance={mode}
-          selectionColor={c.text}
-          value={text}
-          onChangeText={setText}
-          placeholder="Search by username"
-          placeholderTextColor={c.text3}
-          autoFocus
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-          accessibilityLabel="Search players by username"
-          style={{
-            flex: 1,
-            height: 52,
-            fontFamily: sansFamily('400'),
-            fontSize: 16,
-            color: c.text,
-          }}
-        />
-      </View>
+      <TextField
+        value={text}
+        onChangeText={setText}
+        placeholder="Search by username"
+        accessibilityLabel="Search players by username"
+        leading={<Icon name="search" size={18} color={c.text3} />}
+        autoFocus
+        autoCapitalize="none"
+        autoCorrect={false}
+        spellCheck={false}
+        returnKeyType="search"
+      />
 
       {ready && results.error ? (
         <StateNote

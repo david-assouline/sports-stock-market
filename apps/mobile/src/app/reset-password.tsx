@@ -1,110 +1,142 @@
-import { useState } from 'react'
-import { ActivityIndicator, Alert, Pressable, TextInput } from 'react-native'
+import { radius } from '@sporty/brand'
+import { useRef, useState } from 'react'
+import { TextInput, View } from 'react-native'
+
+import {
+  Button,
+  MIN_PASSWORD,
+  PasswordField,
+  passwordLengthHint,
+} from '@/components/form'
 import { Text } from '@/components/text'
 import { Screen } from '@/components/ui'
 import { signOut, updateRecoveredPassword } from '@/lib/auth'
 import { errorMessage } from '@/lib/supabase'
-import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
+
 export default function ResetPasswordScreen() {
-  const { c, mode } = useTheme()
+  const { c } = useTheme()
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
+  const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const confirmRef = useRef<TextInput>(null)
+
+  const lengthHint = passwordLengthHint(password)
+  const mismatch = confirm.length > 0 && confirm !== password
+  const canSave =
+    !busy && password.length >= MIN_PASSWORD && confirm === password
+
   const save = async () => {
-    if (busy) return
-    if (password !== confirm) {
-      setError('The passwords don’t match.')
-      return
-    }
+    if (!canSave) return
     setBusy(true)
     setError(null)
     try {
       await updateRecoveredPassword(password)
-      Alert.alert('Password saved', 'Sign in with your new password.')
+      setSaved(true)
     } catch (e) {
       setError(errorMessage(e))
     } finally {
       setBusy(false)
     }
   }
+
+  // Signing out ends the recovery session; the router then shows sign-in.
+  const leave = async () => {
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      await signOut()
+    } catch (e) {
+      setError(errorMessage(e))
+      setBusy(false)
+    }
+  }
+
+  const errorNote = error ? (
+    <Text variant="body" color={c.loss} accessibilityLiveRegion="polite">
+      {error}
+    </Text>
+  ) : null
+
+  if (saved)
+    return (
+      <Screen>
+        <Text variant="title">Choose a new password</Text>
+        <View
+          accessibilityLiveRegion="polite"
+          style={{
+            borderRadius: radius.card,
+            backgroundColor: c.surface,
+            padding: 18,
+            gap: 12,
+          }}
+        >
+          <Text variant="headline">Password saved</Text>
+          <Text variant="body" color={c.text2}>
+            Sign in with your new password to get back to your teams.
+          </Text>
+          {errorNote}
+          <Button
+            label="Continue to sign in"
+            busy={busy}
+            onPress={() => void leave()}
+          />
+        </View>
+      </Screen>
+    )
+
   return (
     <Screen>
       <Text variant="title">Choose a new password</Text>
       <Text variant="body" color={c.text2}>
-        Use at least 8 characters. After saving, sign in with your new password.
+        After saving, sign in with your new password.
       </Text>
-      {[
-        { label: 'New password', value: password, set: setPassword },
-        { label: 'Confirm password', value: confirm, set: setConfirm },
-      ].map((field) => (
-        <TextInput
-          keyboardAppearance={mode}
-          selectionColor={c.text}
-          key={field.label}
-          value={field.value}
-          onChangeText={field.set}
-          editable={!busy}
-          secureTextEntry
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="new-password"
-          textContentType="newPassword"
-          accessibilityLabel={field.label}
-          placeholder={field.label}
-          placeholderTextColor={c.text3}
-          style={{
-            height: 52,
-            borderRadius: 14,
-            paddingHorizontal: 16,
-            backgroundColor: c.surface,
-            color: c.text,
-            fontFamily: sansFamily('400'),
-            fontSize: 16,
-          }}
-        />
-      ))}
-      {error ? (
-        <Text variant="caption" color={c.loss}>
-          {error}
-        </Text>
-      ) : null}
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy || password.length < 8 || !confirm}
-        onPress={save}
-        style={{
-          height: 54,
-          borderRadius: 16,
-          backgroundColor: c.ink,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: busy || password.length < 8 || !confirm ? 0.5 : 1,
-        }}
-      >
-        {busy ? (
-          <ActivityIndicator color={c.onInk} />
-        ) : (
-          <Text variant="label" color={c.onInk}>
-            Save password
-          </Text>
-        )}
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
+      <PasswordField
+        label="New password"
+        value={password}
+        onChangeText={setPassword}
+        editable={!busy}
+        autoComplete="new-password"
+        textContentType="newPassword"
+        hint={lengthHint.text}
+        error={lengthHint.short ? lengthHint.text : null}
+        returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => confirmRef.current?.focus()}
+      />
+      <PasswordField
+        ref={confirmRef}
+        label="Confirm password"
+        value={confirm}
+        onChangeText={setConfirm}
+        editable={!busy}
+        autoComplete="new-password"
+        textContentType="newPassword"
+        error={mismatch ? 'The passwords don’t match.' : null}
+        hint={
+          confirm.length > 0 && !mismatch && !lengthHint.short
+            ? 'Passwords match.'
+            : null
+        }
+        returnKeyType="done"
+        onSubmitEditing={() => void save()}
+      />
+      {errorNote}
+      <Button
+        label="Save password"
+        busy={busy}
+        disabled={!canSave}
+        onPress={() => void save()}
+      />
+      <Button
+        label="Cancel and sign out"
+        variant="plain"
         disabled={busy}
-        onPress={() => {
-          void signOut().catch((e) => setError(errorMessage(e)))
-        }}
-        style={{
-          minHeight: 48,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        <Text variant="label">Cancel and sign out</Text>
-      </Pressable>
+        onPress={() => void leave()}
+      />
     </Screen>
   )
 }

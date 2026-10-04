@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mt-4 text-sm text-text-3">
-          Last updated: October 2, 2026
+          Last updated: October 4, 2026
         </p>
 
         <div className="mt-12 space-y-10">
@@ -65,14 +65,17 @@ export default function PrivacyPage() {
               improve Sporty Stocks. Google processes usage events, app
               installation identifiers, device information and approximate
               location derived from network information. App events include
-              screen views, successful sign-ins, onboarding completion and
-              completed trades.
+              screen views, sign-ups and sign-ins, onboarding, your choice of
+              favorite team, completed trades (team, sport, number of shares and
+              a coarse Sporty Coin range), invites shared and accepted, share
+              cards and game rewards earned.
             </p>
             <p className="mt-3 text-text-2">
-              Our custom app events do not include your email, username,
-              password, authentication tokens or portfolio amounts. We disable
-              advertising identifier collection and personalized advertising in
-              the mobile Analytics configuration. Learn more in{' '}
+              Our custom app events do not include your email, username, account
+              ID, password, authentication tokens, invite codes or exact
+              balances. We disable advertising identifier collection and
+              personalized advertising in the mobile Analytics configuration.
+              Learn more in{' '}
               <a href="https://policies.google.com/privacy" className={link}>
                 Google’s privacy policy
               </a>
@@ -86,10 +89,23 @@ export default function PrivacyPage() {
               Our iOS and Android apps use Firebase Crashlytics to diagnose
               crashes and improve reliability. Google processes crash stack
               traces, technical error details, app version, device and operating
-              system information, and installation identifiers. We do not attach
-              your email, username, account ID or portfolio balances to crash
+              system information, and installation identifiers. When you are
+              signed in, crash reports carry your internal account ID (a random
+              identifier) so we can investigate problems with your account. We
+              do not attach your email, username or portfolio balances to crash
               reports. Our screen context uses fixed screen names rather than
               links containing account information.
+            </p>
+          </section>
+
+          <section>
+            <h2 className={h2}>Install measurement (Android)</h2>
+            <p className="mt-3 text-text-2">
+              Our Android app includes the Meta SDK so we can measure installs
+              from our ads. It sends Meta app install and app open events,
+              device information and the Android advertising ID. You can reset
+              or delete the advertising ID in your device’s Google settings. Our
+              iOS app does not include the Meta SDK and does not track you.
             </p>
           </section>
 

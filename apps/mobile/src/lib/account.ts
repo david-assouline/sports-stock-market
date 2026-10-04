@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import { errorMessage, supabase } from '@/lib/supabase'
 
+// Sport avatars only. Older keys (racing, star, flame) may still come back
+// from the server; Avatar falls back to initials for anything not listed here.
 export const AVATARS = {
   initials: '',
   hockey: '🏒',
@@ -8,11 +10,21 @@ export const AVATARS = {
   soccer: '⚽',
   basketball: '🏀',
   baseball: '⚾',
-  racing: '🏁',
-  star: '⭐',
-  flame: '🔥',
 } as const
 export type AvatarKey = keyof typeof AVATARS
+/** Spoken name for each avatar choice. */
+export const AVATAR_LABELS: Record<AvatarKey, string> = {
+  initials: 'First letter of your username',
+  hockey: 'Hockey',
+  football: 'Football',
+  soccer: 'Soccer',
+  basketball: 'Basketball',
+  baseball: 'Baseball',
+}
+/** A retired or unknown avatar key becomes initials. */
+export function knownAvatar(key: string | null | undefined): AvatarKey {
+  return key && Object.hasOwn(AVATARS, key) ? (key as AvatarKey) : 'initials'
+}
 export function validatedValue<T>(schema: z.ZodType<T>, value: unknown): T {
   const result = schema.safeParse(value)
   if (!result.success)

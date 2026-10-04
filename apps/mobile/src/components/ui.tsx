@@ -1,4 +1,4 @@
-import { AVATARS, type AvatarKey } from '@/lib/account'
+import { AVATARS, knownAvatar, type AvatarKey } from '@/lib/account'
 import { formatPercent, radius } from '@sporty/brand'
 import { router } from 'expo-router'
 import type { ReactNode } from 'react'
@@ -34,6 +34,7 @@ export function Screen({
     <ScrollView
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
+      automaticallyAdjustKeyboardInsets
       style={{ flex: 1, backgroundColor: c.bg }}
       contentContainerStyle={{
         paddingTop: insets.top + 12,
@@ -424,7 +425,8 @@ export function Avatar({
         color={c.text2}
         style={{ fontSize: size * 0.4, lineHeight: size * 0.5 }}
       >
-        {AVATARS[avatarKey] || (name || '?').slice(0, 1).toUpperCase()}
+        {AVATARS[knownAvatar(avatarKey)] ||
+          (name || '?').slice(0, 1).toUpperCase()}
       </Text>
     </View>
   )

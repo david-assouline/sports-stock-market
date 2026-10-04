@@ -9,9 +9,13 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { GameProvider } from '@/lib/game'
-import { trackScreen } from '@/lib/analytics'
+import { trackEvent, trackScreen } from '@/lib/analytics'
 import { analyticsScreen } from '@/lib/analytics-screen'
-import { initializeCrashReporting, setCrashScreen } from '@/lib/crash-reporting'
+import {
+  initializeCrashReporting,
+  setCrashScreen,
+  setCrashUser,
+} from '@/lib/crash-reporting'
 import { parseInviteLink } from '@/lib/invite-links'
 import {
   redeemReferralCode,
@@ -38,6 +42,10 @@ function Root() {
   const pendingInvite = usePendingInvite()
   const attemptedInvite = useRef<string | null>(null)
   const userId = session?.user.id
+  useEffect(() => {
+    // Opaque Supabase user ID only, so a crash can be matched to an account.
+    void setCrashUser(userId ?? null)
+  }, [userId])
 
   useEffect(() => {
     if (!url) return
@@ -52,7 +60,12 @@ function Root() {
     if (attemptedInvite.current === attempt) return
     attemptedInvite.current = attempt
     void redeemReferralCode(pendingInvite)
-      .then(() => {
+      .then((result) => {
+        void trackEvent({
+          name: 'invite_redeemed',
+          source: 'link',
+          status: result.status === 'COMPLETED' ? 'completed' : 'pending',
+        })
         setPendingInvite(null)
       })
       .catch((error: unknown) => {

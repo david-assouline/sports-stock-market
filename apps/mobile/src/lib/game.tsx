@@ -19,6 +19,7 @@ import {
 } from 'react-native'
 import { useAuth } from '@/lib/auth'
 import { supabase } from '@/lib/supabase'
+import { trackEvent } from '@/lib/analytics'
 import { Text } from '@/components/text'
 import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
@@ -181,7 +182,17 @@ function RewardCelebration({
       p_ids: events.map((e) => e.id),
     })
     if (error) setError('Could not close this update. Try again.')
-    else await refresh()
+    else {
+      // Acknowledged events are never shown again, so each is counted once.
+      for (const e of events)
+        if (e.kind === 'challenge' || e.kind === 'badge')
+          void trackEvent({
+            name:
+              e.kind === 'challenge' ? 'challenge_complete' : 'badge_earned',
+            title: e.name,
+          })
+      await refresh()
+    }
     setBusy(false)
   }
   const total = events.reduce((sum, e) => sum + e.amount, 0)
