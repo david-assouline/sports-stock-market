@@ -106,11 +106,14 @@ export default function MarketScreen() {
                     gap: 10,
                   }}
                 >
+                  {/* Wraps the chip under the ticker when large text leaves no room. */}
                   <View
                     style={{
                       flexDirection: 'row',
+                      flexWrap: 'wrap',
                       justifyContent: 'space-between',
                       alignItems: 'center',
+                      gap: 6,
                     }}
                   >
                     <Text variant="label" weight="800" color="#FFFFFF">

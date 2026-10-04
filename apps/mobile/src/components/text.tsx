@@ -10,6 +10,21 @@ import { useTheme } from '@/theme/theme'
 
 const MONO_VARIANTS: TypeVariant[] = ['mono', 'overline']
 
+// System font size still applies, but large text is already large and dense
+// figures (tickers, % chips, prices) have fixed-width homes, so each variant
+// stops growing at a point where layouts still hold.
+const MAX_SCALE: Record<TypeVariant, number> = {
+  display: 1.1,
+  hero: 1.15,
+  title: 1.2,
+  headline: 1.3,
+  body: 1.5,
+  label: 1.4,
+  caption: 1.5,
+  mono: 1.2,
+  overline: 1.3,
+}
+
 export interface TextProps extends RNTextProps {
   variant?: TypeVariant
   weight?: Weight
@@ -36,6 +51,7 @@ export function Text({
 
   return (
     <RNText
+      maxFontSizeMultiplier={MAX_SCALE[variant]}
       {...rest}
       style={[
         {
