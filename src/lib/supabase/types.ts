@@ -172,6 +172,7 @@ export type Database = {
           team_abbreviation: string
           sport: Sport
           color: string
+          secondary_color: string
           is_locked: boolean
           lock_reason: string | null
           locked_until: string | null
@@ -184,6 +185,7 @@ export type Database = {
           team_abbreviation: string
           sport: Sport
           color: string
+          secondary_color: string
           is_locked?: boolean
           lock_reason?: string | null
           locked_until?: string | null
@@ -196,6 +198,7 @@ export type Database = {
           team_abbreviation?: string
           sport?: Sport
           color?: string
+          secondary_color?: string
           is_locked?: boolean
           lock_reason?: string | null
           locked_until?: string | null
@@ -526,6 +529,7 @@ export type Database = {
           abbreviation: string
           sport: Sport
           color: string
+          secondary_color: string
           price: number
           prev_price: number | null
           probability: number

@@ -13,6 +13,7 @@ export interface TeamWithPricing {
   abbreviation: string
   sport: string
   color: string
+  secondaryColor: string
   currentPrice: number
   priceChange: number
   priceChangePercent: number
@@ -90,6 +91,7 @@ export async function getTeamWithPricingById(
       abbreviation: team.team_abbreviation,
       sport: team.sport,
       color: team.color,
+      secondaryColor: team.secondary_color,
       currentPrice: pricing.current_price,
       priceChange,
       priceChangePercent,
@@ -162,6 +164,7 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
             abbreviation: team.team_abbreviation,
             sport: team.sport,
             color: '',
+            secondaryColor: '',
             currentPrice: 0,
             priceChange: 0,
             priceChangePercent: 0,
@@ -209,6 +212,7 @@ export async function getTeamsWithPricing(): Promise<TeamWithPricing[]> {
           abbreviation: team.team_abbreviation,
           sport: team.sport,
           color: team.color,
+          secondaryColor: team.secondary_color,
           currentPrice: pricing.current_price,
           priceChange,
           priceChangePercent,

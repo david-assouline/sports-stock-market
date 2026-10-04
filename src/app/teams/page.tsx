@@ -79,6 +79,7 @@ export default async function TeamsPage() {
                 <TeamAvatar
                   ticker={team.team_abbreviation}
                   color={team.color}
+                  secondary={team.secondary_color}
                   size="sm"
                   alt={`${team.full_name} logo`}
                 />

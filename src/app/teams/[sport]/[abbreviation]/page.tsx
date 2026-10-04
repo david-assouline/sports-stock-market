@@ -86,6 +86,7 @@ async function fetchTeamData(abbreviation: string, sport: Sport) {
     abbreviation: team.team_abbreviation,
     sport: team.sport,
     color: team.color,
+    secondaryColor: team.secondary_color,
     currentPrice: pricing.current_price,
     priceChange,
     priceChangePercent,

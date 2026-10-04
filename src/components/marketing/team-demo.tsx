@@ -53,7 +53,12 @@ export function TeamDemo({ teams }: { teams: WebsiteTeam[] }) {
           ))}
         </select>
         <div className="flex items-center gap-4">
-          <TeamAvatar ticker={team.abbreviation} color={team.color} size="lg" />
+          <TeamAvatar
+            ticker={team.abbreviation}
+            color={team.color}
+            secondary={team.secondary_color}
+            size="lg"
+          />
           <div>
             <h3 className="text-xl font-bold">{team.full_name}</h3>
             <Coins

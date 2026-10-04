@@ -38,7 +38,12 @@ export function TeamRow({
           minHeight: 48,
         }}
       >
-        <TeamTile ticker={team.ticker} color={team.color} />
+        <TeamTile
+          ticker={team.ticker}
+          color={team.color}
+          league={team.league}
+          secondary={team.secondaryColor}
+        />
         <View style={{ flex: 1 }}>
           <Text variant="label" numberOfLines={1}>
             {team.teamName}

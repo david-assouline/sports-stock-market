@@ -146,6 +146,7 @@ export default async function SportPage({ params }: SportPageProps) {
                   <TeamAvatar
                     ticker={team.team_abbreviation}
                     color={team.color}
+                    secondary={team.secondary_color}
                     size="sm"
                     alt={`${team.full_name} logo`}
                   />

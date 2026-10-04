@@ -73,7 +73,7 @@ export default async function SportComparePage({
   const supabase = createStaticClient()
   const { data: teams } = await supabase
     .from('teams')
-    .select('id, full_name, team_abbreviation, color')
+    .select('id, full_name, team_abbreviation, color, secondary_color')
     .eq('sport', page.sport)
     .order('full_name')
 
@@ -171,6 +171,7 @@ export default async function SportComparePage({
                     <TeamAvatar
                       ticker={matchup.team1.team_abbreviation}
                       color={matchup.team1.color}
+                      secondary={matchup.team1.secondary_color}
                       size="sm"
                       alt={matchup.team1.full_name}
                     />
@@ -186,6 +187,7 @@ export default async function SportComparePage({
                     <TeamAvatar
                       ticker={matchup.team2.team_abbreviation}
                       color={matchup.team2.color}
+                      secondary={matchup.team2.secondary_color}
                       size="sm"
                       alt={matchup.team2.full_name}
                     />
@@ -210,6 +212,7 @@ export default async function SportComparePage({
                 <TeamAvatar
                   ticker={team.team_abbreviation}
                   color={team.color}
+                  secondary={team.secondary_color}
                   size="sm"
                   alt={`${team.full_name} logo`}
                 />

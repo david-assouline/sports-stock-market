@@ -147,6 +147,7 @@ function TeamStatCard({
         <TeamAvatar
           ticker={team.team_abbreviation}
           color={team.color}
+          secondary={team.secondary_color}
           size="md"
           alt={team.full_name}
         />

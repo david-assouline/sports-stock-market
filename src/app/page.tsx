@@ -412,6 +412,7 @@ export default async function HomePage() {
                       <TeamAvatar
                         ticker={team.abbreviation}
                         color={team.color}
+                        secondary={team.secondary_color}
                         size="sm"
                       />
                       <span className="flex-1 text-sm font-semibold">

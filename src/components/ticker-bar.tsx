@@ -153,6 +153,7 @@ export function TickerBar({ teams }: TickerBarProps) {
               <TeamAvatar
                 ticker={team.abbreviation}
                 color={team.color}
+                secondary={team.secondaryColor}
                 size="sm"
               />
               <Coins

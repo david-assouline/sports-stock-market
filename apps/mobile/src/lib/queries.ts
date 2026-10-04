@@ -102,6 +102,8 @@ export interface MarketTeam {
   ticker: string
   league: League
   color: string
+  /** Official second team color (crest chevron). */
+  secondaryColor: string | null
   price: number
   changePct: number
   probability: number
@@ -135,6 +137,7 @@ interface MarketRow {
   abbreviation: string
   sport: League
   color: string
+  secondary_color?: string | null
   price: number | string
   prev_price: number | string | null
   probability: number | string
@@ -153,6 +156,7 @@ function toMarketTeam(r: MarketRow): MarketTeam {
     ticker: r.abbreviation,
     league: r.sport,
     color: r.color,
+    secondaryColor: r.secondary_color ?? null,
     price,
     changePct: prev && prev > 0 ? ((price - prev) / prev) * 100 : 0,
     probability: n(r.probability),
