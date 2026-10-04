@@ -9,6 +9,8 @@ import {
   Onest_700Bold,
   Onest_800ExtraBold,
 } from '@expo-google-fonts/onest'
+// Google's sign-in branding requires Roboto Medium on its button.
+import { Roboto_500Medium } from '@expo-google-fonts/roboto/500Medium'
 
 /** Passed to useFonts in the root layout. Keys are the fontFamily names. */
 export const fontAssets = {
@@ -19,6 +21,7 @@ export const fontAssets = {
   Onest_800ExtraBold,
   MartianMono_400Regular,
   MartianMono_500Medium,
+  Roboto_500Medium,
 }
 
 export type Weight = '400' | '500' | '600' | '700' | '800'
