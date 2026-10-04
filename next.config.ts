@@ -20,7 +20,16 @@ const nextConfig: NextConfig = {
       '/onboarding',
       '/offline',
       '/account/:path*',
-    ].map((source) => ({ source, destination: '/app', permanent: false }))
+    ]
+      .map((source) => ({ source, destination: '/app', permanent: false }))
+      .concat([
+        // Glossary slug renamed with the "play money" wording removal.
+        {
+          source: '/glossary/play-money-trading',
+          destination: '/glossary/trading-with-sporty-coins',
+          permanent: true,
+        },
+      ])
   },
   async headers() {
     return [

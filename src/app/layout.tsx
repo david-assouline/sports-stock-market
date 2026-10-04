@@ -7,8 +7,6 @@ import { Suspense } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { LoadingSpinner } from '@/components/loading-spinner'
 import { GoogleAnalytics } from '@/components/google-analytics'
-import { CapacitorAuthListener } from '@/components/capacitor-auth-listener'
-import { CapacitorLinkHandler } from '@/components/capacitor-link-handler'
 
 // Website typography: Onest for copy and numbers (owner-approved).
 const onest = Onest({
@@ -121,8 +119,6 @@ export default function RootLayout({
           <Analytics />
         </Suspense>
         <Toaster />
-        <CapacitorAuthListener />
-        <CapacitorLinkHandler />
       </body>
     </html>
   )

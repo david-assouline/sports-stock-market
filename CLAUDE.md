@@ -212,7 +212,7 @@ docs/store-listing/       # App Store / Play copy and screenshots
 - Add packages with `npx expo install`, never `npm install`. Never hand-edit `apps/mobile/ios/` or `apps/mobile/android/`; they are generated from `app.json` and config plugins.
 - Before calling app work done, run `npx tsc --noEmit` and `npx expo lint` in `apps/mobile` as well as the root checks.
 - Builds and store submissions go through EAS (`npx eas-cli@latest build|submit`). Bump the iOS `buildNumber` and Android `versionCode` in `app.json` for every store build, and commit that change before building.
-- The root `android/` folder is the old Capacitor wrapper (package `com.sportystocks.twa`), separate from the Expo app.
+- The old Capacitor wrapper (root `android/`/`ios/`) was removed on 2026-10-04; the Expo app now owns `com.sportystocks.twa` (Android) and `com.sportystocks.app` (iOS).
 
 ## Brand Rules
 

@@ -14,8 +14,6 @@ const eslintConfig = defineConfig([
     'scripts/**',
     'apps/**',
     'packages/**',
-    'android/**',
-    'ios/**',
   ]),
 ])
 

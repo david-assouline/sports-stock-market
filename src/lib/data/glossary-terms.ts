@@ -96,7 +96,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     relatedTerms: [
       'sports-stocks',
       'stock-price',
-      'play-money-trading',
+      'trading-with-sporty-coins',
       'championship-odds',
     ],
     category: 'sports-market',
@@ -364,7 +364,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     ],
   },
   {
-    slug: 'play-money-trading',
+    slug: 'trading-with-sporty-coins',
     term: 'Trading with Sporty Coins',
     shortDefinition:
       'Trading with Sporty Coins instead of real money, so you can practice and learn risk-free.',
@@ -416,7 +416,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       'Sports betting: You stake real money that the Packers will beat the Bears on Sunday. You win or lose on that single game. Sports stocks: You buy Packers shares at 8.00 SC, hold them for weeks as the team wins games, and sell at 12.00 SC for a 50% return, no single game decides it.',
     relatedTerms: [
       'sports-stock-market',
-      'play-money-trading',
+      'trading-with-sporty-coins',
       'championship-odds',
       'sports-stocks',
     ],
@@ -456,7 +456,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     example:
       'You buy 100 shares of the Miami Heat at 7.50 SC per share. The order executes immediately, 750 SC is deducted from your balance, and the shares appear in your portfolio. You can sell them anytime at the current market price.',
     relatedTerms: [
-      'play-money-trading',
+      'trading-with-sporty-coins',
       'paper-trading',
       'stock-market-simulator',
       'sports-stock-market',
@@ -494,7 +494,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       'sports-stock-market',
       'sports-stocks',
       'leaderboard-ranking',
-      'play-money-trading',
+      'trading-with-sporty-coins',
     ],
     category: 'platform-features',
     faq: [
@@ -807,7 +807,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     example:
       'Before the football season, you want to test whether buying teams after their first loss is a profitable strategy. On Sporty Stocks, you can test this with Sporty Coins all season long. If the strategy works, you have data to support it. If not, you learned without losing anything.',
     relatedTerms: [
-      'play-money-trading',
+      'trading-with-sporty-coins',
       'virtual-trading',
       'stock-market-simulator',
       'risk-management',
@@ -844,7 +844,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     relatedTerms: [
       'virtual-trading',
       'paper-trading',
-      'play-money-trading',
+      'trading-with-sporty-coins',
       'sports-stock-market',
     ],
     category: 'platform-features',
@@ -950,7 +950,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       'sporty-trader',
       'sports-stock-market',
       'portfolio-diversification',
-      'play-money-trading',
+      'trading-with-sporty-coins',
     ],
     category: 'platform-features',
     faq: [
@@ -983,7 +983,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       'You and your friends all join Sporty Stocks at the start of the football season. Each of you starts with 1,000 SC and builds a portfolio of team shares. Throughout the season, you trade based on your sports knowledge and market insights. At the end, whoever grew their portfolio the most wins bragging rights.',
     relatedTerms: [
       'sports-stock-market',
-      'play-money-trading',
+      'trading-with-sporty-coins',
       'leaderboard-ranking',
       'sporty-trader',
     ],
