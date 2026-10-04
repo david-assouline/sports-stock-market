@@ -235,8 +235,8 @@ export default async function HomePage() {
           <figure className="mx-auto w-full max-w-[300px] sm:max-w-[320px]">
             <div className="overflow-hidden rounded-[2.8rem] border-[8px] border-[#292c34] bg-surface ring-1 ring-white/15">
               <Image
-                src="/assets/app/market-v2.png"
-                alt="Sporty Stocks Market screen with sport emoji filters, team prices and the floating bottom navigation"
+                src="/assets/app/your-teams.png"
+                alt="Sporty Stocks Your teams screen: Yankees, Cowboys, Lakers, Maple Leafs and Chiefs with share values and gains, plus weekly challenges"
                 width={1206}
                 height={2622}
                 sizes="(max-width: 640px) 284px, 304px"
@@ -245,7 +245,7 @@ export default async function HomePage() {
               />
             </div>
             <figcaption className="mt-4 text-center text-xs text-text-3">
-              The Market in Sporty Stocks · prices change throughout the season
+              Your teams in Sporty Stocks · prices move all season
             </figcaption>
           </figure>
         </section>
