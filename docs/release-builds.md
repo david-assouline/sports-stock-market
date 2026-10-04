@@ -75,3 +75,11 @@ Builds from iOS 4 and Android 19 on include `expo-updates`. Each launch checks t
 - Publish a JS-only change: `npm run update:production -- --message "what changed"` from `apps/mobile`, after mobile tsc and lint pass. The script passes the profile's `EXPO_PUBLIC_*` values from `eas.json`, because `eas update` does not read a profile's `env` and the app throws on launch without them.
 - `runtimeVersion` uses the `fingerprint` policy, so any native change (new native package, permissions, app.json native config, SDK upgrade) gives a new runtime version. Updates only reach builds with a matching fingerprint, which means those changes still need a store build.
 - Updates must still follow App Review rules: no changing the app's primary purpose over the air.
+
+## Meta SDK for Android install ads — added 2026-10-04
+
+`react-native-fbsdk-next` is linked on Android only, so Reels app-install campaigns can measure and optimize for installs. `apps/mobile/plugins/with-meta-sdk-android.js` applies only the Android half of the package's config plugin (auto-init, automatic app events, advertiser ID collection, no Facebook Login activities), and `expo.autolinking.ios.exclude` in `apps/mobile/package.json` keeps the native module out of iOS. iOS gets no Meta code, no SKAdNetwork IDs and no tracking prompt, so the App Store "no tracking" answer still holds. No JavaScript imports the SDK.
+
+- The Meta App ID and client token go in the plugin's options in `app.json`. While they are empty, Android builds still succeed with a warning, but the SDK stays inert and reports nothing.
+- `com.google.android.gms.permission.AD_ID` is no longer blocked, so Meta can attribute installs. Before an Android build with this goes to Play: set the Play Console Advertising ID declaration to Yes (advertising/marketing, analytics) and update Data safety for device identifiers and app interactions shared with Meta. The two ADSERVICES permissions stay blocked. Firebase still has ad ID collection off (`firebase.json`).
+- Linking the package changes the fingerprint runtime version on both platforms (the whole Expo config is hashed). An iOS build made before this commit will not receive OTA updates published after it, so build iOS from this commit or later before submitting.

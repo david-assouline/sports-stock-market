@@ -55,7 +55,6 @@
       ],
       "googleServicesFile": "./firebase/google-services.json",
       "blockedPermissions": [
-        "com.google.android.gms.permission.AD_ID",
         "android.permission.ACCESS_ADSERVICES_AD_ID",
         "android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
       ]
@@ -106,7 +105,14 @@
           }
         }
       ],
-      "@react-native-firebase/crashlytics"
+      "@react-native-firebase/crashlytics",
+      [
+        "./plugins/with-meta-sdk-android",
+        {
+          "appID": "",
+          "clientToken": ""
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
