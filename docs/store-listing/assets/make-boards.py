@@ -80,6 +80,59 @@ h1{{position:absolute;left:{round(54 * w / 1080)}px;top:{h1_top}px;margin:0;font
 '''
 
 
+# iPad 13" (2064x2752): full iPad capture framed under the headline.
+TABLET = [
+    ('01-home', 'Your teams.<br>Your portfolio.', 'ipad-home.png'),
+    ('02-team', 'Buy shares.<br>Back your teams.', 'ipad-team.png'),
+    ('03-market', 'The stock market<br>game for sports fans.', 'ipad-market.png'),
+    ('04-game', 'Keep the streak.<br>Earn your coins.', 'ipad-game.png'),
+]
+TABLET_MOCK_Y = [1508, 1632, 1756, 1880, 2004]
+
+
+def tablet_board(name, headline, src):
+    overlay = ''
+    if name == '01-home':
+        rows = []
+        for y, (_old_y, amount, pct, gain) in zip(TABLET_MOCK_Y, HOME_MOCK):
+            color = '#1A7F36' if gain else '#C2410C'
+            sign = '+' if gain else '−'
+            rows.append(
+                f'<div class="mock" style="top:{y - 21}px">'
+                f'<span style="color:{color}">{sign}<img src="source/coin-green.svg" alt="">{amount}</span>'
+                f'<span style="color:{color}">({pct})</span></div>'
+            )
+        # Unrealized in the Performance card = sum of the mock moves above.
+        rows.append(
+            '<div class="perf" style="top:932px;height:54px;font-size:44px;font-weight:700;color:#1A7F36">'
+            '+<img src="source/coin-green.svg" alt="">45.94</div>'
+            '<div class="perf" style="top:994px;height:32px;font-size:25px;font-family:Martian Mono,monospace;color:#1A7F36">+9.25%</div>'
+        )
+        overlay = ''.join(rows)
+    return f'''<!doctype html><html lang="en"><meta charset="utf-8"><title>{name}</title>
+<style>
+@font-face{{font-family:Onest;src:url(../fonts/onest-bold.ttf);font-weight:700}}
+@font-face{{font-family:Onest;src:url(../fonts/onest-semibold.ttf);font-weight:600}}
+@font-face{{font-family:Onest;src:url(../fonts/onest-regular.ttf);font-weight:400}}
+*{{box-sizing:border-box}}
+html,body{{margin:0;background:#F2F3F6;color:#0C0E14;font-family:Onest,sans-serif}}
+.board{{width:2064px;height:2752px;position:relative;overflow:hidden;background:#F2F3F6}}
+.brand{{position:absolute;left:120px;top:60px;font-size:40px;font-weight:600;color:#5D6270}}
+h1{{position:absolute;left:120px;top:140px;margin:0;font-size:122px;line-height:1.06;letter-spacing:-5px;font-weight:700}}
+.frame{{position:absolute;left:198px;top:460px;width:1668px;height:2224px;border-radius:32px;overflow:hidden;background:#FFFFFF;box-shadow:0 0 0 2px #E2E4EA}}
+.shot{{position:absolute;left:0;top:0;width:2064px;height:2752px;transform:scale({1668 / 2064});transform-origin:0 0}}
+.shot>img{{display:block;width:2064px;height:2752px}}
+.mock{{position:absolute;right:43px;height:42px;padding-left:28px;display:flex;align-items:center;gap:11px;background:#FFFFFF;font-size:26px;font-weight:400;font-variant-numeric:tabular-nums}}
+.mock img{{height:.8em;width:auto;vertical-align:-.08em;margin:0 .06em}}
+.perf{{position:absolute;left:74px;width:340px;display:flex;align-items:center;background:#F2F3F6;font-variant-numeric:tabular-nums}}
+.perf img{{height:.8em;width:auto;margin:0 .06em}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<main class="board"><div class="brand">Sporty Stocks</div><h1>{headline}</h1>
+<div class="frame"><div class="shot"><img src="source/{src}" alt="Sporty Stocks iPad screen">{overlay}</div></div></main></html>
+'''
+
+
 def main():
     for size, (out_dir, w, h, *_rest) in SIZES.items():
         out_dir.mkdir(exist_ok=True)
@@ -94,6 +147,18 @@ def main():
                 check=True, capture_output=True,
             )
             print(png.relative_to(HERE))
+    tablet = HERE / 'tablet'
+    for name, headline, src in TABLET:
+        html = tablet / f'{name}.html'
+        html.write_text(tablet_board(name, headline, src))
+        png = tablet / f'{name}.png'
+        subprocess.run(
+            [CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars',
+             '--window-size=2064,2752', '--force-device-scale-factor=1',
+             f'--screenshot={png}', html.as_uri()],
+            check=True, capture_output=True,
+        )
+        print(png.relative_to(HERE))
 
 
 if __name__ == '__main__':
