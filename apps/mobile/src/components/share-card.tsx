@@ -100,9 +100,6 @@ export function ShareCard({
           <Text variant="mono" color="rgba(255,255,255,0.8)">
             sportystocks.com
           </Text>
-          <Text variant="mono" color="rgba(255,255,255,0.8)">
-            Play money only
-          </Text>
         </View>
       </View>
     </View>

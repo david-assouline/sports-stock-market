@@ -104,7 +104,7 @@ function HomeScreen() {
         <>
           <View style={{ gap: 2 }}>
             <Text variant="overline" color={c.text3}>
-              Portfolio · play money
+              Portfolio
             </Text>
             <Coins value={p.total} variant="hero" decimals={2} />
             <View

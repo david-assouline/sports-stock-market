@@ -229,8 +229,7 @@ export default async function SportComparePage({
             Back your {page.noun} team.
           </h2>
           <p className="mb-6 text-text-2">
-            Start with 1,000 Sporty Coins in the app. Free play money, no cash
-            value.
+            Start with 1,000 Sporty Coins in the app.
           </p>
           <GetAppButtons className="justify-center" />
         </section>

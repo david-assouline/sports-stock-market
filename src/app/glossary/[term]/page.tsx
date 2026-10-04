@@ -200,7 +200,7 @@ export default async function GlossaryTermPage({
 
         <PageCta title="Now try it.">
           Back teams across all major sports in the app. Start with 1,000 Sporty
-          Coins, play money with no cash value.
+          Coins.
         </PageCta>
       </main>
       <LandingFooter />

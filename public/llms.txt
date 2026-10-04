@@ -6,7 +6,7 @@ Sporty Stocks is a free sports stock market game. Fans buy and sell shares of
 professional teams, and share prices move with real championship odds. Play in
 the Sporty Stocks app on iOS and Android.
 
-Currency: Sporty Coins (SC), play money with no cash value; new players start with 1,000 SC; a championship pays 100 SC per share.
+Currency: Sporty Coins (SC); new players start with 1,000 SC; a championship pays 100 SC per share.
 
 ## What are Sports Stocks?
 Sports stocks are shares of professional sports teams. Each team's price comes
@@ -17,7 +17,7 @@ when you believe in it, sell when the price moves, or hold to the final.
 - Shares of 124 teams across all major sports
 - Prices based on real sportsbook championship odds
 - 100 SC paid per share if the team wins the championship
-- Free to play with Sporty Coins, play money with no cash value
+- Free to play with Sporty Coins
 - No deposits, no withdrawals, no real-money wagering
 - Available on iOS and Android
 
@@ -29,7 +29,6 @@ when you believe in it, sell when the price moves, or hold to the final.
 5. Climb the leaderboards against friends and other fans
 
 ## Sports Stocks vs Sports Betting
-- Play money only (Sporty Coins have no cash value)
 - Season-long positions, not single-game wagers
 - You can sell before the season ends
 - Teaches market basics through sports

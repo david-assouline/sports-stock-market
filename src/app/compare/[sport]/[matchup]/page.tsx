@@ -452,8 +452,7 @@ export default async function MatchupPage({ params }: MatchupPageProps) {
             {team1.team_abbreviation} or {team2.team_abbreviation}? Pick a side.
           </h2>
           <p className="mb-6 text-text-2">
-            Start with 1,000 Sporty Coins in the app. Free play money, no cash
-            value.
+            Start with 1,000 Sporty Coins in the app.
           </p>
           <GetAppButtons className="justify-center" />
         </section>

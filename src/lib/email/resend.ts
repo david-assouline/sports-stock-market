@@ -532,7 +532,7 @@ export async function sendInviteEmail({
             <div class="container">
               <h1>${name} invited you to Sporty Stocks</h1>
 
-              <p>Buy shares in your teams with play money. You both get <strong>${bonusAmount} SC</strong> after your first trade.</p>
+              <p>Buy shares in your teams. You both get <strong>${bonusAmount} SC</strong> after your first trade.</p>
 
               <div class="code">${safeCode}</div>
 

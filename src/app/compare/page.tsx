@@ -112,8 +112,7 @@ export default function ComparePage() {
             Pick a side.
           </h2>
           <p className="mb-6 text-text-2">
-            Back your teams in the app with 1,000 Sporty Coins. Free play money,
-            no cash value.
+            Back your teams in the app with 1,000 Sporty Coins.
           </p>
           <GetAppButtons className="justify-center" />
         </section>

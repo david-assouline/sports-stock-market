@@ -9,7 +9,7 @@ import { SiteHeader } from '@/components/marketing/site-header'
 export const metadata: Metadata = {
   title: "How to Play - Complete Beginner's Guide",
   description:
-    'Learn how to play the sports stock market game. Step-by-step guide to buying, selling, and trading team shares. Start with 1,000 Sporty Coins (SC), free play money with no cash value.',
+    'Learn how to play the sports stock market game. Step-by-step guide to buying, selling, and trading team shares. Start with 1,000 Sporty Coins (SC).',
   keywords: [
     'how to play sports stock market',
     'fantasy sports trading tutorial',
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'How to Play Sporty Stocks | Beginner Guide',
     description:
-      'Step-by-step guide to trading team shares across all major sports. Start with 1,000 Sporty Coins (SC) of play money.',
+      'Step-by-step guide to trading team shares across all major sports. Start with 1,000 Sporty Coins (SC).',
     url: 'https://sportystocks.com/how-to-play',
   },
 }
@@ -34,7 +34,7 @@ const STEPS: { title: string; body: ReactNode }[] = [
     body: (
       <>
         Download Sporty Stocks on iOS or Android and sign up in under a minute.
-        You start with <Coins value={1000} /> of play money. No credit card.
+        You start with <Coins value={1000} />. No credit card.
       </>
     ),
   },
@@ -102,14 +102,14 @@ export default function HowToPlayPage() {
     '@type': 'HowTo',
     name: 'How to Play Sporty Stocks',
     description:
-      'Complete guide to trading sports team shares on Sporty Stocks with Sporty Coins (SC), play money with no cash value',
+      'Complete guide to trading sports team shares on Sporty Stocks with Sporty Coins (SC)',
     totalTime: 'PT5M',
     step: [
       {
         '@type': 'HowToStep',
         position: 1,
         name: 'Get the Free App',
-        text: 'Download Sporty Stocks on iOS or Android, sign up for free and receive 1,000 Sporty Coins (SC) of play money to start trading.',
+        text: 'Download Sporty Stocks on iOS or Android, sign up for free and receive 1,000 Sporty Coins (SC) to start trading.',
       },
       {
         '@type': 'HowToStep',
@@ -133,7 +133,7 @@ export default function HowToPlayPage() {
         '@type': 'HowToStep',
         position: 5,
         name: 'Win Championship Payouts',
-        text: 'If a team you own wins its championship, each share pays 100 SC in play money.',
+        text: 'If a team you own wins its championship, each share pays 100 SC.',
       },
     ],
   }
@@ -152,8 +152,7 @@ export default function HowToPlayPage() {
         </h1>
         <p className="mt-6 text-xl leading-relaxed text-text-2">
           Buy shares in teams across all major sports like you would buy stocks.
-          You start with <Coins value={1000} /> of Sporty Coins (SC), play money
-          with no cash value.
+          You start with <Coins value={1000} /> of Sporty Coins (SC).
         </p>
 
         <ol className="mt-12 divide-y divide-border border-y border-border">
@@ -185,8 +184,7 @@ export default function HowToPlayPage() {
 
         <PageCta title="Ready to start?">
           Get the free app and build your first portfolio with{' '}
-          <Coins value={1000} />. Sporty Coins are play money with no cash
-          value.
+          <Coins value={1000} />.
         </PageCta>
       </main>
 

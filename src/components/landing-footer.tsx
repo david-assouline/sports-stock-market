@@ -54,7 +54,7 @@ const SOCIAL_LINKS = [
   },
 ]
 
-/** Shared site footer: logo lockup + tagline, store buttons, sitemap, play-money disclaimer. */
+/** Shared site footer: logo lockup + tagline, store buttons, sitemap, disclaimer. */
 export function LandingFooter() {
   return (
     <footer className="w-full border-t border-border bg-background pb-[var(--safe-area-bottom)]">
@@ -124,8 +124,8 @@ export function LandingFooter() {
 
         <p className="mt-10 border-t border-border pt-6 text-xs text-text-3">
           Sporty Stocks is a free game. Everything is played with Sporty Coins
-          (SC), play money with no cash value: no deposits, no withdrawals, no
-          real-money prizes. Prices are based on public championship odds.
+          (SC): no deposits, no withdrawals, no real-money prizes. Prices are
+          based on public championship odds.
         </p>
       </div>
     </footer>

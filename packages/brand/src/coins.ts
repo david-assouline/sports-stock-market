@@ -60,6 +60,9 @@ export function formatPercent(
   value: number,
   opts: { signed?: boolean } = {}
 ): string {
-  const sign = value < 0 ? '−' : opts.signed !== false && value > 0 ? '+' : ''
-  return `${sign}${Math.abs(value).toFixed(2)}%`
+  // Round first so tiny moves don't print as "−0.00%".
+  const rounded = Math.round(value * 100) / 100
+  const sign =
+    rounded < 0 ? '−' : opts.signed !== false && rounded > 0 ? '+' : ''
+  return `${sign}${Math.abs(rounded).toFixed(2)}%`
 }

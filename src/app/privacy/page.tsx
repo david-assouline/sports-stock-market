@@ -94,12 +94,11 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className={h2}>Play Money Game</h2>
+            <h2 className={h2}>Sporty Coins</h2>
             <p className="mt-3 text-text-2">
               Sporty Stocks is a fantasy game that uses only Sporty Coins (SC),
-              a play-money currency with no cash value. No real money
-              transactions occur on our platform. All trades and payouts are in
-              Sporty Coins.
+              a currency with no cash value. No real money transactions occur on
+              our platform. All trades and payouts are in Sporty Coins.
             </p>
           </section>
 

@@ -38,12 +38,21 @@ export interface AccountProfile {
   avatar_key: AvatarKey
   onboarded_at: string | null
   balance: number
+  /** Optional favorite team (teams.id); see useFavoriteTeam(). */
+  favorite_team_id: string | null
+}
+// Older servers omit the field; normalise to null.
+function withFavorite(data: unknown): AccountProfile {
+  const row = data as Omit<AccountProfile, 'favorite_team_id'> & {
+    favorite_team_id?: string | null
+  }
+  return { ...row, favorite_team_id: row.favorite_team_id ?? null }
 }
 export async function fetchAccountProfile(): Promise<AccountProfile> {
   const { data, error } = await supabase.rpc('get_account_profile')
   if (error) throw new Error(errorMessage(error))
   if (!data) throw new Error('Account profile could not be loaded. Try again.')
-  return data as AccountProfile
+  return withFavorite(data)
 }
 export async function saveAccountProfile(
   username: string,
@@ -58,5 +67,19 @@ export async function saveAccountProfile(
   })
   if (error) throw new Error(errorMessage(error))
   if (!data) throw new Error('Account profile could not be loaded. Try again.')
-  return data as AccountProfile
+  return withFavorite(data)
+}
+
+const teamIdSchema = z.uuid('Choose an available team.').nullable()
+/** Sets (or clears, with null) the player's favorite team. */
+export async function saveFavoriteTeam(
+  teamId: string | null
+): Promise<AccountProfile> {
+  const id = validatedValue(teamIdSchema, teamId)
+  const { data, error } = await supabase.rpc('set_favorite_team', {
+    p_team_id: id,
+  })
+  if (error) throw new Error(errorMessage(error))
+  if (!data) throw new Error('Account profile could not be loaded. Try again.')
+  return withFavorite(data)
 }

@@ -1,3 +1,4 @@
+import { radius } from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
 import {
   createContext,
@@ -217,10 +218,21 @@ function RewardCelebration({
             ) : null}
             {events.slice(0, 4).map((e) => (
               <View key={e.id} style={{ gap: 3 }}>
-                <Text variant="label" weight="700">
-                  {e.name}
-                  {e.amount > 0 ? ` · +${e.amount} SC` : ''}
-                </Text>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'baseline',
+                    gap: 8,
+                  }}
+                >
+                  <Text variant="label" weight="700" style={{ flex: 1 }}>
+                    {e.name}
+                  </Text>
+                  {e.amount > 0 ? (
+                    <Coins value={e.amount} variant="label" signed />
+                  ) : null}
+                </View>
                 <Text variant="caption" color={c.text2}>
                   {e.detail}
                 </Text>
@@ -245,7 +257,7 @@ function RewardCelebration({
               style={{
                 minHeight: 52,
                 backgroundColor: c.ink,
-                borderRadius: 16,
+                borderRadius: radius.button,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}

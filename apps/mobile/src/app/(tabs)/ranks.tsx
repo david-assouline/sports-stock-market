@@ -89,7 +89,8 @@ function RanksScreen() {
   const followsNobody =
     scope === 'following' && !!board.data && rows.every((r) => r.isMe)
 
-  const gainColor = (r: LeaderRow) => (r.gainPct >= 0 ? c.gain : c.loss)
+  const gainColor = (r: LeaderRow) =>
+    r.gainPct > 0 ? c.gain : r.gainPct < 0 ? c.loss : c.text3
   const openPlayer = (id: string) =>
     router.push({ pathname: '/players/[id]', params: { id } })
 

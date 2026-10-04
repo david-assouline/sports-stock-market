@@ -318,9 +318,7 @@ export function TeamPageContent({
           <h2 className="text-2xl font-extrabold tracking-[-0.045em]">
             Back the {team.teamName} in the app.
           </h2>
-          <p className="text-sm text-text-2">
-            Start with 1,000 Sporty Coins. Free play money, no cash value.
-          </p>
+          <p className="text-sm text-text-2">Start with 1,000 Sporty Coins.</p>
           <GetAppButtons className="justify-center" />
         </section>
       </div>

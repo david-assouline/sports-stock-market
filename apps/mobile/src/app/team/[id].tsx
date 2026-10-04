@@ -244,8 +244,7 @@ export default function TeamScreen() {
             >
               <Icon name="lock" size={18} color={c.text} />
               <Text variant="caption" color={c.text2}>
-                {' '}
-                Under
+                Sell only. Buying opens at
               </Text>
               <Coins
                 value={MIN_BUY_PRICE}
@@ -253,9 +252,6 @@ export default function TeamScreen() {
                 color={c.text2}
                 decimals={2}
               />
-              <Text variant="caption" color={c.text2}>
-                , this team can only be sold.
-              </Text>
             </View>
           ) : null}
 

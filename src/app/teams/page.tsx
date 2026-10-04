@@ -6,7 +6,7 @@ import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { SPORT_PAGES, sportTag } from './sports'
 
 const description =
-  'Browse every team on Sporty Stocks, across all major sports. Back your teams with Sporty Coins, free play money with no cash value.'
+  'Browse every team on Sporty Stocks, across all major sports. Back your teams with Sporty Coins.'
 
 export const metadata: Metadata = {
   title: 'All Teams - Team Shares Across All Major Sports',
@@ -97,8 +97,7 @@ export default async function TeamsPage() {
           Pick your teams.
         </h2>
         <p className="mb-6 text-text-2">
-          Start with 1,000 Sporty Coins in the app. Free play money, no cash
-          value.
+          Start with 1,000 Sporty Coins in the app.
         </p>
         <GetAppButtons className="justify-center" />
       </section>

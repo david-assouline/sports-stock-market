@@ -50,7 +50,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       "Sports stocks are shares that represent professional sports teams in a simulated stock market. Unlike traditional stocks that represent ownership in a company, sports stocks derive their value from a team's probability of winning their league championship. When a team performs well and their championship odds improve, their stock price rises. When they lose games or face setbacks, the price falls. This creates a dynamic trading environment tied to real sports outcomes.",
     sportyStocksContext:
-      'On Sporty Stocks, you can trade shares of teams across all major sports. Each team has a stock price calculated from real sportsbook championship odds. If a team wins the championship, each share pays 100 Sporty Coins (SC), play money with no cash value.',
+      'On Sporty Stocks, you can trade shares of teams across all major sports. Each team has a stock price calculated from real sportsbook championship odds. If a team wins the championship, each share pays 100 Sporty Coins (SC).',
     example:
       'If the Kansas City Chiefs have a 15% chance to win the championship, their stock might be priced around 14.25 SC per share. If they win a big game and their odds improve to 20%, the stock price rises to about 19.00 SC. Fans who bought at 14.25 SC can sell for a profit.',
     relatedTerms: [
@@ -64,7 +64,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       {
         question: 'Are sports stocks the same as real stocks?',
         answer:
-          'No. Sports stocks are part of a fantasy game and use play money. They are not real financial instruments and have no real monetary value. They are an educational and entertaining way to learn about trading concepts through sports.',
+          'No. Sports stocks are part of a fantasy game. They are not real financial instruments and have no real monetary value. They are an educational and entertaining way to learn about trading concepts through sports.',
       },
       {
         question: 'How many sports stocks are available?',
@@ -90,7 +90,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'A sports stock market is a platform that simulates real stock market trading using professional sports teams instead of companies. Prices fluctuate based on team performance, championship odds, and trading activity. Participants buy and sell team shares with the goal of growing their portfolio value, just as they would in a traditional stock market. The concept bridges the gap between sports fandom and financial literacy.',
     sportyStocksContext:
-      'Sporty Stocks is the sports stock market where you trade team shares across all major sports. You start with 1,000 Sporty Coins (SC), play money with no cash value, trade throughout the season, and compete on leaderboards. Prices are derived from real championship odds published by major sportsbooks.',
+      'Sporty Stocks is the sports stock market where you trade team shares across all major sports. You start with 1,000 Sporty Coins (SC), trade throughout the season, and compete on leaderboards. Prices are derived from real championship odds published by major sportsbooks.',
     example:
       'Think of the sports stock market like the NYSE, but instead of trading Apple or Tesla shares, you trade shares of the Dallas Cowboys or Boston Celtics. When the Celtics go on a winning streak, their stock price rises and traders who bought early profit.',
     relatedTerms: [
@@ -104,7 +104,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       {
         question: 'Is the sports stock market real?',
         answer:
-          'The sports stock market is a simulated market using play money. It mirrors real market dynamics but involves no real money. It is an educational game that teaches trading concepts through sports.',
+          'The sports stock market is a simulated market. It mirrors real market dynamics but involves no real money. It is an educational game that teaches trading concepts through sports.',
       },
       {
         question: 'How is a sports stock market different from sports betting?',
@@ -365,13 +365,13 @@ export const glossaryTerms: GlossaryTerm[] = [
   },
   {
     slug: 'play-money-trading',
-    term: 'Play Money Trading (Sporty Coins)',
+    term: 'Trading with Sporty Coins',
     shortDefinition:
-      'Trading with play money like Sporty Coins instead of real money, so you can practice and learn risk-free.',
+      'Trading with Sporty Coins instead of real money, so you can practice and learn risk-free.',
     fullDefinition:
-      'Play money trading, also known as paper trading or simulated trading, uses play money to practice trading strategies without financial risk. It provides a realistic trading experience where you can learn market mechanics, test strategies, make mistakes, and build confidence before ever risking real capital. It is a common way for beginners to learn how markets work.',
+      'Trading with a virtual currency, also known as paper trading or simulated trading, lets you practice trading strategies without financial risk. It provides a realistic trading experience where you can learn market mechanics, test strategies, make mistakes, and build confidence before ever risking real capital. It is a common way for beginners to learn how markets work.',
     sportyStocksContext:
-      'Sporty Stocks runs on Sporty Coins (SC), play money with no cash value. Every new player starts with 1,000 SC. There are no deposits, no withdrawals and no credit card required, so every trade uses play money.',
+      'Sporty Stocks runs on Sporty Coins (SC). Every new player starts with 1,000 SC. There are no deposits, no withdrawals and no credit card required.',
     example:
       'You get the Sporty Stocks app and start with 1,000 SC. You put 500 SC into a few football teams before the season starts. Some picks do well, others do not. You learn from your mistakes without risking anything real, then apply those lessons next season.',
     relatedTerms: [
@@ -385,7 +385,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       {
         question: 'Can I convert Sporty Coins to real money?',
         answer:
-          'No. Sporty Coins are play money with no cash value. There is no way to deposit, withdraw, or convert them into real money. This is by design to keep the game safe and accessible.',
+          'No. There is no way to deposit, withdraw, or convert them into real money. This is by design to keep the game safe and accessible.',
       },
       {
         question: 'Do I need a credit card to start?',
@@ -393,11 +393,10 @@ export const glossaryTerms: GlossaryTerm[] = [
           'No. Getting started is free and requires no credit card or payment information. You start with 1,000 Sporty Coins as soon as you join.',
       },
     ],
-    seoTitle: 'What Is Play Money Trading? Sporty Coins Explained | Glossary',
+    seoTitle: 'Trading with Sporty Coins Explained | Glossary',
     seoDescription:
-      'Learn about play money trading and learn to invest risk-free. Back teams across all major sports with 1,000 Sporty Coins, play money with no cash value.',
+      'Learn how trading with Sporty Coins works and learn to invest risk-free. Back teams across all major sports with 1,000 Sporty Coins.',
     keywords: [
-      'play money trading',
       'virtual trading',
       'paper trading',
       'simulated trading',
@@ -412,7 +411,7 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'Sports betting and sports stock trading are fundamentally different activities. Sports betting involves wagering real money on specific game outcomes (point spreads, moneylines, over/unders) with results determined within hours. Sports stock trading involves building a portfolio of team shares based on season-long championship potential, with the ability to buy and sell at any time. Sports stocks reward long-term analysis and portfolio management, while sports betting is event-driven.',
     sportyStocksContext:
-      'Sporty Stocks is explicitly not sports betting. It uses Sporty Coins, play money with no cash value, involves no real financial transactions, and focuses on season-long championship outcomes rather than individual games. It is designed as an educational game that teaches investing concepts through a familiar sports lens.',
+      'Sporty Stocks is explicitly not sports betting. It uses Sporty Coins, involves no real financial transactions, and focuses on season-long championship outcomes rather than individual games. It is designed as an educational game that teaches investing concepts through a familiar sports lens.',
     example:
       'Sports betting: You stake real money that the Packers will beat the Bears on Sunday. You win or lose on that single game. Sports stocks: You buy Packers shares at 8.00 SC, hold them for weeks as the team wins games, and sell at 12.00 SC for a 50% return, no single game decides it.',
     relatedTerms: [
@@ -426,7 +425,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       {
         question: 'Is Sporty Stocks a form of gambling?',
         answer:
-          'No. Sporty Stocks is a free fantasy game that uses only Sporty Coins, play money with no cash value. There are no real money transactions, no deposits, and no withdrawals. It is an educational simulation, not gambling.',
+          'No. Sporty Stocks is a free fantasy game that uses only Sporty Coins. There are no real money transactions, no deposits, and no withdrawals. It is an educational simulation, not gambling.',
       },
       {
         question:
@@ -449,9 +448,9 @@ export const glossaryTerms: GlossaryTerm[] = [
     slug: 'virtual-trading',
     term: 'Simulated Trading',
     shortDefinition:
-      'Practice trading with play money in a market that mirrors real market mechanics.',
+      'Practice trading in a market that mirrors real market mechanics.',
     fullDefinition:
-      'Simulated trading (also called virtual trading) replicates real market conditions using play money. It allows users to execute trades, build portfolios, and track performance in a realistic environment without financial risk. Simulated trading platforms maintain real-time or near-real-time pricing and use the same order types and market mechanics as real exchanges.',
+      'Simulated trading (also called virtual trading) replicates real market conditions. It allows users to execute trades, build portfolios, and track performance in a realistic environment without financial risk. Simulated trading platforms maintain real-time or near-real-time pricing and use the same order types and market mechanics as real exchanges.',
     sportyStocksContext:
       'Sporty Stocks is a simulated market for sports team shares. Prices move based on real sportsbook odds, trades execute instantly, and your portfolio is tracked with full performance history. The difference from a real market: you play with Sporty Coins, which have no cash value.',
     example:
@@ -467,7 +466,7 @@ export const glossaryTerms: GlossaryTerm[] = [
       {
         question: 'Is simulated trading effective for learning?',
         answer:
-          'Yes, if you treat play money seriously. Making real decisions and living with the results builds market intuition and risk awareness.',
+          'Yes, if you treat it seriously. Making real decisions and living with the results builds market intuition and risk awareness.',
       },
     ],
     seoTitle: 'What Is Simulated Trading? | Sports Stock Market Glossary',
@@ -804,9 +803,9 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'Paper trading is the practice of simulating trades to test strategies and build skills without financial risk. The term originates from the days when aspiring traders would write trades on paper to track hypothetical results. Modern paper trading uses digital platforms that simulate real market conditions. It is recommended for beginners, strategy testing, and learning new markets.',
     sportyStocksContext:
-      'Sporty Stocks is essentially a paper trading platform for sports. All trades use Sporty Coins, play money with no cash value, giving you authentic market experience without risk. The advantage over traditional paper trading is that sports stocks are fun and engaging, keeping you motivated to learn.',
+      'Sporty Stocks is essentially a paper trading platform for sports. All trades use Sporty Coins, giving you authentic market experience without risk. The advantage over traditional paper trading is that sports stocks are fun and engaging, keeping you motivated to learn.',
     example:
-      'Before the football season, you want to test whether buying teams after their first loss is a profitable strategy. On Sporty Stocks, you can test this with play money all season long. If the strategy works, you have data to support it. If not, you learned without losing anything.',
+      'Before the football season, you want to test whether buying teams after their first loss is a profitable strategy. On Sporty Stocks, you can test this with Sporty Coins all season long. If the strategy works, you have data to support it. If not, you learned without losing anything.',
     relatedTerms: [
       'play-money-trading',
       'virtual-trading',
@@ -975,9 +974,9 @@ export const glossaryTerms: GlossaryTerm[] = [
     slug: 'fantasy-trading',
     term: 'Fantasy Trading',
     shortDefinition:
-      'A form of simulated trading where participants build play-money portfolios and compete for rankings.',
+      'A form of simulated trading where participants build portfolios and compete for rankings.',
     fullDefinition:
-      'Fantasy trading combines elements of fantasy sports with stock market investing. Participants build play-money portfolios by selecting assets (stocks, teams, or other instruments) and compete against others based on portfolio performance. Unlike traditional fantasy sports which focus on individual player statistics, fantasy trading focuses on portfolio management, market timing, and investment strategy.',
+      'Fantasy trading combines elements of fantasy sports with stock market investing. Participants build portfolios by selecting assets (stocks, teams, or other instruments) and compete against others based on portfolio performance. Unlike traditional fantasy sports which focus on individual player statistics, fantasy trading focuses on portfolio management, market timing, and investment strategy.',
     sportyStocksContext:
       'Sporty Stocks is a fantasy trading platform where the assets are sports team shares. You compete against other traders by building the most profitable portfolio of team shares across all major sports. It mixes the fun of fantasy sports with real investing skills.',
     example:

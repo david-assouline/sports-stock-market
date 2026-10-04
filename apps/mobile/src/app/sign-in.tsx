@@ -199,12 +199,12 @@ export default function SignInScreen() {
               {mode === 'Sign in' ? 'Your teams kept playing. ' : 'Start with '}
               {mode === 'Sign in' ? null : (
                 <Text variant="body" weight="700" color="#FFFFFF">
-                  {formatCoins(STARTING_BALANCE)} Sporty Coins{' '}
+                  {formatCoins(STARTING_BALANCE)} Sporty Coins
                 </Text>
               )}
               {mode === 'Sign in'
                 ? 'See how they moved.'
-                : 'of play money. No real money, ever.'}
+                : '. No real money, ever.'}
             </Text>
           </View>
           <TeamMarquee teams={market.data} />

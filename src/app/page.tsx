@@ -18,14 +18,14 @@ import {
 export const metadata: Metadata = {
   title: 'Sports Stock Market Game - Free App for Every Major Sport',
   description:
-    'Your teams. Your portfolio. Sporty Stocks is the free sports stock market game: buy shares of teams across all major sports with 1,000 SC of play money (Sporty Coins, no cash value). Collect 100 SC per share when your team wins it all.',
+    'Your teams. Your portfolio. Sporty Stocks is the free sports stock market game: buy shares of teams across all major sports with 1,000 SC (Sporty Coins). Collect 100 SC per share when your team wins it all.',
   alternates: {
     canonical: 'https://sportystocks.com',
   },
   openGraph: {
     title: 'Sporty Stocks - Your teams. Your portfolio.',
     description:
-      'The free sports stock market game. Own shares of teams across all major sports with Sporty Coins, play money with no cash value.',
+      'The free sports stock market game. Own shares of teams across all major sports with Sporty Coins.',
     url: 'https://sportystocks.com',
     type: 'website',
     images: [
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Sporty Stocks - Your teams. Your portfolio.',
     description:
-      'The free sports stock market game for fans of every major sport. Play money only (Sporty Coins). Collect 100 SC per share when your team wins it all.',
+      'The free sports stock market game for fans of every major sport. Collect 100 SC per share when your team wins it all.',
     images: ['/assets/meta-img.png'],
   },
 }
@@ -111,7 +111,7 @@ export default async function HomePage() {
         name: 'Sporty Stocks - The Sports Stock Market',
         alternateName: 'Sports Stock Market',
         description:
-          'The sports stock market game where you buy and sell shares of teams across all major sports with Sporty Coins, play money with no cash value. Prices follow real championship odds.',
+          'The sports stock market game where you buy and sell shares of teams across all major sports with Sporty Coins. Prices follow real championship odds.',
         genre: [
           'Sports',
           'Simulation',
@@ -142,7 +142,7 @@ export default async function HomePage() {
             '@type': 'HowToStep',
             position: 1,
             name: 'Buy Team Shares',
-            text: 'Get the app and use your 1,000 SC of play money to buy shares of the teams you believe in.',
+            text: 'Get the app and use your 1,000 SC to buy shares of the teams you believe in.',
           },
           {
             '@type': 'HowToStep',
@@ -165,7 +165,7 @@ export default async function HomePage() {
         alternateName: 'The Sports Stock Market',
         url: 'https://sportystocks.com',
         description:
-          'The sports stock market game where you trade team shares across all major sports. Prices follow real championship odds. Free to play: start with 1,000 SC (Sporty Coins), play money with no cash value.',
+          'The sports stock market game where you trade team shares across all major sports. Prices follow real championship odds. Free to play: start with 1,000 SC (Sporty Coins).',
         applicationCategory: 'GameApplication',
         operatingSystem: 'iOS, Android',
         offers: {
@@ -177,7 +177,7 @@ export default async function HomePage() {
           'Trade shares of teams across all major sports',
           'Prices based on real championship odds',
           '100 SC per share when your team wins the championship',
-          'Start with 1,000 SC of play money, no credit card required',
+          'Start with 1,000 SC, no credit card required',
           'Learn how markets work through sports',
           'Compete on weekly, monthly, and all-time leaderboards',
         ],
@@ -225,7 +225,7 @@ export default async function HomePage() {
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-text-2">
               You already have an opinion on who wins. Build a portfolio around
-              it. Trade team shares across all major sports, with play money.
+              it. Trade team shares across all major sports.
             </p>
             <GetAppButtons className="mt-6" />
             <p className="mt-3 text-sm text-text-3">

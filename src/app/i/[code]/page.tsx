@@ -94,7 +94,7 @@ export default async function InvitePage({ params }: InvitePageProps) {
             </h1>
             <p className="text-lg text-text-2">
               The code may be mistyped. Ask your friend to send it again, or get
-              the app and start with <Coins value={1000} /> of play money.
+              the app and start with <Coins value={1000} />.
             </p>
             <GetAppButtons className="mt-2" />
           </>

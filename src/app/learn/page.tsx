@@ -9,7 +9,7 @@ import { SiteHeader } from '@/components/marketing/site-header'
 export const metadata: Metadata = {
   title: 'Learn Stock Trading - Free Educational Game for Students',
   description:
-    'Learn how the stock market works through a sports game. Built for high school and college students. No real money, no risk. Practice trading with 1,000 Sporty Coins (SC), play money with no cash value.',
+    'Learn how the stock market works through a sports game. Built for high school and college students. No real money, no risk. Practice trading with 1,000 Sporty Coins (SC).',
   keywords: [
     'learn stock trading free',
     'stock market for students',
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Learn Stock Trading | Free Educational Game for Students',
     description:
-      'Practice trading with play money. A sports stock market for students learning how markets work.',
+      'A sports stock market for students learning how markets work.',
     url: 'https://sportystocks.com/learn',
   },
 }
@@ -43,7 +43,7 @@ export default function LearnPage() {
     '@type': 'LearningResource',
     name: 'Learn Stock Trading with Sporty Stocks',
     description:
-      'An educational game that teaches stock market concepts through sports team trading with Sporty Coins (SC), play money with no cash value',
+      'An educational game that teaches stock market concepts through sports team trading with Sporty Coins (SC)',
     educationalLevel: 'High School, College',
     learningResourceType: 'Simulation',
     teaches: [
@@ -71,8 +71,7 @@ export default function LearnPage() {
         <p className="mt-6 text-xl leading-relaxed text-text-2">
           Most market simulators are dry. Sporty Stocks ties the same ideas to
           something you already follow. You get <Coins value={1000} /> of Sporty
-          Coins (SC), play money with no cash value, and trade real teams with
-          nothing at stake.
+          Coins (SC) and trade real teams with nothing at stake.
         </p>
 
         <h2 className={h2}>What is a stock market?</h2>
@@ -127,10 +126,10 @@ export default function LearnPage() {
           <li>Hold some positions to the title and trade others short term.</li>
         </ul>
 
-        <h2 className={h2}>Why practice with play money?</h2>
+        <h2 className={h2}>Why practice with Sporty Coins?</h2>
         <p className={p}>
           Learning with real money is expensive, and most new traders lose money
-          in their first year. Play money lets you make the same mistakes for
+          in their first year. Sporty Coins let you make the same mistakes for
           free. Because prices track real odds, the decisions still feel real:
           when to buy, when to cut a loss, how much to put on one idea. You find
           out whether you prefer active trading or patient holding long before

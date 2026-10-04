@@ -7,12 +7,12 @@ import { PageCta } from '@/components/marketing/page-cta'
 import { SiteHeader } from '@/components/marketing/site-header'
 
 const SHARE_DESCRIPTION =
-  'Sporty Stocks is a free sports game where you trade team shares across all major sports with Sporty Coins (SC), play money with no cash value.'
+  'Sporty Stocks is a free sports game where you trade team shares across all major sports with Sporty Coins (SC).'
 
 export const metadata: Metadata = {
   title: 'About Sporty Stocks - The Sports Stock Market Game',
   description:
-    'Sporty Stocks is a free sports game where you buy shares in teams with Sporty Coins (SC), play money with no cash value. Why we built it and how it works.',
+    'Sporty Stocks is a free sports game where you buy shares in teams with Sporty Coins (SC). Why we built it and how it works.',
   alternates: {
     canonical: 'https://sportystocks.com/about',
   },
@@ -50,9 +50,9 @@ export default function AboutPage() {
         </h1>
         <p className="mt-6 text-xl leading-relaxed text-text-2">
           Sporty Stocks lets you buy shares in 124 teams across all major sports
-          with Sporty Coins (SC), play money with no cash value. New players
-          start with <Coins value={1000} />. When your team wins the
-          championship, every share pays <Coins value={100} />.
+          with Sporty Coins (SC). New players start with <Coins value={1000} />.
+          When your team wins the championship, every share pays{' '}
+          <Coins value={100} />.
         </p>
 
         <h2 className={h2}>Why we built it</h2>
@@ -67,13 +67,12 @@ export default function AboutPage() {
           following other fans turn a season into a running competition.
         </p>
 
-        <h2 className={h2}>Why play money</h2>
+        <h2 className={h2}>Why Sporty Coins</h2>
         <p className={p}>
-          Sporty Stocks is play money on purpose. Sporty Coins have no cash
-          value, and there are no deposits, withdrawals or real-money
-          transactions. That makes it a game rather than sports betting, and
-          safe for every age, including students meeting markets for the first
-          time.
+          Sporty Coins have no cash value, and there are no deposits,
+          withdrawals or real-money transactions. That makes it a game rather
+          than sports betting, and safe for every age, including students
+          meeting markets for the first time.
         </p>
 
         <h2 className={h2}>How prices work</h2>
@@ -97,8 +96,8 @@ export default function AboutPage() {
         </p>
 
         <PageCta title="Own your team.">
-          Get the free app and start with <Coins value={1000} /> of play money.
-          No real money, ever.
+          Get the free app and start with <Coins value={1000} />. No real money,
+          ever.
         </PageCta>
       </main>
 

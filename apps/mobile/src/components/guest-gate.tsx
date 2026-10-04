@@ -42,8 +42,7 @@ export function GuestGate({
           {detail}
         </Text>
         <Text variant="caption" color={c.text3} align="center">
-          New players start with {formatCoins(STARTING_BALANCE)} Sporty Coins of
-          play money.
+          New players start with {formatCoins(STARTING_BALANCE)} Sporty Coins.
         </Text>
         <Pressable
           accessibilityRole="button"

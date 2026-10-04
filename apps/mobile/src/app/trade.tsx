@@ -415,7 +415,7 @@ export default function TradeSheet() {
           }}
         >
           <Text variant="caption" color={c.text3}>
-            Under
+            Sell only. Buying opens at
           </Text>
           <Coins
             value={MIN_BUY_PRICE}
@@ -423,9 +423,6 @@ export default function TradeSheet() {
             color={c.text3}
             decimals={2}
           />
-          <Text variant="caption" color={c.text3}>
-            , a team can only be sold.
-          </Text>
         </View>
       ) : maxQty === 0 ? (
         isBuy ? (
@@ -457,7 +454,7 @@ export default function TradeSheet() {
         )
       ) : (
         <Text variant="caption" color={c.text3} align="center">
-          Play money only. No real money is ever involved.
+          No real money is ever involved.
         </Text>
       )}
 

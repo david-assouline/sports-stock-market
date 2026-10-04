@@ -35,12 +35,12 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className={h2}>Play Money Only</h2>
+            <h2 className={h2}>Sporty Coins Only</h2>
             <p className="mt-3 text-text-2">
               Sporty Stocks is a sports based stock market game that uses only
-              Sporty Coins (SC), a play-money currency with no cash value. All
-              trades, shares, and payouts have no real monetary value. This is
-              not gambling and involves no real money transactions.
+              Sporty Coins (SC), a currency with no cash value. All trades,
+              shares, and payouts have no real monetary value. This is not
+              gambling and involves no real money transactions.
             </p>
           </section>
 

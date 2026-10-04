@@ -40,7 +40,7 @@ export const faqData: FAQItem[] = [
   {
     question: 'Is Sporty Stocks gambling?',
     answer:
-      'No. You start with 1,000 SC (Sporty Coins), play money with no cash value. You cannot deposit, withdraw, win or lose real money, and the app never asks for payment details.',
+      'No. You start with 1,000 SC (Sporty Coins). You cannot deposit, withdraw, win or lose real money, and the app never asks for payment details.',
   },
   {
     question: 'Is Sporty Stocks safe for teenagers?',

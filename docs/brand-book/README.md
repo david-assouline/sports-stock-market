@@ -9,10 +9,10 @@ The live, editable canvas is
 Book"). This folder is the versioned copy, so the brand book survives without
 the canvas.
 
-| Folder     | What it holds                                                                                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `renders/` | A PNG of every board. Open these to read the book. File names mirror the canvas paths (`book__Color.png` is `canvas/book/Color.dc.html`).                                  |
-| `canvas/`  | The canvas source: `canvas.json` (layout, pages, notes) and one `.dc.html` per board. Asset links point at `../assets/`.                                                   |
+| Folder     | What it holds                                                                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `renders/` | A PNG of every board. Open these to read the book. File names mirror the canvas paths (`book__Color.png` is `canvas/book/Color.dc.html`).                                                  |
+| `canvas/`  | The canvas source: `canvas.json` (layout, pages, notes) and one `.dc.html` per board. Asset links point at `../assets/`.                                                                   |
 | `assets/`  | The hex S logo (`logo-hex-s.png`), the coin glyph (`coin-green.svg` for light surfaces, `coin-white.svg` for graphite and team colors) and two app screenshots used on the website boards. |
 
 The code source of truth for tokens is
@@ -22,15 +22,15 @@ them on purpose and note it below.
 
 ## Board index
 
-| Canvas page        | Boards                                                                                                                                                     |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Directions         | 01 Prime Time, 02 Floodlight, 03 Clubhouse, 04 Front Page, 05 Home Colors, **06 Home Colors+ (chosen)**                                                     |
-| Brand Book         | 1.0 Cover and principles, 1.1 Logo, 1.2 Color, 1.2b Currency, 1.3 Type, 1.4 Icons and motion, 1.5 Voice, 1.6 Components                                    |
-|                    | 2.1–2.8 Mobile: Home, Market, Team, Trade sheet, Celebration, Leaderboard, Profile, Home dark                                                              |
-|                    | 3.1–3.3 Web: Dashboard, Market, Leaderboard (superseded by the website redesign page)                                                                      |
-|                    | 4.1–4.3 Marketing: Landing, App Store screenshots, Social templates. 5.0 Developer handoff                                                                 |
-| Navigation & Shop  | Bottom bar options A–D (**B, floating pill, chosen**), Shop and Redeem sheet                                                                               |
-| Website redesign   | "Arena": Home desktop and phone, Team, League, Matchup, Glossary, **Home v2 (chosen)**                                                                      |
+| Canvas page       | Boards                                                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Directions        | 01 Prime Time, 02 Floodlight, 03 Clubhouse, 04 Front Page, 05 Home Colors, **06 Home Colors+ (chosen)**                 |
+| Brand Book        | 1.0 Cover and principles, 1.1 Logo, 1.2 Color, 1.2b Currency, 1.3 Type, 1.4 Icons and motion, 1.5 Voice, 1.6 Components |
+|                   | 2.1–2.8 Mobile: Home, Market, Team, Trade sheet, Celebration, Leaderboard, Profile, Home dark                           |
+|                   | 3.1–3.3 Web: Dashboard, Market, Leaderboard (superseded by the website redesign page)                                   |
+|                   | 4.1–4.3 Marketing: Landing, App Store screenshots, Social templates. 5.0 Developer handoff                              |
+| Navigation & Shop | Bottom bar options A–D (**B, floating pill, chosen**), Shop and Redeem sheet                                            |
+| Website redesign  | "Arena": Home desktop and phone, Team, League, Matchup, Glossary, **Home v2 (chosen)**                                  |
 
 ## The essentials
 
@@ -40,19 +40,19 @@ loudly, lose quietly.
 
 **Color.**
 
-| Role       | Light     | Dark      | Rule                                    |
-| ---------- | --------- | --------- | --------------------------------------- |
-| bg         | `#FFFFFF` | `#0C0E14` |                                         |
-| surface    | `#F2F3F6` | `#171A22` |                                         |
-| line       | `#E2E4EA` | `#262A35` |                                         |
-| text       | `#0C0E14` | `#F4F5F8` | Primary buttons are ink, never green    |
-| text-2     | `#3B404C` | `#B4B9C6` |                                         |
-| text-3     | `#5D6270` | `#8D93A3` |                                         |
-| gain       | `#1A7F36` | `#7FE38A` |                                         |
-| loss       | `#C2410C` | `#FF7A66` |                                         |
-| coin       | `#23963F` | `#FFFFFF` | Coin glyph only                         |
-| brand      | `#58CF5C` | `#58CF5C` | Logo only                               |
-| trophy     | `#FFD23F` | `#FFD23F` | Streaks, challenges, badges only        |
+| Role    | Light     | Dark      | Rule                                 |
+| ------- | --------- | --------- | ------------------------------------ |
+| bg      | `#FFFFFF` | `#0C0E14` |                                      |
+| surface | `#F2F3F6` | `#171A22` |                                      |
+| line    | `#E2E4EA` | `#262A35` |                                      |
+| text    | `#0C0E14` | `#F4F5F8` | Primary buttons are ink, never green |
+| text-2  | `#3B404C` | `#B4B9C6` |                                      |
+| text-3  | `#5D6270` | `#8D93A3` |                                      |
+| gain    | `#1A7F36` | `#7FE38A` |                                      |
+| loss    | `#C2410C` | `#FF7A66` |                                      |
+| coin    | `#23963F` | `#FFFFFF` | Coin glyph only                      |
+| brand   | `#58CF5C` | `#58CF5C` | Logo only                            |
+| trophy  | `#FFD23F` | `#FFD23F` | Streaks, challenges, badges only     |
 
 Team tint rule: team headers, charts and the Buy button take the team's
 primary. If white text on it is under 4.5:1, use the secondary; if that also
@@ -88,6 +88,8 @@ These came later in the redesign and override the boards where they differ.
   that still show NBA, NHL and so on predate this rule.
 - **"Title odds":** never used, in the app or marketing. "Championship odds"
   and "wins the title" are fine.
+- **"Play money":** never used, and not replaced with "no cash value"-style
+  copy. Just Sporty Coins.
 - **Website:** dark theme, Home v2 without the mosaic, app colors rather than
   one team's colors (visitors follow teams across sports), "all major sports"
   instead of league names.

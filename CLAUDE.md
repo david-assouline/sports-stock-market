@@ -221,6 +221,7 @@ The brand book is `docs/brand-book/` (start with its README). Tokens live in `pa
 - Amounts are Sporty Coins, shown with the coin glyph. Never `$`, "USD", "dollars" or "cash".
 - Never show league names (NHL, NBA, NFL, MLB). Use the sport name or its emoji from `packages/brand/src/sports.ts`.
 - Never write "title odds". "Championship odds" is fine.
+- Never write "play money". Delete it outright; don't add "no cash value"-style copy in its place.
 - Green means gains only (plus the logo); primary buttons are ink. Trophy yellow is only for the game layer.
 
 ## Architecture Notes
