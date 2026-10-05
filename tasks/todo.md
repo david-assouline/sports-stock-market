@@ -22,18 +22,15 @@ not maintained; this list is the source of truth for what's left.
 
 ### Owner actions (accounts / consoles)
 
-- [ ] **Android developer verification in Play Console — deadline was Sep 30, 2026**
-      (Play warns unregistered apps are removed).
-- [ ] Play **Advertising ID declaration = Yes** and Data safety per `docs/analytics.md`
-      (the Meta SDK in Android 20/21 collects the advertising ID); App Store
-      privacy labels per the same doc.
+- [x] Android developer verification: `com.sportystocks.twa` registered (Mar 4).
+- [x] Play Advertising ID = Yes; Data safety matches `docs/analytics.md` (sent for
+      review 2026-10-04); App Store privacy labels published 2026-10-04.
 - [ ] Watch App Review (iOS 5) and Play review (Android 21); respond to any rejection.
 - [ ] Real App Store URL in `src/lib/config/app-links.ts` once iOS is live.
-- [ ] Supabase Auth redirect allow-list: drop `com.sportystocks.twa://auth/callback`
-      if nothing uses it after the Capacitor removal.
+- [x] Supabase Auth redirect allow-list: `com.sportystocks.twa://auth/callback` removed (2026-10-04).
 - [ ] Decide: consent / opt-out for analytics (EU), and whether dev builds may
       report to the production Firebase property.
-- [ ] GA4: register event parameters as custom dimensions (`quantity` as a metric).
+- [x] GA4: event parameters registered as custom dimensions, `quantity` as a metric (2026-10-04).
 
 ### Device verification (needs a real phone)
 
@@ -54,7 +51,16 @@ not maintained; this list is the source of truth for what's left.
       `git apply tasks/next-store-build-light-launch.patch` only when cutting the next
       store build, because it changes the fingerprint and would stop OTA updates
       reaching builds 5/21.
-- [ ] My team personalization (owner to define where the team colors apply).
+- [x] My team (2026-10-05): owner rejected the color treatments; only kept My team
+      pinned first in Market. Picking a team now pays a one-time 50-coin reward
+      (`set_favorite_team`, reward key `favorite-team`).
+- [x] Server text spells out "Sporty Coins" instead of "SC" (`format_sc`, stored
+      rewards and transaction descriptions rewritten).
+- [ ] TikTok ads (2026-10-05): Android module + events done (`modules/tiktok-business`,
+      `src/lib/tiktok.ts`, docs/analytics.md "TikTok ads"). Next: Android store build 22
+      (fingerprint changed; iOS unchanged), then owner registers TikTok ads + Events
+      Manager app, then IDs into eas.json env (OTA). Not compiled locally (no JDK);
+      EAS build is the first compile.
 - [ ] Push notifications (price moves, game starting, streak at risk, payouts).
 - [ ] Shop: tables + atomic purchase RPC, leaderboard adds back spend, equip/render
       cosmetics, final catalogue (Shop shows "Coming soon" today).

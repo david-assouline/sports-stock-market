@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           Privacy Policy
         </h1>
         <p className="mt-4 text-sm text-text-3">
-          Last updated: October 4, 2026
+          Last updated: October 5, 2026
         </p>
 
         <div className="mt-12 space-y-10">
@@ -101,11 +101,16 @@ export default function PrivacyPage() {
           <section>
             <h2 className={h2}>Install measurement (Android)</h2>
             <p className="mt-3 text-text-2">
-              Our Android app includes the Meta SDK so we can measure installs
-              from our ads. It sends Meta app install and app open events,
-              device information and the Android advertising ID. You can reset
-              or delete the advertising ID in your device’s Google settings. Our
-              iOS app does not include the Meta SDK and does not track you.
+              Our Android app includes the Meta SDK and the TikTok App Events
+              SDK so we can measure installs from our ads on those platforms.
+              The Meta SDK sends Meta app install and app open events. The
+              TikTok SDK sends TikTok app install, app open and return-visit
+              events, plus a signal when you create an account, sign in or buy
+              shares with Sporty Coins. Neither receives your name, email,
+              username or balances. Both receive device information and the
+              Android advertising ID. You can reset or delete the advertising ID
+              in your device’s Google settings. Our iOS app includes neither SDK
+              and does not track you.
             </p>
           </section>
 

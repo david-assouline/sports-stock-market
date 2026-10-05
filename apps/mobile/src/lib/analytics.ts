@@ -1,6 +1,7 @@
 import { Platform } from 'react-native'
 
 import { eventParams, type AnalyticsEvent } from '@/lib/analytics-events'
+import { trackTikTok } from '@/lib/tiktok'
 
 export type { AnalyticsEvent } from '@/lib/analytics-events'
 
@@ -30,6 +31,7 @@ export async function trackScreen(screen: string) {
 /** Fire and forget: call with `void`, only after the action succeeded. */
 export async function trackEvent(event: AnalyticsEvent) {
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
+  void trackTikTok(event)
   try {
     const { getAnalytics, logEvent, logLogin, logSignUp } = await sdk()
     const analytics = getAnalytics()

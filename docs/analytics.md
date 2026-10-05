@@ -7,13 +7,14 @@ it works, and what the store privacy forms must say. Setup history and the
 
 ## What runs where
 
-| Surface      | Tool                                       | Where to look                                                                                                                         |
-| ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| iOS/Android  | Google Analytics for Firebase (RNFB 26.4)  | Firebase project `sportystocks` → Analytics, or GA4 property `557174592` (streams: iOS `15951932489`, Android `15952110113`)          |
-| iOS/Android  | Firebase Crashlytics                       | https://console.firebase.google.com/project/sportystocks/crashlytics                                                                  |
-| Android only | Meta SDK (`react-native-fbsdk-next`)       | Meta Events Manager for app ID `1280902063789192`. Install and app-open events only; no JavaScript calls it                           |
-| Website      | GA4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID`    | The website's own GA4 property (not `557174592`). Loads only when `VERCEL_ENV === 'production'`                                       |
-| Website      | Vercel Web Analytics (`@vercel/analytics`) | Vercel → `scoresync-projects/sporty-stocks` → Analytics. Sends nothing in local dev; previews are reported as the Preview environment |
+| Surface      | Tool                                                           | Where to look                                                                                                                                                                                       |
+| ------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iOS/Android  | Google Analytics for Firebase (RNFB 26.4)                      | Firebase project `sportystocks` → Analytics, or GA4 property `557174592` (streams: iOS `15951932489`, Android `15952110113`)                                                                        |
+| iOS/Android  | Firebase Crashlytics                                           | https://console.firebase.google.com/project/sportystocks/crashlytics                                                                                                                                |
+| Android only | Meta SDK (`react-native-fbsdk-next`)                           | Meta Events Manager for app ID `1280902063789192`. Install and app-open events only; no JavaScript calls it                                                                                         |
+| Android only | TikTok App Events SDK (local module `modules/tiktok-business`) | TikTok Events Manager. Off until `EXPO_PUBLIC_TIKTOK_APP_ID`, `EXPO_PUBLIC_TIKTOK_TT_APP_ID` and `EXPO_PUBLIC_TIKTOK_APP_SECRET` are set in `eas.json` (ships over the air). See "TikTok ads" below |
+| Website      | GA4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID`                        | The website's own GA4 property (not `557174592`). Loads only when `VERCEL_ENV === 'production'`                                                                                                     |
+| Website      | Vercel Web Analytics (`@vercel/analytics`)                     | Vercel → `scoresync-projects/sporty-stocks` → Analytics. Sends nothing in local dev; previews are reported as the Preview environment                                                               |
 
 Code: `apps/mobile/src/lib/analytics-events.ts` (catalogue and parameters),
 `analytics.ts` (sending), `analytics-screen.ts` (screen names),
@@ -145,14 +146,16 @@ for third-party ads).
 Not collected by these tools: precise location, contacts, purchases (Sporty
 Coins have no cash value), advertising data, health, browsing history.
 
-### Google Play → Data safety (Android: Firebase + Meta SDK)
+### Google Play → Data safety (Android: Firebase + Meta SDK + TikTok SDK)
 
 - Does the app collect or share user data: **Yes**. Encrypted in transit:
   **Yes**. Users can request deletion: **Yes** (`https://www.sportystocks.com/delete-account`).
 - Collection is **required** (no opt-out exists).
 - Firebase is a service provider processing on our behalf, so its data counts
-  as **collected**, not shared. Meta uses data for its own ad measurement, so
-  data sent to Meta counts as **shared**.
+  as **collected**, not shared. Meta and TikTok use data for their own ad
+  measurement, so data sent to them counts as **shared**. TikTok receives the
+  same types already declared for Meta (App interactions, Device or other
+  IDs), so the form's answers do not change.
 
 | Category → type                        | Collected | Shared (Meta) | Purposes                                                                |
 | -------------------------------------- | --------- | ------------- | ----------------------------------------------------------------------- |
@@ -167,3 +170,21 @@ Play Console → App content → **Advertising ID: Yes**, uses Analytics and
 Advertising or marketing (the Meta SDK reads it; `AD_ID` permission is not
 blocked). This changed from "No" when the Meta SDK was added; any Android
 build containing the Meta SDK needs this answer before review.
+
+## TikTok ads
+
+Android only, through `modules/tiktok-business` (a ~40-line Expo module over
+TikTok's official SDK 1.7.1 from JitPack, plus the Play install referrer). Its
+billing dependency is left out and in-app purchase tracking is off.
+
+- Turning it on: after creating the TikTok ads account, register the Android
+  app in TikTok Events Manager, then add `EXPO_PUBLIC_TIKTOK_APP_ID` (the app
+  ID in Events Manager), `EXPO_PUBLIC_TIKTOK_TT_APP_ID` and
+  `EXPO_PUBLIC_TIKTOK_APP_SECRET` to the `production` and `preview` env in
+  `eas.json`. A push to master publishes them over the air; no store build.
+  The secret is meant to ship in the client per TikTok's SDK design.
+- Automatic: InstallApp, LaunchAPP and 2-day retention.
+- From `trackEvent` (`src/lib/tiktok.ts`): `sign_up` → Registration, `login` →
+  Login, `trade_buy` → SpendCredits. No parameters, user IDs or amounts.
+- Verify: TikTok Events Manager → the app → Test events, using a build with
+  `__DEV__` (debug mode logs to Logcat under `TikTok`).

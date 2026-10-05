@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking'
 import { Stack, usePathname } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
+import { initializeTikTok } from '@/lib/tiktok'
 import { useEffect, useRef } from 'react'
 import { Alert } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
@@ -145,6 +146,9 @@ function Root() {
 export default function RootLayout() {
   useEffect(() => {
     void initializeCrashReporting()
+    // TikTok ads attribution: logs the install and app opens (Android only,
+    // and only once its IDs are configured).
+    void initializeTikTok()
   }, [])
   const [fontsLoaded, fontError] = useFonts(fontAssets)
   if (!fontsLoaded && !fontError) return null
