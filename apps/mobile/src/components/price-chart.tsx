@@ -1,9 +1,8 @@
-import { coinsLabel } from '@sporty/brand'
+import { coinsLabel, smoothSeries } from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { View } from 'react-native'
-import { Gesture, GestureDetector } from 'react-native-gesture-handler'
-import Svg, { Circle, Line, Path } from 'react-native-svg'
+import { LineGraph, type GraphPoint } from 'react-native-graph'
 
 import { Coins } from '@/components/coin'
 import { Text } from '@/components/text'
@@ -24,11 +23,42 @@ interface PriceChartProps {
   showTime?: boolean
 }
 
-const Y_AXIS = 48
+const Y_AXIS = 40
 const X_AXIS = 22
 const TOOLTIP = 44
-const PAD = 6
-const TICKS = 3
+// Must match the LineGraph paddings: the axis labels use the same maths.
+const H_PAD = 14
+const V_PAD = 14
+const Y_TICKS = 4
+const X_TICKS = 4
+const SAMPLES = 90
+
+/** Linear resample onto `n` evenly spaced times. */
+function evenly(pts: PricePoint[], n: number): GraphPoint[] {
+  const a = pts[0]
+  const b = pts[pts.length - 1]
+  if (!a || !b || pts.length < 2) return []
+  const out: GraphPoint[] = []
+  let j = 0
+  for (let i = 0; i < n; i++) {
+    const t = a.t + ((b.t - a.t) * i) / (n - 1)
+    while (j < pts.length - 2 && (pts[j + 1]?.t ?? Infinity) < t) j++
+    const p = pts[j]!
+    const q = pts[j + 1] ?? p
+    const f =
+      q.t === p.t ? 0 : Math.min(1, Math.max(0, (t - p.t) / (q.t - p.t)))
+    out.push({ date: new Date(t), value: p.price + (q.price - p.price) * f })
+  }
+  return out
+}
+
+/** The real data point closest in time (the readout shows real prices). */
+function nearest(pts: PricePoint[], t: number): PricePoint | undefined {
+  let best = pts[0]
+  for (const p of pts)
+    if (best && Math.abs(p.t - t) < Math.abs(best.t - t)) best = p
+  return best
+}
 
 function formatWhen(t: number, showTime: boolean) {
   return new Date(t).toLocaleString('en-US', {
@@ -46,8 +76,10 @@ function formatDay(t: number) {
 }
 
 /**
- * Team price chart: touch and drag to read the price at any point, with a
- * light price axis on the right and dates along the bottom.
+ * Team price chart (react-native-graph on Skia): smoothed line with a
+ * team-colored gradient, a pulsing dot on the current price, prices on the
+ * left and dates along the bottom. Hold and drag to read any point; the
+ * readout shows the real (unsmoothed) price at that time.
  */
 export function PriceChart({
   data,
@@ -57,232 +89,174 @@ export function PriceChart({
   showTime = false,
 }: PriceChartProps) {
   const { c } = useTheme()
-  const [active, setActive] = useState<number | null>(null)
+  const [active, setActive] = useState<PricePoint | null>(null)
+
+  const smooth = useMemo(() => smoothSeries(data), [data])
+  // react-native-graph assumes evenly spaced points and skips the rest, so
+  // the smoothed line is resampled onto an even time grid first.
+  const points = useMemo<GraphPoint[]>(() => evenly(smooth, SAMPLES), [smooth])
 
   const first = data[0]
   const last = data[data.length - 1]
   if (!first || !last || data.length < 2) return null
 
   const plotW = width - Y_AXIS
-  const plotTop = TOOLTIP
   const plotH = height - TOOLTIP - X_AXIS
-
-  const prices = data.map((p) => p.price)
-  const rawMin = Math.min(...prices)
-  const rawMax = Math.max(...prices)
+  const values = points.map((p) => p.value)
+  const lo = Math.min(...values)
+  const hi = Math.max(...values)
   // A flat line still needs a visible band to sit in.
-  const margin = (rawMax - rawMin) * 0.08 || rawMax * 0.05 || 1
-  const min = rawMin - margin
-  const max = rawMax + margin
+  const margin = (hi - lo) * 0.12 || hi * 0.05 || 1
+  const min = lo - margin
+  const max = hi + margin
   const t0 = first.t
   const tSpan = last.t - first.t || 1
 
-  const x = (t: number) => PAD + ((t - t0) / tSpan) * (plotW - PAD * 2)
   const y = (v: number) =>
-    plotTop + PAD + (1 - (v - min) / (max - min)) * (plotH - PAD * 2)
+    TOOLTIP + V_PAD + (1 - (v - min) / (max - min)) * (plotH - V_PAD * 2)
+  const x = (t: number) =>
+    Y_AXIS + H_PAD + ((t - t0) / tSpan) * (plotW - H_PAD * 2)
 
-  const pathFor = (pts: PricePoint[]) =>
-    pts
-      .map(
-        (p, i) =>
-          `${i === 0 ? 'M' : 'L'}${x(p.t).toFixed(1)} ${y(p.price).toFixed(1)}`
-      )
-      .join(' ')
-
-  const ticks = Array.from(
-    { length: TICKS },
-    (_, i) => rawMin + ((rawMax - rawMin) * i) / (TICKS - 1)
+  const yTicks =
+    hi === lo
+      ? [lo]
+      : Array.from(
+          { length: Y_TICKS },
+          (_, i) => lo + ((hi - lo) * i) / (Y_TICKS - 1)
+        )
+  const xTicks = Array.from(
+    { length: X_TICKS },
+    (_, i) => t0 + (tSpan * i) / (X_TICKS - 1)
   )
-  // Collapse duplicate ticks on a flat line.
-  const yTicks = rawMax === rawMin ? [rawMin] : ticks
-  const xLabels = [first.t, (first.t + last.t) / 2, last.t]
 
-  const nearest = (px: number) => {
-    const t = t0 + ((px - PAD) / (plotW - PAD * 2)) * tSpan
-    let best = 0
-    for (let i = 1; i < data.length; i++) {
-      const p = data[i]
-      const b = data[best]
-      if (p && b && Math.abs(p.t - t) < Math.abs(b.t - t)) best = i
-    }
-    return best
+  const select = (p: GraphPoint) => {
+    const real = nearest(data, p.date.getTime())
+    if (!real || real.t === active?.t) return
+    setActive(real)
+    Haptics.selectionAsync().catch(() => {})
   }
 
-  const scrubTo = (px: number) => {
-    const i = nearest(px)
-    if (i !== active) {
-      setActive(i)
-      Haptics.selectionAsync().catch(() => {})
-    }
-  }
-
-  const release = () => setActive(null)
-
-  // Horizontal drags scrub straight away; a short hold also starts scrubbing
-  // so a still finger works. Vertical drags fall through to the page scroll.
-  const drag = Gesture.Pan()
-    .runOnJS(true)
-    .activeOffsetX([-6, 6])
-    .failOffsetY([-12, 12])
-    .onStart((e) => scrubTo(e.x))
-    .onUpdate((e) => scrubTo(e.x))
-    .onFinalize(release)
-  const hold = Gesture.Pan()
-    .runOnJS(true)
-    .activateAfterLongPress(180)
-    .onStart((e) => scrubTo(e.x))
-    .onUpdate((e) => scrubTo(e.x))
-    .onFinalize(release)
-  const gesture = Gesture.Race(drag, hold)
-
-  const point = active === null ? undefined : data[active]
-  const cursorX = point ? x(point.t) : 0
   const tooltipW = 150
-  const tooltipLeft = Math.min(
-    Math.max(cursorX - tooltipW / 2, 0),
-    plotW - tooltipW
-  )
+  const tooltipLeft = active
+    ? Math.min(Math.max(x(active.t) - tooltipW / 2, Y_AXIS), width - tooltipW)
+    : 0
 
   const summary = `Price chart from ${formatDay(first.t)}, ${coinsLabel(
     first.price
   )}, to ${formatDay(last.t)}, ${coinsLabel(last.price)}`
 
   return (
-    <GestureDetector gesture={gesture}>
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={summary}
+      style={{ width, height }}
+    >
+      {yTicks.map((v) => (
+        <View
+          key={`g${v}`}
+          style={{
+            position: 'absolute',
+            left: Y_AXIS,
+            right: 0,
+            top: y(v),
+            height: 1,
+            backgroundColor: c.line,
+          }}
+        />
+      ))}
       <View
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={summary}
-        style={{ width, height }}
-      >
-        <Svg width={width} height={height}>
-          {yTicks.map((v) => (
-            <Line
-              key={v}
-              x1={0}
-              x2={plotW}
-              y1={y(v)}
-              y2={y(v)}
-              stroke={c.line}
-              strokeWidth={1}
-              strokeDasharray="2 5"
-            />
-          ))}
-          <Line
-            x1={0}
-            x2={plotW}
-            y1={plotTop + plotH}
-            y2={plotTop + plotH}
-            stroke={c.line}
-            strokeWidth={1}
-          />
-          {point && active !== null ? (
-            <>
-              <Path
-                d={pathFor(data.slice(0, active + 1))}
-                stroke={color}
-                strokeWidth={2.5}
-                fill="none"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-              <Path
-                d={pathFor(data.slice(active))}
-                stroke={color}
-                strokeOpacity={0.3}
-                strokeWidth={2.5}
-                fill="none"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-              <Line
-                x1={cursorX}
-                x2={cursorX}
-                y1={plotTop}
-                y2={plotTop + plotH}
-                stroke={c.text3}
-                strokeWidth={1}
-              />
-              <Circle
-                cx={cursorX}
-                cy={y(point.price)}
-                r={5.5}
-                fill={color}
-                stroke={c.bg}
-                strokeWidth={2}
-              />
-            </>
-          ) : (
-            <>
-              <Path
-                d={pathFor(data)}
-                stroke={color}
-                strokeWidth={2.5}
-                fill="none"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-              />
-              <Circle cx={x(last.t)} cy={y(last.price)} r={4.5} fill={color} />
-            </>
-          )}
-        </Svg>
+        style={{
+          position: 'absolute',
+          left: Y_AXIS,
+          right: 0,
+          top: TOOLTIP + plotH,
+          height: 1,
+          backgroundColor: c.text3,
+          opacity: 0.5,
+        }}
+      />
 
-        {yTicks.map((v) => (
-          <Text
-            key={v}
-            variant="mono"
-            color={c.text3}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            style={{
-              position: 'absolute',
-              left: plotW + 6,
-              width: Y_AXIS - 6,
-              top: y(v) - 8,
-              fontSize: 10,
-            }}
-          >
-            {v.toFixed(2)}
+      <LineGraph
+        animated
+        points={points}
+        color={color}
+        gradientFillColors={[`${color}55`, `${color}00`]}
+        lineThickness={3}
+        range={{ y: { min, max } }}
+        horizontalPadding={H_PAD}
+        verticalPadding={V_PAD}
+        enablePanGesture
+        panGestureDelay={120}
+        enableIndicator
+        indicatorPulsating
+        onPointSelected={select}
+        onGestureEnd={() => setActive(null)}
+        style={{
+          position: 'absolute',
+          left: Y_AXIS,
+          top: TOOLTIP,
+          width: plotW,
+          height: plotH,
+        }}
+      />
+
+      {yTicks.map((v) => (
+        <Text
+          key={`y${v}`}
+          variant="mono"
+          color={c.text3}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          align="right"
+          style={{
+            position: 'absolute',
+            left: 0,
+            width: Y_AXIS - 8,
+            top: y(v) - 8,
+            fontSize: 10,
+          }}
+        >
+          {v.toFixed(2)}
+        </Text>
+      ))}
+
+      {xTicks.map((t, i) => (
+        <Text
+          key={`x${i}`}
+          variant="mono"
+          color={c.text3}
+          numberOfLines={1}
+          align={i === 0 ? 'left' : i === X_TICKS - 1 ? 'right' : 'center'}
+          style={{
+            position: 'absolute',
+            top: TOOLTIP + plotH + 5,
+            width: 64,
+            left: i === 0 ? Y_AXIS : i === X_TICKS - 1 ? width - 64 : x(t) - 32,
+            fontSize: 10,
+          }}
+        >
+          {formatDay(t)}
+        </Text>
+      ))}
+
+      {active ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: 'absolute',
+            top: 0,
+            left: tooltipLeft,
+            width: tooltipW,
+            alignItems: 'center',
+          }}
+        >
+          <Coins value={active.price} variant="label" decimals={2} />
+          <Text variant="mono" color={c.text3} style={{ fontSize: 11 }}>
+            {formatWhen(active.t, showTime)}
           </Text>
-        ))}
-
-        {xLabels.map((t, i) => (
-          <Text
-            key={i}
-            variant="mono"
-            color={c.text3}
-            numberOfLines={1}
-            align={i === 0 ? 'left' : i === 1 ? 'center' : 'right'}
-            style={{
-              position: 'absolute',
-              top: plotTop + plotH + 5,
-              width: plotW / 3,
-              left: (plotW / 3) * i,
-              fontSize: 10,
-            }}
-          >
-            {formatDay(t)}
-          </Text>
-        ))}
-
-        {point ? (
-          <View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: tooltipLeft,
-              width: tooltipW,
-              alignItems: 'center',
-            }}
-          >
-            <Coins value={point.price} variant="label" decimals={2} />
-            <Text variant="mono" color={c.text3} style={{ fontSize: 11 }}>
-              {formatWhen(point.t, showTime)}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-    </GestureDetector>
+        </View>
+      ) : null}
+    </View>
   )
 }
