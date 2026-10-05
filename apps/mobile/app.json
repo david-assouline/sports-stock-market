@@ -16,7 +16,7 @@
     "ios": {
       "bundleIdentifier": "com.sportystocks.app",
       "supportsTablet": true,
-      "buildNumber": "5",
+      "buildNumber": "6",
       "usesAppleSignIn": true,
       "associatedDomains": [
         "applinks:www.sportystocks.com",
@@ -66,10 +66,7 @@
         {
           "backgroundColor": "#FFFFFF",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76,
-          "dark": {
-            "backgroundColor": "#0C0E14"
-          }
+          "imageWidth": 76
         }
       ],
       "expo-sqlite",

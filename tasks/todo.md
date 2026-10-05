@@ -46,20 +46,8 @@ not maintained; this list is the source of truth for what's left.
       rank" hero + row avatars; player profile Report/Block into a "…" menu;
       forgot-password sent-state dead end; Google button busy state; drop non-sport
       avatar emoji (⭐ 🔥 🏁).
-- [ ] iOS icon framing to match HockeySync: ready as `tasks/next-ios-build-icon.png`
-      (logo box 178,128–844,896 of 1024, from public/assets/green-logo.svg). Copy over
-      `apps/mobile/assets/images/icon.png` only when cutting the next iOS store build;
-      it changes the iOS fingerprint. Android got the same framing in build 22.
-- [ ] Light-only launch screen: ready as `tasks/next-store-build-light-launch.patch`
-      (drops the dark splash variant). Native change — apply with
-      `git apply tasks/next-store-build-light-launch.patch` only when cutting the next
-      store build, because it changes the fingerprint and would stop OTA updates
-      reaching builds 5/21.
-- [x] My team (2026-10-05): owner rejected the color treatments; only kept My team
-      pinned first in Market. Picking a team now pays a one-time 50-coin reward
-      (`set_favorite_team`, reward key `favorite-team`).
-- [x] Server text spells out "Sporty Coins" instead of "SC" (`format_sc`, stored
-      rewards and transaction descriptions rewritten).
+- [x] Icon framing (matches HockeySync) and light-only launch screen: shipped in
+      iOS build 6 and Android build 22 (2026-10-05).
 - [ ] TikTok ads (2026-10-05): Android module + events done (`modules/tiktok-business`,
       `src/lib/tiktok.ts`, docs/analytics.md "TikTok ads"). Next: Android store build 22
       (fingerprint changed; iOS unchanged), then owner registers TikTok ads + Events
