@@ -1,0 +1,37 @@
+{
+  "id": "stock-market-for-teams",
+  "title": "A stock market for sports teams",
+  "team": {
+    "ticker": "MTL",
+    "name": "Canadiens",
+    "color": "#AF1E2D",
+    "secondary": "#192168",
+    "price": "3.27"
+  },
+  "lines": [
+    {
+      "scene": "hook-market",
+      "text": "There's a stock market for sports teams."
+    },
+    {
+      "scene": "price",
+      "text": "The Canadiens are trading at 3.27.",
+      "say": "The Canadiens are trading at three twenty seven."
+    },
+    {
+      "scene": "chart",
+      "text": "The price moves with every win and every loss."
+    },
+    {
+      "scene": "payout",
+      "text": "If they win it all, every share pays 100 Sporty Coins.",
+      "say": "If they win it all, every share pays one hundred Sporty Coins."
+    },
+    {
+      "scene": "buy",
+      "text": "You start with 1,000 free coins.",
+      "say": "You start with a thousand free coins."
+    },
+    { "scene": "end", "text": "Pick your team." }
+  ]
+}

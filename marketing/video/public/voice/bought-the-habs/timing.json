@@ -1,0 +1,243 @@
+{
+  "voice": "placeholder",
+  "lines": [
+    {
+      "scene": "hook-buy",
+      "text": "I bought the Habs at 3.27.",
+      "say": "I bought the Habs at three twenty seven.",
+      "file": "0.m4a",
+      "duration": 2.086667,
+      "words": [
+        {
+          "text": "I",
+          "start": 0.05,
+          "end": 0.2306060909090909
+        },
+        {
+          "text": "bought",
+          "start": 0.2306060909090909,
+          "end": 0.7122223333333333
+        },
+        {
+          "text": "the",
+          "start": 0.7122223333333333,
+          "end": 1.0132324848484848
+        },
+        {
+          "text": "Habs",
+          "start": 1.0132324848484848,
+          "end": 1.3744446666666665
+        },
+        {
+          "text": "at",
+          "start": 1.3744446666666665,
+          "end": 1.6152527878787877
+        },
+        {
+          "text": "3.27.",
+          "start": 1.6152527878787877,
+          "end": 2.0366669999999996
+        }
+      ]
+    },
+    {
+      "scene": "chart",
+      "text": "The price moves with every win and every loss.",
+      "file": "1.m4a",
+      "duration": 2.346893,
+      "words": [
+        {
+          "text": "The",
+          "start": 0.05,
+          "end": 0.2506154464285714
+        },
+        {
+          "text": "price",
+          "start": 0.2506154464285714,
+          "end": 0.5314770714285715
+        },
+        {
+          "text": "moves",
+          "start": 0.5314770714285715,
+          "end": 0.8123386964285715
+        },
+        {
+          "text": "with",
+          "start": 0.8123386964285715,
+          "end": 1.0530772321428572
+        },
+        {
+          "text": "every",
+          "start": 1.0530772321428572,
+          "end": 1.3339388571428572
+        },
+        {
+          "text": "win",
+          "start": 1.3339388571428572,
+          "end": 1.5345543035714286
+        },
+        {
+          "text": "and",
+          "start": 1.5345543035714286,
+          "end": 1.73516975
+        },
+        {
+          "text": "every",
+          "start": 1.73516975,
+          "end": 2.016031375
+        },
+        {
+          "text": "loss.",
+          "start": 2.016031375,
+          "end": 2.296893
+        }
+      ]
+    },
+    {
+      "scene": "payout",
+      "text": "If they win it all, every share pays 100 Sporty Coins.",
+      "say": "If they win it all, every share pays one hundred Sporty Coins.",
+      "file": "2.m4a",
+      "duration": 3.62,
+      "words": [
+        {
+          "text": "If",
+          "start": 0.05,
+          "end": 0.26333333333333336
+        },
+        {
+          "text": "they",
+          "start": 0.26333333333333336,
+          "end": 0.5833333333333334
+        },
+        {
+          "text": "win",
+          "start": 0.5833333333333334,
+          "end": 0.8500000000000001
+        },
+        {
+          "text": "it",
+          "start": 0.8500000000000001,
+          "end": 1.0633333333333335
+        },
+        {
+          "text": "all,",
+          "start": 1.0633333333333335,
+          "end": 1.3833333333333335
+        },
+        {
+          "text": "every",
+          "start": 1.3833333333333335,
+          "end": 1.7566666666666668
+        },
+        {
+          "text": "share",
+          "start": 1.7566666666666668,
+          "end": 2.1300000000000003
+        },
+        {
+          "text": "pays",
+          "start": 2.1300000000000003,
+          "end": 2.45
+        },
+        {
+          "text": "100",
+          "start": 2.45,
+          "end": 2.716666666666667
+        },
+        {
+          "text": "Sporty",
+          "start": 2.716666666666667,
+          "end": 3.1433333333333335
+        },
+        {
+          "text": "Coins.",
+          "start": 3.1433333333333335,
+          "end": 3.5700000000000003
+        }
+      ]
+    },
+    {
+      "scene": "market",
+      "text": "Every team, every sport. You start with 1,000 free coins.",
+      "say": "Every team, every sport. You start with a thousand free coins.",
+      "file": "3.m4a",
+      "duration": 3.990975,
+      "words": [
+        {
+          "text": "Every",
+          "start": 0.05,
+          "end": 0.450541544117647
+        },
+        {
+          "text": "team,",
+          "start": 0.450541544117647,
+          "end": 0.851083088235294
+        },
+        {
+          "text": "every",
+          "start": 0.851083088235294,
+          "end": 1.251624632352941
+        },
+        {
+          "text": "sport.",
+          "start": 1.251624632352941,
+          "end": 1.7093863970588234
+        },
+        {
+          "text": "You",
+          "start": 1.7093863970588234,
+          "end": 1.9954874999999999
+        },
+        {
+          "text": "start",
+          "start": 1.9954874999999999,
+          "end": 2.396029044117647
+        },
+        {
+          "text": "with",
+          "start": 2.396029044117647,
+          "end": 2.7393503676470585
+        },
+        {
+          "text": "1,000",
+          "start": 2.7393503676470585,
+          "end": 3.1398919117647055
+        },
+        {
+          "text": "free",
+          "start": 3.1398919117647055,
+          "end": 3.483213235294117
+        },
+        {
+          "text": "coins.",
+          "start": 3.483213235294117,
+          "end": 3.9409749999999995
+        }
+      ]
+    },
+    {
+      "scene": "end",
+      "text": "Pick your team.",
+      "file": "4.m4a",
+      "duration": 0.973469,
+      "words": [
+        {
+          "text": "Pick",
+          "start": 0.05,
+          "end": 0.3258323157894737
+        },
+        {
+          "text": "your",
+          "start": 0.3258323157894737,
+          "end": 0.6016646315789473
+        },
+        {
+          "text": "team.",
+          "start": 0.6016646315789473,
+          "end": 0.923469
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "bought-the-habs",
+  "title": "I bought the Habs at 3.27",
+  "team": {
+    "ticker": "MTL",
+    "name": "Canadiens",
+    "color": "#AF1E2D",
+    "secondary": "#192168",
+    "price": "3.27"
+  },
+  "lines": [
+    {
+      "scene": "hook-buy",
+      "text": "I bought the Habs at 3.27.",
+      "say": "I bought the Habs at three twenty seven."
+    },
+    {
+      "scene": "chart",
+      "text": "The price moves with every win and every loss."
+    },
+    {
+      "scene": "payout",
+      "text": "If they win it all, every share pays 100 Sporty Coins.",
+      "say": "If they win it all, every share pays one hundred Sporty Coins."
+    },
+    {
+      "scene": "market",
+      "text": "Every team, every sport. You start with 1,000 free coins.",
+      "say": "Every team, every sport. You start with a thousand free coins."
+    },
+    { "scene": "end", "text": "Pick your team." }
+  ]
+}
