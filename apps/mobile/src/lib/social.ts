@@ -57,6 +57,8 @@ export interface PlayerTrade {
 
 export interface PlayerProfile {
   avatarKey: AvatarKey
+  /** Their My team (teams.id), which colors their profile header. */
+  favoriteTeamId: string | null
   id: string
   username: string
   joinedAt: string
@@ -156,6 +158,7 @@ export function useLeaderboard(period: Period, scope: Scope, limit = 50) {
 
 interface ProfileJson {
   avatar_key: AvatarKey
+  favorite_team_id?: string | null
   id: string
   username: string | null
   joined_at: string
@@ -210,6 +213,7 @@ export function usePlayerProfile(userId: string | undefined) {
       return {
         id: p.id,
         avatarKey: p.avatar_key,
+        favoriteTeamId: p.favorite_team_id ?? null,
         username: p.username ?? 'player',
         joinedAt: p.joined_at,
         totalValue: n(p.total_value),

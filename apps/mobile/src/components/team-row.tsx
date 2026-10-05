@@ -3,6 +3,7 @@ import { Link } from 'expo-router'
 import { Pressable, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
+import { Icon } from '@/components/icon'
 import { LineChart } from '@/components/line-chart'
 import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
@@ -17,12 +18,15 @@ export function TeamRow({
   sparkline = false,
   value,
   cost,
+  sellOnly = false,
 }: {
   team: MarketTeam
   subtitle?: string
   sparkline?: boolean
   value?: number
   cost?: number
+  /** Priced under the buy minimum: faded with a lock (it can still be sold). */
+  sellOnly?: boolean
 }) {
   const { c } = useTheme()
   const up = team.changePct >= 0
@@ -30,12 +34,13 @@ export function TeamRow({
     <Link href={{ pathname: '/team/[id]', params: { id: team.id } }} asChild>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${team.fullName}, open team`}
+        accessibilityLabel={`${team.fullName}${sellOnly ? ', sell only' : ''}, open team`}
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           gap: 12,
           minHeight: 48,
+          opacity: sellOnly ? 0.45 : 1,
         }}
       >
         <TeamTile
@@ -48,9 +53,12 @@ export function TeamRow({
           <Text variant="label" numberOfLines={1}>
             {team.teamName}
           </Text>
-          <Text variant="caption" color={c.text3}>
-            {subtitle ?? sportEmoji(team.league)}
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            {sellOnly ? <Icon name="lock" size={12} color={c.text3} /> : null}
+            <Text variant="caption" color={c.text3}>
+              {subtitle ?? sportEmoji(team.league)}
+            </Text>
+          </View>
         </View>
         {sparkline && team.sparkline.length > 1 ? (
           <LineChart

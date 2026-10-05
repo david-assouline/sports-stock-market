@@ -65,7 +65,7 @@ export function Coins({
     body: 16,
     label: 15,
     caption: 13,
-    mono: 12,
+    mono: 13,
     overline: 11,
   }
   const glyph = sizes[variant] * 0.78

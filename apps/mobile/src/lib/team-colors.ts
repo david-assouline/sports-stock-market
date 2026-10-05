@@ -14,7 +14,6 @@ type ColorMap = Map<string, TeamColorEntry>
 
 let cache: ColorMap | null = null
 let inflight: Promise<ColorMap> | null = null
-const listeners = new Set<() => void>()
 
 const key = (league: string, ticker: string) =>
   `${league}:${ticker}`.toUpperCase()
@@ -40,7 +39,6 @@ function load(): Promise<ColorMap> {
         })
       }
       cache = map
-      listeners.forEach((notify) => notify())
       return map
     })().catch((e: unknown) => {
       inflight = null // let the next mount retry
@@ -55,19 +53,23 @@ export function useTeamColors(
   league: string | undefined,
   ticker: string
 ): TeamColorEntry | undefined {
-  const [, rerender] = useState(0)
+  // The loaded map lives in state (not read straight from the module) so the
+  // React Compiler's memoization sees it change when the load finishes.
+  const [colors, setColors] = useState(() => cache)
 
   useEffect(() => {
-    if (cache) return
-    const notify = () => rerender((n) => n + 1)
-    listeners.add(notify)
-    load().catch((e: unknown) => {
-      console.warn('[team-colors] load failed', e)
-    })
+    let live = true
+    load()
+      .then((map) => {
+        if (live) setColors(map)
+      })
+      .catch((e: unknown) => {
+        console.warn('[team-colors] load failed', e)
+      })
     return () => {
-      listeners.delete(notify)
+      live = false
     }
   }, [])
 
-  return league && cache ? cache.get(key(league, ticker)) : undefined
+  return league && colors ? colors.get(key(league, ticker)) : undefined
 }

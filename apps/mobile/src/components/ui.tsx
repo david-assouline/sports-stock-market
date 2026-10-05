@@ -240,7 +240,7 @@ export function FilterChips<T extends string>({
   )
 }
 
-/** % change as a Martian Mono chip in gain/loss color. */
+/** % change chip in gain/loss color. */
 export function ChangeChip({
   pct,
   onColor,

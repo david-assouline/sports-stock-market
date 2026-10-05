@@ -11,14 +11,18 @@ export function PlayerMenu({
   busy,
   onReport,
   onToggleBlock,
+  onColor = false,
 }: {
   username: string
   blocked: boolean
   busy: boolean
   onReport: () => void
   onToggleBlock: () => void
+  /** On a team-colored header: translucent white button, white dots. */
+  onColor?: boolean
 }) {
   const { c, mode } = useTheme()
+  const dot = onColor ? '#FFFFFF' : c.text
   const blockLabel = blocked ? 'Unblock player' : 'Block player'
 
   const open = () => {
@@ -61,16 +65,16 @@ export function PlayerMenu({
         width: 44,
         height: 44,
         borderRadius: radius.pill,
-        backgroundColor: c.surface,
+        backgroundColor: onColor ? 'rgba(255,255,255,0.18)' : c.surface,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: busy ? 0.45 : 1,
       }}
     >
       <Svg width={20} height={20} viewBox="0 0 24 24">
-        <Circle cx={5} cy={12} r={1.8} fill={c.text} />
-        <Circle cx={12} cy={12} r={1.8} fill={c.text} />
-        <Circle cx={19} cy={12} r={1.8} fill={c.text} />
+        <Circle cx={5} cy={12} r={1.8} fill={dot} />
+        <Circle cx={12} cy={12} r={1.8} fill={dot} />
+        <Circle cx={19} cy={12} r={1.8} fill={dot} />
       </Svg>
     </Pressable>
   )

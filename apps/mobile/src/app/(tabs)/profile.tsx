@@ -7,7 +7,8 @@ import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { PerformanceCard } from '@/components/performance-card'
-import { Avatar, Screen, Segmented, StateNote } from '@/components/ui'
+import { ProfileHeader } from '@/components/profile-header'
+import { Screen, Segmented, StateNote } from '@/components/ui'
 import { deleteAccount, signOut, useAuth } from '@/lib/auth'
 import { usePortfolio } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
@@ -32,7 +33,7 @@ export default function ProfileRoute() {
 
 function ProfileScreen() {
   const { c, mode, setMode } = useTheme()
-  const { session, profile, refreshProfile } = useAuth()
+  const { refreshProfile } = useAuth()
   const portfolio = usePortfolio()
   const investing = useInvestingSummary()
   const game = useGame()
@@ -80,21 +81,7 @@ function ProfileScreen() {
         ])
       }
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Avatar
-          name={profile?.username ?? '?'}
-          avatarKey={profile?.avatar_key}
-          size={64}
-        />
-        <View style={{ flex: 1 }}>
-          <Text variant="title" weight="800" numberOfLines={1}>
-            {profile?.username ?? ' '}
-          </Text>
-          <Text variant="caption" color={c.text3} numberOfLines={1}>
-            {session?.user.email ?? ''}
-          </Text>
-        </View>
-      </View>
+      <ProfileHeader />
 
       <Pressable
         accessibilityRole="button"

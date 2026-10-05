@@ -111,3 +111,14 @@
 
 - Correction: owner wants the app logo/icon on white.
 - Prevention: keep the original green vector mark, export native and store icons consistently, and rebuild binaries when their packaged icon changes.
+
+## 2026-10-05 — Built nine visual treatments before showing one
+
+- **Failure mode:** asked for "suggested places" for team colors, then told "do 1-9", I
+  built all nine (bands, rings, tints, dots) in one pass. The owner rejected eight of
+  them on sight; most of the work was reverted.
+- **Detection signal:** a request about look and feel with several new visual surfaces
+  and no existing design to match.
+- **Prevention rule:** for subjective visual work, build the one or two strongest options
+  first, screenshot, and get a reaction before building the rest. Keep color additions
+  restrained; the brand is minimal.

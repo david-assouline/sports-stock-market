@@ -94,7 +94,8 @@ export const type = {
   body: { size: 16, line: 24, weight: '400', tracking: 0 },
   label: { size: 15, line: 20, weight: '600', tracking: 0 },
   caption: { size: 13, line: 18, weight: '400', tracking: 0 },
-  mono: { size: 12, line: 16, weight: '500', tracking: 0 },
+  // Small figures (% chips, ranks, chart labels), set in Onest like every number.
+  mono: { size: 13, line: 18, weight: '500', tracking: 0 },
   overline: { size: 11, line: 14, weight: '500', tracking: 0.12 },
 } as const
 

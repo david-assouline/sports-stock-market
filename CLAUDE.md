@@ -223,6 +223,7 @@ The brand book is `docs/brand-book/` (start with its README). Tokens live in `pa
 - Never write "title odds". "Championship odds" is fine.
 - Never write "play money". Delete it outright; don't add "no cash value"-style copy in its place.
 - Green means gains only (plus the logo); primary buttons are ink. Trophy yellow is only for the game layer.
+- Every number uses Onest with tabular figures (the Home portfolio font). Martian Mono is only for overlines and codes, never numbers. The app's `Text` handles this; don't set a mono font family on figures.
 
 ## Architecture Notes
 

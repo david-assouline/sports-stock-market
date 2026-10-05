@@ -58,8 +58,9 @@ Team tint rule: team headers, charts and the Buy button take the team's
 primary. If white text on it is under 4.5:1, use the secondary; if that also
 fails, darken the primary until it passes.
 
-**Type.** Onest for everything (tabular figures for prices), Martian Mono only
-for tickers, change chips, timeframes and overlines.
+**Type.** Onest for everything, every number included, always with tabular
+figures. Martian Mono only for overlines (and codes, like an invite code).
+See "Numbers" under the decisions below; it overrides the boards.
 
 **Currency.** Never `$`, "USD", "dollars" or "cash". Amounts are Sporty Coins,
 written with the flat hex S coin before the number (0.8em high, −0.08em
@@ -93,5 +94,11 @@ These came later in the redesign and override the boards where they differ.
 - **Website:** dark theme, Home v2 without the mosaic, app colors rather than
   one team's colors (visitors follow teams across sports), "all major sports"
   instead of league names.
+- **Numbers (2026-10-05):** every number in the app (prices, coins, % change
+  chips, ranks, chart labels, counts) uses Onest with tabular figures, the
+  same face as the Home portfolio number. Martian Mono is no longer used for
+  change chips, tickers or timeframes, only for overlines and codes. The
+  small figure style (`type.mono`) is 13/18 Onest 500. The website already
+  maps `font-mono` to Onest.
 - **Type scale:** the hero number is 46/52 in code (`tokens.ts`) versus 48/52
   on the Type board.

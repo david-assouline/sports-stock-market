@@ -8,7 +8,10 @@ import {
 import { monoFamily, sansFamily, type Weight } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
-const MONO_VARIANTS: TypeVariant[] = ['mono', 'overline']
+// Numbers are always Onest with tabular figures (owner rule, 2026-10-05); the
+// `mono` variant is the small figure style for % chips, ranks and chart labels.
+// Martian Mono is kept for overlines and an explicit `mono` prop only.
+const MONO_VARIANTS: TypeVariant[] = ['overline']
 
 // System font size still applies, but large text is already large and dense
 // figures (tickers, % chips, prices) have fixed-width homes, so each variant
@@ -29,12 +32,12 @@ export interface TextProps extends RNTextProps {
   variant?: TypeVariant
   weight?: Weight
   color?: string
-  /** Force Martian Mono (tickers, % chips, timeframes). */
+  /** Force Martian Mono (codes, like an invite code). Never for numbers. */
   mono?: boolean
   align?: TextStyle['textAlign']
 }
 
-/** Brand text: Onest everywhere, Martian Mono for tickers and overlines, tabular figures always. */
+/** Brand text: Onest everywhere (all numbers included), Martian Mono for overlines, tabular figures always. */
 export function Text({
   variant = 'body',
   weight,

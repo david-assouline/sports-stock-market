@@ -71,3 +71,17 @@ export function accessibleTeamColor(
   }
   return toHex(rgb)
 }
+
+/**
+ * Brand book team tint rule for team-colored surfaces under white type: the
+ * primary; if white on it is under 4.5:1, the secondary; if that fails too,
+ * the primary darkened until it passes.
+ */
+export function teamTint(
+  primary: string | null | undefined,
+  secondary?: string | null
+): string {
+  if (primary && contrastWithWhite(primary) >= 4.5) return primary
+  if (secondary && contrastWithWhite(secondary) >= 4.5) return secondary
+  return accessibleTeamColor(primary)
+}

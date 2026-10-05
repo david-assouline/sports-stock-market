@@ -34,6 +34,7 @@ import {
 import { useTheme } from '@/theme/theme'
 import { useInvestingSummary } from '@/lib/investing'
 import { useMarket } from '@/lib/queries'
+import { PlayerHeader, playerMeta, TeamChip } from '@/components/player-header'
 
 const CONNECTIONS = ['Followers', 'Following'] as const
 
@@ -124,6 +125,8 @@ export default function PlayerScreen() {
     )
   }
 
+  const favoriteTeam =
+    market.data?.find((t) => t.id === p.favoriteTeamId) ?? null
   const gainColor = p.gainPct > 0 ? c.gain : p.gainPct < 0 ? c.loss : c.text3
   const openReport = () =>
     router.push({
@@ -136,7 +139,15 @@ export default function PlayerScreen() {
       refreshing={profile.refreshing || investing.refreshing}
       onRefresh={() => Promise.all([profile.refresh(), investing.refresh()])}
     >
-      <BackHeader
+      <PlayerHeader
+        back
+        name={p.username}
+        avatarKey={p.avatarKey}
+        meta={[playerMeta(p.joinedAt, p.rank), p.followsMe ? 'Follows you' : '']
+          .filter(Boolean)
+          .join(' · ')}
+        team={favoriteTeam}
+        chip={<TeamChip team={favoriteTeam} />}
         right={
           !p.isMe ? (
             <PlayerMenu
@@ -147,6 +158,7 @@ export default function PlayerScreen() {
               onToggleBlock={
                 p.isBlocked ? () => void setBlocked(false) : confirmBlock
               }
+              onColor={!!favoriteTeam}
             />
           ) : null
         }
@@ -159,24 +171,6 @@ export default function PlayerScreen() {
           retrying={profile.refreshing}
         />
       ) : null}
-      <View style={{ alignItems: 'center', gap: 8 }}>
-        <Avatar name={p.username} avatarKey={p.avatarKey} size={76} />
-        <Text variant="title" weight="800">
-          {p.username}
-        </Text>
-        <Text variant="caption" color={c.text3}>
-          Joined{' '}
-          {new Date(p.joinedAt).toLocaleDateString(undefined, {
-            month: 'short',
-            year: 'numeric',
-          })}
-        </Text>
-        {p.followsMe ? (
-          <Text variant="caption" color={c.text2}>
-            Follows you
-          </Text>
-        ) : null}
-      </View>
 
       {!p.isMe ? (
         <FollowButton
@@ -335,7 +329,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/** Martian Mono label/value pill under the lead number. */
+/** Small label/value pill under the lead number. */
 function MonoChip({
   label,
   value,
