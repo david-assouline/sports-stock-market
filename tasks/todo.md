@@ -46,6 +46,10 @@ not maintained; this list is the source of truth for what's left.
       rank" hero + row avatars; player profile Report/Block into a "…" menu;
       forgot-password sent-state dead end; Google button busy state; drop non-sport
       avatar emoji (⭐ 🔥 🏁).
+- [ ] iOS icon framing to match HockeySync: ready as `tasks/next-ios-build-icon.png`
+      (logo box 178,128–844,896 of 1024, from public/assets/green-logo.svg). Copy over
+      `apps/mobile/assets/images/icon.png` only when cutting the next iOS store build;
+      it changes the iOS fingerprint. Android got the same framing in build 22.
 - [ ] Light-only launch screen: ready as `tasks/next-store-build-light-launch.patch`
       (drops the dark splash variant). Native change — apply with
       `git apply tasks/next-store-build-light-launch.patch` only when cutting the next
