@@ -72,12 +72,8 @@ export function HoldingsRing({
         backgroundColor: c.surface,
         borderRadius: radius.card,
         padding: 16,
-        gap: 6,
       }}
     >
-      <Text variant="overline" color={c.text3}>
-        Breakdown
-      </Text>
       <View
         accessible
         accessibilityLabel={`Holdings breakdown: ${summary}`}
