@@ -13,6 +13,7 @@ import { Coins } from '@/components/coin'
 import { PerformanceCard } from '@/components/performance-card'
 import { PlayerMenu } from '@/components/player-menu'
 import { FollowButton, PlayerRow } from '@/components/player-row'
+import { HoldingsRing } from '@/components/holdings-ring'
 import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import {
@@ -212,6 +213,13 @@ export default function PlayerScreen() {
       <PlayerBadges userId={p.id} />
 
       <Section title="Teams held">
+        <HoldingsRing
+          holdings={p.holdings.map((h) => ({
+            ...h,
+            secondary: secondaryById.get(h.teamId),
+          }))}
+          cost={p.holdings.reduce((sum, h) => sum + h.totalCost, 0)}
+        />
         {p.holdings.length ? (
           <View style={{ gap: 6 }}>
             {p.holdings.map((holding) => (

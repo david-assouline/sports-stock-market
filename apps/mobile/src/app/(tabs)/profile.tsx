@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
+import { HoldingsRing } from '@/components/holdings-ring'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { PerformanceCard } from '@/components/performance-card'
@@ -147,6 +148,30 @@ function ProfileScreen() {
             </Text>
           </View>
         </View>
+      ) : null}
+
+      {p ? (
+        <HoldingsRing
+          holdings={p.holdings.flatMap((h) =>
+            h.team
+              ? [
+                  {
+                    teamId: h.teamId,
+                    ticker: h.team.ticker,
+                    league: h.team.league,
+                    color: h.team.color,
+                    secondary: h.team.secondaryColor,
+                    teamName: h.team.teamName,
+                    value: h.value,
+                  },
+                ]
+              : []
+          )}
+          cost={p.holdings.reduce(
+            (sum, h) => (h.team ? sum + h.totalCost : sum),
+            0
+          )}
+        />
       ) : null}
 
       {p ? (
