@@ -225,9 +225,7 @@ export default function SignInScreen() {
                   {formatCoins(STARTING_BALANCE)} Sporty Coins
                 </Text>
               )}
-              {mode === 'Sign in'
-                ? 'See how they moved.'
-                : '. No real money, ever.'}
+              {mode === 'Sign in' ? 'See how they moved.' : '.'}
             </Text>
           </View>
           <TeamMarquee teams={market.data} />

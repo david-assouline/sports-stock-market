@@ -58,9 +58,9 @@ export default function AboutPage() {
         <h2 className={h2}>Why we built it</h2>
         <p className={p}>
           The best way to understand how markets move is to take part in one.
-          Most people never do until real money is involved. We wanted a market
-          anyone could join, where every win, loss and injury moves a price you
-          care about, and where a bad call costs nothing but pride.
+          Most people never get the chance. We wanted a market anyone could
+          join, where every win, loss and injury moves a price you care about,
+          and where a bad call costs nothing but pride.
         </p>
         <p className={p}>
           It is also more fun with friends. Leaderboards, public portfolios and
@@ -96,8 +96,7 @@ export default function AboutPage() {
         </p>
 
         <PageCta title="Own your team.">
-          Get the free app and start with <Coins value={1000} />. No real money,
-          ever.
+          Get the free app and start with <Coins value={1000} />.
         </PageCta>
       </main>
 

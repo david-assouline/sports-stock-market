@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: '%s | Sports Stock Market',
     },
     description:
-      'Your teams. Your portfolio. Buy shares in teams across all major sports with 1,000 Sporty Coins. Every share pays 100 SC if your team wins the championship. Free, no real money.',
+      'Your teams. Your portfolio. Buy shares in teams across all major sports with 1,000 Sporty Coins. Every share pays 100 SC if your team wins the championship. Free to play.',
     keywords: [
       'sports stock market',
       'sports stocks',
@@ -70,7 +70,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: 'Sports Stock Market by Sporty Stocks',
       title: 'Sports Stock Market - Trade Team Shares in Every Major Sport',
       description:
-        'Buy shares in your teams with 1,000 Sporty Coins. Every share pays 100 SC if they win the championship. Free, no real money.',
+        'Buy shares in your teams with 1,000 Sporty Coins. Every share pays 100 SC if they win the championship. Free to play.',
       images: [
         {
           url: '/assets/meta-img.png',

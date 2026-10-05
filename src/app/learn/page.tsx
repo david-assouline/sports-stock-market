@@ -9,7 +9,7 @@ import { SiteHeader } from '@/components/marketing/site-header'
 export const metadata: Metadata = {
   title: 'Learn Stock Trading - Free Educational Game for Students',
   description:
-    'Learn how the stock market works through a sports game. Built for high school and college students. No real money, no risk. Practice trading with 1,000 Sporty Coins (SC).',
+    'Learn how the stock market works through a sports game. Built for high school and college students. Practice trading with 1,000 Sporty Coins (SC).',
   keywords: [
     'learn stock trading free',
     'stock market for students',
@@ -128,8 +128,8 @@ export default function LearnPage() {
 
         <h2 className={h2}>Why practice with Sporty Coins?</h2>
         <p className={p}>
-          Learning with real money is expensive, and most new traders lose money
-          in their first year. Sporty Coins let you make the same mistakes for
+          Learning the hard way is expensive, and most new traders lose money in
+          their first year. Sporty Coins let you make the same mistakes for
           free. Because prices track real odds, the decisions still feel real:
           when to buy, when to cut a loss, how much to put on one idea. You find
           out whether you prefer active trading or patient holding long before

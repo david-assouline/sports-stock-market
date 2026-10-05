@@ -40,12 +40,12 @@ export const faqData: FAQItem[] = [
   {
     question: 'Is Sporty Stocks gambling?',
     answer:
-      'No. You start with 1,000 SC (Sporty Coins). You cannot deposit, withdraw, win or lose real money, and the app never asks for payment details.',
+      'No. You start with 1,000 SC (Sporty Coins). You cannot deposit or withdraw anything, and the app never asks for payment details.',
   },
   {
     question: 'Is Sporty Stocks safe for teenagers?',
     answer:
-      'Yes. There is no real money involved, which makes it a good way to learn how markets work: buy low, sell high, spread your picks and watch prices react to the news.',
+      'Yes. There is nothing to deposit or withdraw, which makes it a good way to learn how markets work: buy low, sell high, spread your picks and watch prices react to the news.',
   },
   {
     question: 'How can I compete with friends?',

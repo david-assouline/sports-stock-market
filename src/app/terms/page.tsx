@@ -40,7 +40,7 @@ export default function TermsPage() {
               Sporty Stocks is a sports based stock market game that uses only
               Sporty Coins (SC), a currency with no cash value. All trades,
               shares, and payouts have no real monetary value. This is not
-              gambling and involves no real money transactions.
+              gambling.
             </p>
           </section>
 

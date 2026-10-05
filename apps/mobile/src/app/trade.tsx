@@ -455,11 +455,7 @@ export default function TradeSheet() {
             You don&apos;t own any shares.
           </Text>
         )
-      ) : (
-        <Text variant="caption" color={c.text3} align="center">
-          No real money is ever involved.
-        </Text>
-      )}
+      ) : null}
 
       <Pressable
         accessibilityRole="button"
