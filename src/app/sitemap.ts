@@ -2,7 +2,9 @@ import type { MetadataRoute } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import { glossaryTerms } from '@/lib/data/glossary-terms'
 import { generateAllPairs } from '@/lib/utils/comparison'
-import type { Database } from '@/lib/supabase/types'
+import type { Database, Sport } from '@/lib/supabase/types'
+import { SPORT_PAGES } from './teams/sports'
+import { COMPARE_SPORTS } from './compare/sports'
 
 function createStaticClient() {
   return createClient<Database>(
@@ -11,23 +13,22 @@ function createStaticClient() {
   )
 }
 
+// Rebuilt daily so new teams appear without a deploy.
+export const revalidate = 86400
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://sportystocks.com'
 
-  const [teamEntries, nflCompare, nhlCompare, nbaCompare] = await Promise.all([
+  const [teamEntries, ...compareEntries] = await Promise.all([
     teamPages(baseUrl),
-    comparePages(baseUrl, 'NFL'),
-    comparePages(baseUrl, 'NHL'),
-    comparePages(baseUrl, 'NBA'),
+    ...COMPARE_SPORTS.map((s) => comparePages(baseUrl, s.sport, s.slug)),
   ])
 
   return [
     ...staticPages(baseUrl),
     ...teamEntries,
     ...glossaryPages(baseUrl),
-    ...nflCompare,
-    ...nhlCompare,
-    ...nbaCompare,
+    ...compareEntries.flat(),
   ]
 }
 
@@ -51,24 +52,12 @@ function staticPages(baseUrl: string): MetadataRoute.Sitemap {
       changeFrequency: 'daily',
       priority: 0.7,
     },
-    {
-      url: `${baseUrl}/compare/nfl`,
+    ...COMPARE_SPORTS.map((s) => ({
+      url: `${baseUrl}/compare/${s.slug}`,
       lastModified: new Date(),
-      changeFrequency: 'daily',
+      changeFrequency: 'daily' as const,
       priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/compare/nhl`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/compare/nba`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.7,
-    },
+    })),
     {
       url: `${baseUrl}/glossary`,
       lastModified: new Date(),
@@ -117,26 +106,13 @@ function staticPages(baseUrl: string): MetadataRoute.Sitemap {
 async function teamPages(baseUrl: string): Promise<MetadataRoute.Sitemap> {
   const supabase = createStaticClient()
 
-  const sportPages: MetadataRoute.Sitemap = [
-    {
-      url: `${baseUrl}/teams/nfl`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/teams/nhl`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/teams/nba`,
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.7,
-    },
-  ]
+  // Every sport hub, baseball included.
+  const sportPages: MetadataRoute.Sitemap = SPORT_PAGES.map((s) => ({
+    url: `${baseUrl}/teams/${s.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'daily' as const,
+    priority: 0.7,
+  }))
 
   const { data: teams } = await supabase
     .from('teams')
@@ -164,7 +140,8 @@ function glossaryPages(baseUrl: string): MetadataRoute.Sitemap {
 
 async function comparePages(
   baseUrl: string,
-  sport: 'NFL' | 'NHL' | 'NBA'
+  sport: Sport,
+  slug: string
 ): Promise<MetadataRoute.Sitemap> {
   const supabase = createStaticClient()
 
@@ -180,7 +157,7 @@ async function comparePages(
   const pairs = generateAllPairs(abbreviations)
 
   return pairs.map((pair) => ({
-    url: `${baseUrl}/compare/${sport.toLowerCase()}/${pair.slug}`,
+    url: `${baseUrl}/compare/${slug}/${pair.slug}`,
     lastModified: new Date(),
     changeFrequency: 'daily' as const,
     priority: 0.4,

@@ -18,6 +18,9 @@ function createStaticClient() {
   )
 }
 
+// The team list rarely changes; refresh daily.
+export const revalidate = 86400
+
 interface SportComparePageProps {
   params: Promise<{ sport: string }>
 }

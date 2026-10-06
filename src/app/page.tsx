@@ -14,9 +14,15 @@ import {
   getWebsiteMarket,
   getPublicLeaderboard,
 } from '@/lib/services/website-data'
+import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config/app-links'
+
+// Prices move a few times a day; refresh the cached page at most every 15 min.
+export const revalidate = 900
+
+const STORE_URLS = [PLAY_STORE_URL, ...(APP_STORE_URL ? [APP_STORE_URL] : [])]
 
 export const metadata: Metadata = {
-  title: 'Sports Stock Market Game - Free App for Every Major Sport',
+  title: { absolute: 'Sporty Stocks | Free Sports Stock Market Game' },
   description:
     'Your teams. Your portfolio. Sporty Stocks is the free sports stock market game: buy shares of teams across all major sports with 1,000 SC (Sporty Coins). Collect 100 SC per share when your team wins it all.',
   alternates: {
@@ -92,13 +98,23 @@ export default async function HomePage() {
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'WebSite',
+        '@id': 'https://sportystocks.com/#website',
+        name: 'Sporty Stocks',
+        alternateName: 'Sports Stock Market',
+        url: 'https://sportystocks.com',
+        inLanguage: 'en',
+        publisher: { '@id': 'https://sportystocks.com/#organization' },
+      },
+      {
         '@type': 'Organization',
         '@id': 'https://sportystocks.com/#organization',
         name: 'Sporty Stocks',
         url: 'https://sportystocks.com',
+        email: 'support@sportystocks.com',
         logo: {
           '@type': 'ImageObject',
-          url: 'https://sportystocks.com/logo.png',
+          url: 'https://sportystocks.com/assets/green-logo.png',
         },
         sameAs: [
           'https://www.instagram.com/sporty.stocks/',
@@ -168,6 +184,10 @@ export default async function HomePage() {
           'The sports stock market game where you trade team shares across all major sports. Prices follow real championship odds. Free to play: start with 1,000 SC (Sporty Coins).',
         applicationCategory: 'GameApplication',
         operatingSystem: 'iOS, Android',
+        installUrl: STORE_URLS,
+        downloadUrl: STORE_URLS,
+        sameAs: STORE_URLS,
+        publisher: { '@id': 'https://sportystocks.com/#organization' },
         offers: {
           '@type': 'Offer',
           price: '0',

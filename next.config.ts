@@ -5,31 +5,38 @@ const nextConfig: NextConfig = {
     // Show type errors during development and fail build on errors
     ignoreBuildErrors: false,
   },
-  // The logged-in web app was retired on 2026-10-01 in favour of the native app.
-  // Old links and bookmarks land on the download page.
   async redirects() {
     return [
-      '/sign-up',
-      '/sign-up/:path*',
-      '/dashboard',
-      '/market',
-      '/portfolio',
-      '/portfolio/:path*',
-      '/leaderboard',
-      '/settings',
-      '/onboarding',
-      '/offline',
-      '/account/:path*',
+      // One host for search engines: www goes to the apex domain. First, so
+      // old www links still reach the redirects below.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.sportystocks.com' }],
+        destination: 'https://sportystocks.com/:path*',
+        permanent: true,
+      },
+      // The logged-in web app was retired on 2026-10-01 in favour of the native
+      // app. Old links and bookmarks land on the download page.
+      ...[
+        '/sign-up',
+        '/sign-up/:path*',
+        '/dashboard',
+        '/market',
+        '/portfolio',
+        '/portfolio/:path*',
+        '/leaderboard',
+        '/settings',
+        '/onboarding',
+        '/offline',
+        '/account/:path*',
+      ].map((source) => ({ source, destination: '/app', permanent: false })),
+      // Glossary slug renamed with the "play money" wording removal.
+      {
+        source: '/glossary/play-money-trading',
+        destination: '/glossary/trading-with-sporty-coins',
+        permanent: true,
+      },
     ]
-      .map((source) => ({ source, destination: '/app', permanent: false }))
-      .concat([
-        // Glossary slug renamed with the "play money" wording removal.
-        {
-          source: '/glossary/play-money-trading',
-          destination: '/glossary/trading-with-sporty-coins',
-          permanent: true,
-        },
-      ])
   },
   async headers() {
     return [

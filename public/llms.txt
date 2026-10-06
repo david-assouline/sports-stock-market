@@ -1,57 +1,42 @@
-# Sporty Stocks - The Sports Stock Market
-# https://sportystocks.com
+# Sporty Stocks
 
-## What is Sporty Stocks?
-Sporty Stocks is a free sports stock market game. Fans buy and sell shares of
-professional teams, and share prices move with real championship odds. Play in
-the Sporty Stocks app on iOS and Android.
+> Sporty Stocks is a free sports stock market game for iOS and Android. Fans buy and sell shares of 124 professional teams across football, basketball, hockey and baseball. Each team's share price follows its real championship odds, and every share of the champion pays 100 Sporty Coins (SC) when the season ends. Sporty Coins are free in-game currency with no cash value: there is nothing to deposit or withdraw.
 
-Currency: Sporty Coins (SC); new players start with 1,000 SC; a championship pays 100 SC per share.
+## Key facts
 
-## What are Sports Stocks?
-Sports stocks are shares of professional sports teams. Each team's price comes
-from its championship odds: price = probability x 100 SC x 0.95. Buy a team
-when you believe in it, sell when the price moves, or hold to the final.
+- Free to play. New players start with 1,000 SC.
+- Price formula: championship probability x 100 SC x 0.95. A team with a 20% chance trades near 19 SC.
+- Share prices update several times a day from sportsbook championship odds.
+- Sell any time during the season, or hold to the final. Each share of the champion pays 100 SC.
+- Leaderboards to compete with friends and other fans.
+- Sporty Coins have no cash value and cannot be bought, cashed out or withdrawn. This is a game, not gambling.
+- Available on Android (Google Play) and iOS.
 
-## Key Facts
-- Shares of 124 teams across all major sports
-- Prices based on real sportsbook championship odds
-- 100 SC paid per share if the team wins the championship
-- Free to play with Sporty Coins
-- No deposits, no withdrawals, no real-money wagering
-- Available on iOS and Android
+## How it differs from sports betting
 
-## How It Works
-1. Get the app and start with 1,000 SC
-2. Pick the teams you believe in and buy shares
-3. Prices move as championship odds change through the season
-4. Sell any time, or hold: each share of the champion pays 100 SC
-5. Climb the leaderboards against friends and other fans
+- Season-long positions in a team, not single-game wagers.
+- You can sell before the season ends to lock in a gain or cut a loss.
+- Nothing to deposit or withdraw; it teaches how markets work using sports.
 
-## Sports Stocks vs Sports Betting
-- Season-long positions, not single-game wagers
-- You can sell before the season ends
-- Teaches market basics through sports
+## Pages
 
-## Glossary
-Sporty Stocks has a glossary at /glossary with 26 terms explained in the
-context of the sports stock market: sports stocks, championship probability,
-buy low sell high, diversification, risk management, momentum trading, value
-investing and more.
+- [Home](https://sportystocks.com/): What the game is, live team prices and the leaderboard.
+- [How to play](https://sportystocks.com/how-to-play): Step-by-step beginner guide.
+- [Learn](https://sportystocks.com/learn): Learning how stock markets work through sports, for students and teachers.
+- [All teams](https://sportystocks.com/teams): Every team with its current share price.
+- [Football teams](https://sportystocks.com/teams/nfl), [Basketball teams](https://sportystocks.com/teams/nba), [Hockey teams](https://sportystocks.com/teams/nhl), [Baseball teams](https://sportystocks.com/teams/mlb): Teams by sport.
+- Team pages at https://sportystocks.com/teams/{sport}/{ticker} (for example [/teams/nhl/mtl](https://sportystocks.com/teams/nhl/mtl)) show the current price, championship odds, price chart and an FAQ.
+- [Compare teams](https://sportystocks.com/compare): Any two teams in the same sport side by side (football, basketball and hockey), with prices, odds and the potential return if either wins.
+- [Glossary](https://sportystocks.com/glossary): Trading terms explained for sports fans (championship probability, diversification, momentum trading, value investing and more).
+- [About](https://sportystocks.com/about): Who makes Sporty Stocks and why.
 
-## Team Pages
-Every team has a page at /teams/{league}/{ticker} with its current price,
-championship odds, price chart and FAQ.
-- /teams/nfl, /teams/nhl, /teams/nba, /teams/mlb
+## Get the app
 
-## Team Comparisons
-Compare any two teams in the same league side by side at /compare. Each
-comparison page shows current prices, championship odds, 24h changes and the
-potential return if either team wins.
-- /compare/nfl, /compare/nhl, /compare/nba
+- [Get the app](https://sportystocks.com/app): Links to the App Store and Google Play.
+- [Google Play](https://play.google.com/store/apps/details?id=com.sportystocks.twa)
 
-## Website
-https://sportystocks.com - The Sports Stock Market
+## Optional
 
-## Contact
-support@sportystocks.com
+- [Privacy policy](https://sportystocks.com/privacy)
+- [Terms of service](https://sportystocks.com/terms)
+- [Contact](https://sportystocks.com/contact): support@sportystocks.com

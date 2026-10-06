@@ -4,9 +4,10 @@ import { LandingFooter } from '@/components/landing-footer'
 import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
-  title: 'Terms of Service - Sporty Stocks',
+  title: 'Terms of Service',
   description:
-    'Terms of service for Sporty Stocks sports based stock market game',
+    'Terms of service for Sporty Stocks, the free sports stock market game.',
+  alternates: { canonical: 'https://sportystocks.com/terms' },
 }
 
 const h2 = 'text-xl font-extrabold tracking-[-0.045em]'

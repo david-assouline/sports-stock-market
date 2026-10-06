@@ -4,8 +4,10 @@ import { LandingFooter } from '@/components/landing-footer'
 import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
-  title: 'Contact Us - Sporty Stocks',
-  description: 'Get in touch with the Sporty Stocks team',
+  title: 'Contact Sporty Stocks',
+  description:
+    'Get in touch with the Sporty Stocks team about the app, your account or partnerships.',
+  alternates: { canonical: 'https://sportystocks.com/contact' },
 }
 
 export default function ContactPage() {

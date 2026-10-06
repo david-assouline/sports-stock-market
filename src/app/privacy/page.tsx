@@ -5,8 +5,10 @@ import { LandingFooter } from '@/components/landing-footer'
 import { SiteHeader } from '@/components/marketing/site-header'
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy - Sporty Stocks',
-  description: 'Privacy policy for Sporty Stocks sports based stock market',
+  title: 'Privacy Policy',
+  description:
+    'How Sporty Stocks collects, uses and protects your data in the sports stock market game.',
+  alternates: { canonical: 'https://sportystocks.com/privacy' },
 }
 
 const h2 = 'text-xl font-extrabold tracking-[-0.045em]'

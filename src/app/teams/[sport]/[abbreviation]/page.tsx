@@ -26,6 +26,9 @@ function createStaticClient() {
   )
 }
 
+// Prices move a few times a day; refresh the cached page at most every 15 min.
+export const revalidate = 900
+
 interface TeamPageProps {
   params: Promise<{ sport: string; abbreviation: string }>
 }

@@ -3,20 +3,15 @@ import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import type { Metadata } from 'next'
 import { createClient } from '@supabase/supabase-js'
-import { createClient as createServerClient } from '@/lib/supabase/server'
 import { TeamAvatar } from '@/components/team-avatar'
 import { Coins } from '@/components/coin'
 import { LandingFooter } from '@/components/landing-footer'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { SiteHeader } from '@/components/marketing/site-header'
-import {
-  parseMatchupSlug,
-  normalizeMatchupSlug,
-  generateAllPairs,
-} from '@/lib/utils/comparison'
+import { parseMatchupSlug, normalizeMatchupSlug } from '@/lib/utils/comparison'
 import type { Database, Team, TeamPrice } from '@/lib/supabase/types'
 import { formatOdds, returnIfChampion, sportTag } from '../../../teams/sports'
-import { COMPARE_SPORTS, getCompareSport } from '../../sports'
+import { getCompareSport } from '../../sports'
 
 function createStaticClient() {
   return createClient<Database>(
@@ -29,28 +24,12 @@ interface MatchupPageProps {
   params: Promise<{ sport: string; matchup: string }>
 }
 
-export async function generateStaticParams() {
-  const supabase = createStaticClient()
-  const params: { sport: string; matchup: string }[] = []
+// Prices move a few times a day. Pages are cached and refreshed at most every
+// 15 minutes. The ~1,300 matchups render on first visit rather than at build.
+export const revalidate = 900
 
-  for (const { sport, slug } of COMPARE_SPORTS) {
-    const { data: teams } = await supabase
-      .from('teams')
-      .select('team_abbreviation')
-      .eq('sport', sport)
-      .order('team_abbreviation')
-
-    if (!teams) continue
-
-    const abbreviations = teams.map((t) => t.team_abbreviation)
-    const pairs = generateAllPairs(abbreviations)
-
-    for (const pair of pairs) {
-      params.push({ sport: slug, matchup: pair.slug })
-    }
-  }
-
-  return params
+export function generateStaticParams() {
+  return []
 }
 
 export async function generateMetadata({
@@ -197,7 +176,7 @@ export default async function MatchupPage({ params }: MatchupPageProps) {
     redirect(`/compare/${page.slug}/${canonical}`)
   }
 
-  const supabase = await createServerClient()
+  const supabase = createStaticClient()
 
   // Fetch both teams
   const { data: teamsRaw } = await supabase
