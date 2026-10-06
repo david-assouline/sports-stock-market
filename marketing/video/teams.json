@@ -1,0 +1,52 @@
+[
+  {
+    "id": "78fc9ab3-10cd-4aaf-8576-385b416785da",
+    "ticker": "DAL",
+    "sport": "NFL",
+    "name": "Cowboys",
+    "full": "Dallas Cowboys",
+    "color": "#003594",
+    "secondary": "#869397",
+    "price": "3.43"
+  },
+  {
+    "id": "b1575db8-fc8b-4605-a1e5-36413bfa14c8",
+    "ticker": "LAL",
+    "sport": "NBA",
+    "name": "Lakers",
+    "full": "Los Angeles Lakers",
+    "color": "#552583",
+    "secondary": "#FDB927",
+    "price": "1.53"
+  },
+  {
+    "id": "75f0c6c6-55f5-4846-b31c-906ae3e087b1",
+    "ticker": "NYY",
+    "sport": "MLB",
+    "name": "Yankees",
+    "full": "New York Yankees",
+    "color": "#0C2340",
+    "secondary": "#FFFFFF",
+    "price": "10.68"
+  },
+  {
+    "id": "79723b50-01af-40fe-94a2-b9f3d09fc352",
+    "ticker": "TOR",
+    "sport": "NHL",
+    "name": "Maple Leafs",
+    "full": "Toronto Maple Leafs",
+    "color": "#00205B",
+    "secondary": "#FFFFFF",
+    "price": "2.43"
+  },
+  {
+    "id": "61890680-cd6c-4032-b6fd-43a661a7a8e4",
+    "ticker": "MTL",
+    "sport": "NHL",
+    "name": "Canadiens",
+    "full": "Montr\u00e9al Canadiens",
+    "color": "#AF1E2D",
+    "secondary": "#192168",
+    "price": "3.27"
+  }
+]

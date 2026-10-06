@@ -1,0 +1,339 @@
+{
+  "voice": "elevenlabs",
+  "lines": [
+    {
+      "scene": "hook-market",
+      "text": "There's a stock market for sports teams.",
+      "file": "0.mp3",
+      "duration": 2.136,
+      "words": [
+        {
+          "text": "There's",
+          "start": 0,
+          "end": 0.267
+        },
+        {
+          "text": "a",
+          "start": 0.29,
+          "end": 0.313
+        },
+        {
+          "text": "stock",
+          "start": 0.348,
+          "end": 0.569
+        },
+        {
+          "text": "market",
+          "start": 0.639,
+          "end": 0.917
+        },
+        {
+          "text": "for",
+          "start": 0.952,
+          "end": 1.045
+        },
+        {
+          "text": "sports",
+          "start": 1.08,
+          "end": 1.393
+        },
+        {
+          "text": "teams.",
+          "start": 1.428,
+          "end": 2.136
+        }
+      ]
+    },
+    {
+      "scene": "price",
+      "text": "The Canadiens are trading at 3.27.",
+      "say": "The Canadiens are trading at 3 27.",
+      "file": "1.mp3",
+      "duration": 2.276,
+      "words": [
+        {
+          "text": "The",
+          "start": 0.05,
+          "end": 0.31536585365853653
+        },
+        {
+          "text": "Canadiens",
+          "start": 0.31536585365853653,
+          "end": 0.899170731707317
+        },
+        {
+          "text": "are",
+          "start": 0.899170731707317,
+          "end": 1.1645365853658536
+        },
+        {
+          "text": "trading",
+          "start": 1.1645365853658536,
+          "end": 1.6421951219512194
+        },
+        {
+          "text": "at",
+          "start": 1.6421951219512194,
+          "end": 1.8544878048780487
+        },
+        {
+          "text": "3.27.",
+          "start": 1.8544878048780487,
+          "end": 2.226
+        }
+      ]
+    },
+    {
+      "scene": "chart",
+      "text": "The price moves with every win and every loss.",
+      "file": "2.mp3",
+      "duration": 2.833,
+      "words": [
+        {
+          "text": "The",
+          "start": 0,
+          "end": 0.151
+        },
+        {
+          "text": "price",
+          "start": 0.209,
+          "end": 0.546
+        },
+        {
+          "text": "moves",
+          "start": 0.604,
+          "end": 0.917
+        },
+        {
+          "text": "with",
+          "start": 0.952,
+          "end": 1.091
+        },
+        {
+          "text": "every",
+          "start": 1.149,
+          "end": 1.382
+        },
+        {
+          "text": "win",
+          "start": 1.428,
+          "end": 1.649
+        },
+        {
+          "text": "and",
+          "start": 1.73,
+          "end": 1.846
+        },
+        {
+          "text": "every",
+          "start": 1.916,
+          "end": 2.113
+        },
+        {
+          "text": "loss.",
+          "start": 2.159,
+          "end": 2.833
+        }
+      ]
+    },
+    {
+      "scene": "payout",
+      "text": "If they win the Cup, each share pays out 100 Sporty Coins.",
+      "say": "If they win the Cup, each share pays out one hundred Sporty Coins.",
+      "file": "3.mp3",
+      "duration": 3.855,
+      "words": [
+        {
+          "text": "If",
+          "start": 0.05,
+          "end": 0.2615492957746479
+        },
+        {
+          "text": "they",
+          "start": 0.2615492957746479,
+          "end": 0.5788732394366197
+        },
+        {
+          "text": "win",
+          "start": 0.5788732394366197,
+          "end": 0.8433098591549295
+        },
+        {
+          "text": "the",
+          "start": 0.8433098591549295,
+          "end": 1.1077464788732394
+        },
+        {
+          "text": "Cup,",
+          "start": 1.1077464788732394,
+          "end": 1.425070422535211
+        },
+        {
+          "text": "each",
+          "start": 1.425070422535211,
+          "end": 1.7423943661971828
+        },
+        {
+          "text": "share",
+          "start": 1.7423943661971828,
+          "end": 2.1126056338028167
+        },
+        {
+          "text": "pays",
+          "start": 2.1126056338028167,
+          "end": 2.4299295774647884
+        },
+        {
+          "text": "out",
+          "start": 2.4299295774647884,
+          "end": 2.6943661971830983
+        },
+        {
+          "text": "100",
+          "start": 2.6943661971830983,
+          "end": 2.9588028169014082
+        },
+        {
+          "text": "Sporty",
+          "start": 2.9588028169014082,
+          "end": 3.381901408450704
+        },
+        {
+          "text": "Coins.",
+          "start": 3.381901408450704,
+          "end": 3.8049999999999997
+        }
+      ]
+    },
+    {
+      "scene": "shop",
+      "text": "Then redeem your coins in the shop for jerseys, tickets and more.",
+      "file": "4.mp3",
+      "duration": 3.529,
+      "words": [
+        {
+          "text": "Then",
+          "start": 0,
+          "end": 0.232
+        },
+        {
+          "text": "redeem",
+          "start": 0.313,
+          "end": 0.604
+        },
+        {
+          "text": "your",
+          "start": 0.662,
+          "end": 0.766
+        },
+        {
+          "text": "coins",
+          "start": 0.813,
+          "end": 1.068
+        },
+        {
+          "text": "in",
+          "start": 1.103,
+          "end": 1.161
+        },
+        {
+          "text": "the",
+          "start": 1.196,
+          "end": 1.265
+        },
+        {
+          "text": "shop",
+          "start": 1.289,
+          "end": 1.509
+        },
+        {
+          "text": "for",
+          "start": 1.579,
+          "end": 1.683
+        },
+        {
+          "text": "jerseys,",
+          "start": 1.741,
+          "end": 2.241
+        },
+        {
+          "text": "tickets",
+          "start": 2.276,
+          "end": 2.717
+        },
+        {
+          "text": "and",
+          "start": 2.763,
+          "end": 2.879
+        },
+        {
+          "text": "more.",
+          "start": 2.949,
+          "end": 3.529
+        }
+      ]
+    },
+    {
+      "scene": "buy",
+      "text": "You start with 1,000 free coins.",
+      "say": "You start with a thousand free coins.",
+      "file": "5.mp3",
+      "duration": 2.136,
+      "words": [
+        {
+          "text": "You",
+          "start": 0.05,
+          "end": 0.311025641025641
+        },
+        {
+          "text": "start",
+          "start": 0.311025641025641,
+          "end": 0.6764615384615384
+        },
+        {
+          "text": "with",
+          "start": 0.6764615384615384,
+          "end": 0.9896923076923076
+        },
+        {
+          "text": "1,000",
+          "start": 0.9896923076923076,
+          "end": 1.3551282051282052
+        },
+        {
+          "text": "free",
+          "start": 1.3551282051282052,
+          "end": 1.6683589743589744
+        },
+        {
+          "text": "coins.",
+          "start": 1.6683589743589744,
+          "end": 2.086
+        }
+      ]
+    },
+    {
+      "scene": "end",
+      "text": "Pick your team.",
+      "file": "6.mp3",
+      "duration": 1.022,
+      "words": [
+        {
+          "text": "Pick",
+          "start": 0,
+          "end": 0.244
+        },
+        {
+          "text": "your",
+          "start": 0.29,
+          "end": 0.395
+        },
+        {
+          "text": "team.",
+          "start": 0.441,
+          "end": 1.022
+        }
+      ]
+    }
+  ]
+}

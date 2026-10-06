@@ -11,6 +11,8 @@ export type AnalyticsEvent =
   /** Account finished onboarding: the moment a new player exists. */
   | { name: 'sign_up'; method: AuthMethod }
   | { name: 'onboarding_complete'; withTeam: boolean }
+  /** Server confirmed this account's first completed buy or sell. */
+  | { name: 'first_trade'; side: 'buy' | 'sell'; sport: string }
   | {
       name: 'my_team_set'
       ticker: string
@@ -62,6 +64,8 @@ export function eventParams(event: AnalyticsEvent): Params {
       return { method: event.method }
     case 'onboarding_complete':
       return { with_team: event.withTeam ? 'yes' : 'no' }
+    case 'first_trade':
+      return { side: event.side, sport: short(event.sport) }
     case 'my_team_set':
       return {
         ticker: short(event.ticker),

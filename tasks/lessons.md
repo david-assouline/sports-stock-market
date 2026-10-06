@@ -122,3 +122,20 @@
 - **Prevention rule:** for subjective visual work, build the one or two strongest options
   first, screenshot, and get a reaction before building the rest. Keep color additions
   restrained; the brand is minimal.
+
+## 2026-10-06 — Google Ads form inputs need native key events
+
+- Detection: filling the campaign end-date field changed visible text but did not commit the date; an offscreen virtual calendar cell click also failed to change the saved value.
+- Prevention: type with native sequential key events and commit, then verify the collapsed date control and final campaign review. Never publish from input text alone; verify actual persisted schedule and spending limits.
+
+## 2026-10-06 — Activation survives activity cleanup
+
+- Failure: inferred lifetime-first trading from the retained transaction ledger after a prelaunch cleanup had deleted historical trades.
+- Detection: the cleanup backup held 473 deleted completed trades; users retained their server-owned last_trade_at, and an existing durable activation flag was available.
+- Prevention: inspect cleanup/checkpoint history before deriving lifetime eligibility. Use a durable server-owned marker under the account lock, backfill from retained evidence, and verify every backed-up historical account remains excluded after ledger deletion.
+
+## 2026-10-06 — Event configuration versus event delivery
+
+- Failure mode: claimed first_trade had to arrive before it could be imported to Ads.
+- Detection: pre-registering the code event as a GA4 key event made it selectable for the Android stream while inactive.
+- Prevention: distinguish configured/imported conversion from observed live delivery; inspect the import list before asserting an ingestion prerequisite.

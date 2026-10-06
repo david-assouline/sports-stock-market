@@ -1,0 +1,41 @@
+{
+  "id": "bought-dal",
+  "title": "I bought the Cowboys at 3.43",
+  "team": {
+    "ticker": "DAL",
+    "name": "Cowboys",
+    "color": "#003594",
+    "secondary": "#869397",
+    "price": "3.43",
+    "sport": "NFL"
+  },
+  "lines": [
+    {
+      "scene": "hook-buy",
+      "text": "I bought the Cowboys at 3.43.",
+      "say": "I bought the Cowboys at 3 43."
+    },
+    {
+      "scene": "chart",
+      "text": "The price moves with every win and every loss."
+    },
+    {
+      "scene": "payout",
+      "text": "If they win the championship, each share pays out 100 Sporty Coins.",
+      "say": "If they win the championship, each share pays out one hundred Sporty Coins."
+    },
+    {
+      "scene": "shop",
+      "text": "Then redeem your coins in the shop for jerseys, tickets and more."
+    },
+    {
+      "scene": "market",
+      "text": "Every team, every sport. You start with 1,000 free coins.",
+      "say": "Every team, every sport. You start with a thousand free coins."
+    },
+    {
+      "scene": "end",
+      "text": "Pick your team."
+    }
+  ]
+}

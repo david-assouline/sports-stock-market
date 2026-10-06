@@ -337,6 +337,8 @@ export async function trade(
     )
   }
   return data as {
+    /** Only the first completed trade across this account's devices is true. */
+    is_first_trade?: boolean
     balance_after: number
     holding_quantity: number
     price: number

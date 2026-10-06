@@ -1,0 +1,41 @@
+{
+  "id": "bought-tor",
+  "title": "I bought the Leafs at 2.43",
+  "team": {
+    "ticker": "TOR",
+    "name": "Maple Leafs",
+    "color": "#00205B",
+    "secondary": "#FFFFFF",
+    "price": "2.43",
+    "sport": "NHL"
+  },
+  "lines": [
+    {
+      "scene": "hook-buy",
+      "text": "I bought the Leafs at 2.43.",
+      "say": "I bought the Leafs at 2 43."
+    },
+    {
+      "scene": "chart",
+      "text": "The price moves with every win and every loss."
+    },
+    {
+      "scene": "payout",
+      "text": "If they win the Cup, each share pays out 100 Sporty Coins.",
+      "say": "If they win the Cup, each share pays out one hundred Sporty Coins."
+    },
+    {
+      "scene": "shop",
+      "text": "Then redeem your coins in the shop for jerseys, tickets and more."
+    },
+    {
+      "scene": "market",
+      "text": "Every team, every sport. You start with 1,000 free coins.",
+      "say": "Every team, every sport. You start with a thousand free coins."
+    },
+    {
+      "scene": "end",
+      "text": "Pick your team."
+    }
+  ]
+}

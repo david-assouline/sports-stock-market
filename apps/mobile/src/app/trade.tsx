@@ -126,6 +126,12 @@ export default function TradeSheet() {
       quantity: qty,
       amount: total,
     })
+    if (result.is_first_trade === true)
+      void trackEvent({
+        name: 'first_trade',
+        side: isBuy ? 'buy' : 'sell',
+        sport: sportName(team.league),
+      })
     void game.refresh().catch(() => {})
     void Haptics.notificationAsync(
       Haptics.NotificationFeedbackType.Success

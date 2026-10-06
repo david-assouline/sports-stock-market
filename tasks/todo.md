@@ -1,4 +1,38 @@
+## Android Google Ads launch — 2026-10-06
+
+Acceptance: Canada-only Android install campaign; CAD 50/day and CAD 350 initial test limit approved by owner. Verify package, production tracking, GA4/Firebase/Ads links, primary install conversion and secondary gameplay conversions. Publish only once launch prerequisites and spending controls are verified. Preserve unrelated work; no commit/push authorized.
+
+- [x] Audit app events, production release and Ads/Analytics account setup.
+- [x] Implement server-backed first_trade and publish Android OTA; regression/type/lint verification passed.
+- [ ] In progress: verify actual Android event ingestion after owner trade/restart (GA4 Realtime currently empty).
+- [x] Configure GA4/Ads link and primary Play installs plus secondary registration/first_trade/first_open/legacy trade events; prepare 5 headlines, 5 descriptions, 13 image variants.
+- [x] Publish and verify enabled/pending campaign 24331651360: Canada presence, English, CAD50/day, Oct7–9 inclusive; view-through optimization off.
+
+Results: campaign24331651360 published/enabled, pending scheduled October7 start. GA4/Ads linked; Play installs primary, registration/first_trade/first_open/legacy trade secondary. Android OTA production published; hosted durable first-trade migrations applied. Fourteen regression tests and root/mobile type/lint checks passed. Actual Android ingestion remains unverified; owner trade/restart yielded empty Realtime within the normal batching window. Launch evidence and config: docs/google-ads-launch/launch-2026-10-06.md. No commit/push.
+
 # Brand redesign + native app — "Home Colors+" (brand book v1.0)
+
+## Pre-launch activity cleanup — 2026-10-06
+
+Acceptance: remove player activity before 2026-10-01 00:00 America/Toronto
+(04:00 UTC), preserve accounts, current balances/holdings and post-launch rows.
+
+- [x] Confirm account retention and inventory affected tables.
+- [x] Back up affected rows and preservation baselines; apply date-filtered deletes.
+- [x] Verify zero pre-launch activity and unchanged preserved records.
+
+Notes: 580 transactions, 13 portfolio snapshots, 15 feedback entries and 4
+referral invitations predate launch. Other player activity tables have no
+pre-launch rows. Market reference data and settlement idempotency records are
+outside the player-activity cleanup. No schema changes or migrations needed.
+
+Results: deleted the 612 inventoried rows through the hosted Supabase client
+using backed-up IDs and the cutoff together. Paginated reads and exact delete
+counts verified all planned rows were removed. Deep comparisons verified 215
+post-launch transactions, 1,027 snapshots, 1 feedback entry, all 172 profiles,
+13 holdings and 40 game rewards unchanged; all 193 Auth account IDs retained.
+Backup and verification: `backups/prelaunch-cleanup-2026-10-06/2026-10-06T14-43-28.395Z/`.
+No application code/schema changed; no build needed. No commit or push.
 
 ## Status — 2026-10-04 (current; supersedes the open checklists below)
 
@@ -523,3 +557,26 @@ Acceptance: capture real tablet UI, export store-valid assets, upload to Play 7-
 - [ ] Export, inspect and upload tablet assets to both store drafts.
 
 Checkpoint: Android SDK is installed but has no emulator/image. Preparing official emulator packages using existing SDK licenses. Apple metadata drafted and saved separately; tablet uploads require accurate screenshots rather than stretched phone captures.
+
+## First-trade conversion instrumentation — 2026-10-06
+
+Acceptance: only the account's first successful completed buy/sell qualifies across devices; existing traders do not qualify; failed trades produce no conversion; no gameplay/account identifiers sent to Analytics; backwards compatible RPC metadata. Firebase delivery remains best effort, not exactly once.
+
+- [x] Audit current Firebase events and trade locking/schema.
+- [x] Add server-authoritative `is_first_trade` JSON metadata under existing user row lock and apply hosted migration.
+- [x] Emit bounded `first_trade` event only on explicit server confirmation.
+- [x] Verify regression tests, mobile/root typecheck and lint.
+
+Checkpoint: migration 20261006164335 applied through `supabase db push`; no new tables or native SDK/config changes. Tests compare stripped migration bodies exactly with previous buy/sell functions to protect ledger/validation behavior. Live Android delivery and concurrent hosted trading are not yet exercised. No commit/push or mobile deployment.
+
+Results: server migration applied; mobile event catalogue/RPC type/trade screen and Analytics documentation updated. 13 targeted regression tests pass; mobile `npx tsc --noEmit` and `npx expo lint`, root `npm run type-check:once` and `npm run lint` all pass. Migration-body tests prove no changes to financial behavior apart from the returned eligibility flag. Live Android ingestion and cross-device concurrency require end-to-end validation; no test trades placed against customer accounts. Mobile JS remains unpublished.
+
+### First-trade durability correction — 2026-10-06
+
+The initial ledger-only check was superseded because prelaunch cleanup deleted historical trades. Migration 20261006164855 now reuses users.has_completed_first_trade: eligibility is read under the existing account lock and the flag is set atomically with the successful trade. Backfilled from preserved last_trade_at and retained completed BUY/SELL transactions. Verified through the service-role Supabase client that all 92 historical trading accounts from the 490 completed archived trades exist and are flagged true; no account IDs or private backup data were printed or added to source.
+
+- [x] Apply migration-first correction to hosted database.
+- [x] Verify all historical backed-up trading accounts are durably marked.
+- [x] Run 14 regression tests, including preservation of financial function bodies and flag-before-write ordering.
+
+No mobile JS change required for the correction; the same is_first_trade response is consumed by the published OTA. Original root/mobile typecheck and lint passed; final targeted regression tests pass. Live new-user Android ingestion and concurrent hosted trade delivery remain unverified.

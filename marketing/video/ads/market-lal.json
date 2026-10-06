@@ -1,0 +1,45 @@
+{
+  "id": "market-lal",
+  "title": "There's a stock market for sports teams (Lakers)",
+  "team": {
+    "ticker": "LAL",
+    "name": "Lakers",
+    "color": "#552583",
+    "secondary": "#FDB927",
+    "price": "1.53",
+    "sport": "NBA"
+  },
+  "lines": [
+    {
+      "scene": "hook-market",
+      "text": "There's a stock market for sports teams."
+    },
+    {
+      "scene": "price",
+      "text": "The Lakers are trading at 1.53.",
+      "say": "The Lakers are trading at 1 53."
+    },
+    {
+      "scene": "chart",
+      "text": "The price moves with every win and every loss."
+    },
+    {
+      "scene": "payout",
+      "text": "If they win the championship, each share pays out 100 Sporty Coins.",
+      "say": "If they win the championship, each share pays out one hundred Sporty Coins."
+    },
+    {
+      "scene": "shop",
+      "text": "Then redeem your coins in the shop for jerseys, tickets and more."
+    },
+    {
+      "scene": "buy",
+      "text": "You start with 1,000 free coins.",
+      "say": "You start with a thousand free coins."
+    },
+    {
+      "scene": "end",
+      "text": "Pick your team."
+    }
+  ]
+}

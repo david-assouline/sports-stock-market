@@ -41,6 +41,23 @@ test('auth providers map to fixed labels', () => {
   assert.equal(authMethod('someone@example.com'), 'email')
 })
 
+test('first trade sends only its side and sport, without account or transaction IDs', () => {
+  assert.deepEqual(
+    eventParams({ name: 'first_trade', side: 'buy', sport: 'Hockey' }),
+    {
+      side: 'buy',
+      sport: 'Hockey',
+    }
+  )
+  assert.deepEqual(
+    eventParams({ name: 'first_trade', side: 'sell', sport: 'Football' }),
+    {
+      side: 'sell',
+      sport: 'Football',
+    }
+  )
+})
+
 test('free-text parameters are capped at the GA4 limit', () => {
   const params = eventParams({ name: 'badge_earned', title: 'x'.repeat(300) })
   assert.equal(String(params.title).length, 100)

@@ -33,6 +33,7 @@ the Firebase app-instance ID only.
 | `login`                    | Successful email, Apple or Google sign-in                                                             | `method`: `email` \| `apple` \| `google`                                    |
 | `sign_up`                  | Onboarding saved: a new player now exists                                                             | `method` (from the Supabase identity provider)                              |
 | `onboarding_complete`      | Same moment as `sign_up`                                                                              | `with_team`: `yes` \| `no`                                                  |
+| `first_trade`              | Server confirms the account's first-ever completed buy or sell across devices                         | `side`: `buy` \| `sell`; `sport`                                            |
 | `my_team_set`              | Favorite team saved (onboarding or Edit profile; clearing it is not logged)                           | `ticker`, `sport`, `source`: `onboarding` \| `profile`                      |
 | `trade_buy` / `trade_sell` | Server confirmed the trade                                                                            | `ticker`, `sport` (sport name, e.g. `Hockey`), `quantity`, `amount_bucket`  |
 | `invite_shared`            | Share sheet reported "shared" (iOS; Android always reports it) or invite email accepted by the server | `method`: `share_sheet` \| `email`                                          |
@@ -63,6 +64,22 @@ and a custom metric `quantity`.
 `trade_complete` (side/league) was replaced by `trade_buy`/`trade_sell` on
 2026-10-04. Builds running older JavaScript still send the old event until
 they take the OTA update.
+
+`first_trade` was added on 2026-10-06. The trade RPC reads the server-owned
+`has_completed_first_trade` flag while holding the same account row lock used
+for trading, then sets it with the successful trade. The flag survives transaction
+cleanup and returns `is_first_trade` only for the first successful transaction.
+Existing traders were backfilled from retained trades and preserved `last_trade_at`;
+all 92 historical trading accounts in the prelaunch backup were verified marked.
+Existing traders are not counted as new traders. Bonuses and season payouts do not count.
+The app sends the event only for an explicit `true` response. Telemetry remains
+best effort: a lost successful response or an app termination can miss the event.
+There is no retry that could duplicate the trade, and no claim of guaranteed
+analytics delivery. The database migration is backward compatible; the mobile
+JavaScript was published for Android production on 2026-10-06 (update group
+`f9b4c5fd-ddb8-4728-9d31-e9129e73d35b`); installed build23 is compatible.
+Live delivery remains unverified. Normal Firebase event uploads may batch for
+approximately one hour; use DebugView for immediate device verification.
 
 ## Crash reporting
 

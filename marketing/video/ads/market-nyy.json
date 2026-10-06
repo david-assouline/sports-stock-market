@@ -1,0 +1,45 @@
+{
+  "id": "market-nyy",
+  "title": "There's a stock market for sports teams (Yankees)",
+  "team": {
+    "ticker": "NYY",
+    "name": "Yankees",
+    "color": "#0C2340",
+    "secondary": "#FFFFFF",
+    "price": "10.68",
+    "sport": "MLB"
+  },
+  "lines": [
+    {
+      "scene": "hook-market",
+      "text": "There's a stock market for sports teams."
+    },
+    {
+      "scene": "price",
+      "text": "The Yankees are trading at 10.68.",
+      "say": "The Yankees are trading at 10 68."
+    },
+    {
+      "scene": "chart",
+      "text": "The price moves with every win and every loss."
+    },
+    {
+      "scene": "payout",
+      "text": "If they win the championship, each share pays out 100 Sporty Coins.",
+      "say": "If they win the championship, each share pays out one hundred Sporty Coins."
+    },
+    {
+      "scene": "shop",
+      "text": "Then redeem your coins in the shop for jerseys, tickets and more."
+    },
+    {
+      "scene": "buy",
+      "text": "You start with 1,000 free coins.",
+      "say": "You start with a thousand free coins."
+    },
+    {
+      "scene": "end",
+      "text": "Pick your team."
+    }
+  ]
+}
