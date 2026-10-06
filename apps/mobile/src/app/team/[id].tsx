@@ -21,6 +21,7 @@ import { StatusBar } from 'expo-status-bar'
 import { Coins } from '@/components/coin'
 import { ActivityLinks } from '@/components/activity-links'
 import { TeamGameCard } from '@/components/team-game'
+import { TeamHolders } from '@/components/team-holders'
 import { Icon } from '@/components/icon'
 import { LineChart } from '@/components/line-chart'
 import { PriceChart } from '@/components/price-chart'
@@ -283,6 +284,8 @@ export default function TeamScreen() {
               averageCost={holding.averageCost}
             />
           ) : null}
+
+          <TeamHolders teamId={team.id} />
 
           {/* Trade history and live games are account-only reads. */}
           {guest ? null : (

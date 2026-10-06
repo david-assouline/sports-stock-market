@@ -1,28 +1,17 @@
-import {
-  accessibleTeamColor,
-  canBuyAt,
-  radius,
-  SPORT_EMOJI,
-  sportName,
-} from '@sporty/brand'
-import { Link } from 'expo-router'
+import { canBuyAt, radius, SPORT_EMOJI, sportName } from '@sporty/brand'
 import { useMemo, useState } from 'react'
-import { Pressable, TextInput, View } from 'react-native'
+import { TextInput, View } from 'react-native'
 
-import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
 import { TeamRow } from '@/components/team-row'
-import { TeamTile } from '@/components/team-tile'
+import { TeamHighlightCard } from '@/components/team-highlight-card'
 import { Text } from '@/components/text'
-import {
-  ChangeChip,
-  FilterChips,
-  Screen,
-  Segmented,
-  StateNote,
-} from '@/components/ui'
+import { FilterChips, Screen, Segmented, StateNote } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
 import { useMarket } from '@/lib/queries'
+import { topDailyMovers } from '@/lib/market-movers'
+import { useTeamResults } from '@/lib/team-results'
+import { teamResultLabel } from '@/lib/team-result-label'
 import { sansFamily } from '@/theme/fonts'
 import { useTheme } from '@/theme/theme'
 
@@ -72,16 +61,24 @@ export default function MarketScreen() {
     const mine = matches.find((t) => t.id === myTeamId)
     return mine ? [mine, ...matches.filter((t) => t !== mine)] : matches
   }, [market.data, league, query, sort, descending, myTeamId])
-  // Top two movers up in the selected sport (even if both are down today).
-  // Teams under the buy minimum can only be sold, so they never trend.
-  const trending = teams
-    .filter((t) => league === 'All' || t.league === league)
-    .filter((t) => canBuyAt(t.price))
-    .sort((a, b) => b.changePct - a.changePct)
-    .slice(0, 2)
+  const eligible = teams.filter((t) => league === 'All' || t.league === league)
+  const trending = [
+    ...topDailyMovers(eligible, 1).map((team) => ({
+      team,
+      label: 'Biggest increase',
+    })),
+    ...topDailyMovers(eligible, 1, 'down').map((team) => ({
+      team,
+      label: 'Biggest decrease',
+    })),
+  ]
+  const scores = useTeamResults(trending.map(({ team }) => team.id))
 
   return (
-    <Screen refreshing={market.refreshing} onRefresh={market.refresh}>
+    <Screen
+      refreshing={market.refreshing || scores.refreshing}
+      onRefresh={() => Promise.all([market.refresh(), scores.refresh()])}
+    >
       <Text variant="title" weight="800">
         Market
       </Text>
@@ -125,61 +122,35 @@ export default function MarketScreen() {
         accessibilityLabel={sportName}
       />
 
-      {trending.length === 2 && !query ? (
+      {trending.length > 0 && !query ? (
         <>
           <Text variant="overline" color={c.text3}>
             Trending today
           </Text>
+          {scores.error ? (
+            <StateNote
+              error="Could not load recent scores."
+              onRetry={scores.refresh}
+              retrying={scores.refreshing}
+              stale
+            />
+          ) : null}
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            {trending.map((t) => (
-              <Link
+            {trending.map(({ team: t, label }) => (
+              <TeamHighlightCard
                 key={t.id}
-                href={{ pathname: '/team/[id]', params: { id: t.id } }}
-                asChild
-              >
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t.fullName}, trending`}
-                  style={{
-                    flex: 1,
-                    borderRadius: radius.card - 2,
-                    backgroundColor: accessibleTeamColor(t.color),
-                    padding: 14,
-                    gap: 10,
-                  }}
-                >
-                  {/* Wraps the chip under the crest when large text leaves no room. */}
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      flexWrap: 'wrap',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      gap: 6,
-                    }}
-                  >
-                    <TeamTile
-                      ticker={t.ticker}
-                      color={t.color}
-                      league={t.league}
-                      secondary={t.secondaryColor}
-                      onTeamColor
-                      size={36}
-                    />
-                    <ChangeChip pct={t.changePct} onColor />
-                  </View>
-                  <Coins
-                    value={t.price}
-                    variant="headline"
-                    color="#FFFFFF"
-                    coinColor="#FFFFFF"
-                    decimals={2}
-                  />
-                  <Text variant="caption" color="#FFFFFFCC" numberOfLines={1}>
-                    {t.teamName}
-                  </Text>
-                </Pressable>
-              </Link>
+                team={t}
+                accessibilityLabel={`${t.fullName}, trending`}
+                movementLabel={label}
+                result={teamResultLabel(
+                  scores.data?.find((r) => r.team_id === t.id),
+                  t.fullName,
+                  teams
+                )}
+                scoreState={
+                  scores.loading ? 'loading' : scores.error ? 'error' : 'empty'
+                }
+              />
             ))}
           </View>
         </>

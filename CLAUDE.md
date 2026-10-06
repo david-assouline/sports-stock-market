@@ -216,6 +216,8 @@ docs/store-listing/       # App Store / Play copy and screenshots
 
 ## Brand Rules
 
+- Trending teams and Home movers must have a current price of at least 0.50 Sporty Coins. Apply this floor before ranking both increases and decreases; exactly 0.50 is eligible.
+
 The brand book is `docs/brand-book/` (start with its README). Tokens live in `packages/brand/src/tokens.ts`, shared by the app and the website. These rules come up constantly:
 
 - Amounts are Sporty Coins, shown with the coin glyph. Never `$`, "USD", "dollars" or "cash".

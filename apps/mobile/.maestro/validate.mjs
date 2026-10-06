@@ -18,6 +18,7 @@ const commands = new Set([
   'eraseText',
   'openLink',
   'stopApp',
+  'takeScreenshot',
   'scrollUntilVisible',
   'runFlow',
 ])

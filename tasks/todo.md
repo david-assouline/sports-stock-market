@@ -1,3 +1,47 @@
+## Social layout refinement — 2026-10-06
+
+Trending floor follow-up: shared mover selection now excludes current prices below 0.50 Sporty Coins before ranking both directions on Home and Market. Exact 0.50 is included. Rule recorded in AGENTS.md; regression coverage checks 0.49/0.50 and limit ordering. All 80 unit tests and root/mobile types/lint pass; diff check passes. This follow-up has not been published to an app channel or committed.
+
+Acceptance: Home movers and Market trending use one shared card component with the existing Market appearance. Team holders use compact player rows with position value/gain trailing and shares/average purchase price secondary. Preserve data, ranking, links, empty/error behavior and theme.
+
+- [x] Extract/reuse the existing Market trending card and refine holder rows.
+- [x] Run mobile/root type and lint checks; inspect Android preview and replay social discovery.
+- [x] Record results and captures.
+
+Results: Home movers and Market trending reuse TeamHighlightCard with the original team-colored design. Holders now use compact ranking rows. Root/mobile types and lint, formatting, diff checks and seven native YAML validations pass. Android social discovery passes, including Market card navigation; screenshots visually verified after fixing Expo Link child style-array forwarding. Evidence: maestro-results/social-discovery-1791327795689. Corrected preview OTA 4bbe3d60-4cf1-49e1-8f20-f13365cdb0e9 published to preview only. No production app update, commit or push.
+
+## Social Home and team holders — 2026-10-06
+
+Acceptance: Home preserves portfolio/chart, adds three positive daily movers and a five-entry real trade feed with For you/Following and View all; no competition card. Every team shows up to five largest current holders with shares, position value, average purchase price and unrealized return, linking to public gameplay profiles. Respect blocks, exclude QA accounts, use hosted migration-first reads, show honest loading/error/empty states. No commit/push or production app publication requested.
+
+- [x] Implement and deploy bounded social read RPCs.
+- [x] Build Home movers/feed and team top-five UI.
+- [x] Verify hosted reads, unit invariants, mobile/root types and lint, and visual/native paths.
+- [x] Record results and remaining limitations.
+
+Results: migration 20261006225038 deployed to hosted Supabase. Home now shows three positive 24-hour movers immediately below the chart, then five real grouped trade highlights with For you/Following and View all (up to 25). Team pages show top five current holders, shares, position value, average purchase price and gain %. Public gameplay fields only; bilateral blocks and native QA accounts excluded. Hosted RPC permissions, actual reads, following, caps, ordering and position arithmetic verified; positive blocked-viewer behavior reviewed in SQL rather than mutated for testing. 76 unit tests, root/mobile types and lint, seven native YAML validations and Maestro parser pass. Android social-discovery device flow passes across filters, full feed, player links and holder links; screenshots visually checked. Native tests submitted no new trades or follows. Preview OTA 25eab9a2-3bf9-44c9-a374-403efda5c48c published to preview only, runtime 3fc0228c5fd94ed74128ffd736835c5a151e2f7b. No production app update, commit or push. Rollback app surfaces by removing new components/routes; reads are additive, no data migration/reset.
+
+## Dedicated native test account — 2026-10-06
+
+Acceptance: create a separate pre-confirmed native QA account, onboard through normal authenticated RPC, keep password in ignored owner-only local credentials, document identity and replay commands, run session and one-share trade flows and verify hosted ledger/holding outcomes. Preserve shared review/customer accounts. No resets or schema changes.
+
+- [x] Provision guarded account and private credentials.
+- [x] Run native session and trade flows; diagnose failures.
+- [x] Verify ledger/holding state and document results.
+
+Results: created sporty-e2e+android@sportystocks.com / sporty_e2e_android (41701e2a-f3de-4469-bc4d-f74ee58a2a03), pre-confirmed with native_e2e admin marker and onboarded through authenticated RPC. Private .env.maestro.local is ignored and mode 0600. Session and one-share Dodgers round-trip flows pass after fixing reward-modal ordering and Maestro regex brace interpolation. Hosted ledger: exactly one BUY and SELL at 24.82, no holdings, first-trade flag true, five rows and reconciled 1,080 Sporty Coins including normal bonuses. Seventy-four unit tests, YAML/parser checks and root/mobile types/lint pass. Retained artifacts contain no password. Reusable guarded provisioning/runner/read-only verification and docs/native-test-account.md added. No shared/customer account resets, schema changes, commits or pushes.
+
+## Fresh Android preview APK — 2026-10-06
+
+Acceptance: build current committed app as an internal preview APK, install it on the disposable emulator, and run account-free native smoke/validation flows. No store submission or production OTA; no real account mutations. Record build identity and actual execution outcomes.
+
+- [x] Validate app and request EAS preview build 8c30e711-dac6-4c7a-8862-b8742079be96 (commit b06247e, internal preview, version 2.0.0/build 23).
+- [x] Build locally through EAS, verify APK signature/content, and install on emulator; cancel queued cloud build.
+- [x] Run native guest/auth validation and investigate failures.
+- [x] Record APK link and native verification results.
+
+Results: EAS local preview build succeeded (3m 12s Gradle) after raising local JVM heap to 4 GiB, Metaspace to 2 GiB and limiting workers to four. Fresh APK is ~/Downloads/sporty-stocks-preview-b06247e.apk, version 2.0.0/build 23, 168 MiB, signature verified and latest trade test IDs/first_trade present. Installed on emulator-5554; signed-out smoke and auth-validation flows both passed. Cloud build 8c30e711-dac6-4c7a-8862-b8742079be96 canceled while queued. No account mutations, store submissions, production OTA, commits or pushes. Temporary local EAS workspace removed; screenshots/logs are ignored.
+
 ## Automated test suite — 2026-10-06
 
 Acceptance: repeatable unit, smoke and E2E commands; cover website guest journeys and mobile gameplay/auth invariants, with native device flows; CI runs verified checks and retains failure artifacts. Tests must avoid real player writes and use dedicated accounts for opt-in native trading. Document actual coverage and execution limitations.
@@ -591,3 +635,13 @@ The initial ledger-only check was superseded because prelaunch cleanup deleted h
 - [x] Run 14 regression tests, including preservation of financial function bodies and flag-before-write ordering.
 
 No mobile JS change required for the correction; the same is_first_trade response is consumed by the published OTA. Original root/mobile typecheck and lint passed; final targeted regression tests pass. Live new-user Android ingestion and concurrent hosted trade delivery remain unverified.
+
+## Trending scores and two-way movers — 2026-10-06
+
+Acceptance: keep compact holder rankings. Shared Home/Market team cards show the team's latest completed game with opponent, score, date and result, or an honest unavailable state. Home exposes three biggest increases/decreases; Market shows strongest increase and decrease in the selected sport. Preserve shared brand styling and bounded reads.
+
+- [x] Implement latest-score read and two-way movers/cards.
+- [x] Verify ranking/score invariants, root/mobile checks and Android preview.
+- [x] Record results and preview captures.
+
+Results: compact holders preserved. Home offers three increases/decreases via segmented control; Market pairs the biggest positive and negative move in the selected sport. Both use TeamHighlightCard with final W/L/T, team-perspective score, opponent, home/away and date. Hosted latest-result migration deployed and 12 anonymous results/source comparisons plus input bounds verified. 79 unit tests, root/mobile types/lint, seven native YAML validations and diff checks pass. Android social discovery passes across both mover directions, feed/profile/holder paths and Market card navigation; captures visually verified. Evidence: maestro-results/social-discovery-1791328095012. Preview OTA f16217b3-33e8-4ac5-9a45-d345c5dc21dc only; no production app publication, commit or push.

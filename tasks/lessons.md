@@ -154,3 +154,50 @@
 
 - Detection: mocked Supabase write failures were ignored and pricing increments still counted success.
 - Prevention: inspect every read/write result, count only completed persistence, preserve per-team failures in batch status, and regression-test history/update/insert failures.
+
+## 2026-10-06 — Local release-build JVM memory
+
+- Detection: EAS local release compilation failed in Expo Updates KSP and Android lint with `OutOfMemoryError: Metaspace`; the daemon had a 512 MB cap.
+- Prevention: inspect the daemon's actual JVM options, set adequate local-only `org.gradle.jvmargs` through `GRADLE_OPTS`, bound workers, and preserve the temporary EAS workspace for diagnosis. Do not patch generated Android files or disable lint to hide allocation failures.
+
+## 2026-10-06 — Native rewards precede navigation assertions
+
+- Detection: successful first login opened the daily reward modal; native accessibility exposed Continue while hiding the Home tab. Waiting for Home before dismissing rewards deadlocked the flow.
+- Prevention: wait for either the navigation destination or reward action, dismiss the modal, then assert navigation and player identity. Label credential entry and redact retained runner artifacts.
+
+## 2026-10-06 — Maestro expressions cannot contain regex quantifier braces
+
+- Detection: the team UUID guard passed YAML syntax checks but Maestro truncated the inline expression at the closing brace in a regex quantifier and failed before login.
+- Prevention: avoid nested brace syntax inside Maestro interpolation; check length separately and use a brace-free character regex. Device execution is required beyond YAML/parser checks. No trade had been submitted at failure.
+
+## 2026-10-06 — Native social sections need fully visible controls
+
+- Detection: Maestro found the feed heading at the bottom of Home but the filter below it remained offscreen, so a direct tap failed.
+- Prevention: scroll to the actual interactive control before tapping, rather than treating a nearby heading as proof that the section is fully visible. Keep movers directly below the chart so the social content appears earlier on Home.
+
+## 2026-10-06 — Brand tokens do not establish layout fidelity
+
+- Correction: owner rejected the top-five holders design and asked whether it followed the brand book.
+- Failure: used brand typography, colors and radii but rendered repeated four-stat grids, without comparing the composition to the Team, Components and Leaderboard boards.
+- Prevention: inspect the relevant rendered boards before designing a new section; use compact player/value rows for rankings, establish one dominant metric, and show one native preview before extending the design.
+
+## 2026-10-06 — Reuse the Market trending card
+
+- Correction: owner wants Home movers to use the same component as Market trending teams.
+- Prevention: extract the existing inline card into a shared component before adding another team summary surface; preserve its visual structure and use layout props only for container sizing.
+
+## 2026-10-06 — Flatten styles on Expo Link children
+
+- Detection: native flow passed navigation, but screenshots showed missing team-card backgrounds and invisible white prices/names.
+- Failure: passed a React Native style array to the Pressable under Link asChild; Expo Router's Slot explicitly rejects child style arrays in development and does not merge them correctly in production.
+- Prevention: pass a single flattened style object to Link children and inspect native captures even when interaction tests pass.
+
+## 2026-10-06 — Preserve an accepted layout when expanding discovery
+
+- Correction: owner clarified that compact holder rankings should stay; the next change concerns trending teams, latest scores and declines.
+- Prevention: preserve accepted layouts and apply new requirements to the named surface. Rank increases/decreases separately so a quiet side never fills with teams moving the opposite way.
+
+## 2026-10-06 — Trending price floor
+
+- Correction: owner requires trending teams to cost at least 0.50 Sporty Coins, including the biggest decreases.
+- Prevention: enforce the threshold in the shared mover selector before sorting/limiting; test 0.49 exclusion and exact 0.50 inclusion in both directions. Keep this rule in AGENTS.md.

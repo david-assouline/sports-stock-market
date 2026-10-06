@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useGame } from '@/lib/game'
 import { GameProgress } from '@/components/game-progress'
 import { Link, Redirect } from 'expo-router'
@@ -17,6 +17,12 @@ import { usePortfolio, usePortfolioHistory } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
 import { useTheme } from '@/theme/theme'
 import { useAuth } from '@/lib/auth'
+import {
+  ActivityFilters,
+  MarketActivityList,
+} from '@/components/market-activity'
+import { MarketMovers } from '@/components/market-movers'
+import { type ActivityScope, useMarketActivity } from '@/lib/market-activity'
 
 // Guests have no portfolio yet, so they start on the market instead.
 export default function HomeRoute() {
@@ -31,6 +37,8 @@ function HomeScreen() {
   const history = usePortfolioHistory()
   const investing = useInvestingSummary()
   const game = useGame()
+  const [activityScope, setActivityScope] = useState<ActivityScope>('everyone')
+  const activity = useMarketActivity(activityScope)
   const rewardTotal = game.data?.earned
   const refreshPortfolio = portfolio.refresh
   useEffect(() => {
@@ -45,7 +53,10 @@ function HomeScreen() {
   return (
     <Screen
       refreshing={
-        portfolio.refreshing || history.refreshing || investing.refreshing
+        portfolio.refreshing ||
+        history.refreshing ||
+        investing.refreshing ||
+        activity.refreshing
       }
       onRefresh={() =>
         Promise.all([
@@ -53,6 +64,7 @@ function HomeScreen() {
           history.refresh(),
           investing.refresh(),
           game.refresh(true),
+          activity.refresh(),
         ])
       }
     >
@@ -148,16 +160,35 @@ function HomeScreen() {
               </Text>
             </View>
           )}
-
-          <PerformanceCard
-            balance={p.balance}
-            invested={p.total - p.balance}
-            cost={p.holdings.reduce((sum, h) => sum + h.totalCost, 0)}
-            realized={investing}
-          />
         </>
       )}
 
+      {portfolio.error && !p ? null : <MarketMovers teams={p?.market} />}
+      <View style={{ gap: 12 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 8,
+          }}
+        >
+          <Text variant="headline">Around the market</Text>
+          <Link href="/market-activity" asChild>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="View all market activity"
+              style={{ minHeight: 44, justifyContent: 'center' }}
+            >
+              <Text variant="caption" weight="700">
+                View all →
+              </Text>
+            </Pressable>
+          </Link>
+        </View>
+        <ActivityFilters scope={activityScope} onChange={setActivityScope} />
+        <MarketActivityList query={activity} scope={activityScope} />
+      </View>
       <Text variant="headline">Your teams</Text>
       {p && p.holdings.length === 0 ? (
         <View style={{ gap: 12 }}>
@@ -194,6 +225,14 @@ function HomeScreen() {
           )}
         </View>
       )}
+      {p ? (
+        <PerformanceCard
+          balance={p.balance}
+          invested={p.total - p.balance}
+          cost={p.holdings.reduce((sum, h) => sum + h.totalCost, 0)}
+          realized={investing}
+        />
+      ) : null}
       <GameProgress />
     </Screen>
   )

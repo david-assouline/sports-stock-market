@@ -103,6 +103,7 @@ function Root() {
         </Stack.Protected>
         <Stack.Protected guard={!!session && !recovering && onboarded}>
           <Stack.Screen name="activity" />
+          <Stack.Screen name="market-activity" />
           <Stack.Screen name="achievements" />
           <Stack.Screen name="edit-profile" />
           <Stack.Screen name="feedback" />

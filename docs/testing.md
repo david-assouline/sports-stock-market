@@ -76,3 +76,14 @@ The service now reports failed reads/writes, excludes failed updates from the
 count and continues other teams. History and price updates remain separate
 writes: a failed update can leave a history snapshot, but it cannot be reported
 as a successful price update.
+
+### Later native verification on 2026-10-06
+
+Maestro 2.11.0 was installed, and all six flow files also passed its own syntax
+parser. A fresh signed preview APK was built locally through EAS and installed
+on the emulator. Both guest smoke and signup validation flows passed on that
+APK. Dedicated-account session and buy/sell journeys have since passed, with hosted
+ledger/holding and first-trade-flag verification. All four authored native flows
+now pass on this APK. See native-test-account.md. Firebase/Ads delivery remains
+a separate unverified integration. See mobile-testing.md for the APK identity, build command
+and JVM memory fix.

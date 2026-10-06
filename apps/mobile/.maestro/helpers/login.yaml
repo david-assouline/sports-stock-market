@@ -14,15 +14,22 @@ appId: com.sportystocks.twa
     timeout: 30000
 - openLink: 'sportystocks://sign-in'
 - tapOn: 'Email'
-- inputText: ${MAESTRO_E2E_EMAIL}
+- inputText:
+    text: ${MAESTRO_E2E_EMAIL}
+    label: Enter dedicated test email
 - tapOn: 'Password'
-- inputText: ${MAESTRO_E2E_PASSWORD}
+- inputText:
+    text: ${MAESTRO_E2E_PASSWORD}
+    label: Enter dedicated test password
 - hideKeyboard
 - tapOn: 'Sign in'
 - extendedWaitUntil:
-    visible: 'Home'
+    visible: 'Home|Continue'
     timeout: 30000
 - runFlow: dismiss-reward.yaml
+- extendedWaitUntil:
+    visible: 'Home'
+    timeout: 30000
 - tapOn: 'Profile'
 - extendedWaitUntil:
     visible: ${MAESTRO_E2E_USERNAME}

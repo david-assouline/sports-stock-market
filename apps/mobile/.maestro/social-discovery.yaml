@@ -1,0 +1,92 @@
+appId: com.sportystocks.twa
+name: Social Home discovery and team holders without trades
+tags:
+  - authenticated
+  - social
+---
+- runFlow: helpers/login.yaml
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Home'
+    timeout: 30000
+- runFlow: helpers/dismiss-reward.yaml
+- tapOn: 'Home'
+- assertVisible: 'Portfolio'
+- scrollUntilVisible:
+    element: 'Today’s movers'
+    direction: DOWN
+- assertVisible: 'Biggest price moves over 24 hours'
+- scrollUntilVisible:
+    element: 'Decreases'
+    direction: DOWN
+- tapOn: 'Decreases'
+- assertVisible: 'View .*, down .* percent over 24 hours.*'
+- takeScreenshot: social-home-decreases
+- tapOn: 'Increases'
+- scrollUntilVisible:
+    element: 'Around the market'
+    direction: DOWN
+- scrollUntilVisible:
+    element: 'Following activity'
+    direction: DOWN
+- tapOn: 'Following activity'
+- scrollUntilVisible:
+    element: 'Find players to follow'
+    direction: DOWN
+- assertVisible: 'Find players to follow'
+- tapOn: 'For you activity'
+- takeScreenshot: social-home
+- scrollUntilVisible:
+    element: 'View all market activity'
+    direction: UP
+- tapOn: 'View all market activity'
+- assertVisible: 'Recent trades across Sporty Stocks'
+- scrollUntilVisible:
+    element: "View .*'s profile"
+    direction: DOWN
+- tapOn:
+    text: "View .*'s profile"
+    index: 0
+- extendedWaitUntil:
+    visible: 'Portfolio value'
+    timeout: 30000
+- openLink: 'sportystocks://team/${MAESTRO_E2E_TEAM_ID}'
+- extendedWaitUntil:
+    visible: ${MAESTRO_E2E_TEAM_NAME}
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: 'team-top-holders'
+    direction: DOWN
+- assertVisible: 'Top 5 holders'
+- scrollUntilVisible:
+    element: '.*open profile'
+    direction: DOWN
+- takeScreenshot: social-team-holders
+- tapOn:
+    text: '.*open profile'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Portfolio value'
+    timeout: 30000
+- openLink: 'sportystocks://market'
+- extendedWaitUntil:
+    visible: 'Search teams'
+    timeout: 30000
+- scrollUntilVisible:
+    element: 'Trending today'
+    direction: DOWN
+- assertVisible: 'Biggest increase'
+- assertVisible: 'Biggest decrease'
+- takeScreenshot: social-market-trending
+- scrollUntilVisible:
+    element: '.*, trending.*'
+    direction: DOWN
+- tapOn:
+    text: '.*, trending.*'
+    index: 0
+- extendedWaitUntil:
+    visible: 'Buy'
+    timeout: 30000
