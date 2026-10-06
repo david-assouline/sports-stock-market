@@ -222,6 +222,7 @@ export default function TeamScreen() {
               >
                 <Text
                   variant="mono"
+                  weight="700"
                   color={r.label === range.label ? '#FFFFFF' : c.text3}
                 >
                   {r.label}

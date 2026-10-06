@@ -16,6 +16,7 @@ import { Coin } from './Coin'
 import { Crest } from './Crest'
 import { font } from './fonts'
 import { Phone } from './Phone'
+import { Shop } from './Shop'
 import { layout, type Slot, type Timing } from './timeline'
 
 export interface Team {
@@ -24,6 +25,7 @@ export interface Team {
   color: string
   secondary: string
   price: string
+  sport: string
 }
 // A type alias (not an interface) so Remotion accepts it as composition props.
 export type AdProps = {
@@ -75,7 +77,7 @@ function Scene({ slot, team }: { slot: Slot; team: Team }) {
     case 'hook-market':
       return <HookMarket frames={slot.frames} />
     case 'hook-buy':
-      return <HookBuy frames={slot.frames} />
+      return <HookBuy frames={slot.frames} team={team} />
     case 'market':
       return (
         <Centered top={150}>
@@ -91,7 +93,7 @@ function Scene({ slot, team }: { slot: Slot; team: Team }) {
       return (
         <Centered top={150}>
           <Phone
-            src="team.png"
+            src={`${team.ticker}-team.png`}
             from={{ scale: 1, y: 0.2 }}
             to={{ scale: 1.12, y: 0.16 }}
             durationInFrames={slot.frames}
@@ -102,7 +104,7 @@ function Scene({ slot, team }: { slot: Slot; team: Team }) {
       return (
         <Centered top={150}>
           <Phone
-            src="team.png"
+            src={`${team.ticker}-team.png`}
             from={{ scale: 1.12, y: 0.16 }}
             to={{ scale: 1.12, y: 0.36 }}
             durationInFrames={slot.frames}
@@ -111,8 +113,10 @@ function Scene({ slot, team }: { slot: Slot; team: Team }) {
       )
     case 'payout':
       return <Payout team={team} />
+    case 'shop':
+      return <Shop />
     case 'buy':
-      return <Buy frames={slot.frames} />
+      return <Buy frames={slot.frames} team={team} />
     case 'end':
       return <End />
     default:
@@ -191,7 +195,7 @@ function HookMarket({ frames }: { frames: number }) {
   )
 }
 
-function HookBuy({ frames }: { frames: number }) {
+function HookBuy({ frames, team }: { frames: number; team: Team }) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   // Finger tap on the Buy button about half a second in.
@@ -217,7 +221,7 @@ function HookBuy({ frames }: { frames: number }) {
         }}
       >
         <Phone
-          src="trade.png"
+          src={`${team.ticker}-trade.png`}
           height={1260}
           from={{ scale: 1, y: 0.604 }}
           to={{ scale: 1, y: 0.604 }}
@@ -255,7 +259,7 @@ function HookBuy({ frames }: { frames: number }) {
             boxShadow: '0 20px 50px rgba(12,14,20,0.35)',
           }}
         >
-          ✓ Bought Canadiens
+          ✓ Bought {team.name}
         </div>
       </div>
     </AbsoluteFill>
@@ -264,6 +268,7 @@ function HookBuy({ frames }: { frames: number }) {
 
 function Payout({ team }: { team: Team }) {
   const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
   const a = useIn(0)
   const b = useIn(14)
   const count = Math.round(
@@ -272,6 +277,13 @@ function Payout({ team }: { team: Team }) {
       extrapolateRight: 'clamp',
     })
   )
+  // Celebrate loudly: team-color stage, confetti and a pop when the payout lands.
+  const tint = teamTint(team.color, team.secondary)
+  const pop = spring({
+    frame: frame - 44,
+    fps,
+    config: { damping: 12, stiffness: 120 },
+  })
   const big = {
     ...font,
     color: '#FFFFFF',
@@ -279,10 +291,27 @@ function Payout({ team }: { team: Team }) {
     letterSpacing: -4,
   } as const
   return (
-    <AbsoluteFill style={{ background: INK, alignItems: 'center' }}>
+    <AbsoluteFill
+      style={{
+        alignItems: 'center',
+        background: `radial-gradient(120% 80% at 50% 38%, ${tint} 0%, color-mix(in srgb, ${tint} 45%, #0C0E14) 115%)`,
+      }}
+    >
+      <Confetti
+        start={44}
+        colors={[
+          '#FFD23F',
+          '#FFFFFF',
+          '#FFD23F',
+          team.secondary === '#FFFFFF' ? '#B4B9C6' : team.secondary,
+        ]}
+      />
+      <Sequence from={44}>
+        <Audio src={staticFile('sfx/yay.mp3')} volume={0.9} />
+      </Sequence>
       <div
         style={{
-          marginTop: 300,
+          marginTop: 280,
           display: 'flex',
           alignItems: 'center',
           gap: 28,
@@ -294,11 +323,12 @@ function Payout({ team }: { team: Team }) {
           color={team.color}
           secondary={team.secondary}
           size={120}
+          onTeamColor
         />
         <div
           style={{
             ...font,
-            color: 'rgba(255,255,255,0.75)',
+            color: 'rgba(255,255,255,0.85)',
             fontSize: 54,
             fontWeight: 600,
           }}
@@ -312,7 +342,7 @@ function Payout({ team }: { team: Team }) {
           fontSize: 70,
           marginTop: 40,
           opacity: a,
-          color: 'rgba(255,255,255,0.75)',
+          color: 'rgba(255,255,255,0.8)',
         }}
       >
         <Coin white size={70} />
@@ -321,37 +351,39 @@ function Payout({ team }: { team: Team }) {
       <div
         style={{
           ...font,
-          color: 'rgba(255,255,255,0.6)',
-          fontSize: 44,
+          color: '#FFD23F',
+          fontSize: 46,
+          fontWeight: 700,
           marginTop: 60,
           opacity: b,
         }}
       >
-        if they win it all
+        🏆 if they win {team.sport === 'NHL' ? 'the Cup' : 'the championship'}
       </div>
       <div
         style={{
           ...big,
-          fontSize: 220,
+          fontSize: 230,
           marginTop: 10,
           opacity: b,
-          transform: `scale(${0.8 + 0.2 * b})`,
+          transform: `scale(${0.8 + 0.2 * b + 0.06 * pop})`,
+          textShadow: '0 12px 40px rgba(12,14,20,0.35)',
         }}
       >
-        <Coin white size={220} />
+        <Coin white size={230} />
         {count}
       </div>
     </AbsoluteFill>
   )
 }
 
-function Buy({ frames }: { frames: number }) {
+function Buy({ frames, team }: { frames: number; team: Team }) {
   const p = useIn()
   return (
     <AbsoluteFill style={{ background: SURFACE, alignItems: 'center' }}>
       <div style={{ marginTop: 150 + (1 - p) * 600 }}>
         <Phone
-          src="trade.png"
+          src={`${team.ticker}-trade.png`}
           from={{ scale: 1, y: 0.42 }}
           to={{ scale: 1.06, y: 0.42 }}
           durationInFrames={frames}
@@ -402,19 +434,65 @@ function End() {
       </div>
       <div
         style={{
-          ...font,
-          marginTop: 60,
-          background: INK,
-          color: '#FFFFFF',
-          fontSize: 44,
-          fontWeight: 700,
-          padding: '26px 52px',
-          borderRadius: 999,
+          marginTop: 64,
+          display: 'flex',
+          gap: 24,
+          alignItems: 'center',
           opacity: q,
+          transform: `translateY(${(1 - q) * 30}px)`,
         }}
       >
-        Free on Google Play
+        {/* Official store badges (public/assets/stores), same height. */}
+        <Img
+          src={staticFile('brand/app-store.svg')}
+          style={{ height: 108, width: 'auto' }}
+        />
+        <Img
+          src={staticFile('brand/google-play.svg')}
+          style={{ height: 108, width: 'auto' }}
+        />
       </div>
+    </AbsoluteFill>
+  )
+}
+
+/** Falling confetti from frame `start`, deterministic per piece. */
+function Confetti({ start, colors }: { start: number; colors: string[] }) {
+  const frame = useCurrentFrame()
+  const t = frame - start
+  if (t < 0) return null
+  // Stable pseudo-random per piece (no clustering from modulo patterns).
+  const rand = (n: number) => {
+    const x = Math.sin(n * 12.9898) * 43758.5453
+    return x - Math.floor(x)
+  }
+  return (
+    <AbsoluteFill style={{ overflow: 'hidden', pointerEvents: 'none' }}>
+      {Array.from({ length: 240 }).map((_, i) => {
+        const x = rand(i + 1) * 1140 - 30
+        // Some pieces start on screen so the moment lands as a burst.
+        const y0 = rand(i + 501) * 1900 - 1500
+        const speed = 16 + rand(i + 901) * 14
+        const y = y0 + t * speed
+        const sway = Math.sin((t + i * 13) / 8) * (20 + rand(i + 77) * 30)
+        const rot = (t * (5 + rand(i + 33) * 9) + i * 40) % 360
+        const round = rand(i + 7) < 0.25
+        return (
+          <div
+            key={i}
+            style={{
+              position: 'absolute',
+              left: x + sway,
+              top: y,
+              width: round ? 16 : 26,
+              height: round ? 16 : 12,
+              borderRadius: round ? 8 : 3,
+              background: colors[i % colors.length],
+              transform: `rotate(${rot}deg)`,
+            }}
+          />
+        )
+      })}
     </AbsoluteFill>
   )
 }

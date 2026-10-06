@@ -1,3 +1,4 @@
 node_modules/
 # Rendered videos and preview stills (regenerate with npm run render)
 out/
+.voice-cache/

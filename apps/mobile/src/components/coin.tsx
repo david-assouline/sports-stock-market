@@ -69,6 +69,9 @@ export function Coins({
     overline: 11,
   }
   const glyph = sizes[variant] * 0.78
+  // Tight display line heights (64/64) clip Onest's tall figures; give the
+  // sign and digits the same roomy line box so they center with the glyph.
+  const line = { lineHeight: Math.round(sizes[variant] * 1.2) }
   const formatted = formatCoins(value, { signed, decimals })
   const sign =
     formatted.startsWith('+') || formatted.startsWith('−') ? formatted[0] : ''
@@ -81,12 +84,12 @@ export function Coins({
       style={{ flexDirection: 'row', alignItems: 'center', gap: glyph * 0.1 }}
     >
       {sign ? (
-        <Text variant={variant} weight={weight} color={color}>
+        <Text variant={variant} weight={weight} color={color} style={line}>
           {sign}
         </Text>
       ) : null}
       <Coin size={glyph} color={coinColor} />
-      <Text variant={variant} weight={weight} color={color}>
+      <Text variant={variant} weight={weight} color={color} style={line}>
         {digits}
       </Text>
     </View>

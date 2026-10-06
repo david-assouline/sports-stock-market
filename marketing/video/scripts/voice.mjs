@@ -8,6 +8,7 @@
 // Output: public/voice/<ad>/<n>.(mp3|m4a) and public/voice/<ad>/timing.json
 // `say` is what's spoken when it differs from the caption (numbers, mostly).
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -19,11 +20,40 @@ if (existsSync(envFile))
     const m = line.match(/^\s*(ELEVENLABS_[A-Z_]+)\s*=\s*"?([^"\n]*)"?/)
     if (m && !env[m[1]]) env[m[1]] = m[2]
   }
-const KEY = env.ELEVENLABS_API_KEY
+// VOICE=placeholder forces the macOS voice (e.g. when ElevenLabs credits run out).
+const KEY = process.env.VOICE === 'placeholder' ? undefined : env.ELEVENLABS_API_KEY
 // Default: "Brian", a deep, conversational American voice. Override with ELEVENLABS_VOICE_ID.
 const VOICE = env.ELEVENLABS_VOICE_ID || 'nPczCjzI2devNBz1zQrb'
 
+const MODEL = 'eleven_v4'
 const only = process.argv[2]
+
+// Lines repeat across ads; cache ElevenLabs results by voice + text.
+const cacheDir = join(root, '.voice-cache')
+mkdirSync(cacheDir, { recursive: true })
+async function speak(text, voice = VOICE) {
+  const key = createHash('sha1').update(MODEL + '|' + voice + '|' + text).digest('hex')
+  const file = join(cacheDir, key + '.json')
+  if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'))
+  const res = await fetch(
+    `https://api.elevenlabs.io/v1/text-to-speech/${voice}/with-timestamps`,
+    {
+      method: 'POST',
+      headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text,
+        model_id: MODEL,
+        voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.35 },
+      }),
+    }
+  )
+  if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${await res.text()}`)
+  const json = await res.json()
+  writeFileSync(file, JSON.stringify(json))
+  return json
+}
+
+// The payout sound effect is public/sfx/yay.mp3 (supplied by the owner).
 const ads = readdirSync(join(root, 'ads')).filter((f) => f.endsWith('.json'))
 
 /** Word timings from ElevenLabs character alignment. */
@@ -87,20 +117,7 @@ for (const f of ads) {
   for (const [n, line] of ad.lines.entries()) {
     const spoken = line.say ?? line.text
     if (KEY) {
-      const res = await fetch(
-        `https://api.elevenlabs.io/v1/text-to-speech/${VOICE}/with-timestamps`,
-        {
-          method: 'POST',
-          headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            text: spoken,
-            model_id: 'eleven_multilingual_v2',
-            voice_settings: { stability: 0.45, similarity_boost: 0.8, style: 0.35 },
-          }),
-        }
-      )
-      if (!res.ok) throw new Error(`ElevenLabs ${res.status}: ${await res.text()}`)
-      const json = await res.json()
+      const json = await speak(spoken, ad.voice ?? VOICE)
       const file = `${n}.mp3`
       writeFileSync(join(dir, file), Buffer.from(json.audio_base64, 'base64'))
       const a = json.alignment
