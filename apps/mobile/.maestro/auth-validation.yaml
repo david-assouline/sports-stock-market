@@ -1,0 +1,22 @@
+appId: com.sportystocks.twa
+name: Account creation rejects malformed email and short password before submission
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Search teams'
+    timeout: 30000
+- openLink: 'sportystocks://sign-in?mode=create'
+- assertVisible: 'Email'
+- tapOn: 'Email'
+- inputText: 'not-an-email'
+- tapOn: 'Password'
+- inputText: 'abc'
+- hideKeyboard
+- assertVisible: 'Add 5 more characters.*'
+- assertVisible:
+    text: 'Create account'
+    enabled: false
+- assertNotVisible: 'Check your email.*'

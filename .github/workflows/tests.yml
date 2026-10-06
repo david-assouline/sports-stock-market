@@ -1,0 +1,65 @@
+name: Test suite
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-and-types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/mobile/package-lock.json
+      - run: npm ci
+      - run: npm run test:check
+      - run: npm ci
+        working-directory: apps/mobile
+      - run: npx tsc --noEmit && npx expo lint
+        working-directory: apps/mobile
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Configure public app connection for read-only guest tests
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, appendFileSync } from 'node:fs'
+          const { build } = JSON.parse(readFileSync('apps/mobile/eas.json', 'utf8'))
+          const env = build.production.env
+          appendFileSync(process.env.GITHUB_ENV,
+            `NEXT_PUBLIC_SUPABASE_URL=${env.EXPO_PUBLIC_SUPABASE_URL}\n` +
+            `NEXT_PUBLIC_SUPABASE_ANON_KEY=${env.EXPO_PUBLIC_SUPABASE_ANON_KEY}\n`)
+          JS
+      - run: npm run test:e2e:all
+      - name: Upload browser results
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-test-results
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7

@@ -1,0 +1,7 @@
+appId: com.sportystocks.twa
+---
+- runFlow:
+    when:
+      visible: 'Continue'
+    commands:
+      - tapOn: 'Continue'

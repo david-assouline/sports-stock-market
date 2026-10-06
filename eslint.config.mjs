@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     'apps/**',
     'packages/**',
     'marketing/**',
+    'playwright-report/**',
+    'test-results*/**',
+    'maestro-results/**',
   ]),
 ])
 

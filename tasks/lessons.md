@@ -139,3 +139,18 @@
 - Failure mode: claimed first_trade had to arrive before it could be imported to Ads.
 - Detection: pre-registering the code event as a GA4 key event made it selectable for the Android stream while inactive.
 - Prevention: distinguish configured/imported conversion from observed live delivery; inspect the import list before asserting an ingestion prerequisite.
+
+## 2026-10-06 — Preserve native flow state ordering
+
+- Detection: a logout step inserted at the first repeated profile assertion invalidated the later session-restore checks; sign-out also leaves the guest profile visible rather than automatically showing Market.
+- Prevention: inspect the entire resulting flow after inserting into repeated sequences, and derive post-action destinations from route guards before asserting a screen.
+
+## 2026-10-06 — Test artifacts and precise browser assertions
+
+- Detection: Playwright HTML reports contain bundled JavaScript that ESLint treated as application code; duplicate store CTAs and Next route announcements made global selectors ambiguous.
+- Prevention: ignore generated test reports in Git and ESLint; scope browser assertions to their main, form, or navigation landmark.
+
+## 2026-10-06 — Pricing updates must acknowledge persistence failures
+
+- Detection: mocked Supabase write failures were ignored and pricing increments still counted success.
+- Prevention: inspect every read/write result, count only completed persistence, preserve per-team failures in batch status, and regression-test history/update/insert failures.

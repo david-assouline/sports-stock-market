@@ -1,3 +1,14 @@
+## Automated test suite — 2026-10-06
+
+Acceptance: repeatable unit, smoke and E2E commands; cover website guest journeys and mobile gameplay/auth invariants, with native device flows; CI runs verified checks and retains failure artifacts. Tests must avoid real player writes and use dedicated accounts for opt-in native trading. Document actual coverage and execution limitations.
+
+- [x] Audit and implement unit, website E2E/smoke, and native mobile flows.
+- [x] Integrate scripts, browser configuration and CI.
+- [x] Run tests, investigate failures and verify type/lint/build.
+- [x] Document coverage, execution and remaining device limitations.
+
+Results: 74 unit tests and six native YAML structural checks pass. Production website build and 63 browser checks pass (21 smoke + 14 journeys each in Chromium, mobile Chrome and WebKit). Root and mobile types/lint pass. CI configured for these checks and Firefox; CI not yet run. Local Firefox cannot launch due profile-folder error consistent with upstream macOS protection issue. Native Maestro journeys are authored but not device-verified: no Maestro, matching installed APK or attached device. Regression testing found ignored pricing persistence errors; fixed and guarded failed reads/history/update/insert counts and batch status. Generated artifacts are ignored by Git/ESLint. See docs/testing.md and docs/mobile-testing.md. New test work has not been committed or pushed.
+
 ## Android Google Ads launch — 2026-10-06
 
 Acceptance: Canada-only Android install campaign; CAD 50/day and CAD 350 initial test limit approved by owner. Verify package, production tracking, GA4/Firebase/Ads links, primary install conversion and secondary gameplay conversions. Publish only once launch prerequisites and spending controls are verified. Preserve unrelated work; no commit/push authorized.

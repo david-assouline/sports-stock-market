@@ -1,0 +1,29 @@
+appId: com.sportystocks.twa
+---
+# Fail before clearing local app data or attempting authentication.
+- assertTrue:
+    condition: ${MAESTRO_E2E_EMAIL && /^sporty-e2e[+.-]/.test(MAESTRO_E2E_EMAIL) && MAESTRO_E2E_EMAIL.indexOf('appreview') === -1}
+    label: A dedicated sporty-e2e account is required, never the store reviewer account
+- assertTrue:
+    condition: ${MAESTRO_E2E_PASSWORD && MAESTRO_E2E_PASSWORD.length >= 8 && MAESTRO_E2E_USERNAME}
+    label: Provide dedicated account password and expected public username
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Search teams'
+    timeout: 30000
+- openLink: 'sportystocks://sign-in'
+- tapOn: 'Email'
+- inputText: ${MAESTRO_E2E_EMAIL}
+- tapOn: 'Password'
+- inputText: ${MAESTRO_E2E_PASSWORD}
+- hideKeyboard
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Home'
+    timeout: 30000
+- runFlow: dismiss-reward.yaml
+- tapOn: 'Profile'
+- extendedWaitUntil:
+    visible: ${MAESTRO_E2E_USERNAME}
+    timeout: 30000

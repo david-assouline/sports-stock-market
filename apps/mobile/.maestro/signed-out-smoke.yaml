@@ -1,0 +1,31 @@
+appId: com.sportystocks.twa
+name: Guest browsing and account gate
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Search teams'
+    timeout: 30000
+- assertNotVisible: 'Home'
+- tapOn: 'Search teams'
+- inputText: 'zzzz_no_team_match'
+- hideKeyboard
+- assertVisible: 'No teams match.*zzzz_no_team_match.*'
+- assertNotVisible: '.*, open team'
+- tapOn: 'Search teams'
+- eraseText
+- hideKeyboard
+- tapOn: 'Shop'
+- assertVisible: 'Coming soon'
+- tapOn: 'Ranks'
+- assertVisible: 'Create an account to see where you stand against other players and climb the weekly leaderboard.'
+- tapOn: 'Profile'
+- assertVisible: 'Create an account to build a portfolio, earn badges and keep your streak going.'
+- tapOn: 'I already have an account'
+- assertVisible: 'Email'
+- assertVisible: 'Password'
+- tapOn: 'Back to the market'
+- tapOn: 'Market'
+- assertVisible: 'Search teams'

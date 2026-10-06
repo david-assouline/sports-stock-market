@@ -1,0 +1,78 @@
+appId: com.sportystocks.twa
+name: Dedicated account one-share buy and sell with ledger confirmation
+tags:
+  - mutation
+---
+# The production backend is live. This suite is deliberately opt-in and has no
+# automatic account creation, reset, top-up, cleanup, or retry of order submits.
+- assertTrue:
+    condition: ${MAESTRO_E2E_ALLOW_MUTATIONS === 'dedicated-account-only'}
+    label: Explicit dedicated-account mutation opt-in is required
+- assertTrue:
+    condition: ${MAESTRO_E2E_TEAM_ID && /^[0-9a-fA-F-]{36}$/.test(MAESTRO_E2E_TEAM_ID) && MAESTRO_E2E_TEAM_NAME}
+    label: Provide an active unlocked team ID and its full name
+- runFlow: helpers/login.yaml
+- openLink: 'sportystocks://trade?id=${MAESTRO_E2E_TEAM_ID}&side=sell'
+- extendedWaitUntil:
+    visible: "You don't own any shares."
+    timeout: 30000
+- assertVisible:
+    id: 'trade-submit'
+    enabled: false
+- openLink: 'sportystocks://team/${MAESTRO_E2E_TEAM_ID}'
+- extendedWaitUntil:
+    visible: ${MAESTRO_E2E_TEAM_NAME}
+    timeout: 30000
+- tapOn:
+    text: 'Buy'
+    enabled: true
+- assertVisible:
+    id: 'trade-quantity'
+    text: '1 shares'
+- tapOn: 'More shares'
+- assertVisible:
+    id: 'trade-quantity'
+    text: '2 shares'
+- tapOn: 'Fewer shares'
+- assertVisible:
+    id: 'trade-quantity'
+    text: '1 shares'
+- tapOn:
+    id: 'trade-submit'
+    enabled: true
+- extendedWaitUntil:
+    notVisible:
+      id: 'trade-submit'
+    timeout: 30000
+- runFlow: helpers/dismiss-reward.yaml
+- openLink: 'sportystocks://activity'
+- extendedWaitUntil:
+    visible: 'Bought ${MAESTRO_E2E_TEAM_NAME}, show details'
+    timeout: 30000
+- openLink: 'sportystocks://team/${MAESTRO_E2E_TEAM_ID}'
+- tapOn:
+    text: 'Sell'
+    enabled: true
+- assertVisible: 'per share · you own 1'
+- assertVisible:
+    id: 'trade-quantity'
+    text: '1 shares'
+- tapOn:
+    id: 'trade-submit'
+    enabled: true
+- extendedWaitUntil:
+    visible: 'Realized P&L on 1 share. Proceeds are available to trade.'
+    timeout: 30000
+- runFlow: helpers/dismiss-reward.yaml
+- tapOn: 'Done'
+- openLink: 'sportystocks://activity'
+- extendedWaitUntil:
+    visible: 'Sold ${MAESTRO_E2E_TEAM_NAME}, show details'
+    timeout: 30000
+- openLink: 'sportystocks://trade?id=${MAESTRO_E2E_TEAM_ID}&side=sell'
+- extendedWaitUntil:
+    visible: "You don't own any shares."
+    timeout: 30000
+- assertVisible:
+    id: 'trade-submit'
+    enabled: false

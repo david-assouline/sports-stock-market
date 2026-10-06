@@ -318,6 +318,7 @@ export default function TradeSheet() {
         <Stepper label="Fewer shares" text="−" onPress={() => set(qty - 1)} />
         <View style={{ alignItems: 'center' }}>
           <Text
+            testID="trade-quantity"
             variant="display"
             style={{ fontSize: 72, lineHeight: 76 }}
             accessibilityLabel={`${qty} shares`}
@@ -464,6 +465,7 @@ export default function TradeSheet() {
       ) : null}
 
       <Pressable
+        testID="trade-submit"
         accessibilityRole="button"
         disabled={!canSubmit}
         onPress={submit}

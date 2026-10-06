@@ -1,0 +1,51 @@
+appId: com.sportystocks.twa
+name: Dedicated player login, navigation and persisted session
+tags:
+  - authenticated
+---
+- runFlow: helpers/login.yaml
+- tapOn: 'Home'
+- assertVisible: 'Portfolio'
+- tapOn: 'Market'
+- assertVisible: 'Search teams'
+- tapOn: 'Shop'
+- assertVisible: 'Coming soon'
+- tapOn: 'Ranks'
+- assertVisible: 'Ranks'
+- tapOn: 'Profile'
+- assertVisible: ${MAESTRO_E2E_USERNAME}
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Home'
+    timeout: 30000
+- runFlow: helpers/dismiss-reward.yaml
+- tapOn: 'Profile'
+- assertVisible: ${MAESTRO_E2E_USERNAME}
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Home'
+    timeout: 30000
+- runFlow: helpers/dismiss-reward.yaml
+- tapOn: 'Profile'
+- assertVisible: ${MAESTRO_E2E_USERNAME}
+- scrollUntilVisible:
+    element: 'Sign out'
+    direction: DOWN
+- tapOn: 'Sign out'
+- extendedWaitUntil:
+    visible: 'I already have an account'
+    timeout: 30000
+- assertNotVisible: 'Home'
+- tapOn: 'Market'
+- assertVisible: 'Search teams'
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Search teams'
+    timeout: 30000
+- assertNotVisible: 'Home'

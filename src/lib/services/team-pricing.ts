@@ -107,12 +107,14 @@ export async function updateTeamPricingCron(): Promise<{
             const normalizedProbability = impliedProbability / totalProbability
 
             // Look up team
-            const { data: teamData } = await supabase
+            const { data: teamData, error: teamError } = await supabase
               .from('teams')
               .select('*')
               .eq('full_name', teamFullName)
               .eq('sport', sportConfig.sport)
               .single()
+
+            if (teamError) throw new Error(teamError.message)
 
             const team = teamData as Team | null
 
@@ -128,11 +130,17 @@ export async function updateTeamPricingCron(): Promise<{
             })
 
             // Get existing price to save to history
-            const { data: existingPriceData } = await supabase
-              .from('team_prices')
-              .select('*')
-              .eq('team_id', team.id)
-              .single()
+            const { data: existingPriceData, error: priceReadError } =
+              await supabase
+                .from('team_prices')
+                .select('*')
+                .eq('team_id', team.id)
+                .single()
+
+            // A team may not have a price yet. Other read failures must not be
+            // mistaken for an absent row and followed by an insert.
+            if (priceReadError && priceReadError.code !== 'PGRST116')
+              throw new Error(priceReadError.message)
 
             const existingPrice = existingPriceData as TeamPrice | null
 
@@ -146,10 +154,13 @@ export async function updateTeamPricingCron(): Promise<{
                 timestamp: existingPrice.last_updated,
               }
 
-              await supabase.from('team_price_history').insert(historyRecord)
+              const { error: historyError } = await supabase
+                .from('team_price_history')
+                .insert(historyRecord)
+              if (historyError) throw new Error(historyError.message)
 
               // Update existing price
-              await supabase
+              const { error: updateError } = await supabase
                 .from('team_prices')
                 .update({
                   championship_win_probability: normalizedProbability,
@@ -157,14 +168,18 @@ export async function updateTeamPricingCron(): Promise<{
                   last_updated: now,
                 })
                 .eq('team_id', team.id)
+              if (updateError) throw new Error(updateError.message)
             } else {
               // Create new price record
-              await supabase.from('team_prices').insert({
-                team_id: team.id,
-                championship_win_probability: normalizedProbability,
-                current_price: currentPrice,
-                last_updated: now,
-              })
+              const { error: insertError } = await supabase
+                .from('team_prices')
+                .insert({
+                  team_id: team.id,
+                  championship_win_probability: normalizedProbability,
+                  current_price: currentPrice,
+                  last_updated: now,
+                })
+              if (insertError) throw new Error(insertError.message)
             }
 
             updated++
@@ -181,7 +196,7 @@ export async function updateTeamPricingCron(): Promise<{
       }
     }
 
-    return { success: true, updated, errors }
+    return { success: errors.length === 0, updated, errors }
   } catch (err) {
     const msg = `Failed to update team pricing: ${err instanceof Error ? err.message : 'Unknown'}`
     console.error(`[CRON] ${msg}`)
