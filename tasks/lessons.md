@@ -243,3 +243,13 @@
 
 - Correction: owner wants all work on the main development branch, with no feature branches.
 - Prevention: work directly on the repository's default branch (currently master); create another branch only when explicitly requested. Continue requiring a current-turn request before committing or pushing.
+
+## 2026-10-07 — Optional email clients must not break builds
+
+- Detection: GitHub browser CI failed during Next.js route collection because importing the email module constructed Resend without a server-only API key.
+- Prevention: construct optional provider clients inside guarded runtime send paths. Test module import and explicit missing-configuration returns with the secret unset; verify the production build under the same missing-secret condition.
+
+## 2026-10-07 — Paginate using each table's actual key
+
+- Detection: allocation audit dry run failed with `42703: column referrals.id does not exist` before any account writes; referrals uses referred_id as its primary key.
+- Prevention: inspect schema keys before using a shared pagination helper, and parameterize its deterministic ordering column.

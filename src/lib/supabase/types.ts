@@ -15,6 +15,7 @@ export interface GameScore {
 }
 export type TransactionType =
   | 'BUY'
+  | 'ALLOCATION'
   | 'SELL'
   | 'DEPOSIT'
   | 'WITHDRAWAL'

@@ -735,3 +735,26 @@ Acceptance: omit lifetime totals, analytics link and explanatory footer in HTML/
 - [x] Deploy and verify the updated production cron.
 
 Results: HTML and plain-text footer/lifetime totals removed, and referrals sent aggregates native invite_shared events across Android/iOS. Live preview shows the requested compact format and referrals sent=0 for October 6. Regression assertions cover referral aggregation and footer absence. 87 tests, root types/lint, local and hosted builds pass. Production deployment dpl_G61H72GxzzgEDoPFnurpjEikB1Ba is READY and aliased to sportystocks.com; authenticated production retry returned already_sent. Future daily reports use the new format; previously sent/persisted reports remain unchanged. No additional email, commit or push.
+
+## Browser CI missing email configuration — 2026-10-07
+
+Acceptance: production build and read-only browser tests work without RESEND_API_KEY; unconfigured email sends return the existing explicit error, with no network calls.
+
+- [x] Reproduce missing-key import failure and add a regression test.
+- [x] Initialize Resend inside guarded send paths.
+- [x] Verify CI-style build, browser projects, unit tests and lint/types; document local Firefox limitation.
+
+Results: GitHub run 37663152566 failed before browser execution because eager Resend construction threw during /api/feedback route collection. The new missing-key test reproduced the same import error, then passed after moving construction into each existing guarded send path. All five email functions return the existing configuration error and make zero requests without a key. 88 unit tests and lint pass. CI=1 RESEND_API_KEY='' production build/typechecking succeeded, and 63 smoke/Chromium/mobile-Chromium/WebKit tests passed. All Firefox tests failed before test execution with the installed macOS Firefox reporting 'Could not find profile folder'; focused retries with /tmp and /private/tmp also fail. This is a local browser-launch limitation separate from the original CI build failure. GitHub run has not been rerun with this uncommitted fix. No commit, push, deployment or emails.
+
+## Allocate existing empty portfolios — 2026-10-07
+
+Acceptance: only the captured existing users with zero holdings receive random whole-share portfolios at quotes updated today; spend the maximum achievable balance, conserve balance + cost basis, record dated allocation ledger entries, preserve organic first-trade/referral state, and leave existing holdings untouched. Paginate reads, retain a private before/plan/after audit, and recheck eligibility under the database account lock.
+
+- [x] Inspect hosted eligibility, prices and trading side effects.
+- [x] Implement and test random integer-cent allocation and restricted atomic RPC through migrations.
+- [x] Apply hosted migrations, capture dry run, execute once and reconcile every account.
+- [x] Record verified results and run relevant lint/typechecks.
+
+Checkpoint: hosted project has 175 profiles, 168 empty portfolios and 168,185 SC in eligible balances. 82 unlocked teams above the 0.50 buy floor have October 7 quotes. Assigned holdings must not masquerade as organic trades or trigger invite payouts; use a distinct ALLOCATION ledger type.
+
+Results: hosted allocation completed for all 168 captured empty portfolios on October 7, creating 1,833 whole-share holdings and 1,833 ALLOCATION ledger entries at same-day quotes. Spent 168,185 SC with exactly 0 SC remaining across the cohort. Reconciled every holding quantity, price, cost basis, timestamp and ledger debit against the saved plan; balance + cost basis equals each original balance. Seven existing holders and their balances/holdings were unchanged. Deposits, durable first-trade flags, last-trade timestamps and referral state were unchanged. Private before/plan/receipts/after audit retained under `backups/empty-portfolios-2026-10-07T20-31-50.553Z.json*`. Hosted safety checks proved changed quotes/balances reject without writes, anonymous callers are denied and existing holders are skipped. Five new planner regressions and all 93 unit tests passed; root/mobile typechecks and lint, formatting and diff checks passed. Added mobile activity label and root enum type; no app update publication, commit or push.

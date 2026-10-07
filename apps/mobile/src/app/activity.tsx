@@ -258,6 +258,7 @@ function SeasonWinner({
 
 const TYPE_LABELS: Record<string, string> = {
   BUY: 'Bought',
+  ALLOCATION: 'Shares assigned',
   SELL: 'Sold',
   CHAMPIONSHIP: 'Season payout',
   EXPIRY: 'Shares retired',

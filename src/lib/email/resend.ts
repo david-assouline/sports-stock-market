@@ -1,8 +1,5 @@
 import { Resend } from 'resend'
 
-// Initialize Resend client
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 /**
  * Send bonus awarded notification email to referrer
  */
@@ -23,7 +20,7 @@ export async function sendBonusAwardedEmail(
   try {
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
 
-    const { error } = await resend.emails.send({
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from: 'Sporty Stocks <referrals@sportystocks.com>',
       to: [toEmail],
       subject: `You earned ${bonusAmount} Sporty Coins from your referral`,
@@ -147,7 +144,7 @@ export async function sendFeedbackNotification({
   }
 
   try {
-    const { error } = await resend.emails.send({
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from: 'Sporty Stocks <notifications@sportystocks.com>',
       to: ['david.raphael.assouline@gmail.com'],
       subject: `New Feedback from ${username}`,
@@ -246,7 +243,7 @@ export async function sendPlayerReportNotification({
   }
 
   try {
-    const { error } = await resend.emails.send({
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from: 'Sporty Stocks <notifications@sportystocks.com>',
       to: ['david.raphael.assouline@gmail.com'],
       subject: `Player report: ${reportedUsername} (${reason})`,
@@ -300,7 +297,7 @@ export async function sendNewUserNotification({
   }
 
   try {
-    const { error } = await resend.emails.send({
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from: 'Sporty Stocks <notifications@sportystocks.com>',
       to: ['david.raphael.assouline@gmail.com'],
       subject: 'New User Signup - Sporty Stocks',
@@ -455,7 +452,7 @@ export async function sendInviteEmail({
   const safeCode = escapeHtml(code)
 
   try {
-    const { error } = await resend.emails.send({
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
       from: 'Sporty Stocks <referrals@sportystocks.com>',
       to: [toEmail],
       subject: `${inviterName} invited you to Sporty Stocks`,
