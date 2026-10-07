@@ -238,3 +238,8 @@
 
 - Correction: owner requested removal of lifetime counts, analytics link and explanatory footer.
 - Prevention: keep daily email focused on daily metrics; retain metric semantics in the operational documentation. Include referral sharing activity alongside redemptions and activations.
+
+## 2026-10-07 — Use the default development branch
+
+- Correction: owner wants all work on the main development branch, with no feature branches.
+- Prevention: work directly on the repository's default branch (currently master); create another branch only when explicitly requested. Continue requiring a current-turn request before committing or pushing.
