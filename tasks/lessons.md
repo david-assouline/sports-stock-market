@@ -201,3 +201,24 @@
 
 - Correction: owner requires trending teams to cost at least 0.50 Sporty Coins, including the biggest decreases.
 - Prevention: enforce the threshold in the shared mover selector before sorting/limiting; test 0.49 exclusion and exact 0.50 inclusion in both directions. Keep this rule in AGENTS.md.
+
+## 2026-10-07 — Ring center text must fit its inner diameter
+
+- Detection: owner screenshot showed the percent sign wrapping and the Unrealized label crowding the ring.
+- Failure: a padded chip and unconstrained text competed for the small circular opening.
+- Prevention: reserve an inset text width from the inner diameter, center each line explicitly, and fit percentage/label to a single line instead of placing a padded badge inside a narrow chart.
+
+## 2026-10-07 — Maestro capture paths
+
+- Detection: native navigation passed but takeScreenshot rejected an absolute /tmp path outside its run output directory.
+- Prevention: use a relative screenshot name and set the test-output-dir explicitly; use adb screencap for a standalone absolute-path native capture.
+
+## 2026-10-07 — Keep the holdings ring center empty
+
+- Correction: after reviewing the centered-text preview, owner requested no content inside the ring.
+- Prevention: preserve the empty center in both own/public profile charts; keep return figures in the existing performance section.
+
+## 2026-10-07 — React Compiler and Animated values
+
+- Detection: react-hooks/refs lint rejects reading an Animated.Value ref during render and passing it into styles/interpolate.
+- Prevention: store the stable Animated.Value through a lazy useState initializer; reserve ref reads for effects/handlers. Do not suppress the compiler rule.

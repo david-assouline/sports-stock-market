@@ -1,4 +1,4 @@
-import { accessibleChartColor, formatPercent, radius } from '@sporty/brand'
+import { accessibleChartColor, radius } from '@sporty/brand'
 import { useState } from 'react'
 import { View } from 'react-native'
 import Svg, { Circle, Path } from 'react-native-svg'
@@ -25,26 +25,13 @@ const GAP = 1.2
 
 /**
  * Ring of what a player holds: one slice per team in its color, each
- * labelled with its crest and share of the teams' value, and the open
- * return on those teams in the middle.
+ * labelled with its crest and share of the teams' value.
  */
-export function HoldingsRing({
-  holdings,
-  cost,
-}: {
-  holdings: BreakdownInput[]
-  /** Cost basis of the same holdings, for the return in the middle. */
-  cost: number
-}) {
+export function HoldingsRing({ holdings }: { holdings: BreakdownInput[] }) {
   const { c } = useTheme()
   const [width, setWidth] = useState(0)
   const slices = buildBreakdown(holdings)
   if (!slices.length) return null
-
-  const value = slices.reduce((sum, s) => sum + s.value, 0)
-  const ret = cost > 0 ? ((value - cost) / cost) * 100 : null
-  const up = ret !== null && ret > 0
-  const down = ret !== null && ret < 0
 
   const outer = Math.max(56, Math.min(MAX_RADIUS, width / 2 - LABEL_W - 8))
   const mid = outer - STROKE / 2
@@ -104,42 +91,6 @@ export function HoldingsRing({
                 ))
               )}
             </Svg>
-
-            <View
-              pointerEvents="none"
-              style={{
-                position: 'absolute',
-                left: cx - (mid - STROKE / 2),
-                top: cy - (mid - STROKE / 2),
-                width: (mid - STROKE / 2) * 2,
-                height: (mid - STROKE / 2) * 2,
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 4,
-              }}
-            >
-              {ret !== null ? (
-                <View
-                  style={{
-                    paddingHorizontal: 8,
-                    paddingVertical: 3,
-                    borderRadius: radius.chip,
-                    backgroundColor: up ? c.gainSoft : down ? c.lossSoft : c.bg,
-                  }}
-                >
-                  <Text
-                    variant="label"
-                    weight="700"
-                    color={up ? c.gain : down ? c.loss : c.text}
-                  >
-                    {formatPercent(ret)}
-                  </Text>
-                </View>
-              ) : null}
-              <Text variant="caption" color={c.text3}>
-                {ret !== null ? 'Unrealized' : 'Teams held'}
-              </Text>
-            </View>
 
             {slices.map((s, i) => {
               const spot = spots[i]

@@ -62,3 +62,10 @@ test('free-text parameters are capped at the GA4 limit', () => {
   const params = eventParams({ name: 'badge_earned', title: 'x'.repeat(300) })
   assert.equal(String(params.title).length, 100)
 })
+
+test('daily share reveal is an engagement event without player IDs or exact reward value', () => {
+  assert.deepEqual(
+    eventParams({ name: 'daily_share_revealed', sport: 'Basketball' }),
+    { sport: 'Basketball' }
+  )
+})

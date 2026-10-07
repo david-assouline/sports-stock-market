@@ -90,3 +90,32 @@ structural/parser validation, and root/mobile types and lint also pass. Retained
 native artifacts were scanned and contain no test password. Firebase debug
 mode keeps this emulator's Analytics traffic distinct from ordinary reporting;
 these UI/ledger checks do not prove Google Ads attribution or conversion upload.
+
+## Daily free-share fixtures — 2026-10-07
+
+The daily reward tests use separate accounts marked `native_e2e`, with public
+usernames `daily_share_new` and `daily_share_merge`. Credentials stay in ignored,
+owner-only files; the native runner reads `.env.maestro.daily-share.local`.
+The original Android account and store reviewer are not reused for these grants.
+
+```sh
+node scripts/verify-daily-share-rewards.mjs           # dry run
+node scripts/verify-daily-share-rewards.mjs --execute # provision/reuse and verify
+node scripts/run-native-account-flow.mjs daily       # requires an unseen reward
+```
+
+Hosted verification is safely repeatable: it checks same-day replay, six
+concurrent opens, holding cost basis and merging, zero-coin BONUS accounting,
+stable timezone, earned totals, RLS and internal helper permissions. Gifted
+shares do not set first-trade eligibility or count as BUY/SELL transactions.
+The merge fixture creates ordinary trades only on its dedicated test account.
+No account balances, reward history or activation flags are reset.
+
+The native flow passed on Android preview OTA
+`e7b86b42-7cd2-4e42-8eaf-ec7367a49412`: ready card, reveal, restart before
+acknowledgement, View team, and restart after acknowledgement. The fresh fixture
+received one Atlanta Braves share at 5.04 Sporty Coins. Its reveal is now
+acknowledged; replay this UI flow on the next eligible day with an unseen share,
+not by deleting reward history. Hosted verification passed again after the
+native run without creating another daily grant. Screenshots and redacted
+reports remain in `maestro-results/daily-share-1791379970564`.

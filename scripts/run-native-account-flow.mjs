@@ -13,11 +13,15 @@ import { join, resolve } from 'node:path'
 import { parse } from 'dotenv'
 
 const kind = process.argv[2] ?? 'session'
-if (!['session', 'trade', 'social'].includes(kind))
-  throw new Error('Use session, trade or social')
+if (!['session', 'trade', 'social', 'daily'].includes(kind))
+  throw new Error('Use session, trade, social or daily')
 if (kind === 'trade' && !process.argv.includes('--allow-trades'))
   throw new Error('Trading requires --allow-trades for the dedicated account')
-const credentials = parse(readFileSync('.env.maestro.local'))
+const credentials = parse(
+  readFileSync(
+    kind === 'daily' ? '.env.maestro.daily-share.local' : '.env.maestro.local'
+  )
+)
 const password = credentials.MAESTRO_E2E_PASSWORD
 if (!password || !/^sporty-e2e[+.-]/.test(credentials.MAESTRO_E2E_EMAIL ?? ''))
   throw new Error('Dedicated native credentials are missing or invalid')
@@ -28,6 +32,7 @@ const flow = {
   session: 'session-navigation',
   trade: 'trade-round-trip',
   social: 'social-discovery',
+  daily: 'daily-share',
 }[kind]
 const temporary = mkdtempSync(join(tmpdir(), 'sporty-native-'))
 chmodSync(temporary, 0o700)

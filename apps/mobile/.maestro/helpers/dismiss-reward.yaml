@@ -2,6 +2,16 @@ appId: com.sportystocks.twa
 ---
 - runFlow:
     when:
+      visible: 'Reveal your daily share'
+    commands:
+      - tapOn: 'Reveal your daily share'
+      - assertVisible: 'Added to your portfolio.'
+      - tapOn: 'Continue'
+      - extendedWaitUntil:
+          notVisible: 'Today’s free share'
+          timeout: 15000
+- runFlow:
+    when:
       visible: 'Continue'
     commands:
       - tapOn: 'Continue'

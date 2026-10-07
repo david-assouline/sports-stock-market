@@ -205,3 +205,5 @@ billing dependency is left out and in-app purchase tracking is off.
   Login, `trade_buy` → SpendCredits. No parameters, user IDs or amounts.
 - Verify: TikTok Events Manager → the app → Test events, using a build with
   `__DEV__` (debug mode logs to Logcat under `TikTok`).
+
+Daily-share reveal records `daily_share_revealed` with only the sport name. This is a client reveal interaction (it may repeat after restarting before acknowledgement), not a grant counter, registration or first-trade conversion. Gifts use a server BONUS ledger entry and never fire `trade_buy` or `first_trade`.

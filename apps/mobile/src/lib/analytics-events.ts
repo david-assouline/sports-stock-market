@@ -28,6 +28,7 @@ export type AnalyticsEvent =
       /** Raw Sporty Coin total; only its bucket is sent. */
       amount: number
     }
+  | { name: 'daily_share_revealed'; sport: string }
   | { name: 'invite_shared'; method: 'share_sheet' | 'email' }
   | {
       name: 'invite_redeemed'
@@ -66,6 +67,8 @@ export function eventParams(event: AnalyticsEvent): Params {
       return { with_team: event.withTeam ? 'yes' : 'no' }
     case 'first_trade':
       return { side: event.side, sport: short(event.sport) }
+    case 'daily_share_revealed':
+      return { sport: short(event.sport) }
     case 'my_team_set':
       return {
         ticker: short(event.ticker),

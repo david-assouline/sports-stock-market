@@ -167,10 +167,6 @@ function ProfileScreen() {
                 ]
               : []
           )}
-          cost={p.holdings.reduce(
-            (sum, h) => (h.team ? sum + h.totalCost : sum),
-            0
-          )}
         />
       ) : null}
 

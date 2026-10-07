@@ -218,7 +218,6 @@ export default function PlayerScreen() {
             ...h,
             secondary: secondaryById.get(h.teamId),
           }))}
-          cost={p.holdings.reduce((sum, h) => sum + h.totalCost, 0)}
         />
         {p.holdings.length ? (
           <View style={{ gap: 6 }}>

@@ -231,3 +231,24 @@ back, both Market direction labels and card navigation. Captures visually checke
 for latest results and compact holders. Evidence:
 `maestro-results/social-discovery-1791328095012`. All 79 unit tests, root/mobile
 types and lint, seven native YAML validations and diff checks pass. Preview only.
+
+## Daily share reveal — 2026-10-07
+
+`daily-share.yaml` covers the ready/revealed states, persistence across a process
+restart before dismissal, View team navigation, and absence after acknowledgement.
+Run `node scripts/run-native-account-flow.mjs daily` using the separate reward
+fixture documented in [native-test-account.md](native-test-account.md). It requires
+an unseen daily share and clears local app state on the disposable emulator.
+Opening the app can grant the fixture's hosted daily reward. Once acknowledged,
+wait for its next eligible day; do not reset the ledger to replay the flow.
+
+All commands passed on Android preview OTA
+`e7b86b42-7cd2-4e42-8eaf-ec7367a49412`, with ready, revealed and team screenshots
+visually inspected. Eight native YAML files validate. The hosted daily-share
+verifier additionally passed concurrent opens, same-day idempotency, cost basis,
+existing holding merge, ledger reconciliation, trade isolation and access checks.
+The SQL rollback fixture in `scripts/verify-game-layer.sql` was updated but not
+executed because no direct database connection was configured; the hosted API
+verification exercised the deployed reward implementation instead. Preview
+publication does not publish the mobile change to production or verify Ads
+attribution.

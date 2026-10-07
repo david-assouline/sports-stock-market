@@ -1,0 +1,74 @@
+appId: com.sportystocks.twa
+name: Daily share reveal, persisted reward and team navigation
+tags:
+  - authenticated
+  - rewards
+---
+- assertTrue:
+    condition: ${MAESTRO_E2E_EMAIL && /^sporty-e2e[+.-]/.test(MAESTRO_E2E_EMAIL) && MAESTRO_E2E_EMAIL.indexOf('appreview') === -1}
+    label: Use the dedicated daily-share account only
+- assertTrue:
+    condition: ${MAESTRO_E2E_PASSWORD && MAESTRO_E2E_USERNAME === 'daily_share_new'}
+    label: Dedicated pending daily share fixture is required
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Search teams'
+    timeout: 30000
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Search teams'
+    timeout: 30000
+- openLink: 'sportystocks://sign-in'
+- tapOn: 'Email'
+- inputText:
+    text: ${MAESTRO_E2E_EMAIL}
+    label: Enter dedicated reward fixture email
+- tapOn: 'Password'
+- inputText:
+    text: ${MAESTRO_E2E_PASSWORD}
+    label: Enter dedicated reward fixture password
+- hideKeyboard
+- tapOn: 'Sign in'
+- extendedWaitUntil:
+    visible: 'Home|Continue|Reveal your daily share'
+    timeout: 30000
+# Load the downloaded OTA without clearing the restored account session.
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Reveal your daily share'
+    timeout: 30000
+- assertVisible: 'Your daily share is ready.'
+- assertNotVisible: 'Added to your portfolio.'
+- takeScreenshot: daily-share-ready
+- tapOn: 'Reveal your daily share'
+- assertVisible: 'Today’s free share'
+- assertVisible: 'You got 1 .* share'
+- assertVisible: 'Added to your portfolio.'
+- takeScreenshot: daily-share-revealed
+# An unseen reward survives restart; it is not a second grant.
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Reveal your daily share'
+    timeout: 30000
+- tapOn: 'Reveal your daily share'
+- tapOn: 'View team'
+- runFlow: helpers/dismiss-reward.yaml
+- extendedWaitUntil:
+    visible: 'Buy'
+    timeout: 30000
+- assertVisible: 'Sell'
+- takeScreenshot: daily-share-team
+- stopApp
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: 'Home'
+    timeout: 30000
+- assertNotVisible: 'Reveal your daily share'

@@ -1,15 +1,13 @@
 import { radius } from '@sporty/brand'
 import { View } from 'react-native'
 
-import { Coin, Coins } from '@/components/coin'
+import { Coins } from '@/components/coin'
 import { GameProgress } from '@/components/game-progress'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { BackHeader, Screen } from '@/components/ui'
 import { useGame } from '@/lib/game'
 import { useTheme } from '@/theme/theme'
-
-const DAILY_VISIT_REWARD = 5
 
 export default function AchievementsScreen() {
   const game = useGame()
@@ -65,8 +63,7 @@ export default function AchievementsScreen() {
               : data.at_risk
                 ? 'Open today to keep it going.'
                 : 'Open the app to start your streak.'}{' '}
-            Daily visits earn <Coin size={10} color={c.text3} />
-            {DAILY_VISIT_REWARD}.
+            Open each day to discover a free team share.
           </Text>
           <View style={{ height: 1, backgroundColor: c.bg }} />
           <View

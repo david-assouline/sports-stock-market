@@ -24,7 +24,7 @@ appId: com.sportystocks.twa
 - hideKeyboard
 - tapOn: 'Sign in'
 - extendedWaitUntil:
-    visible: 'Home|Continue'
+    visible: 'Home|Continue|Reveal your daily share'
     timeout: 30000
 - runFlow: dismiss-reward.yaml
 - extendedWaitUntil:

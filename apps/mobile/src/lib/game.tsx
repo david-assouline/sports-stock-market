@@ -1,5 +1,7 @@
 import { radius } from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
+import { router } from 'expo-router'
+import { DailyShareReveal } from '@/components/daily-share-reveal'
 import {
   createContext,
   useCallback,
@@ -42,12 +44,23 @@ export interface GameBadge {
   reward: number
   earned_at: string | null
 }
+export interface DailyShare {
+  teamId: string
+  ticker: string
+  teamName: string
+  league: string
+  color: string
+  secondary: string | null
+  quantity: 1
+  value: number
+}
 export interface GameEvent {
   id: string
   kind: 'daily' | 'challenge' | 'badge' | 'milestone' | 'season'
   name: string
   amount: number
   detail: string
+  share?: DailyShare | null
 }
 export interface GameLayer {
   timezone: string
@@ -167,24 +180,27 @@ function RewardCelebration({
   const { c } = useTheme()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const first = events[0]?.id
+  const daily = events.find((e) => e.kind === 'daily' && e.share)
+  const acknowledging = useRef(false)
+  const first = daily ? undefined : events[0]?.id
   useEffect(() => {
     if (first)
       void Haptics.notificationAsync(
         Haptics.NotificationFeedbackType.Success
       ).catch(() => {})
   }, [first])
-  const acknowledge = async () => {
-    if (busy) return
+  const acknowledge = async (selected = events): Promise<boolean> => {
+    if (acknowledging.current) return false
+    acknowledging.current = true
     setBusy(true)
     setError(null)
-    const { error } = await supabase.rpc('ack_game_events', {
-      p_ids: events.map((e) => e.id),
-    })
-    if (error) setError('Could not close this update. Try again.')
-    else {
+    try {
+      const { error } = await supabase.rpc('ack_game_events', {
+        p_ids: selected.map((e) => e.id),
+      })
+      if (error) throw error
       // Acknowledged events are never shown again, so each is counted once.
-      for (const e of events)
+      for (const e of selected)
         if (e.kind === 'challenge' || e.kind === 'badge')
           void trackEvent({
             name:
@@ -192,8 +208,14 @@ function RewardCelebration({
             title: e.name,
           })
       await refresh()
+      return true
+    } catch {
+      setError('Could not close this update. Try again.')
+      return false
+    } finally {
+      acknowledging.current = false
+      setBusy(false)
     }
-    setBusy(false)
   }
   const total = events.reduce((sum, e) => sum + e.amount, 0)
   return (
@@ -201,7 +223,7 @@ function RewardCelebration({
       visible={events.length > 0}
       transparent
       animationType="fade"
-      onRequestClose={acknowledge}
+      onRequestClose={() => void acknowledge(daily ? [daily] : events)}
     >
       <View
         style={{
@@ -220,67 +242,87 @@ function RewardCelebration({
           }}
         >
           <ScrollView contentContainerStyle={{ gap: 16 }}>
-            <Icon name="trophy" size={40} color={c.trophy} />
-            <Text variant="title" weight="800">
-              {events.length === 1 ? events[0]?.name : 'Your game, growing.'}
-            </Text>
-            {total > 0 ? (
-              <Coins value={total} variant="display" signed />
-            ) : null}
-            {events.slice(0, 4).map((e) => (
-              <View key={e.id} style={{ gap: 3 }}>
-                <View
+            {daily?.share ? (
+              <DailyShareReveal
+                key={daily.id}
+                share={daily.share}
+                busy={busy}
+                error={error}
+                onContinue={() => void acknowledge([daily])}
+                onViewTeam={() => {
+                  void acknowledge([daily]).then((closed) => {
+                    if (closed && daily.share)
+                      router.push(`/team/${daily.share.teamId}`)
+                  })
+                }}
+              />
+            ) : (
+              <>
+                <Icon name="trophy" size={40} color={c.trophy} />
+                <Text variant="title" weight="800">
+                  {events.length === 1
+                    ? events[0]?.name
+                    : 'Your game, growing.'}
+                </Text>
+                {total > 0 ? (
+                  <Coins value={total} variant="display" signed />
+                ) : null}
+                {events.slice(0, 4).map((e) => (
+                  <View key={e.id} style={{ gap: 3 }}>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'baseline',
+                        gap: 8,
+                      }}
+                    >
+                      <Text variant="label" weight="700" style={{ flex: 1 }}>
+                        {e.name}
+                      </Text>
+                      {e.amount > 0 ? (
+                        <Coins value={e.amount} variant="label" signed />
+                      ) : null}
+                    </View>
+                    <Text variant="caption" color={c.text2}>
+                      {e.detail}
+                    </Text>
+                  </View>
+                ))}
+                {events.length > 4 ? (
+                  <Text variant="caption" color={c.text2}>
+                    Plus {events.length - 4} more updates. Your badges and
+                    challenge rewards are saved.
+                  </Text>
+                ) : null}
+                {error ? (
+                  <Text variant="caption" color={c.loss}>
+                    {error}
+                  </Text>
+                ) : null}
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Continue"
+                  disabled={busy}
+                  onPress={() => void acknowledge()}
                   style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'baseline',
-                    gap: 8,
+                    minHeight: 52,
+                    backgroundColor: c.ink,
+                    borderRadius: radius.button,
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
-                  <Text variant="label" weight="700" style={{ flex: 1 }}>
-                    {e.name}
-                  </Text>
-                  {e.amount > 0 ? (
-                    <Coins value={e.amount} variant="label" signed />
-                  ) : null}
-                </View>
-                <Text variant="caption" color={c.text2}>
-                  {e.detail}
-                </Text>
-              </View>
-            ))}
-            {events.length > 4 ? (
-              <Text variant="caption" color={c.text2}>
-                Plus {events.length - 4} more updates. Your badges and challenge
-                rewards are saved.
-              </Text>
-            ) : null}
-            {error ? (
-              <Text variant="caption" color={c.loss}>
-                {error}
-              </Text>
-            ) : null}
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Continue"
-              disabled={busy}
-              onPress={acknowledge}
-              style={{
-                minHeight: 52,
-                backgroundColor: c.ink,
-                borderRadius: radius.button,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              {busy ? (
-                <ActivityIndicator color={c.onInk} />
-              ) : (
-                <Text variant="label" color={c.onInk} weight="700">
-                  Continue
-                </Text>
-              )}
-            </Pressable>
+                  {busy ? (
+                    <ActivityIndicator color={c.onInk} />
+                  ) : (
+                    <Text variant="label" color={c.onInk} weight="700">
+                      Continue
+                    </Text>
+                  )}
+                </Pressable>
+              </>
+            )}
           </ScrollView>
         </View>
       </View>

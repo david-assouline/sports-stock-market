@@ -277,9 +277,13 @@ function Entry({
   const { c } = useTheme()
   const [expanded, setExpanded] = useState(false)
   const season = ['CHAMPIONSHIP', 'EXPIRY', 'SEASON_PAYOUT'].includes(t.type)
+  const shareReward =
+    t.type === 'BONUS' && t.amount === 0 && !!t.team_id && (t.quantity ?? 0) > 0
   const label = t.fresh_start
     ? 'Fresh start'
-    : (TYPE_LABELS[t.type] ?? 'Activity')
+    : shareReward
+      ? 'Free share'
+      : (TYPE_LABELS[t.type] ?? 'Activity')
   const team = lookup(t.team_id, t.team_name, t.sport)
   const title = team?.teamName ?? t.team_name ?? label
   const showPnl = t.type === 'SELL' || season
@@ -318,13 +322,19 @@ function Entry({
             >
               {title}
             </Text>
-            <Coins
-              value={t.amount}
-              signed
-              decimals={2}
-              variant="label"
-              weight="700"
-            />
+            {shareReward ? (
+              <Text variant="label" weight="700">
+                +{t.quantity} {t.quantity === 1 ? 'share' : 'shares'}
+              </Text>
+            ) : (
+              <Coins
+                value={t.amount}
+                signed
+                decimals={2}
+                variant="label"
+                weight="700"
+              />
+            )}
           </View>
           <View style={styles.between}>
             <Text
@@ -362,7 +372,13 @@ function Entry({
             <View style={styles.inline}>
               <Text variant="caption" color={c.text2}>
                 {t.quantity} {t.quantity === 1 ? 'share' : 'shares'}
-                {t.price_per_share !== null ? ' ×' : season ? ' · settled' : ''}
+                {t.price_per_share !== null
+                  ? shareReward
+                    ? ' · awarded at'
+                    : ' ×'
+                  : season
+                    ? ' · settled'
+                    : ''}
               </Text>
               {t.price_per_share !== null ? (
                 <Coins

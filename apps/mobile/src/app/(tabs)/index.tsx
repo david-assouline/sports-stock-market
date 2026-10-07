@@ -41,9 +41,13 @@ function HomeScreen() {
   const activity = useMarketActivity(activityScope)
   const rewardTotal = game.data?.earned
   const refreshPortfolio = portfolio.refresh
+  const refreshInvesting = investing.refresh
   useEffect(() => {
-    if (rewardTotal !== undefined) void refreshPortfolio()
-  }, [rewardTotal, refreshPortfolio])
+    if (rewardTotal !== undefined) {
+      void refreshPortfolio()
+      void refreshInvesting()
+    }
+  }, [rewardTotal, refreshPortfolio, refreshInvesting])
   const p = portfolio.data
   const up = (p?.dayChange ?? 0) >= 0
   const series = [...(history.data ?? []), ...(p ? [p.total] : [])]

@@ -645,3 +645,59 @@ Acceptance: keep compact holder rankings. Shared Home/Market team cards show the
 - [x] Record results and preview captures.
 
 Results: compact holders preserved. Home offers three increases/decreases via segmented control; Market pairs the biggest positive and negative move in the selected sport. Both use TeamHighlightCard with final W/L/T, team-perspective score, opponent, home/away and date. Hosted latest-result migration deployed and 12 anonymous results/source comparisons plus input bounds verified. 79 unit tests, root/mobile types/lint, seven native YAML validations and diff checks pass. Android social discovery passes across both mover directions, feed/profile/holder paths and Market card navigation; captures visually verified. Evidence: maestro-results/social-discovery-1791328095012. Preview OTA f16217b3-33e8-4ac5-9a45-d345c5dc21dc only; no production app publication, commit or push.
+
+## Holdings ring center — 2026-10-07
+
+Acceptance: percentage and Unrealized label remain centered on separate single lines inside the ring, including narrow phone layouts. Preserve team slices, labels and return arithmetic.
+
+- [x] Replace the padded center badge with fitted, centered brand text and inset its width from the ring's inner diameter.
+- [x] Verify root/mobile types and lint, and inspect the resulting diff.
+
+Checkpoint: the badge's horizontal padding consumed the narrow ring's text space, wrapping the percent sign. Both center text lines now fit independently within an explicit width.
+
+Results: HoldingsRing uses an inset center width, removes the padded badge, and fits each centered text line independently. Root `npm run type-check:once` / `npm run lint` and mobile `npx tsc --noEmit` / `npx expo lint` passed; formatting and diff checks passed. Native rendering has not been verified for this change. No app update published and no commit/push.
+
+Screenshot verification: published Android preview OTA 04b1f73e-386a-4c28-9708-b43e55d45522 (production unchanged). Dedicated account had no holdings, so inspected an existing public five-team profile read-only. Maestro navigation/capture passes; native screenshots show +10.98% on one line and Unrealized centered below, including a 360dp phone with 1.3 font scale. Captures: /tmp/sporty-holdings-ring-fixed.png and /tmp/sporty-holdings-ring-fixed-phone.png. Emulator density/font scale restored to 420/1.0. No trades, commits or pushes.
+
+## Empty holdings ring center — 2026-10-07
+
+Acceptance: both own and public profiles show only ring slices and external team labels; the center contains no text or badge.
+
+- [x] Remove the center overlay and unused return/cost calculations from HoldingsRing and both callers.
+- [x] Verify root/mobile typecheck/lint and native preview.
+
+Results: center overlay removed from HoldingsRing; unused cost prop/calculations removed from both own/public profile callers. Root/mobile types and lint plus diff checks pass. Android native read-only profile capture passes and visibly confirms an empty center with external team labels intact. Preview OTA dddcdb11-bfc3-4d62-ae34-fc63a7be21b3; screenshot /tmp/sporty-holdings-ring-empty.png. No production publication, trades, commit or push.
+
+## Daily free-share reward and reveal — 2026-10-07
+
+Acceptance: one daily share selected uniformly from active teams priced 3–7 Sporty Coins; server owns eligibility and exactly-once grant. Gifted holding uses award price as cost basis, is immediately sellable, and does not count as a user trade/first-trade conversion. Existing positions merge correctly. No eligible teams retains the 5-coin fallback. Mobile shows a ready card, tap-to-reveal crest/value, Added to your portfolio, View team and Continue. Challenges/badges remain intact and pending rewards survive retries/restarts.
+
+- [x] Implement and apply migration-first reward ledger/metadata changes with concurrent retry safety.
+- [x] Implement reveal UI, refresh affected portfolio reads, and update reward copy/analytics as appropriate.
+- [x] Verify regression coverage, root/mobile checks, hosted dedicated-account idempotency and Android preview capture.
+
+Decisions: server awards at first daily open as today, while the reveal hides the selected team until tapped. No paid trade is created by the gift. Preserve existing coin rewards and old event rendering compatibility. Production mobile publication and git commit/push are not part of this request.
+
+Results: migration `20261007132728_update_daily_visit_free_share.sql` applied to
+hosted Supabase. The server grants one random eligible share per local day,
+merges holdings at the award cost basis and records a zero-coin BONUS with a
+share snapshot. Existing daily rewards are preserved; no share grant changes
+first-trade flags. Mobile implements reduced-motion-aware reveal, reward-specific
+acknowledgement, View team, portfolio refresh and Free share Activity entries.
+`daily_share_revealed` is engagement only. Hosted dedicated-account verification
+passed initial and repeated execution, including six concurrent opens, accounting,
+trade isolation and access checks. Android native flow passed reveal/restarts/team
+navigation; screenshots visually inspected. 81 unit tests, eight native YAML
+validations, root/mobile typechecks and lint, formatting and diff checks pass.
+SQL rollback fixture was updated but not run (no direct database connection).
+Android preview OTA `e7b86b42-7cd2-4e42-8eaf-ec7367a49412` only; hosted reward
+logic is live, production mobile reveal unpublished. No commit or push.
+
+## Daily share reveal confetti — 2026-10-07
+
+Acceptance: one brief decorative burst on Reveal; no motion with reduced motion enabled; preserve reward accounting and usable buttons.
+
+- [x] Add a bounded native-driver confetti burst with no new dependencies.
+- [x] Verify root/mobile typechecks, lint and formatting.
+
+Results: Reveal triggers a 1.1-second gold/neutral confetti burst around the crest. Twenty fixed particles animate using native-driver transforms/opacity, ignore touch and accessibility traversal, and fade completely. Reduced motion skips the burst and stops it if enabled mid-animation; unmount stops animations. Root/mobile typechecks and lint plus formatting/diff checks passed. Device animation not visually verified; no OTA publication, commit or push.
