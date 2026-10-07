@@ -35,8 +35,9 @@ Sporty Stocks targets the Robinhood/Wealthsimple aesthetic — clean, minimal, e
 
 When asked to commit:
 
-- Never commit on the default branch (`master`) without checking first — branch if
-  the change warrants review
+- Work directly on the default branch (`master`, the main development branch).
+  The owner wants all work there; do not create feature branches unless explicitly
+  requested. Commit and push still require the user's request in that turn.
 - Stage deliberately. Do not blanket `git add -A` over unrelated noise; keep CLI
   scratch state (e.g. `supabase/.temp/`) out of the commit
 - Write a message that explains why, not just what
