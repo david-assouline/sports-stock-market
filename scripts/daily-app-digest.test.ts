@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+  digestWindow,
+  renderDailyDigest,
+  type DigestMetrics,
+} from '../src/lib/services/daily-app-digest-format'
+
+const metrics: DigestMetrics = {
+  new_accounts: 3,
+  registrations: 2,
+  buys: 5,
+  sells: 2,
+  traders: 3,
+  shares_traded: 14,
+  trade_volume: 123.45,
+  referrals_redeemed: 2,
+  referrals_completed: 1,
+  referral_bonus_coins: 100,
+  daily_open_players: 8,
+  daily_shares: 4,
+  share_value: 20,
+  fallback_coin_rewards: 0,
+  total_accounts: 100,
+  total_registered_accounts: 90,
+  total_traders: 50,
+}
+test('digest uses previous Toronto calendar day and 23/25-hour DST boundaries', () => {
+  const spring = digestWindow(new Date('2026-03-09T13:00:00Z'))
+  assert.equal(spring.day, '2026-03-08')
+  assert.equal(spring.start, '2026-03-08T05:00:00.000Z')
+  assert.equal(spring.end, '2026-03-09T04:00:00.000Z')
+  const fall = digestWindow(new Date('2026-11-02T14:00:00Z'))
+  assert.equal(fall.start, '2026-11-01T04:00:00.000Z')
+  assert.equal(fall.end, '2026-11-02T05:00:00.000Z')
+  assert.equal(digestWindow(new Date('2026-01-01T14:00:00Z')).day, '2025-12-31')
+})
+test('UTC cron delivery gates adapt to winter and summer and allow morning retries', () => {
+  assert.equal(digestWindow(new Date('2026-10-07T15:00:00Z')).due, true)
+  assert.equal(digestWindow(new Date('2026-10-07T18:00:00Z')).due, false)
+  assert.equal(digestWindow(new Date('2026-12-07T15:00:00Z')).due, false)
+  assert.equal(digestWindow(new Date('2026-12-07T16:00:00Z')).due, true)
+  assert.equal(digestWindow(new Date('2026-12-07T18:00:00Z')).due, true)
+})
+test('digest never calls unavailable downloads zero and keeps gifts separate from trades', () => {
+  const content = renderDailyDigest(
+    '2026-10-06',
+    metrics,
+    { ...metrics, buys: 0, sells: 0 },
+    { available: false, reason: 'API access missing <private>' }
+  )
+  assert.match(content.text, /New app installs \/ first opens: Unavailable/)
+  assert.match(content.text, /Referrals sent: Unavailable/)
+  assert.match(content.text, /Trades: 7/)
+  assert.match(content.text, /Daily shares awarded: 4/)
+  assert.match(content.text, /gifted shares excluded/)
+  assert.ok(content.html.includes('&lt;private&gt;'))
+  assert.ok(!content.html.includes('<private>'))
+  assert.ok(!content.text.includes('Infinity'))
+})
+test('digest includes referral sends and omits the requested footer in HTML and text', () => {
+  const content = renderDailyDigest('2026-10-06', metrics, metrics, {
+    available: true,
+    firstOpens: 12,
+    androidFirstOpens: 10,
+    iosFirstOpens: 2,
+    activeUsers: 20,
+    sessions: 25,
+    firstTradeEvents: 4,
+    referralsSent: 6,
+    timezone: 'America/Toronto',
+    thresholded: true,
+  })
+  assert.match(content.text, /10 Android · 2 iOS/)
+  assert.match(content.text, /Referrals sent: 6/)
+  for (const body of [content.text, content.html]) {
+    assert.doesNotMatch(
+      body,
+      /registered players|players who have traded|View app analytics/
+    )
+    assert.doesNotMatch(
+      body,
+      /Database metrics cover|Registrations count|First opens measure|GA4 uses|Recorded daily app opens omit/
+    )
+  }
+  assert.match(content.text, /same as previous day|\+0%/)
+})

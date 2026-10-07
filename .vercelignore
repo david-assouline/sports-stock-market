@@ -1,0 +1,17 @@
+# Upload only website source/configuration and shared brand code.
+# Native app builds use EAS; local credentials/artifacts stay on this machine.
+/*
+!src
+!public
+!packages
+!package.json
+!package-lock.json
+!tsconfig.json
+!next.config.ts
+!next-env.d.ts
+!postcss.config.mjs
+!vercel.json
+!.vercelignore
+packages/**/node_modules
+**/.DS_Store
+**/*.tsbuildinfo

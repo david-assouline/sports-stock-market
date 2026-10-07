@@ -1,0 +1,51 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { config } from 'dotenv'
+import { createClient } from '@supabase/supabase-js'
+import {
+  digestMetricsSchema,
+  digestWindow,
+  renderDailyDigest,
+} from '../src/lib/services/daily-app-digest-format'
+import { getAppAnalytics } from '../src/lib/services/app-analytics-report'
+
+async function main() {
+  config({ path: '.env.local', quiet: true })
+  if (process.argv.includes('--with-google'))
+    process.env.GA4_SERVICE_ACCOUNT_JSON = readFileSync(
+      'apps/mobile/google-service-account.json',
+      'utf8'
+    )
+  const db = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false } }
+  )
+  const window = digestWindow()
+  const [current, previous, analytics] = await Promise.all([
+    db.rpc('get_daily_app_digest', {
+      p_start: window.start,
+      p_end: window.end,
+    }),
+    db.rpc('get_daily_app_digest', {
+      p_start: window.previousStart,
+      p_end: window.start,
+    }),
+    getAppAnalytics(window.day),
+  ])
+  if (current.error || previous.error)
+    throw new Error('Digest database reads failed')
+  const content = renderDailyDigest(
+    window.day,
+    digestMetricsSchema.parse(current.data),
+    digestMetricsSchema.parse(previous.data),
+    analytics
+  )
+  writeFileSync('/tmp/sporty-daily-summary.html', content.html, { mode: 0o600 })
+  writeFileSync('/tmp/sporty-daily-summary.txt', content.text, { mode: 0o600 })
+  console.log(content.text)
+  console.log('Read-only email preview: /tmp/sporty-daily-summary.html')
+}
+void main().catch(() => {
+  console.error('Digest preview failed; no email was sent.')
+  process.exitCode = 1
+})

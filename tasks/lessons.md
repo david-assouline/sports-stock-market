@@ -222,3 +222,19 @@
 
 - Detection: react-hooks/refs lint rejects reading an Animated.Value ref during render and passing it into styles/interpolate.
 - Prevention: store the stable Animated.Value through a lazy useState initializer; reserve ref reads for effects/handlers. Do not suppress the compiler rule.
+
+## 2026-10-07 — Digest runtime and delivery retries
+
+- Detection: tsx preview rejected top-level await because the root project emits CommonJS.
+- Prevention: wrap standalone TypeScript entrypoints in an async main and handle failure explicitly.
+- Review: Resend idempotency compares payloads; recomputing a report after delayed GA ingestion can change its body. Persist the rendered payload before sending and reuse it for retries.
+
+## 2026-10-07 — Website deployment upload boundaries
+
+- Detection: direct CLI deployment included generated mobile Pods and failed on an SDK framework symlink; the first upload also exceeded Vercel's file-count limit.
+- Prevention: keep a root .vercelignore that excludes the EAS mobile workspace, credentials and local artifacts from website deployments. Use the CLI archive option when the source tree exceeds the file-count limit.
+
+## 2026-10-07 — Daily summary email density
+
+- Correction: owner requested removal of lifetime counts, analytics link and explanatory footer.
+- Prevention: keep daily email focused on daily metrics; retain metric semantics in the operational documentation. Include referral sharing activity alongside redemptions and activations.

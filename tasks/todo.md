@@ -701,3 +701,37 @@ Acceptance: one brief decorative burst on Reveal; no motion with reduced motion 
 - [x] Verify root/mobile typechecks, lint and formatting.
 
 Results: Reveal triggers a 1.1-second gold/neutral confetti burst around the crest. Twenty fixed particles animate using native-driver transforms/opacity, ignore touch and accessibility traversal, and fade completely. Reduced motion skips the burst and stops it if enabled mid-animation; unmount stops animations. Root/mobile typechecks and lint plus formatting/diff checks passed. Device animation not visually verified; no OTA publication, commit or push.
+
+## Publish daily reveal confetti — 2026-10-07
+
+Acceptance: publish committed Android reveal/confetti to the production EAS channel and verify the update target and runtime.
+
+- [x] Confirm clean committed source and existing production profile.
+- [x] Publish Android OTA and inspect EAS publication receipt.
+
+Verification: 81 unit tests, eight native YAML validations and root/mobile typechecks/lint passed for the committed source. Confetti has not yet been visually verified on a device.
+
+Results: EAS confirmed Android production publication, update group `f9326cb4-b727-4071-87c0-a9e92f9d254d`, Android update `01a116e4-5fba-7d94-9ab7-76c08a14ed75`, runtime `3fc0228c5fd94ed74128ffd736835c5a151e2f7b`. Export and upload succeeded. Includes daily reveal/confetti and empty ring from commit `33e1323`; only the task log changed afterward. Device receipt/animation remains unverified. No store build or git commit/push.
+
+## Daily app email cron — 2026-10-07
+
+Acceptance: application-owned cron sends yesterday's Sporty Stocks summary to the owner's requested email at 11:00 America/Toronto, covering GA4 first opens and database registrations/trades/referrals/activity. Exclude dedicated QA; distinguish unavailable analytics from zero; prevent duplicate daily sends; protect endpoint with CRON_SECRET. No ChatGPT scheduled automation.
+
+- [x] Add private hosted aggregate/report-delivery migration and verify access boundaries.
+- [x] Implement timezone-aware digest, GA4 reader, Resend email and authenticated Vercel cron.
+- [x] Verify DST/failure cases, types/lint/build and preview report; verify delivery idempotency in production below.
+- [x] Configure production credentials/access, deploy and verify initial delivery.
+
+Schedule: 11:00 Toronto (owner requested), previous calendar day. GA4 data may still be processing; first_open is first launch per app installation, not exact store download count. Google Analytics Data API is enabled and the approved restricted Viewer access is saved. Live report reads succeeded: October 6 shows 1 Android first open, 5 active users, 19 sessions and 1 first-trade event. GA4's reporting timezone is America/Los_Angeles, disclosed separately from Toronto database boundaries.
+
+Results: both reporting migrations applied to hosted Supabase; 17 aggregate metrics independently reconciled against paginated source rows and anonymous/authenticated access denied. 87 unit tests, root typecheck/lint, local production build and hosted production build pass. Deployment `dpl_FYyBsD3SewyFU29zy5mMzArB5N6S` is READY and aliased to sportystocks.com. Vercel project API confirms the daily digest cron is enabled. Unauthenticated endpoint returns 401. Three concurrent authenticated manual requests yielded exactly one sent email and two already_sent responses; another retry also returned already_sent. October 6 report record is SENT with analyticsAvailable=true; Resend email `01a1176d-2708-7256-99e2-25031a3bc927` is delivered. Root .vercelignore allowlist fixes generated native symlink/file-count upload failures and reduces website source upload to 2.1 MB. No commit/push.
+
+## Streamline daily email and add referrals sent — 2026-10-07
+
+Acceptance: omit lifetime totals, analytics link and explanatory footer in HTML/text; include referrals sent from native invite_shared events; retain unavailable handling and daily delivery guard.
+
+- [x] Update renderer and GA4 event aggregate.
+- [x] Verify unit coverage, live preview, root checks and production build.
+- [x] Deploy and verify the updated production cron.
+
+Results: HTML and plain-text footer/lifetime totals removed, and referrals sent aggregates native invite_shared events across Android/iOS. Live preview shows the requested compact format and referrals sent=0 for October 6. Regression assertions cover referral aggregation and footer absence. 87 tests, root types/lint, local and hosted builds pass. Production deployment dpl_G61H72GxzzgEDoPFnurpjEikB1Ba is READY and aliased to sportystocks.com; authenticated production retry returned already_sent. Future daily reports use the new format; previously sent/persisted reports remain unchanged. No additional email, commit or push.

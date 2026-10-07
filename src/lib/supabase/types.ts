@@ -33,6 +33,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      daily_app_digest_deliveries: {
+        Row: {
+          report_day: string
+          attempt_id: string
+          status: 'PENDING' | 'SENT' | 'FAILED'
+          lease_expires_at: string
+          email_id: string | null
+          error: string | null
+          payload: Json | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          report_day: string
+          attempt_id: string
+          status: 'PENDING' | 'SENT' | 'FAILED'
+          lease_expires_at: string
+          email_id?: string | null
+          error?: string | null
+          payload?: Json | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          report_day?: string
+          attempt_id?: string
+          status?: 'PENDING' | 'SENT' | 'FAILED'
+          lease_expires_at?: string
+          email_id?: string | null
+          error?: string | null
+          payload?: Json | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       feedback: {
         Row: {
           id: string
@@ -511,6 +547,28 @@ export type Database = {
     }
     Views: Record<string, never>
     Functions: {
+      get_daily_app_digest: {
+        Args: { p_start: string; p_end: string }
+        Returns: {
+          new_accounts: number
+          registrations: number
+          buys: number
+          sells: number
+          traders: number
+          shares_traded: number
+          trade_volume: number
+          referrals_redeemed: number
+          referrals_completed: number
+          referral_bonus_coins: number
+          daily_open_players: number
+          daily_shares: number
+          share_value: number
+          fallback_coin_rewards: number
+          total_accounts: number
+          total_registered_accounts: number
+          total_traders: number
+        }
+      }
       get_public_leaderboard: {
         Args: Record<string, never>
         Returns: {
