@@ -253,3 +253,13 @@
 
 - Detection: allocation audit dry run failed with `42703: column referrals.id does not exist` before any account writes; referrals uses referred_id as its primary key.
 - Prevention: inspect schema keys before using a shared pagination helper, and parameterize its deterministic ordering column.
+
+## 2026-10-13 — Random allocations must stay random to the last cent
+
+- Correction: owner saw every seeded portfolio holding the same team; the October 7 exact-change tail used "fewest shares", which always picked the priciest team (in all 168 accounts, largest holding for 125).
+- Prevention: never finish a random allocation with a deterministic optimizer. Fill exact change from random valid choices, and test the distribution across many runs (team frequency, largest-holding concentration), not just one plan.
+
+## 2026-10-13 — Shared checkout with other threads
+
+- Detection: ran `git checkout <file>` to drop my own edit while another thread had uncommitted work in the same checkout.
+- Prevention: undo my own edits by editing them back, never by checkout/restore of a shared file; stage only my own files by path.

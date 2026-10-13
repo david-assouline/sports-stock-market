@@ -20,27 +20,33 @@ export function planPortfolio(balance, teams, pick = randomInt) {
   const add = (team, quantity) => {
     quantities.set(team.id, (quantities.get(team.id) ?? 0) + quantity)
   }
-  // Randomly spread most of the balance over 6–10 teams. Reserve a tail
-  // for exact change so whole shares do not leave avoidable unused coins.
-  const count = Math.min(6 + pick(5), affordable.length)
-  const budget = Math.floor((balance * 0.85) / count)
+  // Spread 80–95% of the balance over 5–12 random teams with random
+  // (Dirichlet-style) weights, so both the mix and the sizes differ per user.
+  const count = Math.min(5 + pick(8), affordable.length)
+  const chosen = affordable.slice(0, count)
+  const weights = chosen.map(() => -Math.log((pick(1_000_000) + 1) / 1_000_001))
+  const total = weights.reduce((sum, w) => sum + w, 0)
+  const budget = Math.floor((balance * (80 + pick(16))) / 100)
   let remaining = balance
-  for (const team of affordable.slice(0, count)) {
-    const quantity = Math.floor(budget / team.cents)
+  chosen.forEach((team, i) => {
+    const quantity = Math.floor((budget * weights[i]) / total / team.cents)
     if (quantity > 0) {
       add(team, quantity)
       remaining -= quantity * team.cents
     }
-  }
-  let tail = exactChange(remaining, affordable)
+  })
+  // Spend what is left to the cent where whole shares allow it. The change is
+  // made from random teams (mostly ones already picked), never "fewest shares",
+  // which always reached for the priciest team and made portfolios look alike.
+  let tail = exactChange(remaining, affordable, quantities, pick)
   if (tail.spent !== remaining) {
-    // If the chosen random prefix obstructs optimal spending, solve the
-    // entire balance instead; maximum spend takes precedence over variety.
-    const optimal = exactChange(balance, affordable)
-    if (optimal.spent > balance - remaining + tail.spent) {
+    // The random prefix can obstruct a full spend; then re-solve the whole
+    // balance. Maximum spend takes precedence over the prefix.
+    const whole = exactChange(balance, affordable, new Map(), pick)
+    if (whole.spent > balance - remaining + tail.spent) {
       quantities.clear()
       remaining = balance
-      tail = optimal
+      tail = whole
     }
   }
   for (const { team, quantity } of tail.positions) add(team, quantity)
@@ -64,27 +70,33 @@ function shuffle(items, pick) {
   return result
 }
 
-/** Unbounded coin change: highest reachable amount, fewest tail shares. */
-function exactChange(budget, teams) {
+/** Highest reachable amount, built share by share from random valid teams. */
+function exactChange(budget, teams, held, pick) {
   if (budget > 2_000_000)
     throw new Error('Allocation budget exceeds audited planner limit')
-  const counts = new Int32Array(budget + 1).fill(2_147_483_647)
-  const chosen = new Int32Array(budget + 1).fill(-1)
-  counts[0] = 0
+  const reachable = new Uint8Array(budget + 1)
+  reachable[0] = 1
   for (let amount = 1; amount <= budget; amount++) {
-    for (let index = 0; index < teams.length; index++) {
-      const price = teams[index].cents
-      if (price <= amount && counts[amount - price] + 1 < counts[amount]) {
-        counts[amount] = counts[amount - price] + 1
-        chosen[amount] = index
+    for (const team of teams) {
+      if (team.cents <= amount && reachable[amount - team.cents]) {
+        reachable[amount] = 1
+        break
       }
     }
   }
   let spent = budget
-  while (spent > 0 && chosen[spent] < 0) spent--
+  while (spent > 0 && !reachable[spent]) spent--
   const quantities = new Map()
   for (let amount = spent; amount > 0;) {
-    const team = teams[chosen[amount]]
+    const valid = teams.filter(
+      (t) => t.cents <= amount && reachable[amount - t.cents]
+    )
+    const preferred = valid.filter(
+      (t) => held.has(t.id) || quantities.has(t.id)
+    )
+    // Usually top up a team already in the portfolio; sometimes add a new one.
+    const pool = preferred.length && pick(5) > 0 ? preferred : valid
+    const team = pool[pick(pool.length)]
     quantities.set(team.id, (quantities.get(team.id) ?? 0) + 1)
     amount -= team.cents
   }
