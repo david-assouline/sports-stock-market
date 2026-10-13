@@ -76,12 +76,12 @@ export function GameProgress({ full = false }: { full?: boolean }) {
               ).length > 0 ? (
                 <ClaimChip
                   rewardKey={`challenge:${data.week}:${challenge.key}`}
-                  count={
+                  shares={sharesIn(
                     giftsFor(
                       game.unclaimed,
                       `challenge:${data.week}:${challenge.key}`
-                    ).length
-                  }
+                    )
+                  )}
                 />
               ) : challenge.rewarded ? (
                 <TrophyChip>
@@ -155,9 +155,9 @@ export function GameProgress({ full = false }: { full?: boolean }) {
             <BadgeRow key={badge.key} badge={badge} />
           ))}
           <Text variant="caption" color={c.text3}>
-            Each badge pays 2 free shares, once. Weekly challenges pay 1 free
-            share each week. Each share is a random active team, added to your
-            portfolio.
+            Badges pay once and weekly challenges pay every week. Each gift is
+            shares of one random active team; ×N is how many. Tap a gift to add
+            it to your gift box on Home.
           </Text>
         </>
       ) : null}
@@ -182,11 +182,22 @@ function giftsFor(gifts: GameEvent[], key: string) {
   return gifts.filter((g) => g.key === key || g.key?.startsWith(`${key}:`))
 }
 
+/** Shares across gifts; each gift multiplies one team. */
+function sharesIn(gifts: GameEvent[]) {
+  return gifts.reduce((sum, g) => sum + (g.share?.quantity ?? 1), 0)
+}
+
 /**
  * Earned gifts waiting on their reward. Tapping pops the chip, sends the gift
  * glyph up and away toward the inbox, then moves the gifts there.
  */
-function ClaimChip({ rewardKey, count }: { rewardKey: string; count: number }) {
+function ClaimChip({
+  rewardKey,
+  shares,
+}: {
+  rewardKey: string
+  shares: number
+}) {
   const { c } = useTheme()
   const { claimGifts } = useGame()
   const [busy, setBusy] = useState(false)
@@ -235,9 +246,9 @@ function ClaimChip({ rewardKey, count }: { rewardKey: string; count: number }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          count === 1
-            ? 'Add 1 gift to your gift box'
-            : `Add ${count} gifts to your gift box`
+          shares === 1
+            ? 'Add your 1-share gift to your gift box'
+            : `Add your ${shares}-share gift to your gift box`
         }
         accessibilityState={{ disabled: busy }}
         accessibilityHint={failed ? 'That did not work. Try again.' : undefined}
@@ -266,7 +277,7 @@ function ClaimChip({ rewardKey, count }: { rewardKey: string; count: number }) {
         >
           <Icon name="gift" size={13} color={c.onTrophy} strokeWidth={2.4} />
           <Text variant="caption" weight="700" color={c.onTrophy}>
-            {count}
+            {`×${shares}`}
           </Text>
         </Animated.View>
       </Pressable>
@@ -376,7 +387,7 @@ function Reward({
       ) : null}
       <Icon name="gift" size={13} color={coinColor ?? color} />
       <Text variant="caption" weight={weight} color={color}>
-        {openings}
+        {`×${openings}`}
       </Text>
     </View>
   )
@@ -413,7 +424,10 @@ function BadgeRow({ badge }: { badge: GameBadge }) {
         </Text>
       </View>
       {waiting.length > 0 ? (
-        <ClaimChip rewardKey={`badge:${badge.key}`} count={waiting.length} />
+        <ClaimChip
+          rewardKey={`badge:${badge.key}`}
+          shares={sharesIn(waiting)}
+        />
       ) : earned ? (
         <View accessibilityLabel={`Earned ${earned}`}>
           <TrophyChip>

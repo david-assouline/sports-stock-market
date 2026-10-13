@@ -485,14 +485,15 @@ export async function reportPlayer(
 // Referrals
 // ---------------------------------------------------------------------------
 
-export const INVITE_BONUS = 100
+/** Shares in the gift each player gets once the invited player first trades. */
+export const INVITE_GIFT_SHARES = 25
 
 export function inviteUrl(code: string) {
   return `https://www.sportystocks.com/i/${code}`
 }
 
 export function inviteMessage(code: string) {
-  return `Trade your favorite teams with me on Sporty Stocks. We both get ${INVITE_BONUS} Sporty Coins after your first trade: ${inviteUrl(code)}`
+  return `Trade your favorite teams with me on Sporty Stocks. We each get ${INVITE_GIFT_SHARES} free shares of a random team after your first trade: ${inviteUrl(code)}`
 }
 
 export function useMyReferral() {

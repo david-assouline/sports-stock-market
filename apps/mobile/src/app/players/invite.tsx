@@ -1,4 +1,4 @@
-import { formatCoins, radius } from '@sporty/brand'
+import { radius } from '@sporty/brand'
 import { useState } from 'react'
 import { Share, View } from 'react-native'
 
@@ -7,6 +7,7 @@ import { Button, TextField } from '@/components/form'
 import { Text } from '@/components/text'
 import { BackHeader, Screen, StateNote } from '@/components/ui'
 import {
+  INVITE_GIFT_SHARES,
   inviteMessage,
   normalizeInviteCode,
   redeemReferralCode,
@@ -22,7 +23,6 @@ interface Notice {
   ok: boolean
   text: string
   /** Bonus amount shown with the coin glyph after the text. */
-  bonus?: number
 }
 
 export default function InviteScreen() {
@@ -57,12 +57,11 @@ export default function InviteScreen() {
         result.status === 'COMPLETED'
           ? {
               ok: true,
-              text: `You joined ${result.referrer_username}’s invite. Your bonus is in:`,
-              bonus: 100,
+              text: `You joined ${result.referrer_username}’s invite. Your ${INVITE_GIFT_SHARES}-share gift is in your gift box on Home.`,
             }
           : {
               ok: true,
-              text: `You joined ${result.referrer_username}’s invite. Your bonus arrives after your first trade.`,
+              text: `You joined ${result.referrer_username}’s invite. Your ${INVITE_GIFT_SHARES}-share gift arrives after your first trade.`,
             }
       )
       await referral.refresh()
@@ -130,7 +129,8 @@ export default function InviteScreen() {
           Bring your people.
         </Text>
         <Text variant="body" color={c.text2}>
-          You both get {formatCoins(100)} Sporty Coins after their first trade.
+          You each get a gift of {INVITE_GIFT_SHARES} shares of a random team
+          after their first trade.
         </Text>
       </View>
 
@@ -258,7 +258,6 @@ function NoticeLine({ notice }: { notice: Notice | null }) {
       <Text variant="body" color={notice.ok ? c.text : c.loss}>
         {notice.text}
       </Text>
-      {notice.bonus ? <Coins value={notice.bonus} variant="body" /> : null}
     </View>
   )
 }

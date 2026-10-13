@@ -1,7 +1,10 @@
 import { z } from 'zod'
 
-/** Bonus each player gets once the invited player makes their first trade. */
-export const INVITE_BONUS_SC = 100
+/**
+ * Shares of one random team in the gift each player gets once the invited
+ * player makes their first trade (complete_referral grants it).
+ */
+export const INVITE_GIFT_SHARES = 25
 
 /** Invite codes: 6 chars from an alphabet without look-alikes (no I, L, O, 0, 1). */
 export const inviteCodeSchema = z

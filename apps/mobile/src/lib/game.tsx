@@ -55,7 +55,10 @@ export interface DailyShare {
   league: string
   color: string
   secondary: string | null
-  quantity: 1
+  /** Shares of the team in this gift (a multiplier, 25 for the invite bonus). */
+  quantity: number
+  /** Price per share when awarded; value is the whole gift. */
+  price?: number
   value: number
   /** Eligible teams in the draw; absent on rewards granted before the reel. */
   pool?: number
@@ -68,7 +71,7 @@ export interface GameEvent {
   key?: string
   /** Share gifts: false while the gift still waits on its challenge or badge chip. */
   claimed?: boolean
-  kind: 'daily' | 'challenge' | 'badge' | 'milestone' | 'season'
+  kind: 'daily' | 'challenge' | 'badge' | 'milestone' | 'season' | 'referral'
   name: string
   amount: number
   detail: string

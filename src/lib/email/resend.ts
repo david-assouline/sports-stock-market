@@ -434,13 +434,13 @@ export async function sendInviteEmail({
   inviterName,
   code,
   inviteLink,
-  bonusAmount,
+  giftShares,
 }: {
   toEmail: string
   inviterName: string
   code: string
   inviteLink: string
-  bonusAmount: number
+  giftShares: number
 }): Promise<{ success: boolean; error?: string }> {
   if (!process.env.RESEND_API_KEY) {
     console.error('RESEND_API_KEY is not set')
@@ -458,7 +458,7 @@ export async function sendInviteEmail({
       subject: `${inviterName} invited you to Sporty Stocks`,
       text: [
         `${inviterName} invited you to Sporty Stocks.`,
-        `You both get ${bonusAmount} SC after your first trade.`,
+        `You each get ${giftShares} free shares of a random team after your first trade.`,
         `Your invite code: ${code}`,
         `Get the app: ${inviteLink}`,
         `Install the app, then enter the code when you create your account.`,
@@ -529,7 +529,7 @@ export async function sendInviteEmail({
             <div class="container">
               <h1>${name} invited you to Sporty Stocks</h1>
 
-              <p>Buy shares in your teams. You both get <strong>${bonusAmount} SC</strong> after your first trade.</p>
+              <p>Buy shares in your teams. You each get <strong>${giftShares} free shares</strong> of a random team after your first trade.</p>
 
               <div class="code">${safeCode}</div>
 

@@ -5,7 +5,7 @@ import { LandingFooter } from '@/components/landing-footer'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { SiteHeader } from '@/components/marketing/site-header'
 import {
-  INVITE_BONUS_SC,
+  INVITE_GIFT_SHARES,
   inviteCodeSchema,
   publicUsername,
 } from '@/lib/referrals'
@@ -61,8 +61,8 @@ export default async function InvitePage({ params }: InvitePageProps) {
               {invite.username} invited you to Sporty Stocks
             </h1>
             <p className="text-lg text-text-2">
-              You both get <Coins value={INVITE_BONUS_SC} /> after your first
-              trade.
+              You each get {INVITE_GIFT_SHARES} free shares of a random team
+              after your first trade.
             </p>
 
             <div className="flex w-full flex-wrap items-center gap-4 rounded-xl border border-border bg-surface p-5">

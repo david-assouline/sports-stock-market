@@ -18,6 +18,7 @@ interface Toast {
   key: string
   kind: 'challenge' | 'badge'
   name: string
+  /** Shares across this reward's gifts. */
   gifts: number
 }
 
@@ -63,7 +64,7 @@ export function RewardToast({
           key,
           kind: e.kind,
           name: e.name,
-          gifts: (pending.get(key)?.gifts ?? 0) + 1,
+          gifts: (pending.get(key)?.gifts ?? 0) + (e.share.quantity || 1),
         })
       }
     return [...pending.values()].find((t) => !shown.includes(t.key))
@@ -194,7 +195,7 @@ export function RewardToast({
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
           <Icon name="gift" size={15} color={c.onTrophy} strokeWidth={2.4} />
           <Text variant="label" weight="700" color={c.onTrophy}>
-            {toast.gifts}
+            {`×${toast.gifts}`}
           </Text>
         </View>
       </Pressable>

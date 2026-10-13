@@ -41,7 +41,7 @@ export type AnalyticsEvent =
   | {
       name: 'daily_share_revealed'
       sport: string
-      source: 'daily' | 'challenge' | 'badge'
+      source: 'daily' | 'challenge' | 'badge' | 'referral'
     }
   | { name: 'invite_shared'; method: 'share_sheet' | 'email' }
   | {

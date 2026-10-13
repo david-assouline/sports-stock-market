@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 
 import { sendInviteEmail } from '@/lib/email/resend'
-import { INVITE_BONUS_SC, inviteUrl, publicUsername } from '@/lib/referrals'
+import { INVITE_GIFT_SHARES, inviteUrl, publicUsername } from '@/lib/referrals'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 const bodySchema = z.object({
@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
     inviterName: publicUsername(inviter.username),
     code: inviter.referral_code,
     inviteLink: inviteUrl(inviter.referral_code),
-    bonusAmount: INVITE_BONUS_SC,
+    giftShares: INVITE_GIFT_SHARES,
   })
 
   if (!result.success) {

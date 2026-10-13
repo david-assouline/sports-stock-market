@@ -98,6 +98,7 @@ const SOURCE = {
   daily: 'Daily reward',
   challenge: 'Weekly challenge',
   badge: 'Badge unlocked',
+  referral: 'Invite bonus',
 } as const
 type Source = keyof typeof SOURCE
 
@@ -115,7 +116,7 @@ export function DailyShareReveal({
   /** Which reward paid this opening; anything else reads as the daily share. */
   kind?: string
   name?: string
-  /** Unopened shares including this one. */
+  /** Unopened gifts including this one. */
   remaining?: number
   busy: boolean
   error: string | null
@@ -124,7 +125,11 @@ export function DailyShareReveal({
 }) {
   const { c } = useTheme()
   const source: Source =
-    kind === 'challenge' || kind === 'badge' ? kind : 'daily'
+    kind === 'challenge' || kind === 'badge' || kind === 'referral'
+      ? kind
+      : 'daily'
+  // One gift can hold several shares of the same team.
+  const quantity = Math.max(1, Math.floor(share.quantity || 1))
   const [phase, setPhase] = useState<Phase>('ready')
   const [reel, setReel] = useState<ReelTeam[] | null | undefined>()
   const [showConfetti, setShowConfetti] = useState(false)
@@ -258,12 +263,24 @@ export function DailyShareReveal({
             ? 'Today’s free share'
             : 'Your daily share is ready.'
           : revealed
-            ? 'Your free share'
-            : (name ?? 'Your free share is ready.')}
+            ? quantity > 1
+              ? 'Your free shares'
+              : 'Your free share'
+            : source === 'referral'
+              ? 'Thanks for bringing a friend.'
+              : (name ?? 'Your gift is ready.')}
       </Text>
+      {!revealed && quantity > 1 ? (
+        <Text
+          variant="headline"
+          weight="800"
+          color={c.text}
+          align="center"
+        >{`×${quantity} shares of one team`}</Text>
+      ) : null}
       {!revealed && remaining > 1 ? (
         <Text variant="label" color={c.text2} align="center">
-          {`${remaining} free shares to open`}
+          {`${remaining} gifts to open`}
         </Text>
       ) : null}
 
@@ -374,7 +391,9 @@ export function DailyShareReveal({
             />
           )}
           <Text variant="headline" weight="700" align="center">
-            You got 1 {share.teamName} share
+            {quantity > 1
+              ? `You got ${quantity} ${share.teamName} shares`
+              : `You got 1 ${share.teamName} share`}
           </Text>
           <View style={{ alignItems: 'center', gap: 4 }}>
             <Coins value={share.value} variant="title" weight="700" />
