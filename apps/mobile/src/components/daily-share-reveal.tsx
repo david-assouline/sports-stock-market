@@ -94,20 +94,37 @@ async function loadReel(share: DailyShare): Promise<ReelTeam[] | null> {
 
 type Phase = 'ready' | 'spinning' | 'revealed'
 
+const SOURCE = {
+  daily: 'Daily reward',
+  challenge: 'Weekly challenge',
+  badge: 'Badge unlocked',
+} as const
+type Source = keyof typeof SOURCE
+
 export function DailyShareReveal({
   share,
+  kind,
+  name,
+  remaining = 1,
   busy,
   error,
   onContinue,
   onViewTeam,
 }: {
   share: DailyShare
+  /** Which reward paid this opening; anything else reads as the daily share. */
+  kind?: string
+  name?: string
+  /** Unopened shares including this one. */
+  remaining?: number
   busy: boolean
   error: string | null
   onContinue: () => void
   onViewTeam: () => void
 }) {
   const { c } = useTheme()
+  const source: Source =
+    kind === 'challenge' || kind === 'badge' ? kind : 'daily'
   const [phase, setPhase] = useState<Phase>('ready')
   const [reel, setReel] = useState<ReelTeam[] | null | undefined>()
   const [showConfetti, setShowConfetti] = useState(false)
@@ -193,6 +210,7 @@ export function DailyShareReveal({
     void trackEvent({
       name: 'daily_share_revealed',
       sport: sportName(share.league),
+      source,
     })
     // Without a reel (or with reduced motion) show the result straight away.
     if (!reel || reduceMotion.current) {
@@ -227,7 +245,7 @@ export function DailyShareReveal({
   return (
     <View style={{ gap: 18 }}>
       <Text variant="overline" color={c.text3} align="center">
-        Daily reward
+        {SOURCE[source]}
       </Text>
       <Text
         variant="title"
@@ -235,8 +253,19 @@ export function DailyShareReveal({
         align="center"
         accessibilityRole="header"
       >
-        {revealed ? 'Today’s free share' : 'Your daily share is ready.'}
+        {source === 'daily'
+          ? revealed
+            ? 'Today’s free share'
+            : 'Your daily share is ready.'
+          : revealed
+            ? 'Your free share'
+            : (name ?? 'Your free share is ready.')}
       </Text>
+      {!revealed && remaining > 1 ? (
+        <Text variant="label" color={c.text2} align="center">
+          {`${remaining} free shares to open`}
+        </Text>
+      ) : null}
 
       {reel ? (
         <View

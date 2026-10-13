@@ -11,6 +11,7 @@ export type IconName =
   | 'flame'
   | 'trophy'
   | 'badge'
+  | 'gift'
   | 'lock'
   | 'check'
   | 'chevron-right'
@@ -50,6 +51,16 @@ export function Icon({
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {name === 'home' && (
         <Path {...p} fill={fill} d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" />
+      )}
+      {name === 'gift' && (
+        <>
+          <Rect {...p} x={3} y={8} width={18} height={4} rx={1} />
+          <Path {...p} d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+          <Path
+            {...p}
+            d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"
+          />
+        </>
       )}
       {name === 'market' && <Path {...p} d="M3 17l6-6 4 4 8-8M15 7h6v6" />}
       {name === 'shop' && (

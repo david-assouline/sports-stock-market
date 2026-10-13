@@ -74,7 +74,7 @@ export default function AchievementsScreen() {
               gap: 12,
             }}
           >
-            <Text variant="overline" color={c.text3}>
+            <Text variant="overline" color={c.text3} style={{ flex: 1 }}>
               Game rewards earned
             </Text>
             <Coins value={data.earned} variant="headline" weight="800" />

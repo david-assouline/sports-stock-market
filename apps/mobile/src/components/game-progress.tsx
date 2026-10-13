@@ -32,7 +32,11 @@ export function GameProgress({ full = false }: { full?: boolean }) {
           justifyContent: 'space-between',
         }}
       >
-        <Text variant="headline">This week</Text>
+        {/* Android under-measures headlines at large font sizes inside a
+            space-between row and clips the second word; claim the width. */}
+        <Text variant="headline" style={{ flex: 1 }}>
+          This week
+        </Text>
         {!full ? (
           <Pressable
             accessibilityRole="button"
@@ -67,9 +71,9 @@ export function GameProgress({ full = false }: { full?: boolean }) {
               </Text>
               {challenge.rewarded ? (
                 <TrophyChip>
-                  <Coins
-                    value={challenge.reward}
-                    variant="caption"
+                  <Reward
+                    openings={challenge.openings}
+                    coins={challenge.reward}
                     weight="700"
                     signed
                     color={c.onTrophy}
@@ -87,9 +91,9 @@ export function GameProgress({ full = false }: { full?: boolean }) {
                   <Text variant="caption" color={c.text2}>
                     {`${challenge.progress}/${challenge.target} ·`}
                   </Text>
-                  <Coins
-                    value={challenge.reward}
-                    variant="caption"
+                  <Reward
+                    openings={challenge.openings}
+                    coins={challenge.reward}
                     color={c.text2}
                   />
                 </View>
@@ -137,9 +141,9 @@ export function GameProgress({ full = false }: { full?: boolean }) {
             <BadgeRow key={badge.key} badge={badge} />
           ))}
           <Text variant="caption" color={c.text3}>
-            Each badge pays once. Weekly challenges pay once per week. Rewards
-            add to your Sporty Coins balance and game portfolio, separate from
-            investing P&amp;L.
+            Each badge pays 2 free shares, once. Weekly challenges pay 1 free
+            share each week. Each share is a random active team, added to your
+            portfolio.
           </Text>
         </>
       ) : null}
@@ -176,6 +180,55 @@ function TrophyChip({ children }: { children: ReactNode }) {
     >
       <Icon name="check" size={12} color={c.onTrophy} strokeWidth={3} />
       {children}
+    </View>
+  )
+}
+
+/** Share openings when the server reports them, else the coin reward. */
+function Reward({
+  openings,
+  coins,
+  color,
+  coinColor,
+  weight,
+  signed,
+}: {
+  openings?: number
+  coins: number
+  color: string
+  coinColor?: string
+  weight?: '700'
+  signed?: boolean
+}) {
+  if (openings === undefined)
+    return (
+      <Coins
+        value={coins}
+        variant="caption"
+        weight={weight}
+        signed={signed}
+        color={color}
+        coinColor={coinColor}
+      />
+    )
+  // The gift glyph stands in for the coin: the reward is shares to open.
+  return (
+    <View
+      accessible
+      accessibilityLabel={
+        openings === 1 ? '1 free share' : `${openings} free shares`
+      }
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}
+    >
+      {signed ? (
+        <Text variant="caption" weight={weight} color={color}>
+          +
+        </Text>
+      ) : null}
+      <Icon name="gift" size={13} color={coinColor ?? color} />
+      <Text variant="caption" weight={weight} color={color}>
+        {openings}
+      </Text>
     </View>
   )
 }
@@ -230,7 +283,11 @@ function BadgeRow({ badge }: { badge: GameBadge }) {
           }}
         >
           <Icon name="lock" size={12} color={c.text3} />
-          <Coins value={badge.reward} variant="caption" color={c.text2} />
+          <Reward
+            openings={badge.openings}
+            coins={badge.reward}
+            color={c.text2}
+          />
         </View>
       )}
     </View>

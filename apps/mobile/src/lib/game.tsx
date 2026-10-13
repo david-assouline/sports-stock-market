@@ -33,6 +33,8 @@ export interface GameChallenge {
   detail: string
   target: number
   reward: number
+  /** Share openings paid on completion; the coin reward is only a fallback. */
+  openings?: number
   progress: number
   completed: boolean
   rewarded: boolean
@@ -42,6 +44,7 @@ export interface GameBadge {
   name: string
   detail: string
   reward: number
+  openings?: number
   earned_at: string | null
 }
 export interface DailyShare {
@@ -184,9 +187,11 @@ function RewardCelebration({
   const { c } = useTheme()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const daily = events.find((e) => e.kind === 'daily' && e.share)
+  // Openings (daily, challenge and badge shares) are revealed one at a time.
+  const shares = events.filter((e) => e.share)
+  const opening = shares[0]
   const acknowledging = useRef(false)
-  const first = daily ? undefined : events[0]?.id
+  const first = opening ? undefined : events[0]?.id
   useEffect(() => {
     if (first)
       void Haptics.notificationAsync(
@@ -204,8 +209,15 @@ function RewardCelebration({
       })
       if (error) throw error
       // Acknowledged events are never shown again, so each is counted once.
+      // A badge pays two openings; count it once, with the last one.
       for (const e of selected)
-        if (e.kind === 'challenge' || e.kind === 'badge')
+        if (
+          (e.kind === 'challenge' || e.kind === 'badge') &&
+          !events.some(
+            (o) =>
+              !selected.includes(o) && o.kind === e.kind && o.name === e.name
+          )
+        )
           void trackEvent({
             name:
               e.kind === 'challenge' ? 'challenge_complete' : 'badge_earned',
@@ -227,7 +239,7 @@ function RewardCelebration({
       visible={events.length > 0}
       transparent
       animationType="fade"
-      onRequestClose={() => void acknowledge(daily ? [daily] : events)}
+      onRequestClose={() => void acknowledge(opening ? [opening] : events)}
     >
       <View
         style={{
@@ -246,17 +258,20 @@ function RewardCelebration({
           }}
         >
           <ScrollView contentContainerStyle={{ gap: 16 }}>
-            {daily?.share ? (
+            {opening?.share ? (
               <DailyShareReveal
-                key={daily.id}
-                share={daily.share}
+                key={opening.id}
+                share={opening.share}
+                kind={opening.kind}
+                name={opening.name}
+                remaining={shares.length}
                 busy={busy}
                 error={error}
-                onContinue={() => void acknowledge([daily])}
+                onContinue={() => void acknowledge([opening])}
                 onViewTeam={() => {
-                  void acknowledge([daily]).then((closed) => {
-                    if (closed && daily.share)
-                      router.push(`/team/${daily.share.teamId}`)
+                  void acknowledge([opening]).then((closed) => {
+                    if (closed && opening.share)
+                      router.push(`/team/${opening.share.teamId}`)
                   })
                 }}
               />
