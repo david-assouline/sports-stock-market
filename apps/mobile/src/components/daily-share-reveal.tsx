@@ -15,7 +15,35 @@ import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import type { DailyShare } from '@/lib/game'
 import { trackEvent } from '@/lib/analytics'
+import { supabase } from '@/lib/supabase'
 import { useTheme } from '@/theme/theme'
+
+/** Minimum team price to be in the daily draw; mirrors award_daily_share. */
+const MIN_PRICE = 0.5
+const TILE = 72
+const SLOT = TILE + 16
+const REEL_LENGTH = 44
+const WIN_INDEX = 38
+// Start a few slots in so the reel is full on both sides of the marker.
+const START_INDEX = 3
+const SPIN_MS = 5600
+
+interface ReelTeam {
+  key: string
+  ticker: string
+  color: string
+  secondary: string | null
+  league: string
+}
+
+interface MarketRow {
+  id: string
+  abbreviation: string
+  sport: string
+  color: string
+  secondary_color: string | null
+  price: number | string
+}
 
 // Fixed trajectories keep the burst bounded and stable across renders.
 const CONFETTI = Array.from({ length: 20 }, (_, i) => {
@@ -28,7 +56,44 @@ const CONFETTI = Array.from({ length: 20 }, (_, i) => {
   }
 })
 
-/** The server already granted this share; revealing never awards it a second time. */
+/**
+ * The reel is decoration only. The other teams on it come from the market,
+ * but the server picked and granted `share` before this screen opened, so
+ * where the reel stops is fixed and opening again never awards a second share.
+ */
+async function loadReel(share: DailyShare): Promise<ReelTeam[] | null> {
+  const { data, error } = await supabase.rpc('get_market')
+  if (error || !Array.isArray(data)) return null
+  const fillers = (data as MarketRow[])
+    .filter(
+      (r) =>
+        r.id !== share.teamId &&
+        Number(r.price) >= MIN_PRICE &&
+        (!share.sports || share.sports.includes(r.sport))
+    )
+    .map((r) => ({
+      ticker: r.abbreviation,
+      color: r.color,
+      secondary: r.secondary_color,
+      league: r.sport,
+    }))
+  if (fillers.length === 0) return null
+  const winner = {
+    ticker: share.ticker,
+    color: share.color,
+    secondary: share.secondary,
+    league: share.league,
+  }
+  return Array.from({ length: REEL_LENGTH }, (_, i) => ({
+    key: String(i),
+    ...(i === WIN_INDEX
+      ? winner
+      : fillers[Math.floor(Math.random() * fillers.length)]!),
+  }))
+}
+
+type Phase = 'ready' | 'spinning' | 'revealed'
+
 export function DailyShareReveal({
   share,
   busy,
@@ -43,11 +108,32 @@ export function DailyShareReveal({
   onViewTeam: () => void
 }) {
   const { c } = useTheme()
-  const [revealed, setRevealed] = useState(false)
+  const [phase, setPhase] = useState<Phase>('ready')
+  const [reel, setReel] = useState<ReelTeam[] | null | undefined>()
   const [showConfetti, setShowConfetti] = useState(false)
   const [burst] = useState(() => new Animated.Value(0))
-  const reduceMotion = useRef(true)
   const [progress] = useState(() => new Animated.Value(0))
+  const [offset] = useState(() => new Animated.Value(-START_INDEX * SLOT))
+  // Land somewhere inside the winning tile rather than dead center each time.
+  const [nudge] = useState(() => (Math.random() - 0.5) * TILE * 0.6)
+  const reduceMotion = useRef(true)
+  // A background refresh hands over a new but identical share object; keep
+  // the first one so the reel is never rebuilt mid-spin.
+  const [drawn] = useState(share)
+
+  useEffect(() => {
+    let active = true
+    void loadReel(drawn)
+      .then((r) => {
+        if (active) setReel(r)
+      })
+      .catch(() => {
+        if (active) setReel(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [drawn])
 
   useEffect(() => {
     let active = true
@@ -61,6 +147,7 @@ export function DailyShareReveal({
       (value) => {
         reduceMotion.current = value
         if (value) {
+          offset.stopAnimation()
           progress.stopAnimation()
           progress.setValue(1)
           burst.stopAnimation()
@@ -71,41 +158,74 @@ export function DailyShareReveal({
     return () => {
       active = false
       sub.remove()
+      offset.stopAnimation()
       progress.stopAnimation()
       burst.stopAnimation()
     }
-  }, [progress, burst])
+  }, [offset, progress, burst])
 
-  const reveal = () => {
-    if (revealed) return
-    setRevealed(true)
+  const finish = () => {
+    setPhase('revealed')
+    void Haptics.notificationAsync(
+      Haptics.NotificationFeedbackType.Success
+    ).catch(() => {})
+    if (reduceMotion.current) {
+      progress.setValue(1)
+      return
+    }
+    setShowConfetti(true)
+    Animated.timing(burst, {
+      toValue: 1,
+      duration: 1100,
+      easing: Easing.linear,
+      isInteraction: false,
+      useNativeDriver: true,
+    }).start()
+    Animated.timing(progress, {
+      toValue: 1,
+      duration: 380,
+      useNativeDriver: true,
+    }).start()
+  }
+
+  const open = () => {
+    if (phase !== 'ready') return
     void trackEvent({
       name: 'daily_share_revealed',
       sport: sportName(share.league),
     })
-    void Haptics.notificationAsync(
-      Haptics.NotificationFeedbackType.Success
-    ).catch(() => {})
-    if (reduceMotion.current) progress.setValue(1)
-    else {
-      setShowConfetti(true)
-      Animated.timing(burst, {
-        toValue: 1,
-        duration: 1100,
-        easing: Easing.linear,
-        isInteraction: false,
-        useNativeDriver: true,
-      }).start()
-      Animated.timing(progress, {
-        toValue: 1,
-        duration: 380,
-        useNativeDriver: true,
-      }).start()
+    // Without a reel (or with reduced motion) show the result straight away.
+    if (!reel || reduceMotion.current) {
+      offset.setValue(-(WIN_INDEX * SLOT + nudge))
+      finish()
+      return
     }
+    setPhase('spinning')
+    let last = START_INDEX
+    const id = offset.addListener(({ value }) => {
+      const slot = Math.round(-value / SLOT)
+      if (slot !== last) {
+        last = slot
+        void Haptics.selectionAsync().catch(() => {})
+      }
+    })
+    Animated.timing(offset, {
+      toValue: -(WIN_INDEX * SLOT + nudge),
+      duration: SPIN_MS,
+      // Fast start, long slow crawl into the winning slot.
+      easing: Easing.bezier(0.1, 0.75, 0.15, 1),
+      useNativeDriver: true,
+    }).start(() => {
+      offset.removeListener(id)
+      finish()
+    })
   }
 
+  const loading = reel === undefined
+  const revealed = phase === 'revealed'
+
   return (
-    <View style={{ gap: 20 }}>
+    <View style={{ gap: 18 }}>
       <Text variant="overline" color={c.text3} align="center">
         Daily reward
       </Text>
@@ -117,12 +237,93 @@ export function DailyShareReveal({
       >
         {revealed ? 'Today’s free share' : 'Your daily share is ready.'}
       </Text>
+
+      {reel ? (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            height: TILE + 28,
+            borderRadius: radius.card,
+            backgroundColor: c.surface,
+            overflow: 'hidden',
+            justifyContent: 'center',
+          }}
+        >
+          <Animated.View
+            style={{
+              position: 'absolute',
+              flexDirection: 'row',
+              left: '50%',
+              marginLeft: -SLOT / 2,
+              transform: [{ translateX: offset }],
+            }}
+          >
+            {reel.map((team, i) => (
+              <View
+                key={team.key}
+                style={{
+                  width: SLOT,
+                  alignItems: 'center',
+                  opacity: revealed && i !== WIN_INDEX ? 0.35 : 1,
+                }}
+              >
+                <TeamTile
+                  ticker={team.ticker}
+                  color={team.color}
+                  secondary={team.secondary}
+                  league={team.league}
+                  size={TILE}
+                />
+              </View>
+            ))}
+          </Animated.View>
+          <View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: '50%',
+              marginLeft: -1,
+              top: 0,
+              bottom: 0,
+              width: 2,
+              backgroundColor: c.trophy,
+            }}
+          />
+        </View>
+      ) : !revealed ? (
+        <View
+          style={{
+            alignSelf: 'center',
+            width: 132,
+            height: 148,
+            borderRadius: radius.card,
+            backgroundColor: c.trophySoft,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {loading ? (
+            <ActivityIndicator color={c.trophy} />
+          ) : (
+            <Text
+              variant="display"
+              weight="800"
+              color={c.trophy}
+              accessible={false}
+            >
+              ?
+            </Text>
+          )}
+        </View>
+      ) : null}
+
       {revealed ? (
         <Animated.View
           accessibilityLiveRegion="polite"
           style={{
             alignItems: 'center',
-            gap: 14,
+            gap: 12,
             opacity: progress,
             transform: [
               {
@@ -134,13 +335,15 @@ export function DailyShareReveal({
             ],
           }}
         >
-          <TeamTile
-            ticker={share.ticker}
-            color={share.color}
-            secondary={share.secondary}
-            league={share.league}
-            size={104}
-          />
+          {reel ? null : (
+            <TeamTile
+              ticker={share.ticker}
+              color={share.color}
+              secondary={share.secondary}
+              league={share.league}
+              size={104}
+            />
+          )}
           <Text variant="headline" weight="700" align="center">
             You got 1 {share.teamName} share
           </Text>
@@ -155,37 +358,40 @@ export function DailyShareReveal({
           </Text>
         </Animated.View>
       ) : (
-        <View style={{ alignItems: 'center', gap: 16 }}>
+        <View style={{ alignItems: 'center', gap: 6 }}>
+          {share.pool ? (
+            <Text variant="label" weight="600" align="center">
+              {share.pool === 1
+                ? 'One team is eligible today.'
+                : `Every team has the same 1 in ${share.pool} chance.`}
+            </Text>
+          ) : null}
           <View
             style={{
-              width: 132,
-              height: 148,
-              borderRadius: radius.card,
-              backgroundColor: c.trophySoft,
-              alignItems: 'center',
+              flexDirection: 'row',
+              flexWrap: 'wrap',
               justifyContent: 'center',
+              alignItems: 'center',
+              gap: 4,
             }}
           >
-            <Text
-              variant="display"
-              weight="800"
-              color={c.trophy}
-              accessible={false}
-            >
-              ?
+            <Text variant="caption" color={c.text2}>
+              All active teams worth
+            </Text>
+            <Coins value={MIN_PRICE} variant="caption" color={c.text2} />
+            <Text variant="caption" color={c.text2}>
+              or more
             </Text>
           </View>
-          <Text variant="body" color={c.text2} align="center">
-            A new team to follow. A share to hold or sell.
-          </Text>
         </View>
       )}
+
       {showConfetti ? (
         <View
           pointerEvents="none"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={{ position: 'absolute', left: '50%', top: 134 }}
+          style={{ position: 'absolute', left: '50%', top: 130 }}
         >
           {CONFETTI.map((piece, i) => (
             <Animated.View
@@ -236,29 +442,35 @@ export function DailyShareReveal({
           {error}
         </Text>
       ) : null}
-      <Pressable
-        testID={revealed ? 'daily-share-view-team' : 'daily-share-reveal'}
-        accessibilityRole="button"
-        accessibilityLabel={revealed ? 'View team' : 'Reveal your daily share'}
-        accessibilityState={{ disabled: busy }}
-        disabled={busy}
-        onPress={revealed ? onViewTeam : reveal}
-        style={{
-          minHeight: 52,
-          backgroundColor: c.ink,
-          borderRadius: radius.button,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        {busy ? (
-          <ActivityIndicator color={c.onInk} />
-        ) : (
-          <Text variant="label" weight="700" color={c.onInk}>
-            {revealed ? 'View team' : 'Reveal'}
-          </Text>
-        )}
-      </Pressable>
+      {phase === 'spinning' ? (
+        <View style={{ minHeight: 52 }} />
+      ) : (
+        <Pressable
+          testID={revealed ? 'daily-share-view-team' : 'daily-share-reveal'}
+          accessibilityRole="button"
+          accessibilityLabel={
+            revealed ? 'View team' : 'Reveal your daily share'
+          }
+          accessibilityState={{ disabled: busy || loading }}
+          disabled={busy || loading}
+          onPress={revealed ? onViewTeam : open}
+          style={{
+            minHeight: 52,
+            backgroundColor: c.ink,
+            borderRadius: radius.button,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          {busy || loading ? (
+            <ActivityIndicator color={c.onInk} />
+          ) : (
+            <Text variant="label" weight="700" color={c.onInk}>
+              {revealed ? 'View team' : 'Open'}
+            </Text>
+          )}
+        </Pressable>
+      )}
       {revealed ? (
         <Pressable
           testID="daily-share-continue"

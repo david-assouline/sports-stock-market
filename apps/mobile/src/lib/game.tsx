@@ -53,6 +53,10 @@ export interface DailyShare {
   secondary: string | null
   quantity: 1
   value: number
+  /** Eligible teams in the draw; absent on rewards granted before the reel. */
+  pool?: number
+  /** Sports that were in season for the draw. */
+  sports?: string[]
 }
 export interface GameEvent {
   id: string
