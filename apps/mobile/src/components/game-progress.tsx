@@ -1,12 +1,13 @@
 import { radius } from '@sporty/brand'
 import { router } from 'expo-router'
-import type { ReactNode } from 'react'
-import { Pressable, View } from 'react-native'
+import * as Haptics from 'expo-haptics'
+import { useState, type ReactNode } from 'react'
+import { Animated, Easing, Pressable, View } from 'react-native'
 import { Coins } from '@/components/coin'
 import { Text } from '@/components/text'
 import { Icon } from '@/components/icon'
 import { StateNote } from '@/components/ui'
-import { useGame, type GameBadge } from '@/lib/game'
+import { useGame, type GameBadge, type GameEvent } from '@/lib/game'
 import { useTheme } from '@/theme/theme'
 
 export function GameProgress({ full = false }: { full?: boolean }) {
@@ -69,7 +70,20 @@ export function GameProgress({ full = false }: { full?: boolean }) {
               <Text variant="label" weight="700" style={{ flex: 1 }}>
                 {challenge.name}
               </Text>
-              {challenge.rewarded ? (
+              {giftsFor(
+                game.unclaimed,
+                `challenge:${data.week}:${challenge.key}`
+              ).length > 0 ? (
+                <ClaimChip
+                  rewardKey={`challenge:${data.week}:${challenge.key}`}
+                  count={
+                    giftsFor(
+                      game.unclaimed,
+                      `challenge:${data.week}:${challenge.key}`
+                    ).length
+                  }
+                />
+              ) : challenge.rewarded ? (
                 <TrophyChip>
                   <Reward
                     openings={challenge.openings}
@@ -163,6 +177,141 @@ function cityName(timezone: string): string {
   return (timezone.split('/').pop() ?? timezone).replaceAll('_', ' ')
 }
 
+/** Unclaimed gifts paid by one reward: its key, or the key plus ":2"… */
+function giftsFor(gifts: GameEvent[], key: string) {
+  return gifts.filter((g) => g.key === key || g.key?.startsWith(`${key}:`))
+}
+
+/**
+ * Earned gifts waiting on their reward. Tapping pops the chip, sends the gift
+ * glyph up and away toward the inbox, then moves the gifts there.
+ */
+function ClaimChip({ rewardKey, count }: { rewardKey: string; count: number }) {
+  const { c } = useTheme()
+  const { claimGifts } = useGame()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [pop] = useState(() => new Animated.Value(0))
+  const [fly] = useState(() => new Animated.Value(0))
+  const claim = () => {
+    if (busy) return
+    setBusy(true)
+    setFailed(false)
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {})
+    pop.setValue(0)
+    fly.setValue(0)
+    Animated.parallel([
+      Animated.sequence([
+        Animated.timing(pop, {
+          toValue: 1,
+          duration: 120,
+          useNativeDriver: true,
+        }),
+        Animated.spring(pop, {
+          toValue: 0,
+          friction: 4,
+          useNativeDriver: true,
+        }),
+      ]),
+      Animated.timing(fly, {
+        toValue: 1,
+        duration: 650,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      void claimGifts(rewardKey).then((ok) => {
+        if (ok)
+          void Haptics.notificationAsync(
+            Haptics.NotificationFeedbackType.Success
+          ).catch(() => {})
+        else setFailed(true)
+        setBusy(false)
+      })
+    })
+  }
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={
+          count === 1
+            ? 'Add 1 gift to your gift box'
+            : `Add ${count} gifts to your gift box`
+        }
+        accessibilityState={{ disabled: busy }}
+        accessibilityHint={failed ? 'That did not work. Try again.' : undefined}
+        hitSlop={8}
+        disabled={busy}
+        onPress={claim}
+      >
+        <Animated.View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: radius.chip,
+            backgroundColor: c.trophy,
+            transform: [
+              {
+                scale: pop.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [1, 1.18],
+                }),
+              },
+            ],
+          }}
+        >
+          <Icon name="gift" size={13} color={c.onTrophy} strokeWidth={2.4} />
+          <Text variant="caption" weight="700" color={c.onTrophy}>
+            {count}
+          </Text>
+        </Animated.View>
+      </Pressable>
+      {busy ? (
+        <Animated.View
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            position: 'absolute',
+            left: 8,
+            top: 2,
+            opacity: fly.interpolate({
+              inputRange: [0, 0.2, 1],
+              outputRange: [0, 1, 0],
+            }),
+            transform: [
+              {
+                translateY: fly.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, -56],
+                }),
+              },
+              {
+                translateX: fly.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, 18],
+                }),
+              },
+              {
+                scale: fly.interpolate({
+                  inputRange: [0, 0.3, 1],
+                  outputRange: [1, 1.6, 0.6],
+                }),
+              },
+            ],
+          }}
+        >
+          <Icon name="gift" size={16} color={c.trophy} strokeWidth={2.4} />
+        </Animated.View>
+      ) : null}
+    </View>
+  )
+}
+
 /** Game layer: a trophy-yellow chip with a check, for completed items. */
 function TrophyChip({ children }: { children: ReactNode }) {
   const { c } = useTheme()
@@ -235,6 +384,8 @@ function Reward({
 
 function BadgeRow({ badge }: { badge: GameBadge }) {
   const { c } = useTheme()
+  const { unclaimed } = useGame()
+  const waiting = giftsFor(unclaimed, `badge:${badge.key}`)
   const earned = badge.earned_at
     ? new Date(badge.earned_at).toLocaleDateString(undefined, {
         month: 'short',
@@ -261,7 +412,9 @@ function BadgeRow({ badge }: { badge: GameBadge }) {
           {badge.detail}
         </Text>
       </View>
-      {earned ? (
+      {waiting.length > 0 ? (
+        <ClaimChip rewardKey={`badge:${badge.key}`} count={waiting.length} />
+      ) : earned ? (
         <View accessibilityLabel={`Earned ${earned}`}>
           <TrophyChip>
             <Text variant="mono" color={c.onTrophy}>

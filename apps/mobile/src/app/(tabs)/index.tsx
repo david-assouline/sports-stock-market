@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useGame } from '@/lib/game'
 import { GameProgress } from '@/components/game-progress'
+import { GiftButton } from '@/components/gift-button'
 import { Link, Redirect } from 'expo-router'
 import { Pressable, useWindowDimensions, View } from 'react-native'
 
@@ -81,14 +82,17 @@ function HomeScreen() {
       >
         <Logo size={30} />
         {game.data ? (
-          <Link href="/achievements" asChild>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="View streak and achievements"
-            >
-              <StreakChip days={game.data.streak} />
-            </Pressable>
-          </Link>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <GiftButton />
+            <Link href="/achievements" asChild>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="View streak and achievements"
+              >
+                <StreakChip days={game.data.streak} />
+              </Pressable>
+            </Link>
+          </View>
         ) : null}
       </View>
 

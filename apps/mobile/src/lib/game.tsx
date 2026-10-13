@@ -63,6 +63,10 @@ export interface DailyShare {
 }
 export interface GameEvent {
   id: string
+  /** Reward key, e.g. "badge:streak-7:2" or "challenge:2026-10-12:trade". */
+  key?: string
+  /** Share gifts: false while the gift still waits on its challenge or badge chip. */
+  claimed?: boolean
   kind: 'daily' | 'challenge' | 'badge' | 'milestone' | 'season'
   name: string
   amount: number
@@ -84,12 +88,25 @@ export interface GameLayer {
   challenges: GameChallenge[]
   badges: GameBadge[]
   events: GameEvent[]
+  /** Unopened share gifts, which may be more than the events page holds. */
+  gift_count?: number
 }
+/** Gifts to reveal: every waiting gift, or the ones behind one chip. */
+type GiftQueue = 'all' | string[] | null
 interface GameContextValue {
   data?: GameLayer
   error: string | null
   loading: boolean
   refresh: (recordOpen?: boolean) => Promise<void>
+  /** Gifts in the inbox (claimed, unopened), oldest first. */
+  gifts: GameEvent[]
+  giftCount: number
+  /** Earned challenge and badge gifts not yet moved into the inbox. */
+  unclaimed: GameEvent[]
+  /** Moves one reward's gifts into the inbox; false when it failed. */
+  claimGifts: (key: string) => Promise<boolean>
+  /** Opens the inbox: reveals every gift in it one after another. */
+  openGifts: () => void
 }
 const GameContext = createContext<GameContextValue | null>(null)
 
@@ -107,6 +124,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
     seq.current += 1
   }, [])
   const data = enabled && result?.uid === uid ? result.data : undefined
+  const [queue, setQueue] = useState<GiftQueue>(null)
+  const shares = (data?.events ?? []).filter((e) => e.share)
+  const gifts = shares.filter((e) => e.claimed !== false)
+  const unclaimed = shares.filter((e) => e.claimed === false)
+  const giftCount = Math.max(data?.gift_count ?? 0, gifts.length)
+  const openGifts = useCallback(() => setQueue('all'), [])
   const error = enabled && result?.uid === uid ? result.error : null
   const refresh = useCallback(
     async (recordOpen = false) => {
@@ -133,6 +156,15 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
     },
     [uid, enabled]
+  )
+  const claimGifts = useCallback(
+    async (key: string) => {
+      const { error } = await supabase.rpc('claim_game_gifts', { p_key: key })
+      if (error) return false
+      await refresh()
+      return true
+    },
+    [refresh]
   )
 
   useEffect(() => {
@@ -163,11 +195,27 @@ export function GameProvider({ children }: { children: ReactNode }) {
 
   return (
     <GameContext.Provider
-      value={{ data, error, loading: enabled && !data && !error, refresh }}
+      value={{
+        data,
+        error,
+        loading: enabled && !data && !error,
+        refresh,
+        gifts,
+        giftCount,
+        unclaimed,
+        claimGifts,
+        openGifts,
+      }}
     >
       {children}
       {enabled && data ? (
-        <RewardCelebration key={uid} events={data.events} refresh={refresh} />
+        <RewardCelebration
+          key={uid}
+          events={data.events}
+          queue={queue}
+          onQueueDone={() => setQueue(null)}
+          refresh={refresh}
+        />
       ) : null}
     </GameContext.Provider>
   )
@@ -177,28 +225,46 @@ export function useGame() {
   if (!ctx) throw new Error('GameProvider is missing')
   return ctx
 }
+/**
+ * Coin notices still pop up on their own. Share gifts wait until the player
+ * opens them from Home or an earned chip, then reveal one at a time.
+ */
 function RewardCelebration({
   events,
+  queue,
+  onQueueDone,
   refresh,
 }: {
   events: GameEvent[]
+  queue: GiftQueue
+  onQueueDone: () => void
   refresh: () => Promise<void>
 }) {
   const { c } = useTheme()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // Openings (daily, challenge and badge shares) are revealed one at a time.
-  const shares = events.filter((e) => e.share)
+  const notices = events.filter((e) => !e.share)
+  const shares = events.filter(
+    (e) =>
+      e.share &&
+      e.claimed !== false &&
+      queue !== null &&
+      (queue === 'all' || queue.includes(e.id))
+  )
   const opening = shares[0]
+  const queueDone = queue !== null && !opening
+  useEffect(() => {
+    if (queueDone) onQueueDone()
+  }, [queueDone, onQueueDone])
   const acknowledging = useRef(false)
-  const first = opening ? undefined : events[0]?.id
+  const first = opening ? undefined : notices[0]?.id
   useEffect(() => {
     if (first)
       void Haptics.notificationAsync(
         Haptics.NotificationFeedbackType.Success
       ).catch(() => {})
   }, [first])
-  const acknowledge = async (selected = events): Promise<boolean> => {
+  const acknowledge = async (selected = notices): Promise<boolean> => {
     if (acknowledging.current) return false
     acknowledging.current = true
     setBusy(true)
@@ -233,13 +299,14 @@ function RewardCelebration({
       setBusy(false)
     }
   }
-  const total = events.reduce((sum, e) => sum + e.amount, 0)
+  const total = notices.reduce((sum, e) => sum + e.amount, 0)
   return (
     <Modal
-      visible={events.length > 0}
+      visible={!!opening || notices.length > 0}
       transparent
       animationType="fade"
-      onRequestClose={() => void acknowledge(opening ? [opening] : events)}
+      // Backing out of a gift keeps it waiting; it was granted either way.
+      onRequestClose={() => (opening ? onQueueDone() : void acknowledge())}
     >
       <View
         style={{
@@ -279,14 +346,14 @@ function RewardCelebration({
               <>
                 <Icon name="trophy" size={40} color={c.trophy} />
                 <Text variant="title" weight="800">
-                  {events.length === 1
-                    ? events[0]?.name
+                  {notices.length === 1
+                    ? notices[0]?.name
                     : 'Your game, growing.'}
                 </Text>
                 {total > 0 ? (
                   <Coins value={total} variant="display" signed />
                 ) : null}
-                {events.slice(0, 4).map((e) => (
+                {notices.slice(0, 4).map((e) => (
                   <View key={e.id} style={{ gap: 3 }}>
                     <View
                       style={{
@@ -308,9 +375,9 @@ function RewardCelebration({
                     </Text>
                   </View>
                 ))}
-                {events.length > 4 ? (
+                {notices.length > 4 ? (
                   <Text variant="caption" color={c.text2}>
-                    Plus {events.length - 4} more updates. Your badges and
+                    Plus {notices.length - 4} more updates. Your badges and
                     challenge rewards are saved.
                   </Text>
                 ) : null}

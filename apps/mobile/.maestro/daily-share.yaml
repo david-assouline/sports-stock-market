@@ -33,12 +33,20 @@ tags:
 - hideKeyboard
 - tapOn: 'Sign in'
 - extendedWaitUntil:
-    visible: 'Home|Continue|Reveal your daily share'
+    visible: 'Home|Continue'
     timeout: 30000
 # Load the downloaded OTA without clearing the restored account session.
 - stopApp
 - launchApp:
     clearState: false
+# Gifts wait on Home until the player opens them.
+- extendedWaitUntil:
+    visible:
+      id: 'gift-button'
+    timeout: 30000
+- assertNotVisible: 'Reveal your daily share'
+- tapOn:
+    id: 'gift-button'
 - extendedWaitUntil:
     visible: 'Reveal your daily share'
     timeout: 30000
@@ -58,6 +66,14 @@ tags:
 - stopApp
 - launchApp:
     clearState: false
+# Gifts wait on Home until the player opens them.
+- extendedWaitUntil:
+    visible:
+      id: 'gift-button'
+    timeout: 30000
+- assertNotVisible: 'Reveal your daily share'
+- tapOn:
+    id: 'gift-button'
 - extendedWaitUntil:
     visible: 'Reveal your daily share'
     timeout: 30000
