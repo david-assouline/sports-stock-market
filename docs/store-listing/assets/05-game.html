@@ -4,15 +4,47 @@
 @font-face{font-family:Onest;src:url(fonts/onest-semibold.ttf);font-weight:600}
 @font-face{font-family:Onest;src:url(fonts/onest-regular.ttf);font-weight:400}
 *{box-sizing:border-box}
-html,body{margin:0;background:#F2F3F6;color:#0C0E14;font-family:Onest,sans-serif}
-.board{width:1080px;height:1920px;position:relative;overflow:hidden;background:#F2F3F6}
-.brand{position:absolute;left:54px;top:40px;font-size:28px;font-weight:600;letter-spacing:-.5px;color:#5D6270}
-h1{position:absolute;left:54px;top:93px;margin:0;font-size:96px;line-height:1.04;letter-spacing:-4.800000000000001px;font-weight:700}
-.capture{position:absolute;left:0;top:358px;width:1080px;height:1562px;overflow:hidden;background:#FFFFFF;border-radius:48px 48px 0 0}
-.shot{position:absolute;left:0;top:-358.2089552238806px;width:1206px;height:2622px;transform:scale(0.8955223880597015);transform-origin:0 0}
+html,body{margin:0;background:#FFD23F;font-family:Onest,sans-serif;font-variant-numeric:tabular-nums}
+.board{width:1080px;height:1920px;position:relative;overflow:hidden;background:#FFD23F}
+.glow{position:absolute;left:50%;top:888.5999999999999px;width:1140.0px;height:1140.0px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,0.55),rgba(255,255,255,0))}
+h1{position:absolute;left:0;right:0;top:88px;margin:0;text-align:center;color:#0C0E14;font-size:84px;line-height:1.04;letter-spacing:-3.78px;font-weight:700}
+.phone{position:absolute;left:160px;top:330px;width:760px;height:1596px;padding:24px;border-radius:122px;background:#0B0C10;
+  box-shadow:0 0 0 5px #4A4E58,0 0 0 8px #1C1E24,0 46px 91px rgba(0,0,0,.38)}
+.btn{position:absolute;width:7px;background:#3A3D46;border-radius:3px}
+.screen{position:relative;width:712px;height:1548px;border-radius:99px;overflow:hidden;background:#FFFFFF}
+.island{position:absolute;left:50%;top:20px;width:221px;height:64px;transform:translateX(-50%);background:#000;border-radius:999px;z-index:2}
+.shot{position:absolute;left:0;top:0;width:1206px;height:2622px;transform:scale(0.5903814262023217);transform-origin:0 0;background:#FFFFFF}
 .shot>img{display:block;width:1206px;height:2622px}
-.mock{position:absolute;right:66px;height:64px;padding-left:40px;display:flex;align-items:center;gap:16px;background:#FFFFFF;font-size:40px;font-weight:400;font-variant-numeric:tabular-nums}
-.mock img{height:.8em;width:auto;vertical-align:-.08em;margin:0 .06em}
+.slice{position:absolute;left:0;width:1206px}
+.patch{position:absolute}
+.coin{height:.8em;width:auto;vertical-align:-.08em;margin:0 .06em}
+.mock{position:absolute;right:66px;height:64px;padding-left:40px;display:flex;align-items:center;gap:16px;background:#FFFFFF;font-size:40px}
+.gift{position:absolute;right:115px;height:72px;padding:0 28px;display:flex;align-items:center;gap:12px;background:#FFD23F;border-radius:24px;color:#0C0E14;font-size:40px;font-weight:700}
+.gift svg{width:40px;height:40px}
+.cap{position:absolute;left:14px;top:8px;font-size:38px;color:#5D6270}
+.sub{position:absolute;left:6px;top:4px;font-size:44px;line-height:75px;color:#3B404C}
+.price{position:absolute;left:2px;top:0;font-size:66px;line-height:66px;font-weight:700;color:#FFFFFF;letter-spacing:1px}
+.hero{position:absolute;left:8px;top:-8px;font-size:150px;line-height:150px;font-weight:700;color:#FFFFFF;letter-spacing:-2px}
+.badge{position:absolute;left:4px;top:2px;font-family:'Martian Mono',monospace;font-size:41px;line-height:46px}
+.rk{width:139px;padding-left:6px;font-size:40px;color:#5D6270}
+.nm{flex:1;font-size:46px;font-weight:700;color:#0C0E14}
+.pc{font-size:44px;font-weight:600;color:#1A7F36;padding-right:10px}
+.callout{position:absolute;right:107px;top:921px;transform:rotate(3deg);background:#FFFFFF;color:#0C0E14;border-radius:27px;padding:23px 30px;
+  box-shadow:0 18px 46px rgba(12,14,20,.28),0 0 0 1px rgba(12,14,20,.05)}
+.callout .label{font-size:23px;font-weight:600;color:#5D6270}
+.callout .big{font-size:49px;font-weight:700;letter-spacing:-1.1400000000000001px;line-height:1.1;margin-top:5px}
+.callout .big small{font-size:24px;font-weight:600;color:#5D6270;letter-spacing:0}
+.callout .row{display:flex;align-items:center;gap:20px}
+.giftbig{display:flex;align-items:center;justify-content:center;width:79px;height:79px;border-radius:21px;background:#FFD23F;color:#0C0E14}
+.giftbig svg{width:44px;height:44px}
 </style>
-<main class="board"><div class="brand">Sporty Stocks</div><h1>Keep the streak.<br>Earn your coins.</h1>
-<div class="capture"><div class="shot"><img src="source/game.png" alt="Sporty Stocks app screen"></div></div></main></html>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400&amp;display=swap" rel="stylesheet">
+<main class="board"><div class="glow"></div><h1>Keep the streak.<br>Unlock free shares.</h1>
+<div class="phone">
+<div class="btn" style="left:-7px;top:223px;height:64px"></div>
+<div class="btn" style="left:-7px;top:335px;height:112px"></div>
+<div class="btn" style="left:-7px;top:479px;height:112px"></div>
+<div class="btn" style="right:-7px;top:383px;height:176px"></div>
+<div class="screen"><div class="island"></div><div class="shot"><img src="source/game.png" alt="Sporty Stocks app screen"><div class="patch" style="left:100px;top:875px;width:1000px;height:66px;background:#F2F3F6;"><span class="cap">Open each day to discover a free team share.</span></div><div class="patch" style="left:880px;top:1361px;width:220px;height:80px;background:#F2F3F6;"></div><div class="gift" style="top:1365px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg><span>×3</span></div><div class="patch" style="left:880px;top:1610px;width:220px;height:80px;background:#F2F3F6;"></div><div class="gift" style="top:1614px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg><span>×2</span></div><div class="patch" style="left:880px;top:1859px;width:220px;height:80px;background:#F2F3F6;"></div><div class="gift" style="top:1863px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg><span>×4</span></div></div></div></div>
+<div class="callout"><div class="row"><span class="giftbig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span><div><div class="label">Weekly challenge done</div><div class="big">×3 gifts</div></div></div></div>
+</main></html>
