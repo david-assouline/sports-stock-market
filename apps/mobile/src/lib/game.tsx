@@ -2,6 +2,7 @@ import { radius } from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
 import { DailyShareReveal } from '@/components/daily-share-reveal'
+import { RewardToast } from '@/components/reward-toast'
 import {
   createContext,
   useCallback,
@@ -216,6 +217,9 @@ export function GameProvider({ children }: { children: ReactNode }) {
           onQueueDone={() => setQueue(null)}
           refresh={refresh}
         />
+      ) : null}
+      {enabled && data && uid ? (
+        <RewardToast key={`toast-${uid}`} uid={uid} events={data.events} />
       ) : null}
     </GameContext.Provider>
   )
