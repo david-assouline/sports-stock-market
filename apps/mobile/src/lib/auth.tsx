@@ -1,3 +1,4 @@
+import { clearPendingReturn } from './pending-return-storage'
 import type { Session } from '@supabase/supabase-js'
 import * as AppleAuthentication from 'expo-apple-authentication'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -253,12 +254,14 @@ export async function signInWithGoogle() {
   if (!data.url) throw new Error('Could not start Google sign-in.')
 
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo)
-  if (result.type !== 'success') return
+  if (result.type !== 'success') return false
 
   await completeAuthLink(result.url)
   if ((await supabase.auth.getSession()).data.session) {
     void trackEvent({ name: 'login', method: 'google' })
+    return true
   }
+  throw new Error('Google sign-in did not create a session.')
 }
 
 const authLinks = createAuthLinkCompleter(supabase.auth)
@@ -291,6 +294,7 @@ export async function updateRecoveredPassword(password: string) {
 }
 
 export async function signOut() {
+  await clearPendingReturn()
   const { error } = await supabase.auth.signOut()
   if (error) throw error
 }

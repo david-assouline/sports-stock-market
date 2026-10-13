@@ -34,6 +34,7 @@ import {
   signUpWithEmail,
   resendConfirmation,
 } from '@/lib/auth'
+import { trackEvent } from '@/lib/analytics'
 import { useMarket } from '@/lib/queries'
 import { errorMessage } from '@/lib/supabase'
 import {
@@ -99,12 +100,35 @@ export default function SignInScreen() {
 
   const run = async (action: Action, fn: () => Promise<unknown>) => {
     if (busy) return
+    if (action !== 'resend')
+      void trackEvent({
+        name: 'auth_started',
+        method: action,
+        flow: creating ? 'create' : 'sign_in',
+      })
     setPending(action)
     setMessage(null)
     try {
-      await fn()
+      const result = await fn()
+      if (action !== 'resend')
+        void trackEvent({
+          name: 'auth_result',
+          method: action,
+          outcome:
+            result === false
+              ? 'cancelled'
+              : result === 'confirmation_required'
+                ? 'confirmation_required'
+                : 'success',
+        })
     } catch (e) {
       const text = errorMessage(e)
+      if (action !== 'resend')
+        void trackEvent({
+          name: 'auth_result',
+          method: action,
+          outcome: /cancel/i.test(text) ? 'cancelled' : 'error',
+        })
       if (!/cancel/i.test(text)) setMessage({ tone: 'error', text })
     } finally {
       setPending(null)
@@ -132,7 +156,10 @@ export default function SignInScreen() {
         }
         setPendingInvite(code || null)
         const { needsConfirmation } = await signUpWithEmail(email, password)
-        if (needsConfirmation) setConfirmationEmail(email.trim())
+        if (needsConfirmation) {
+          setConfirmationEmail(email.trim())
+          return 'confirmation_required'
+        }
       }
     })
 
@@ -310,7 +337,7 @@ export default function SignInScreen() {
                 onPress={() =>
                   run('google', async () => {
                     keepInvite()
-                    await signInWithGoogle()
+                    return signInWithGoogle()
                   })
                 }
               />

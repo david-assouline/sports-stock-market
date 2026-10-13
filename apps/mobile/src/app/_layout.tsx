@@ -10,7 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { GameProvider } from '@/lib/game'
-import { trackEvent, trackScreen } from '@/lib/analytics'
+import { initializeAnalytics, trackEvent, trackScreen } from '@/lib/analytics'
 import { analyticsScreen } from '@/lib/analytics-screen'
 import {
   initializeCrashReporting,
@@ -33,12 +33,15 @@ SplashScreen.preventAutoHideAsync()
 function Root() {
   const { c, mode } = useTheme()
   const pathname = usePathname()
-  const screen = analyticsScreen(pathname)
+  const { session, loading, recovering, profile, profileError } = useAuth()
+  const screen =
+    loading || (session && !profile) || (!session && pathname === '/')
+      ? null
+      : analyticsScreen(pathname)
   useEffect(() => {
     if (screen) void trackScreen(screen)
     void setCrashScreen(pathname)
   }, [screen, pathname])
-  const { session, loading, recovering, profile, profileError } = useAuth()
   const url = Linking.useLinkingURL()
   const pendingInvite = usePendingInvite()
   const attemptedInvite = useRef<string | null>(null)
@@ -100,6 +103,16 @@ function Root() {
         <Stack.Protected guard={!session || (!recovering && onboarded)}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="team/[id]" />
+          <Stack.Screen
+            name="trade"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.8],
+              sheetCornerRadius: 28,
+              sheetGrabberVisible: true,
+              contentStyle: { backgroundColor: c.bg },
+            }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!!session && !recovering && onboarded}>
           <Stack.Screen name="activity" />
@@ -111,16 +124,6 @@ function Root() {
           <Stack.Screen name="players/search" />
           <Stack.Screen name="players/invite" />
           <Stack.Screen name="players/report" />
-          <Stack.Screen
-            name="trade"
-            options={{
-              presentation: 'formSheet',
-              sheetAllowedDetents: [0.8],
-              sheetCornerRadius: 28,
-              sheetGrabberVisible: true,
-              contentStyle: { backgroundColor: c.bg },
-            }}
-          />
         </Stack.Protected>
         <Stack.Protected guard={!!session && recovering}>
           <Stack.Screen name="reset-password" />
@@ -146,10 +149,11 @@ function Root() {
 
 export default function RootLayout() {
   useEffect(() => {
+    void initializeAnalytics()
     void initializeCrashReporting()
     // TikTok ads attribution: logs the install and app opens (Android only,
     // and only once its IDs are configured).
-    void initializeTikTok()
+    if (!__DEV__) void initializeTikTok()
   }, [])
   const [fontsLoaded, fontError] = useFonts(fontAssets)
   if (!fontsLoaded && !fontError) return null

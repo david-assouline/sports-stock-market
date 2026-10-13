@@ -12,6 +12,7 @@ async function sdk() {
 }
 
 export async function trackScreen(screen: string) {
+  if (__DEV__) return
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
   try {
     const { getAnalytics, logScreenView } = await sdk()
@@ -30,6 +31,7 @@ export async function trackScreen(screen: string) {
 
 /** Fire and forget: call with `void`, only after the action succeeded. */
 export async function trackEvent(event: AnalyticsEvent) {
+  if (__DEV__) return
   if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
   void trackTikTok(event)
   try {
@@ -45,5 +47,16 @@ export async function trackEvent(event: AnalyticsEvent) {
     }
   } catch {
     if (__DEV__) console.warn('Analytics event was not recorded.')
+  }
+}
+
+/** Disable native collection in development; custom events are also gated above. */
+export async function initializeAnalytics() {
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
+  try {
+    const { getAnalytics, setAnalyticsCollectionEnabled } = await sdk()
+    await setAnalyticsCollectionEnabled(getAnalytics(), !__DEV__)
+  } catch {
+    /* Non-native previews do not have Firebase. */
   }
 }

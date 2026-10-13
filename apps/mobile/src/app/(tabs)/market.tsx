@@ -1,7 +1,16 @@
-import { canBuyAt, radius, SPORT_EMOJI, sportName } from '@sporty/brand'
-import { useMemo, useState } from 'react'
+import {
+  canBuyAt,
+  formatCoins,
+  STARTING_BALANCE,
+  radius,
+  SPORT_EMOJI,
+  sportName,
+} from '@sporty/brand'
+import { useMemo, useRef, useState } from 'react'
 import { TextInput, View } from 'react-native'
 
+import { Button } from '@/components/form'
+import { trackEvent } from '@/lib/analytics'
 import { Icon } from '@/components/icon'
 import { TeamRow } from '@/components/team-row'
 import { TeamHighlightCard } from '@/components/team-highlight-card'
@@ -22,7 +31,9 @@ type Sort = (typeof SORTS)[number]
 export default function MarketScreen() {
   const { c, mode } = useTheme()
   const market = useMarket()
-  const myTeamId = useAuth().profile?.favorite_team_id ?? null
+  const { session, profile } = useAuth()
+  const myTeamId = profile?.favorite_team_id ?? null
+  const search = useRef<TextInput>(null)
   const [league, setLeague] = useState<(typeof LEAGUES)[number]>('All')
   const [query, setQuery] = useState('')
   // Highest first; tapping the selected chip again flips the direction.
@@ -83,6 +94,35 @@ export default function MarketScreen() {
         Market
       </Text>
 
+      {!session ? (
+        <View
+          style={{
+            backgroundColor: c.surface,
+            borderRadius: radius.card,
+            padding: 16,
+            gap: 10,
+          }}
+        >
+          <Text variant="headline">
+            Your sports knowledge. Your first team.
+          </Text>
+          <Text variant="body" color={c.text2}>
+            Start with {formatCoins(STARTING_BALANCE)} free Sporty Coins. Pick a
+            team, preview a trade, then build your portfolio. This is a game: no
+            cash deposits or cash winnings.
+          </Text>
+          <Button
+            label="Choose my first team"
+            onPress={() => {
+              void trackEvent({ name: 'first_team_started' })
+              search.current?.focus()
+            }}
+          />
+          <Text variant="caption" color={c.text3}>
+            Search for a team below, then tap Buy to preview.
+          </Text>
+        </View>
+      ) : null}
       <View
         style={{
           flexDirection: 'row',
@@ -96,6 +136,7 @@ export default function MarketScreen() {
       >
         <Icon name="search" size={18} color={c.text3} />
         <TextInput
+          ref={search}
           keyboardAppearance={mode}
           selectionColor={c.text}
           value={query}

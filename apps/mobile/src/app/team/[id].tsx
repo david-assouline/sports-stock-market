@@ -36,7 +36,6 @@ import { Text } from '@/components/text'
 import { ChangeChip, StateNote } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
 import { useMarket, usePortfolio, useTeamHistory } from '@/lib/queries'
-import { useRequireAccount } from '@/lib/return-to'
 import { useTheme } from '@/theme/theme'
 
 const RANGES = [
@@ -55,7 +54,6 @@ export default function TeamScreen() {
 
   const { session } = useAuth()
   const guest = !session
-  const requireAccount = useRequireAccount()
 
   // The market snapshot inside usePortfolio already holds every team; guests
   // have no portfolio, so they read the public market directly.
@@ -356,17 +354,10 @@ export default function TeamScreen() {
             disabled: team.isLocked || !canBuyAt(team.price),
           }}
           onPress={() => {
-            // Guests sign up first and land back on this team.
-            if (
-              requireAccount({
-                pathname: '/team/[id]',
-                params: { id: team.id },
-              })
-            )
-              router.push({
-                pathname: '/trade',
-                params: { id: team.id, side: 'buy' },
-              })
+            router.push({
+              pathname: '/trade',
+              params: { id: team.id, side: 'buy' },
+            })
           }}
           style={{
             flex: 1,

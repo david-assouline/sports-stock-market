@@ -1,4 +1,5 @@
 import {
+  STARTING_BALANCE,
   accessibleTeamColor,
   canBuyAt,
   formatCoinsText,
@@ -14,12 +15,16 @@ import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Animated, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { Button } from '@/components/form'
+import { useAuth } from '@/lib/auth'
+import { useRequireAccount } from '@/lib/return-to'
+import { tradeQuantity } from '@/lib/pending-destination'
 import { Coins } from '@/components/coin'
 import { TeamTile } from '@/components/team-tile'
 import { CardHeadline, ShareCard, useShareCard } from '@/components/share-card'
 import { Text } from '@/components/text'
 import { ChangeChip, StateNote } from '@/components/ui'
-import { trade, usePortfolio } from '@/lib/queries'
+import { trade, useMarket, usePortfolio } from '@/lib/queries'
 import { useGame } from '@/lib/game'
 import { trackEvent } from '@/lib/analytics'
 import { TradeFailure, TradeSubmission } from '@/lib/trade-state'
@@ -28,16 +33,30 @@ import { useTheme } from '@/theme/theme'
 const QUICK = [1, 5, 10] as const
 
 export default function TradeSheet() {
-  const { id, side } = useLocalSearchParams<{
+  const {
+    id,
+    side,
+    qty: initialQty,
+  } = useLocalSearchParams<{
     id: string
     side: 'buy' | 'sell'
+    qty?: string
   }>()
   const isBuy = side !== 'sell'
   const { c } = useTheme()
   const insets = useSafeAreaInsets()
+  const { session } = useAuth()
+  const guest = !session
+  const requireAccount = useRequireAccount()
+  const market = useMarket(guest)
   const portfolio = usePortfolio()
+  const source = guest ? market : portfolio
+  const [firstBuy, setFirstBuy] = useState(false)
+  useEffect(() => {
+    if (guest && isBuy) void trackEvent({ name: 'trade_preview' })
+  }, [guest, isBuy, id])
   const game = useGame()
-  const [qty, setQty] = useState(1)
+  const [qty, setQty] = useState(() => tradeQuantity(initialQty))
   const submission = useRef(new TradeSubmission())
   const [uncertain, setUncertain] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -47,7 +66,15 @@ export default function TradeSheet() {
   )
   const card = useShareCard('sale')
 
-  const data = portfolio.data
+  const data =
+    guest && market.data
+      ? {
+          market: market.data,
+          balance: STARTING_BALANCE,
+          holdings: [],
+          profile: { username: '' },
+        }
+      : portfolio.data
   const team = data?.market.find((t) => t.id === id)
   const holding = data?.holdings.find((h) => h.teamId === id)
 
@@ -56,10 +83,10 @@ export default function TradeSheet() {
       <View style={{ flex: 1, padding: 22, backgroundColor: c.bg }}>
         <StateNote
           empty={data ? 'Team unavailable.' : undefined}
-          loading={portfolio.loading}
-          error={portfolio.error}
-          onRetry={() => void portfolio.refresh()}
-          retrying={portfolio.refreshing}
+          loading={source.loading}
+          error={source.error}
+          onRetry={() => void source.refresh()}
+          retrying={source.refreshing}
           stale={portfolio.data !== undefined}
         />
       </View>
@@ -82,12 +109,13 @@ export default function TradeSheet() {
   const canSubmit =
     qty >= 1 &&
     qty <= maxQty &&
+    (!guest || isBuy) &&
     !busy &&
     !uncertain &&
     !team.isLocked &&
     !(isBuy && !canBuyAt(team.price)) &&
-    !portfolio.error &&
-    !portfolio.refreshing
+    !source.error &&
+    !source.refreshing
 
   const set = (n: number) => {
     if (busy || uncertain) return
@@ -96,7 +124,16 @@ export default function TradeSheet() {
   }
 
   const submit = async () => {
-    if (!canSubmit || !submission.current.begin()) return
+    if (!canSubmit) return
+    if (
+      !requireAccount({
+        pathname: '/trade',
+        params: { id: team.id, side: 'buy', qty: String(qty) },
+      })
+    )
+      return
+    if (!submission.current.begin()) return
+    void trackEvent({ name: 'trade_attempt', side: isBuy ? 'buy' : 'sell' })
     setBusy(true)
     setError(null)
     let result: Awaited<ReturnType<typeof trade>>
@@ -106,6 +143,10 @@ export default function TradeSheet() {
       submission.current.reject(e)
       const unknown = !(e instanceof TradeFailure) || e.uncertain
       setUncertain(unknown)
+      void trackEvent({
+        name: 'trade_failed',
+        outcome: unknown ? 'unknown' : 'rejected',
+      })
       setError(
         unknown
           ? 'We could not confirm this trade. Check Activity before placing another order.'
@@ -136,7 +177,10 @@ export default function TradeSheet() {
     void Haptics.notificationAsync(
       Haptics.NotificationFeedbackType.Success
     ).catch(() => {})
-    if (!isBuy && result.realized_gain !== undefined) {
+    if (isBuy && result.is_first_trade === true) {
+      setFirstBuy(true)
+      setBusy(false)
+    } else if (!isBuy && result.realized_gain !== undefined) {
       setSale({
         gain: Number(result.realized_gain),
         gainPct: Number(result.realized_gain_pct),
@@ -144,6 +188,36 @@ export default function TradeSheet() {
       setBusy(false)
     } else router.back()
   }
+
+  if (firstBuy)
+    return (
+      <View
+        style={{
+          flex: 1,
+          padding: 22,
+          paddingTop: 40,
+          backgroundColor: c.bg,
+          gap: 18,
+        }}
+      >
+        <TeamTile
+          ticker={team.ticker}
+          color={team.color}
+          league={team.league}
+          size={64}
+        />
+        <Text variant="title">Your first team is in.</Text>
+        <Text variant="body" color={c.text2}>
+          You own {qty} {team.teamName} {qty === 1 ? 'share' : 'shares'}. Follow
+          your portfolio as team prices move.
+        </Text>
+        <Text variant="body" color={c.text2}>
+          Come back after your team plays to see its latest price and your
+          portfolio change.
+        </Text>
+        <Button label="View my portfolio" onPress={() => router.replace('/')} />
+      </View>
+    )
 
   if (sale) {
     const won = sale.gain > 0
@@ -292,7 +366,7 @@ export default function TradeSheet() {
         />
         <View style={{ flex: 1 }}>
           <Text variant="headline">
-            {isBuy ? 'Buy' : 'Sell'} {team.teamName}
+            {guest ? 'Preview' : isBuy ? 'Buy' : 'Sell'} {team.teamName}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Coins
@@ -308,6 +382,13 @@ export default function TradeSheet() {
         </View>
       </View>
 
+      {guest ? (
+        <Text variant="body" color={c.text2}>
+          Try a trade with free Sporty Coins. Create an account to continue,
+          then review the latest price and confirm. No cash deposits or cash
+          winnings.
+        </Text>
+      ) : null}
       <View
         style={{
           flexDirection: 'row',
@@ -392,12 +473,12 @@ export default function TradeSheet() {
         ) : null}
       </View>
 
-      {portfolio.error ? (
+      {source.error ? (
         <StateNote
-          error={portfolio.error}
+          error={source.error}
           stale
-          onRetry={portfolio.refresh}
-          retrying={portfolio.refreshing}
+          onRetry={source.refresh}
+          retrying={source.refreshing}
         />
       ) : null}
       {uncertain ? (
@@ -488,16 +569,20 @@ export default function TradeSheet() {
               weight="700"
               color={isBuy ? '#FFFFFF' : c.onInk}
             >
-              {isBuy ? 'Buy' : 'Sell'} {qty} ·
+              {guest
+                ? 'Create account to continue'
+                : `${isBuy ? 'Buy' : 'Sell'} ${qty} ·`}
             </Text>
-            <Coins
-              value={total}
-              variant="label"
-              weight="700"
-              color={isBuy ? '#FFFFFF' : c.onInk}
-              coinColor={isBuy ? '#FFFFFF' : c.onInk}
-              decimals={2}
-            />
+            {!guest ? (
+              <Coins
+                value={total}
+                variant="label"
+                weight="700"
+                color={isBuy ? '#FFFFFF' : c.onInk}
+                coinColor={isBuy ? '#FFFFFF' : c.onInk}
+                decimals={2}
+              />
+            ) : null}
           </View>
         )}
       </Pressable>

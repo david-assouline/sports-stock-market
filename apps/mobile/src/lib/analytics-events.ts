@@ -7,6 +7,16 @@
 export type AuthMethod = 'email' | 'apple' | 'google'
 
 export type AnalyticsEvent =
+  | { name: 'first_team_started' | 'trade_preview' }
+  | { name: 'auth_started'; method: AuthMethod; flow: 'create' | 'sign_in' }
+  | {
+      name: 'auth_result'
+      method: AuthMethod
+      outcome: 'success' | 'cancelled' | 'error' | 'confirmation_required'
+    }
+  | { name: 'onboarding_save'; outcome: 'started' | 'error' }
+  | { name: 'trade_attempt'; side: 'buy' | 'sell' }
+  | { name: 'trade_failed'; outcome: 'rejected' | 'unknown' }
   | { name: 'login'; method: AuthMethod }
   /** Account finished onboarding: the moment a new player exists. */
   | { name: 'sign_up'; method: AuthMethod }
@@ -60,6 +70,19 @@ const short = (value: string) => value.slice(0, 100)
 /** Parameters sent for an event (login is sent through logLogin). */
 export function eventParams(event: AnalyticsEvent): Params {
   switch (event.name) {
+    case 'first_team_started':
+    case 'trade_preview':
+      return {}
+    case 'auth_started':
+      return { method: event.method, flow: event.flow }
+    case 'auth_result':
+      return { method: event.method, outcome: event.outcome }
+    case 'onboarding_save':
+    case 'trade_failed':
+      return { outcome: event.outcome }
+    case 'trade_attempt':
+      return { side: event.side }
+
     case 'login':
     case 'sign_up':
       return { method: event.method }

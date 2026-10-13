@@ -758,3 +758,14 @@ Acceptance: only the captured existing users with zero holdings receive random w
 Checkpoint: hosted project has 175 profiles, 168 empty portfolios and 168,185 SC in eligible balances. 82 unlocked teams above the 0.50 buy floor have October 7 quotes. Assigned holdings must not masquerade as organic trades or trigger invite payouts; use a distinct ALLOCATION ledger type.
 
 Results: hosted allocation completed for all 168 captured empty portfolios on October 7, creating 1,833 whole-share holdings and 1,833 ALLOCATION ledger entries at same-day quotes. Spent 168,185 SC with exactly 0 SC remaining across the cohort. Reconciled every holding quantity, price, cost basis, timestamp and ledger debit against the saved plan; balance + cost basis equals each original balance. Seven existing holders and their balances/holdings were unchanged. Deposits, durable first-trade flags, last-trade timestamps and referral state were unchanged. Private before/plan/receipts/after audit retained under `backups/empty-portfolios-2026-10-07T20-31-50.553Z.json*`. Hosted safety checks proved changed quotes/balances reject without writes, anonymous callers are denied and existing holders are skipped. Five new planner regressions and all 93 unit tests passed; root/mobile typechecks and lint, formatting and diff checks passed. Added mobile activity label and root enum type; no app update publication, commit or push.
+
+## 2026-10-09 — Acquisition activation improvements
+
+Acceptance: guests understand the free game and have an explicit first-team action; first-trade intent survives authentication/restart with explicit confirmation; onboarding requires only username; funnel diagnostics are bounded and development traffic is excluded; inactive Shop is absent from main navigation. Existing unrelated edits remain intact.
+
+- [ ] Implement guest guidance, trade preview/return, simpler onboarding and first-trade success.
+- [ ] Add funnel diagnostics, screen-view correction and persistence regression tests.
+- [ ] Audit confirmed test accounts and public leaderboard exclusions.
+- [ ] Align store/ad copy, prepare gameplay creative and capped experiment/usability protocol.
+- [ ] Run root/mobile checks and available native validation; publish only verified compatible changes.
+- [ ] Record live-service blockers, human usability requirement and campaign status.

@@ -1,4 +1,4 @@
-import { router, usePathname } from 'expo-router'
+import { router, usePathname, type Href } from 'expo-router'
 import { TabList, TabSlot, Tabs, TabTrigger } from 'expo-router/ui'
 import { useEffect } from 'react'
 
@@ -15,8 +15,9 @@ export default function TabsLayout() {
   // Bring a guest back to where sign-in interrupted them.
   useEffect(() => {
     if (!ready || finishingLink) return
-    const href = takePendingReturn()
-    if (href) router.push(href)
+    void takePendingReturn().then((href) => {
+      if (href) router.push(href as Href)
+    })
   }, [ready, finishingLink])
 
   return (

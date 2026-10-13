@@ -16,8 +16,6 @@ import {
   knownAvatar,
   saveAccountProfile,
   saveFavoriteTeam,
-  usernameSchema,
-  validatedValue,
   type AccountProfile,
   type AvatarKey,
 } from '@/lib/account'
@@ -27,8 +25,6 @@ import { errorMessage } from '@/lib/supabase'
 import { trackEvent } from '@/lib/analytics'
 import { authMethod } from '@/lib/analytics-events'
 import { useTheme } from '@/theme/theme'
-
-type Step = 'profile' | 'team'
 
 const USERNAME = /^[A-Za-z0-9_.-]{3,20}$/
 
@@ -49,8 +45,6 @@ export function AccountForm({
   const [favoriteId, setFavoriteId] = useState<string | null>(
     profile.favorite_team_id
   )
-  // Onboarding asks for My team on its own, skippable step.
-  const [step, setStep] = useState<Step>('profile')
   // Edit profile keeps the long team list folded until asked for.
   const [picking, setPicking] = useState(false)
   // What the server holds, so a retry after a failed save diffs correctly.
@@ -75,6 +69,8 @@ export function AccountForm({
 
   const save = async (teamId: string | null) => {
     if (busy) return
+    if (onboarding)
+      void trackEvent({ name: 'onboarding_save', outcome: 'started' })
     setBusy(true)
     setError(null)
     try {
@@ -104,84 +100,35 @@ export function AccountForm({
       }
       if (!onboarding) router.back()
     } catch (e) {
+      if (onboarding)
+        void trackEvent({ name: 'onboarding_save', outcome: 'error' })
       setError(errorMessage(e))
     } finally {
       setBusy(false)
     }
   }
-  const next = () => {
-    try {
-      validatedValue(usernameSchema, username)
-      setError(null)
-      setStep('team')
-    } catch (e) {
-      setError(errorMessage(e))
-    }
-  }
-
   const errorNote = error ? (
     <Text variant="caption" color={c.loss}>
       {error}
     </Text>
   ) : null
 
-  if (onboarding && step === 'team')
-    return (
-      <Screen>
-        <Text variant="overline" color={c.text3}>
-          Step 2 of 2 · Optional
-        </Text>
-        <Text variant="title">Pick your team</Text>
-        <Text variant="body" color={c.text2}>
-          The team you root for becomes My team. You can change it any time in
-          Edit profile.
-        </Text>
-        <FavoriteTeamPicker
-          market={market}
-          value={favoriteId}
-          onChange={(t) => setFavoriteId(t.id === favoriteId ? null : t.id)}
-          disabled={busy}
-        />
-        {errorNote}
-        <Button
-          label="Start playing"
-          disabled={busy || !favoriteId}
-          busy={busy}
-          onPress={() => void save(favoriteId)}
-        />
-        <Button
-          variant="plain"
-          label="Skip for now"
-          disabled={busy}
-          onPress={() => void save(null)}
-        />
-        <Button
-          variant="plain"
-          label="Back"
-          disabled={busy}
-          onPress={() => {
-            setError(null)
-            setStep('profile')
-          }}
-        />
-      </Screen>
-    )
-
   return (
     <Screen>
       {!onboarding ? <BackHeader /> : null}
       {onboarding ? (
         <Text variant="overline" color={c.text3}>
-          Step 1 of 2
+          One last step
         </Text>
       ) : null}
       <Text variant="title">
-        {onboarding ? 'Make it yours.' : 'Edit profile'}
+        {onboarding ? 'Choose your username.' : 'Edit profile'}
       </Text>
       {onboarding ? (
         <View style={{ gap: 6 }}>
           <Text variant="body" color={c.text2}>
-            Pick your public username and avatar.
+            Choose a public username to start playing. You can personalize your
+            avatar and favorite team later in Profile.
           </Text>
           <Text variant="caption" color={c.text3}>
             Your Sporty Coins balance
@@ -211,36 +158,39 @@ export function AccountForm({
         placeholder="Choose a username"
         error={usernameError}
         hint="3–20 letters, numbers, dots, underscores or hyphens. Visible to everyone."
-        returnKeyType={onboarding ? 'next' : 'done'}
+        returnKeyType="done"
         onSubmitEditing={() => {
           if (!usernameReady || busy) return
-          if (onboarding) next()
-          else void save(favoriteId)
+          void save(favoriteId)
         }}
       />
-      <Text variant="overline" color={c.text3}>
-        Avatar
-      </Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        {(Object.keys(AVATARS) as AvatarKey[]).map((key) => (
-          <Pressable
-            key={key}
-            accessibilityRole="button"
-            accessibilityLabel={`Avatar: ${AVATAR_LABELS[key]}`}
-            accessibilityState={{ selected: key === avatar }}
-            disabled={busy}
-            onPress={() => setAvatar(key)}
-            style={{
-              padding: 6,
-              borderRadius: radius.pill,
-              borderWidth: 2,
-              borderColor: avatar === key ? c.text : 'transparent',
-            }}
-          >
-            <Avatar name={username || '?'} avatarKey={key} size={48} />
-          </Pressable>
-        ))}
-      </View>
+      {!onboarding ? (
+        <>
+          <Text variant="overline" color={c.text3}>
+            Avatar
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+            {(Object.keys(AVATARS) as AvatarKey[]).map((key) => (
+              <Pressable
+                key={key}
+                accessibilityRole="button"
+                accessibilityLabel={`Avatar: ${AVATAR_LABELS[key]}`}
+                accessibilityState={{ selected: key === avatar }}
+                disabled={busy}
+                onPress={() => setAvatar(key)}
+                style={{
+                  padding: 6,
+                  borderRadius: radius.pill,
+                  borderWidth: 2,
+                  borderColor: avatar === key ? c.text : 'transparent',
+                }}
+              >
+                <Avatar name={username || '?'} avatarKey={key} size={48} />
+              </Pressable>
+            ))}
+          </View>
+        </>
+      ) : null}
       {!onboarding ? (
         <>
           <Text variant="overline" color={c.text3}>
@@ -284,10 +234,10 @@ export function AccountForm({
       ) : null}
       {errorNote}
       <Button
-        label={onboarding ? 'Next' : 'Save profile'}
+        label={onboarding ? 'Start playing' : 'Save profile'}
         disabled={!usernameReady}
         busy={busy}
-        onPress={onboarding ? next : () => void save(favoriteId)}
+        onPress={() => void save(favoriteId)}
       />
       {onboarding ? (
         <Button

@@ -17,8 +17,7 @@ tags:
 - tapOn: 'Search teams'
 - eraseText
 - hideKeyboard
-- tapOn: 'Shop'
-- assertVisible: 'Coming soon'
+- assertNotVisible: 'Shop'
 - tapOn: 'Ranks'
 - assertVisible: 'Create an account to see where you stand against other players and climb the weekly leaderboard.'
 - tapOn: 'Profile'

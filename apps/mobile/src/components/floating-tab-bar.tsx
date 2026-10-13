@@ -91,7 +91,9 @@ export function FloatingTabBar() {
   const insets = useSafeAreaInsets()
   const { session } = useAuth()
   // Home is the portfolio, so guests start on Market without it.
-  const tabs = session ? TABS : TABS.filter((tab) => tab.name !== 'index')
+  const tabs = TABS.filter(
+    (tab) => tab.name !== 'shop' && (session || tab.name !== 'index')
+  )
 
   return (
     <View
