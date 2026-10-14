@@ -6,6 +6,7 @@ import { Animated, Easing, Pressable, View } from 'react-native'
 import { Coins } from '@/components/coin'
 import { Text } from '@/components/text'
 import { Icon } from '@/components/icon'
+import { InviteCard } from '@/components/invite-card'
 import { StateNote } from '@/components/ui'
 import { useGame, type GameBadge, type GameEvent } from '@/lib/game'
 import { useTheme } from '@/theme/theme'
@@ -140,6 +141,7 @@ export function GameProgress({ full = false }: { full?: boolean }) {
           </View>
         ))}
       </View>
+      {full ? null : <InviteCard />}
       {full ? (
         <>
           <Text variant="caption" color={c.text3}>
@@ -150,6 +152,7 @@ export function GameProgress({ full = false }: { full?: boolean }) {
             })}{' '}
             at midnight, {cityName(data.timezone)} time
           </Text>
+          <InviteCard />
           <Text variant="headline">Badges</Text>
           {data.badges.map((badge) => (
             <BadgeRow key={badge.key} badge={badge} />

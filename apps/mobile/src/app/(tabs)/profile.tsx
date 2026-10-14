@@ -16,6 +16,7 @@ import { useInvestingSummary } from '@/lib/investing'
 import { useGame } from '@/lib/game'
 import { useTheme } from '@/theme/theme'
 import { GuestGate } from '@/components/guest-gate'
+import { InviteCard } from '@/components/invite-card'
 
 const APPEARANCE = ['Light', 'Dark'] as const
 
@@ -179,24 +180,7 @@ function ProfileScreen() {
         />
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Invite friends"
-        onPress={() => router.push('/players/invite')}
-        style={{
-          borderRadius: radius.card,
-          backgroundColor: c.ink,
-          padding: 18,
-          gap: 5,
-        }}
-      >
-        <Text variant="headline" color={c.onInk}>
-          Invite friends
-        </Text>
-        <Text variant="body" color={c.onInk}>
-          You both get 100 Sporty Coins after their first trade.
-        </Text>
-      </Pressable>
+      <InviteCard />
 
       <Pressable
         accessibilityRole="button"
