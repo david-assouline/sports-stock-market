@@ -149,19 +149,19 @@ the forms.
 
 ### App Store → App Privacy (iOS: Firebase + AppsFlyer)
 
-Tracking: **Yes**. AppsFlyer links installs to AppLovin ads using the IDFA
+Tracking: **Yes**. AppsFlyer links installs to our AppLovin ads (we advertise the app; no ads run inside it) using the IDFA
 (only after the ATT prompt is accepted) and data shared with the ad network.
 Review notes must say the app shows the ATT prompt on first launch.
 
-| Data type                           | Linked to user | Tracking | Purposes                                              | Why                                                   |
-| ----------------------------------- | -------------- | -------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| Identifiers → User ID               | Yes            | No       | App Functionality, Analytics                          | Account, and Crashlytics user ID on crash reports     |
-| Identifiers → Device ID             | Yes            | Yes      | Analytics, App Functionality, Third-Party Advertising | Firebase/Crashlytics IDs; IDFA and IDFV for AppsFlyer |
-| Usage Data → Product Interaction    | No             | Yes      | Analytics, Third-Party Advertising                    | Screen views, events; AppsFlyer installs/opens/events |
-| Usage Data → Advertising Data       | No             | Yes      | Third-Party Advertising                               | Which ad led to the install (AppsFlyer)               |
-| Diagnostics → Crash Data            | Yes            | No       | App Functionality                                     | Crashlytics, tagged with the user ID                  |
-| Diagnostics → Other Diagnostic Data | Yes            | No       | App Functionality                                     | Crashlytics device state, breadcrumbs, custom keys    |
-| Location → Coarse Location          | No             | Yes      | Analytics, Third-Party Advertising                    | GA and AppsFlyer derive city/country from the IP      |
+| Data type                           | Linked to user | Tracking | Purposes                                                           | Why                                                   |
+| ----------------------------------- | -------------- | -------- | ------------------------------------------------------------------ | ----------------------------------------------------- |
+| Identifiers → User ID               | Yes            | No       | App Functionality, Analytics                                       | Account, and Crashlytics user ID on crash reports     |
+| Identifiers → Device ID             | Yes            | Yes      | Analytics, App Functionality, Developer's Advertising or Marketing | Firebase/Crashlytics IDs; IDFA and IDFV for AppsFlyer |
+| Usage Data → Product Interaction    | No             | Yes      | Analytics, Developer's Advertising or Marketing                    | Screen views, events; AppsFlyer installs/opens/events |
+| Usage Data → Advertising Data       | Yes            | Yes      | Developer's Advertising or Marketing                               | Which ad led to the install (AppsFlyer)               |
+| Diagnostics → Crash Data            | Yes            | No       | App Functionality                                                  | Crashlytics, tagged with the user ID                  |
+| Diagnostics → Other Diagnostic Data | Yes            | No       | App Functionality                                                  | Crashlytics device state, breadcrumbs, custom keys    |
+| Location → Coarse Location          | No             | Yes      | Analytics, Developer's Advertising or Marketing                    | GA and AppsFlyer derive city/country from the IP      |
 
 Not collected: precise location, contacts, purchases (Sporty Coins have no
 cash value), health, browsing history.
