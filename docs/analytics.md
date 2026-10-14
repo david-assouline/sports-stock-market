@@ -7,13 +7,13 @@ it works, and what the store privacy forms must say. Setup history and the
 
 ## What runs where
 
-| Surface     | Tool                                       | Where to look                                                                                                                                                       |
-| ----------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| iOS/Android | Google Analytics for Firebase (RNFB 26.4)  | Firebase project `sportystocks` → Analytics, or GA4 property `557174592` (streams: iOS `15951932489`, Android `15952110113`)                                        |
-| iOS/Android | Firebase Crashlytics                       | https://console.firebase.google.com/project/sportystocks/crashlytics                                                                                                |
-| iOS/Android | AppsFlyer SDK (`react-native-appsflyer` 7) | AppsFlyer dashboard (MMP for AppLovin ads). Off until `EXPO_PUBLIC_APPSFLYER_DEV_KEY` is set in `eas.json` (ships over the air). See "AppsFlyer and AppLovin" below |
-| Website     | GA4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID`    | The website's own GA4 property (not `557174592`). Loads only when `VERCEL_ENV === 'production'`                                                                     |
-| Website     | Vercel Web Analytics (`@vercel/analytics`) | Vercel → `scoresync-projects/sporty-stocks` → Analytics. Sends nothing in local dev; previews are reported as the Preview environment                               |
+| Surface     | Tool                                       | Where to look                                                                                                                         |
+| ----------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| iOS/Android | Google Analytics for Firebase (RNFB 26.4)  | Firebase project `sportystocks` → Analytics, or GA4 property `557174592` (streams: iOS `15951932489`, Android `15952110113`)          |
+| iOS/Android | Firebase Crashlytics                       | https://console.firebase.google.com/project/sportystocks/crashlytics                                                                  |
+| iOS/Android | AppsFlyer SDK (`react-native-appsflyer` 7) | AppsFlyer dashboard (MMP for AppLovin ads). Dev key `EXPO_PUBLIC_APPSFLYER_DEV_KEY` in `eas.json`. See "AppsFlyer and AppLovin" below |
+| Website     | GA4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID`    | The website's own GA4 property (not `557174592`). Loads only when `VERCEL_ENV === 'production'`                                       |
+| Website     | Vercel Web Analytics (`@vercel/analytics`) | Vercel → `scoresync-projects/sporty-stocks` → Analytics. Sends nothing in local dev; previews are reported as the Preview environment |
 
 Code: `apps/mobile/src/lib/analytics-events.ts` (catalogue and parameters),
 `analytics.ts` (sending), `analytics-screen.ts` (screen names),
@@ -195,8 +195,8 @@ answer before review.
 `src/lib/appsflyer.ts`, on iOS and Android. Replaced the Meta SDK and the
 TikTok module on 2026-10-14.
 
-- Turning it on: add `EXPO_PUBLIC_APPSFLYER_DEV_KEY` (AppsFlyer → App
-  settings → Dev key) to the `production` and `preview` env in `eas.json`.
+- Dev key: `EXPO_PUBLIC_APPSFLYER_DEV_KEY` (AppsFlyer → App settings → Dev
+  key) in the `production` and `preview` env of `eas.json`, set 2026-10-14.
   The dev key is meant to ship in the client. Players need a store build with
   the native SDK; older builds skip it because the import fails.
 - Startup: iOS asks for tracking permission (App Tracking Transparency), then
