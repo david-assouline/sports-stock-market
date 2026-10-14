@@ -607,10 +607,21 @@ export function DailyShareReveal({
   )
 }
 
-/** A reel slot: the crest with its rarity written underneath, CSGO style. */
+/** Hex color plus a two-digit alpha, for tier tints. */
+function tint(color: string, alpha: string) {
+  return /^#[0-9a-f]{6}$/i.test(color) ? `${color}${alpha}` : color
+}
+
+/**
+ * A reel slot dressed by rarity, CSGO style: a tint that deepens with the
+ * tier, a tier-colored bar along the bottom, a border from Epic up and a glow
+ * on Legendary.
+ */
 function ReelTile({ team, landed }: { team: ReelTeam; landed: boolean }) {
   const { c } = useTheme()
   const rarity = rarityFor(team.price)
+  const level = rarity.level
+  const wash = ['10', '1F', '2B', '38', '47'][level] ?? '10'
   return (
     <View
       style={{
@@ -620,9 +631,17 @@ function ReelTile({ team, landed }: { team: ReelTeam; landed: boolean }) {
         alignItems: 'center',
         justifyContent: 'center',
         gap: 2,
-        backgroundColor: c.bg,
-        borderWidth: landed ? 2 : 0,
-        borderColor: c.trophy,
+        // The tint sits on the reel's surface, so it reads the same in both themes.
+        backgroundColor: tint(rarity.color, wash),
+        borderWidth: landed ? 2.5 : level >= 2 ? 1.5 : 0,
+        borderColor: landed
+          ? c.trophy
+          : tint(rarity.color, level >= 3 ? 'CC' : '80'),
+        shadowColor: rarity.color,
+        shadowOpacity: level === 4 ? 0.55 : level === 3 ? 0.3 : 0,
+        shadowRadius: level === 4 ? 10 : 6,
+        shadowOffset: { width: 0, height: 0 },
+        elevation: level >= 3 ? 4 : 0,
       }}
     >
       <TeamTile
@@ -630,17 +649,29 @@ function ReelTile({ team, landed }: { team: ReelTeam; landed: boolean }) {
         color={team.color}
         secondary={team.secondary}
         league={team.league}
-        size={TILE - 14}
+        size={TILE - 18}
       />
       <Text
         variant="overline"
-        weight={rarity.level >= 3 ? '800' : '600'}
-        color={rarity.level >= 2 ? c.text : c.text3}
+        weight={level >= 3 ? '800' : '600'}
+        color={rarity.color}
         numberOfLines={1}
         style={{ fontSize: 8, letterSpacing: 1 }}
       >
         {rarity.label}
       </Text>
+      <View
+        pointerEvents="none"
+        style={{
+          position: 'absolute',
+          left: 8,
+          right: 8,
+          bottom: 4,
+          height: level === 0 ? 2 : 3 + level,
+          borderRadius: 3,
+          backgroundColor: rarity.color,
+        }}
+      />
     </View>
   )
 }
