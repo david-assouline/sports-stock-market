@@ -1,4 +1,4 @@
-import { radius, sportName } from '@sporty/brand'
+import { radius, rarityFor, sportName, type Rarity } from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -34,6 +34,8 @@ interface ReelTeam {
   color: string
   secondary: string | null
   league: string
+  /** Share price, which sets the tile's rarity color. */
+  price: number
 }
 
 interface MarketRow {
@@ -46,8 +48,9 @@ interface MarketRow {
 }
 
 // Fixed trajectories keep the burst bounded and stable across renders.
-const CONFETTI = Array.from({ length: 20 }, (_, i) => {
-  const angle = (i / 20) * Math.PI * 2
+// Rarer gifts use more of them (see burstSize).
+const CONFETTI = Array.from({ length: 36 }, (_, i) => {
+  const angle = (i / 36) * Math.PI * 2
   const distance = 85 + (i % 4) * 14
   return {
     x: Math.cos(angle) * distance,
@@ -76,6 +79,7 @@ async function loadReel(share: DailyShare): Promise<ReelTeam[] | null> {
       color: r.color,
       secondary: r.secondary_color,
       league: r.sport,
+      price: Number(r.price),
     }))
   if (fillers.length === 0) return null
   const winner = {
@@ -83,6 +87,7 @@ async function loadReel(share: DailyShare): Promise<ReelTeam[] | null> {
     color: share.color,
     secondary: share.secondary,
     league: share.league,
+    price: sharePrice(share),
   }
   return Array.from({ length: REEL_LENGTH }, (_, i) => ({
     key: String(i),
@@ -90,6 +95,15 @@ async function loadReel(share: DailyShare): Promise<ReelTeam[] | null> {
       ? winner
       : fillers[Math.floor(Math.random() * fillers.length)]!),
   }))
+}
+
+function sharePrice(share: DailyShare) {
+  return share.price ?? share.value / Math.max(1, share.quantity || 1)
+}
+
+/** Pieces of confetti for a tier: plain gifts get a small pop, Legendary a storm. */
+function burstSize(rarity: Rarity) {
+  return 12 + rarity.level * 6
 }
 
 type Phase = 'ready' | 'spinning' | 'revealed'
@@ -130,6 +144,8 @@ export function DailyShareReveal({
       : 'daily'
   // One gift can hold several shares of the same team.
   const quantity = Math.max(1, Math.floor(share.quantity || 1))
+  const rarity = rarityFor(sharePrice(share))
+  const [glow] = useState(() => new Animated.Value(0))
   const [phase, setPhase] = useState<Phase>('ready')
   const [reel, setReel] = useState<ReelTeam[] | null | undefined>()
   const [showConfetti, setShowConfetti] = useState(false)
@@ -174,6 +190,8 @@ export function DailyShareReveal({
           progress.setValue(1)
           burst.stopAnimation()
           burst.setValue(1)
+          glow.stopAnimation()
+          glow.setValue(1)
         }
       }
     )
@@ -183,19 +201,56 @@ export function DailyShareReveal({
       offset.stopAnimation()
       progress.stopAnimation()
       burst.stopAnimation()
+      glow.stopAnimation()
     }
-  }, [offset, progress, burst])
+  }, [offset, progress, burst, glow])
 
   const finish = () => {
     setPhase('revealed')
     void Haptics.notificationAsync(
       Haptics.NotificationFeedbackType.Success
     ).catch(() => {})
+    // Elite and Legendary land with a heavier double thump.
+    if (rarity.level >= 3)
+      setTimeout(() => {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(
+          () => {}
+        )
+      }, 140)
     if (reduceMotion.current) {
       progress.setValue(1)
+      glow.setValue(1)
       return
     }
     setShowConfetti(true)
+    glow.setValue(0)
+    Animated.sequence([
+      Animated.timing(glow, {
+        toValue: 1,
+        duration: 260,
+        useNativeDriver: true,
+      }),
+      // The top tiers keep pulsing; the rest settle.
+      ...(rarity.level >= 3
+        ? [
+            Animated.loop(
+              Animated.sequence([
+                Animated.timing(glow, {
+                  toValue: 0.55,
+                  duration: 700,
+                  useNativeDriver: true,
+                }),
+                Animated.timing(glow, {
+                  toValue: 1,
+                  duration: 700,
+                  useNativeDriver: true,
+                }),
+              ]),
+              { iterations: 3 }
+            ),
+          ]
+        : []),
+    ]).start()
     Animated.timing(burst, {
       toValue: 1,
       duration: 1100,
@@ -234,7 +289,8 @@ export function DailyShareReveal({
     })
     Animated.timing(offset, {
       toValue: -(WIN_INDEX * SLOT + nudge),
-      duration: SPIN_MS,
+      // Rarer gifts crawl a little longer before they land.
+      duration: SPIN_MS + rarity.level * 350,
       // Fast start, long slow crawl into the winning slot.
       easing: Easing.bezier(0.1, 0.75, 0.15, 1),
       useNativeDriver: true,
@@ -289,13 +345,28 @@ export function DailyShareReveal({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
           style={{
-            height: TILE + 28,
+            height: TILE + 40,
             borderRadius: radius.card,
             backgroundColor: c.surface,
             overflow: 'hidden',
             justifyContent: 'center',
           }}
         >
+          {revealed ? (
+            // The landing slot lights up; the top tiers keep pulsing.
+            <Animated.View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                left: 0,
+                right: 0,
+                backgroundColor: c.trophySoft,
+                opacity: glow,
+              }}
+            />
+          ) : null}
           <Animated.View
             style={{
               position: 'absolute',
@@ -314,13 +385,7 @@ export function DailyShareReveal({
                   opacity: revealed && i !== WIN_INDEX ? 0.35 : 1,
                 }}
               >
-                <TeamTile
-                  ticker={team.ticker}
-                  color={team.color}
-                  secondary={team.secondary}
-                  league={team.league}
-                  size={TILE}
-                />
+                <ReelTile team={team} landed={revealed && i === WIN_INDEX} />
               </View>
             ))}
           </Animated.View>
@@ -441,7 +506,7 @@ export function DailyShareReveal({
           importantForAccessibility="no-hide-descendants"
           style={{ position: 'absolute', left: '50%', top: 130 }}
         >
-          {CONFETTI.map((piece, i) => (
+          {CONFETTI.slice(0, burstSize(rarity)).map((piece, i) => (
             <Animated.View
               key={i}
               style={{
@@ -538,6 +603,44 @@ export function DailyShareReveal({
           </Text>
         </Pressable>
       ) : null}
+    </View>
+  )
+}
+
+/** A reel slot: the crest with its rarity written underneath, CSGO style. */
+function ReelTile({ team, landed }: { team: ReelTeam; landed: boolean }) {
+  const { c } = useTheme()
+  const rarity = rarityFor(team.price)
+  return (
+    <View
+      style={{
+        width: SLOT - 6,
+        height: TILE + 26,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 2,
+        backgroundColor: c.bg,
+        borderWidth: landed ? 2 : 0,
+        borderColor: c.trophy,
+      }}
+    >
+      <TeamTile
+        ticker={team.ticker}
+        color={team.color}
+        secondary={team.secondary}
+        league={team.league}
+        size={TILE - 14}
+      />
+      <Text
+        variant="overline"
+        weight={rarity.level >= 3 ? '800' : '600'}
+        color={rarity.level >= 2 ? c.text : c.text3}
+        numberOfLines={1}
+        style={{ fontSize: 8, letterSpacing: 1 }}
+      >
+        {rarity.label}
+      </Text>
     </View>
   )
 }
