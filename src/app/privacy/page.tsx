@@ -101,27 +101,18 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className={h2}>Install measurement</h2>
+            <h2 className={h2}>Install measurement (Android)</h2>
             <p className="mt-3 text-text-2">
-              Our iOS and Android apps include the AppsFlyer SDK so we can
-              measure installs from our ads, including ads shown through
-              AppLovin. AppsFlyer receives app install and app open events, plus
-              a signal when you create an account, sign in or make your first
-              trade. It does not receive your name, email, username or balances.
-              It receives device information, the IP address and, on Android,
-              the advertising ID. You can reset or delete the advertising ID in
-              your device’s Google settings. On iOS, the app asks for permission
-              before it can use your device’s advertising identifier; if you
-              decline, installs are only measured through Apple’s anonymous
-              SKAdNetwork. You can change this any time in Settings → Privacy
-              &amp; Security → Tracking. Learn more in{' '}
-              <a
-                href="https://www.appsflyer.com/legal/privacy-policy/"
-                className={link}
-              >
-                AppsFlyer’s privacy policy
-              </a>
-              .
+              Our Android app includes the Meta SDK and the TikTok App Events
+              SDK so we can measure installs from our ads on those platforms.
+              The Meta SDK sends Meta app install and app open events. The
+              TikTok SDK sends TikTok app install, app open and return-visit
+              events, plus a signal when you create an account, sign in or buy
+              shares with Sporty Coins. Neither receives your name, email,
+              username or balances. Both receive device information and the
+              Android advertising ID. You can reset or delete the advertising ID
+              in your device’s Google settings. Our iOS app includes neither SDK
+              and does not track you.
             </p>
           </section>
 

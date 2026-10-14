@@ -3,11 +3,11 @@ import * as Linking from 'expo-linking'
 import { Stack, usePathname } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
+import { initializeTikTok } from '@/lib/tiktok'
 import { useEffect, useRef } from 'react'
 import { Alert } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
-import { initializeAppsFlyer } from '@/lib/appsflyer'
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { GameProvider } from '@/lib/game'
 import { initializeAnalytics, trackEvent, trackScreen } from '@/lib/analytics'
@@ -151,9 +151,9 @@ export default function RootLayout() {
   useEffect(() => {
     void initializeAnalytics()
     void initializeCrashReporting()
-    // AppsFlyer ads attribution: on iOS this shows the tracking prompt, then
-    // logs the install and app opens (only once its dev key is configured).
-    if (!__DEV__) void initializeAppsFlyer()
+    // TikTok ads attribution: logs the install and app opens (Android only,
+    // and only once its IDs are configured).
+    if (!__DEV__) void initializeTikTok()
   }, [])
   const [fontsLoaded, fontError] = useFonts(fontAssets)
   if (!fontsLoaded && !fontError) return null

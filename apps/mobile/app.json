@@ -22,15 +22,7 @@
         "applinks:www.sportystocks.com",
         "applinks:sportystocks.com"
       ],
-      "googleServicesFile": "./firebase/GoogleService-Info.plist",
-      "infoPlist": {
-        "NSAdvertisingAttributionReportEndpoint": "https://appsflyer-skadnetwork.com/",
-        "SKAdNetworkItems": [
-          {
-            "SKAdNetworkIdentifier": "ludvb6z3bs.skadnetwork"
-          }
-        ]
-      }
+      "googleServicesFile": "./firebase/GoogleService-Info.plist"
     },
     "android": {
       "package": "com.sportystocks.twa",
@@ -111,11 +103,11 @@
         }
       ],
       "@react-native-firebase/crashlytics",
-      "react-native-appsflyer",
       [
-        "expo-tracking-transparency",
+        "./plugins/with-meta-sdk-android",
         {
-          "userTrackingPermission": "Allow tracking so we can tell which ads brought you to Sporty Stocks. We never sell your data."
+          "appID": "1280902063789192",
+          "clientToken": "24af3a071c4e79df57dfe97ae46dfc18"
         }
       ]
     ],

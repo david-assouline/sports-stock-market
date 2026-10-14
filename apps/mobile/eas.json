@@ -13,8 +13,7 @@
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://idlieuwpgweeqcsrhoxz.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_LXNNcxMoNWJrNo3coMhGdw_mIPS1aQj",
-        "EXPO_PUBLIC_API_URL": "https://sportystocks.com",
-        "EXPO_PUBLIC_APPSFLYER_DEV_KEY": "Sboqc7JH2sgQ6FKh8njdGM"
+        "EXPO_PUBLIC_API_URL": "https://sportystocks.com"
       }
     },
     "production": {
@@ -27,8 +26,7 @@
       "env": {
         "EXPO_PUBLIC_SUPABASE_URL": "https://idlieuwpgweeqcsrhoxz.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_LXNNcxMoNWJrNo3coMhGdw_mIPS1aQj",
-        "EXPO_PUBLIC_API_URL": "https://sportystocks.com",
-        "EXPO_PUBLIC_APPSFLYER_DEV_KEY": "Sboqc7JH2sgQ6FKh8njdGM"
+        "EXPO_PUBLIC_API_URL": "https://sportystocks.com"
       }
     },
     "development": {
