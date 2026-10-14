@@ -7,14 +7,13 @@ it works, and what the store privacy forms must say. Setup history and the
 
 ## What runs where
 
-| Surface      | Tool                                                           | Where to look                                                                                                                                                                                       |
-| ------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| iOS/Android  | Google Analytics for Firebase (RNFB 26.4)                      | Firebase project `sportystocks` → Analytics, or GA4 property `557174592` (streams: iOS `15951932489`, Android `15952110113`)                                                                        |
-| iOS/Android  | Firebase Crashlytics                                           | https://console.firebase.google.com/project/sportystocks/crashlytics                                                                                                                                |
-| Android only | Meta SDK (`react-native-fbsdk-next`)                           | Meta Events Manager for app ID `1280902063789192`. Install and app-open events only; no JavaScript calls it                                                                                         |
-| Android only | TikTok App Events SDK (local module `modules/tiktok-business`) | TikTok Events Manager. Off until `EXPO_PUBLIC_TIKTOK_APP_ID`, `EXPO_PUBLIC_TIKTOK_TT_APP_ID` and `EXPO_PUBLIC_TIKTOK_APP_SECRET` are set in `eas.json` (ships over the air). See "TikTok ads" below |
-| Website      | GA4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID`                        | The website's own GA4 property (not `557174592`). Loads only when `VERCEL_ENV === 'production'`                                                                                                     |
-| Website      | Vercel Web Analytics (`@vercel/analytics`)                     | Vercel → `scoresync-projects/sporty-stocks` → Analytics. Sends nothing in local dev; previews are reported as the Preview environment                                                               |
+| Surface     | Tool                                       | Where to look                                                                                                                                                       |
+| ----------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| iOS/Android | Google Analytics for Firebase (RNFB 26.4)  | Firebase project `sportystocks` → Analytics, or GA4 property `557174592` (streams: iOS `15951932489`, Android `15952110113`)                                        |
+| iOS/Android | Firebase Crashlytics                       | https://console.firebase.google.com/project/sportystocks/crashlytics                                                                                                |
+| iOS/Android | AppsFlyer SDK (`react-native-appsflyer` 7) | AppsFlyer dashboard (MMP for AppLovin ads). Off until `EXPO_PUBLIC_APPSFLYER_DEV_KEY` is set in `eas.json` (ships over the air). See "AppsFlyer and AppLovin" below |
+| Website     | GA4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID`    | The website's own GA4 property (not `557174592`). Loads only when `VERCEL_ENV === 'production'`                                                                     |
+| Website     | Vercel Web Analytics (`@vercel/analytics`) | Vercel → `scoresync-projects/sporty-stocks` → Analytics. Sends nothing in local dev; previews are reported as the Preview environment                               |
 
 Code: `apps/mobile/src/lib/analytics-events.ts` (catalogue and parameters),
 `analytics.ts` (sending), `analytics-screen.ts` (screen names),
@@ -105,7 +104,9 @@ tapped`.
 There is no in-app analytics or crash-reporting opt-out, and no consent
 prompt. Analytics and Crashlytics collection is on for all release users.
 Advertising ID, IDFV, ad personalization and ad-network registration are off
-in `firebase.json`; Android blocks the two ADSERVICES permissions. If you add
+for Firebase in `firebase.json`; Android blocks the two ADSERVICES permissions.
+AppsFlyer is separate: iOS shows the App Tracking Transparency prompt before
+it starts, and Android reads the advertising ID. If you add
 an opt-out later, call `setAnalyticsCollectionEnabled` and
 `setCrashlyticsCollectionEnabled` from the toggle and answer "optional" on the
 Play form.
@@ -146,64 +147,68 @@ records). Re-check Google's own list at
 https://firebase.google.com/docs/android/play-data-disclosure when filling
 the forms.
 
-### App Store → App Privacy (iOS: Firebase only, no Meta SDK)
+### App Store → App Privacy (iOS: Firebase + AppsFlyer)
 
-Tracking: **No** (no IDFA, no ad network, no data shared with data brokers or
-for third-party ads).
+Tracking: **Yes**. AppsFlyer links installs to AppLovin ads using the IDFA
+(only after the ATT prompt is accepted) and data shared with the ad network.
+Review notes must say the app shows the ATT prompt on first launch.
 
-| Data type                           | Linked to user | Purposes                     | Why                                                    |
-| ----------------------------------- | -------------- | ---------------------------- | ------------------------------------------------------ |
-| Identifiers → User ID               | Yes            | App Functionality, Analytics | Account, and Crashlytics user ID on crash reports      |
-| Identifiers → Device ID             | Yes            | Analytics, App Functionality | Firebase app-instance and Crashlytics installation IDs |
-| Usage Data → Product Interaction    | No             | Analytics                    | Screen views and the events above (no user ID)         |
-| Diagnostics → Crash Data            | Yes            | App Functionality            | Crashlytics, tagged with the user ID                   |
-| Diagnostics → Other Diagnostic Data | Yes            | App Functionality            | Crashlytics device state, breadcrumbs, custom keys     |
-| Location → Coarse Location          | No             | Analytics                    | GA derives city/country from the IP address            |
+| Data type                           | Linked to user | Tracking | Purposes                                              | Why                                                   |
+| ----------------------------------- | -------------- | -------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| Identifiers → User ID               | Yes            | No       | App Functionality, Analytics                          | Account, and Crashlytics user ID on crash reports     |
+| Identifiers → Device ID             | Yes            | Yes      | Analytics, App Functionality, Third-Party Advertising | Firebase/Crashlytics IDs; IDFA and IDFV for AppsFlyer |
+| Usage Data → Product Interaction    | No             | Yes      | Analytics, Third-Party Advertising                    | Screen views, events; AppsFlyer installs/opens/events |
+| Usage Data → Advertising Data       | No             | Yes      | Third-Party Advertising                               | Which ad led to the install (AppsFlyer)               |
+| Diagnostics → Crash Data            | Yes            | No       | App Functionality                                     | Crashlytics, tagged with the user ID                  |
+| Diagnostics → Other Diagnostic Data | Yes            | No       | App Functionality                                     | Crashlytics device state, breadcrumbs, custom keys    |
+| Location → Coarse Location          | No             | Yes      | Analytics, Third-Party Advertising                    | GA and AppsFlyer derive city/country from the IP      |
 
-Not collected by these tools: precise location, contacts, purchases (Sporty
-Coins have no cash value), advertising data, health, browsing history.
+Not collected: precise location, contacts, purchases (Sporty Coins have no
+cash value), health, browsing history.
 
-### Google Play → Data safety (Android: Firebase + Meta SDK + TikTok SDK)
+### Google Play → Data safety (Android: Firebase + AppsFlyer)
 
 - Does the app collect or share user data: **Yes**. Encrypted in transit:
   **Yes**. Users can request deletion: **Yes** (`https://www.sportystocks.com/delete-account`).
 - Collection is **required** (no opt-out exists).
-- Firebase is a service provider processing on our behalf, so its data counts
-  as **collected**, not shared. Meta and TikTok use data for their own ad
-  measurement, so data sent to them counts as **shared**. TikTok receives the
-  same types already declared for Meta (App interactions, Device or other
-  IDs), so the form's answers do not change.
+- Firebase and AppsFlyer process data on our behalf, so their data counts as
+  **collected**. AppsFlyer forwards attribution to AppLovin for its own ad
+  measurement, so App interactions and Device or other IDs are also
+  **shared**.
 
-| Category → type                        | Collected | Shared (Meta) | Purposes                                                                |
-| -------------------------------------- | --------- | ------------- | ----------------------------------------------------------------------- |
-| Personal info → User IDs               | Yes       | No            | App functionality, Analytics (crash reports carry the user ID)          |
-| App activity → App interactions        | Yes       | Yes           | Analytics; shared for Advertising or marketing (installs/opens)         |
-| App info and performance → Crash logs  | Yes       | No            | App functionality, Analytics                                            |
-| App info and performance → Diagnostics | Yes       | No            | App functionality, Analytics                                            |
-| Device or other IDs                    | Yes       | Yes           | Analytics; Advertising ID shared with Meta for Advertising or marketing |
-| Location → Approximate location        | Yes       | No            | Analytics (derived from IP by Google Analytics)                         |
+| Category → type                        | Collected | Shared (AppLovin) | Purposes                                                                      |
+| -------------------------------------- | --------- | ----------------- | ----------------------------------------------------------------------------- |
+| Personal info → User IDs               | Yes       | No                | App functionality, Analytics (crash reports carry the user ID)                |
+| App activity → App interactions        | Yes       | Yes               | Analytics; shared for Advertising or marketing (installs, opens, sign-ups)    |
+| App info and performance → Crash logs  | Yes       | No                | App functionality, Analytics                                                  |
+| App info and performance → Diagnostics | Yes       | No                | App functionality, Analytics                                                  |
+| Device or other IDs                    | Yes       | Yes               | Analytics, Advertising or marketing; Advertising ID shared for ad attribution |
+| Location → Approximate location        | Yes       | No                | Analytics (derived from IP by Google Analytics and AppsFlyer)                 |
 
 Play Console → App content → **Advertising ID: Yes**, uses Analytics and
-Advertising or marketing (the Meta SDK reads it; `AD_ID` permission is not
-blocked). This changed from "No" when the Meta SDK was added; any Android
-build containing the Meta SDK needs this answer before review.
+Advertising or marketing (AppsFlyer reads it; the `AD_ID` permission comes from
+its manifest and is not blocked). Any Android build with AppsFlyer needs this
+answer before review.
 
-## TikTok ads
+## AppsFlyer and AppLovin
 
-Android only, through `modules/tiktok-business` (a ~40-line Expo module over
-TikTok's official SDK 1.7.1 from JitPack, plus the Play install referrer). Its
-billing dependency is left out and in-app purchase tracking is off.
+`src/lib/appsflyer.ts`, on iOS and Android. Replaced the Meta SDK and the
+TikTok module on 2026-10-14.
 
-- Turning it on: after creating the TikTok ads account, register the Android
-  app in TikTok Events Manager, then add `EXPO_PUBLIC_TIKTOK_APP_ID` (the app
-  ID in Events Manager), `EXPO_PUBLIC_TIKTOK_TT_APP_ID` and
-  `EXPO_PUBLIC_TIKTOK_APP_SECRET` to the `production` and `preview` env in
-  `eas.json`. A push to master publishes them over the air; no store build.
-  The secret is meant to ship in the client per TikTok's SDK design.
-- Automatic: InstallApp, LaunchAPP and 2-day retention.
-- From `trackEvent` (`src/lib/tiktok.ts`): `sign_up` → Registration, `login` →
-  Login, `trade_buy` → SpendCredits. No parameters, user IDs or amounts.
-- Verify: TikTok Events Manager → the app → Test events, using a build with
-  `__DEV__` (debug mode logs to Logcat under `TikTok`).
+- Turning it on: add `EXPO_PUBLIC_APPSFLYER_DEV_KEY` (AppsFlyer → App
+  settings → Dev key) to the `production` and `preview` env in `eas.json`.
+  The dev key is meant to ship in the client. Players need a store build with
+  the native SDK; older builds skip it because the import fails.
+- Startup: iOS asks for tracking permission (App Tracking Transparency), then
+  `init` → session ready → `start`. Installs and app opens are automatic.
+- Events from `trackEvent`: `sign_up` → `af_complete_registration`, `login` →
+  `af_login`, `first_trade` → `first_trade`. No parameters, user IDs or
+  amounts. Map them in AppLovin as post-install events; nothing is a
+  checkout, because Sporty Coins are never bought.
+- iOS SKAN: `app.json` sets AppsFlyer as the SKAN postback endpoint and adds
+  AppLovin's SKAdNetwork ID (`ludvb6z3bs`).
+- The AppLovin SDK key lives only in AppsFlyer → Integrated partners →
+  AppLovin. Never commit it.
+- Verify: AppsFlyer → SDK integration tests, with a test device registered.
 
 Daily-share reveal records `daily_share_revealed` with only the sport name. This is a client reveal interaction (it may repeat after restarting before acknowledgement), not a grant counter, registration or first-trade conversion. Gifts use a server BONUS ledger entry and never fire `trade_buy` or `first_trade`.
