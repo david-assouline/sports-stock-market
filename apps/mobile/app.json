@@ -16,7 +16,7 @@
     "ios": {
       "bundleIdentifier": "com.sportystocks.app",
       "supportsTablet": true,
-      "buildNumber": "7",
+      "buildNumber": "8",
       "usesAppleSignIn": true,
       "associatedDomains": [
         "applinks:www.sportystocks.com",
