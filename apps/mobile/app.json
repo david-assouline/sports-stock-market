@@ -2,7 +2,7 @@
   "expo": {
     "name": "Sporty Stocks",
     "slug": "sporty-stocks",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "sportystocks",
@@ -16,7 +16,7 @@
     "ios": {
       "bundleIdentifier": "com.sportystocks.app",
       "supportsTablet": true,
-      "buildNumber": "9",
+      "buildNumber": "10",
       "usesAppleSignIn": true,
       "associatedDomains": [
         "applinks:www.sportystocks.com",
