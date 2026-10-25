@@ -3,6 +3,7 @@ import * as Linking from 'expo-linking'
 import { Stack, usePathname } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
+import { requestMetaTracking } from '@/lib/meta'
 import { initializeTikTok } from '@/lib/tiktok'
 import { useEffect, useRef } from 'react'
 import { Alert } from 'react-native'
@@ -83,6 +84,11 @@ function Root() {
   }, [pendingInvite, userId, recovering, profile?.onboarded_at])
 
   const onboarded = !!profile?.onboarded_at
+  useEffect(() => {
+    // Meta ads attribution on iOS: ask for tracking only once the player has
+    // finished onboarding (new or existing), never on a cold first launch.
+    if (session && !recovering && onboarded) void requestMetaTracking()
+  }, [session, recovering, onboarded])
   const accountPending = !!session && !recovering && !profile && !profileError
   useEffect(() => {
     if (!loading && !accountPending) SplashScreen.hideAsync()

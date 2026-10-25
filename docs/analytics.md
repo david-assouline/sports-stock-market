@@ -11,7 +11,7 @@ it works, and what the store privacy forms must say. Setup history and the
 | ------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | iOS/Android  | Google Analytics for Firebase (RNFB 26.4)                      | Firebase project `sportystocks` → Analytics, or GA4 property `557174592` (streams: iOS `15951932489`, Android `15952110113`)                                                                        |
 | iOS/Android  | Firebase Crashlytics                                           | https://console.firebase.google.com/project/sportystocks/crashlytics                                                                                                                                |
-| Android only | Meta SDK (`react-native-fbsdk-next`)                           | Meta Events Manager for app ID `1280902063789192`. Install and app-open events only; no JavaScript calls it                                                                                         |
+| iOS/Android  | Meta SDK (`react-native-fbsdk-next`)                           | Meta Events Manager for app ID `1280902063789192`. Install and app-open events only; on iOS JavaScript only passes the ATT answer (`src/lib/meta.ts`)                                               |
 | Android only | TikTok App Events SDK (local module `modules/tiktok-business`) | TikTok Events Manager. Off until `EXPO_PUBLIC_TIKTOK_APP_ID`, `EXPO_PUBLIC_TIKTOK_TT_APP_ID` and `EXPO_PUBLIC_TIKTOK_APP_SECRET` are set in `eas.json` (ships over the air). See "TikTok ads" below |
 | Website      | GA4 via `NEXT_PUBLIC_GA_MEASUREMENT_ID`                        | The website's own GA4 property (not `557174592`). Loads only when `VERCEL_ENV === 'production'`                                                                                                     |
 | Website      | Vercel Web Analytics (`@vercel/analytics`)                     | Vercel → `scoresync-projects/sporty-stocks` → Analytics. Sends nothing in local dev; previews are reported as the Preview environment                                                               |
@@ -146,22 +146,26 @@ records). Re-check Google's own list at
 https://firebase.google.com/docs/android/play-data-disclosure when filling
 the forms.
 
-### App Store → App Privacy (iOS: Firebase only, no Meta SDK)
+### App Store → App Privacy (iOS: Firebase + Meta SDK)
 
-Tracking: **No** (no IDFA, no ad network, no data shared with data brokers or
-for third-party ads).
+Tracking: **Yes**. The Meta SDK links installs and app opens to our Meta ads
+(we advertise the app; no ads run inside it), using the IDFA only after the
+App Tracking Transparency prompt is accepted. The prompt appears once, right
+after a player finishes onboarding (existing players see it on their next
+launch); `src/lib/meta.ts`. Review notes must say where it appears.
 
-| Data type                           | Linked to user | Purposes                     | Why                                                    |
-| ----------------------------------- | -------------- | ---------------------------- | ------------------------------------------------------ |
-| Identifiers → User ID               | Yes            | App Functionality, Analytics | Account, and Crashlytics user ID on crash reports      |
-| Identifiers → Device ID             | Yes            | Analytics, App Functionality | Firebase app-instance and Crashlytics installation IDs |
-| Usage Data → Product Interaction    | No             | Analytics                    | Screen views and the events above (no user ID)         |
-| Diagnostics → Crash Data            | Yes            | App Functionality            | Crashlytics, tagged with the user ID                   |
-| Diagnostics → Other Diagnostic Data | Yes            | App Functionality            | Crashlytics device state, breadcrumbs, custom keys     |
-| Location → Coarse Location          | No             | Analytics                    | GA derives city/country from the IP address            |
+| Data type                           | Linked to user | Tracking | Purposes                                                           | Why                                                    |
+| ----------------------------------- | -------------- | -------- | ------------------------------------------------------------------ | ------------------------------------------------------ |
+| Identifiers → User ID               | Yes            | No       | App Functionality, Analytics                                       | Account, and Crashlytics user ID on crash reports      |
+| Identifiers → Device ID             | Yes            | Yes      | Analytics, App Functionality, Developer's Advertising or Marketing | Firebase/Crashlytics IDs; IDFA and IDFV for Meta       |
+| Usage Data → Product Interaction    | No             | Yes      | Analytics, Developer's Advertising or Marketing                    | Screen views, events; Meta installs and app opens      |
+| Usage Data → Advertising Data       | No             | Yes      | Developer's Advertising or Marketing                               | Which Meta ad led to the install                       |
+| Diagnostics → Crash Data            | Yes            | No       | App Functionality                                                  | Crashlytics, tagged with the user ID                   |
+| Diagnostics → Other Diagnostic Data | Yes            | No       | App Functionality                                                  | Crashlytics device state, breadcrumbs, custom keys     |
+| Location → Coarse Location          | No             | Yes      | Analytics, Developer's Advertising or Marketing                    | GA and Meta derive city/country from the IP address    |
 
 Not collected by these tools: precise location, contacts, purchases (Sporty
-Coins have no cash value), advertising data, health, browsing history.
+Coins have no cash value), health, browsing history.
 
 ### Google Play → Data safety (Android: Firebase + Meta SDK + TikTok SDK)
 
