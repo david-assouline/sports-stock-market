@@ -15,6 +15,7 @@ import {
   getPublicLeaderboard,
 } from '@/lib/services/website-data'
 import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config/app-links'
+import { dailyChangePct, topMovers } from '@/lib/market-movers'
 
 // Prices move a few times a day; refresh the cached page at most every 15 min.
 export const revalidate = 900
@@ -85,14 +86,7 @@ export default async function HomePage() {
   const demoTeams = teams.filter(
     (team) => team.price > 0 && team.price <= 1000 && !team.is_locked
   )
-  const moving = [...teams]
-    .filter((team) => team.prev_price !== null && team.prev_price > 0)
-    .sort(
-      (a, b) =>
-        Math.abs((b.price - b.prev_price!) / b.prev_price!) -
-        Math.abs((a.price - a.prev_price!) / a.prev_price!)
-    )
-    .slice(0, 4)
+  const moving = topMovers(teams)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -420,9 +414,7 @@ export default async function HomePage() {
             </h2>
             <ul className="divide-y divide-border">
               {moving.map((team) => {
-                const change = team.prev_price
-                  ? ((team.price - team.prev_price) / team.prev_price) * 100
-                  : 0
+                const change = dailyChangePct(team) ?? 0
                 return (
                   <li key={team.id}>
                     <Link

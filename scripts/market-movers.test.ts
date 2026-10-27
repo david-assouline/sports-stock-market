@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { topDailyMovers } from '../apps/mobile/src/lib/market-movers'
+import { topMovers } from '../src/lib/market-movers'
 
 test('movers exclude declines, missing comparisons, and invalid market values', () => {
   const teams = [
@@ -81,4 +82,25 @@ test('trending price floor applies before ranking gains and declines, including 
     topDailyMovers(teams, 3, 'down').map((t) => t.id),
     ['boundary-drop', 'eligible-drop']
   )
+})
+
+test('website movers apply the trending price floor before ranking moves in either direction', () => {
+  const teams = [
+    { id: 'cheap-rise', price: 0.49, prev_price: 0.1 },
+    { id: 'cheap-drop', price: 0.11, prev_price: 0.5 },
+    { id: 'boundary', price: 0.5, prev_price: 1 },
+    { id: 'drop', price: 8, prev_price: 10 },
+    { id: 'rise', price: 11, prev_price: 10 },
+    { id: 'no-history', price: 20, prev_price: null },
+    { id: 'zero-history', price: 20, prev_price: 0 },
+  ]
+  assert.deepEqual(
+    topMovers(teams).map((t) => t.id),
+    ['boundary', 'drop', 'rise']
+  )
+  assert.deepEqual(
+    topMovers(teams, 1).map((t) => t.id),
+    ['boundary']
+  )
+  assert.deepEqual(topMovers(teams, 0), [])
 })

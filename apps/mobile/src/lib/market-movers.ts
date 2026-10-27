@@ -1,5 +1,4 @@
-/** Trending requires at least 0.50 Sporty Coins, in either direction. */
-export const TRENDING_MIN_PRICE = 0.5
+import { TRENDING_MIN_PRICE } from '@sporty/brand'
 
 /** Rank eligible daily increases or decreases; exclude flat/invalid values. */
 export function topDailyMovers<
