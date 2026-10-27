@@ -3,11 +3,13 @@ import { Resend } from 'resend'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getAppAnalytics } from './app-analytics-report'
+import { getPricingIssues } from './pricing-watchdog'
 import {
   DIGEST_RECIPIENT,
   digestMetricsSchema,
   digestWindow,
   renderDailyDigest,
+  type PricingCheck,
 } from './daily-app-digest-format'
 
 const payloadSchema = z.object({
@@ -69,7 +71,7 @@ export async function sendDailyAppDigest(now = new Date()) {
   try {
     let payload = savedPayload ? payloadSchema.parse(savedPayload) : null
     if (!payload) {
-      const [current, previous, analytics] = await Promise.all([
+      const [current, previous, analytics, pricing] = await Promise.all([
         db.rpc('get_daily_app_digest', {
           p_start: window.start,
           p_end: window.end,
@@ -79,6 +81,14 @@ export async function sendDailyAppDigest(now = new Date()) {
           p_end: window.start,
         }),
         getAppAnalytics(window.day),
+        // A broken pricing check is reported in the email, never blocks it.
+        getPricingIssues(now).then(
+          (issues): PricingCheck => ({ available: true, issues }),
+          (error: unknown): PricingCheck => ({
+            available: false,
+            reason: error instanceof Error ? error.message : 'unknown error',
+          })
+        ),
       ])
       if (current.error || previous.error)
         throw new Error('Could not read app activity; no summary was sent.')
@@ -87,7 +97,8 @@ export async function sendDailyAppDigest(now = new Date()) {
           window.day,
           digestMetricsSchema.parse(current.data),
           digestMetricsSchema.parse(previous.data),
-          analytics
+          analytics,
+          pricing
         ),
         analyticsAvailable: analytics.available,
       }

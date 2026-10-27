@@ -4,8 +4,10 @@ import {
   digestWindow,
   renderDailyDigest,
   type DigestMetrics,
+  type PricingCheck,
 } from '../src/lib/services/daily-app-digest-format'
 
+const pricesOk: PricingCheck = { available: true, issues: [] }
 const metrics: DigestMetrics = {
   new_accounts: 3,
   registrations: 2,
@@ -47,7 +49,8 @@ test('digest never calls unavailable downloads zero and keeps gifts separate fro
     '2026-10-06',
     metrics,
     { ...metrics, buys: 0, sells: 0 },
-    { available: false, reason: 'API access missing <private>' }
+    { available: false, reason: 'API access missing <private>' },
+    pricesOk
   )
   assert.match(content.text, /New app installs \/ first opens: Unavailable/)
   assert.match(content.text, /Referrals sent: Unavailable/)
@@ -59,18 +62,24 @@ test('digest never calls unavailable downloads zero and keeps gifts separate fro
   assert.ok(!content.text.includes('Infinity'))
 })
 test('digest includes referral sends and omits the requested footer in HTML and text', () => {
-  const content = renderDailyDigest('2026-10-06', metrics, metrics, {
-    available: true,
-    firstOpens: 12,
-    androidFirstOpens: 10,
-    iosFirstOpens: 2,
-    activeUsers: 20,
-    sessions: 25,
-    firstTradeEvents: 4,
-    referralsSent: 6,
-    timezone: 'America/Toronto',
-    thresholded: true,
-  })
+  const content = renderDailyDigest(
+    '2026-10-06',
+    metrics,
+    metrics,
+    {
+      available: true,
+      firstOpens: 12,
+      androidFirstOpens: 10,
+      iosFirstOpens: 2,
+      activeUsers: 20,
+      sessions: 25,
+      firstTradeEvents: 4,
+      referralsSent: 6,
+      timezone: 'America/Toronto',
+      thresholded: true,
+    },
+    pricesOk
+  )
   assert.match(content.text, /10 Android · 2 iOS/)
   assert.match(content.text, /Referrals sent: 6/)
   for (const body of [content.text, content.html]) {
@@ -84,4 +93,73 @@ test('digest includes referral sends and omits the requested footer in HTML and 
     )
   }
   assert.match(content.text, /same as previous day|\+0%/)
+})
+const unavailable = { available: false as const, reason: 'not configured' }
+test('digest confirms prices are current when the pricing check finds nothing', () => {
+  const content = renderDailyDigest(
+    '2026-10-27',
+    metrics,
+    metrics,
+    unavailable,
+    pricesOk
+  )
+  assert.equal(content.subject, 'Sporty Stocks daily summary — 2026-10-27')
+  assert.match(content.text, /Prices: Up to date/)
+  assert.doesNotMatch(content.text + content.html, /NEEDS ATTENTION/)
+})
+test('pricing problems lead the digest and its subject, by sport name', () => {
+  const content = renderDailyDigest(
+    '2026-10-27',
+    metrics,
+    metrics,
+    unavailable,
+    {
+      available: true,
+      issues: [
+        {
+          sport: 'MLB',
+          kind: 'payout_due',
+          detail: 'No 2026 season payout is recorded <x>.',
+        },
+        { sport: 'NFL', kind: 'stale', detail: 'Not repriced for 13 hours.' },
+      ],
+    }
+  )
+  assert.equal(
+    content.subject,
+    'Needs attention: Baseball: run the season payout, Football: prices stale · Sporty Stocks daily summary — 2026-10-27'
+  )
+  assert.ok(
+    content.text.startsWith(
+      'Sporty Stocks daily summary — 2026-10-27\n\nNEEDS ATTENTION\nBaseball: run the season payout\nNo 2026 season payout is recorded <x>.\nFootball: prices stale'
+    )
+  )
+  assert.ok(
+    content.html.indexOf('NEEDS ATTENTION') < content.html.indexOf('<table')
+  )
+  assert.ok(content.html.includes('recorded &lt;x&gt;.'))
+  assert.doesNotMatch(
+    content.text + content.html,
+    /Prices: Up to date|\b(MLB|NFL|NBA|NHL)\b/
+  )
+})
+test('a pricing check that could not run is flagged, not hidden', () => {
+  const content = renderDailyDigest(
+    '2026-10-27',
+    metrics,
+    metrics,
+    unavailable,
+    {
+      available: false,
+      reason: 'teams read failed: boom',
+    }
+  )
+  assert.match(
+    content.subject,
+    /^Needs attention: Pricing check could not run · /
+  )
+  assert.match(
+    content.text,
+    /NEEDS ATTENTION\nPricing check could not run\nteams read failed: boom/
+  )
 })

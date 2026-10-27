@@ -7,6 +7,7 @@ import {
   renderDailyDigest,
 } from '../src/lib/services/daily-app-digest-format'
 import { getAppAnalytics } from '../src/lib/services/app-analytics-report'
+import { getPricingIssues } from '../src/lib/services/pricing-watchdog'
 
 async function main() {
   config({ path: '.env.local', quiet: true })
@@ -21,7 +22,7 @@ async function main() {
     { auth: { persistSession: false } }
   )
   const window = digestWindow()
-  const [current, previous, analytics] = await Promise.all([
+  const [current, previous, analytics, issues] = await Promise.all([
     db.rpc('get_daily_app_digest', {
       p_start: window.start,
       p_end: window.end,
@@ -31,6 +32,7 @@ async function main() {
       p_end: window.start,
     }),
     getAppAnalytics(window.day),
+    getPricingIssues(),
   ])
   if (current.error || previous.error)
     throw new Error('Digest database reads failed')
@@ -38,7 +40,8 @@ async function main() {
     window.day,
     digestMetricsSchema.parse(current.data),
     digestMetricsSchema.parse(previous.data),
-    analytics
+    analytics,
+    { available: true, issues }
   )
   writeFileSync('/tmp/sporty-daily-summary.html', content.html, { mode: 0o600 })
   writeFileSync('/tmp/sporty-daily-summary.txt', content.text, { mode: 0o600 })

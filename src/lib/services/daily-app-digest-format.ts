@@ -1,3 +1,4 @@
+import { sportName } from '@sporty/brand'
 import { z } from 'zod'
 
 export const DIGEST_TIMEZONE = 'America/Toronto'
@@ -36,6 +37,13 @@ export type AppAnalytics =
       referralsSent: number
       timezone: string
       thresholded: boolean
+    }
+  | { available: false; reason: string }
+// From src/lib/services/pricing-watchdog.ts.
+export type PricingCheck =
+  | {
+      available: true
+      issues: { sport: string; kind: 'stale' | 'payout_due'; detail: string }[]
     }
   | { available: false; reason: string }
 
@@ -101,7 +109,8 @@ export function renderDailyDigest(
   day: string,
   current: DigestMetrics,
   previous: DigestMetrics,
-  analytics: AppAnalytics
+  analytics: AppAnalytics,
+  pricing: PricingCheck
 ) {
   const rows: [string, string, string][] = [
     [
@@ -181,13 +190,43 @@ export function renderDailyDigest(
       'Unavailable',
       analytics.reason,
     ])
+  // Pricing problems lead the email and its subject so they can't be missed.
+  const attention: [string, string][] = pricing.available
+    ? pricing.issues.map((issue) => [
+        issue.kind === 'payout_due'
+          ? `${sportName(issue.sport)}: run the season payout`
+          : `${sportName(issue.sport)}: prices stale`,
+        issue.detail,
+      ])
+    : [['Pricing check could not run', pricing.reason]]
+  if (attention.length === 0)
+    rows.unshift([
+      'Prices',
+      'Up to date',
+      'Every active sport repriced in the last 12 hours; no season payout waiting',
+    ])
   const text = [
     `Sporty Stocks daily summary — ${day}`,
     '',
+    ...(attention.length > 0
+      ? [
+          'NEEDS ATTENTION',
+          ...attention.map(([title, detail]) => `${title}\n${detail}`),
+          '',
+        ]
+      : []),
     ...rows.map(([label, value, detail]) => `${label}: ${value} (${detail})`),
   ].join('\n')
-  const html = `<!doctype html><html><body style="margin:0;background:#f2f3f6;color:#0c0e14;font-family:Onest,Arial,sans-serif;font-variant-numeric:tabular-nums"><main style="max-width:640px;margin:24px auto;background:white;padding:32px;border-radius:20px"><p style="color:#5d6270">SPORTY STOCKS · DAILY SUMMARY</p><h1 style="font-size:28px">${day}</h1><table style="width:100%;border-collapse:collapse">${rows.map(([label, value, detail]) => `<tr><td style="padding:14px 0;border-bottom:1px solid #e2e4ea">${escapeHtml(label)}<br><small style="color:#5d6270">${escapeHtml(detail)}</small></td><td style="padding:14px 0;border-bottom:1px solid #e2e4ea;text-align:right;font-weight:700">${escapeHtml(value)}</td></tr>`).join('')}</table></main></body></html>`
-  return { subject: `Sporty Stocks daily summary — ${day}`, html, text }
+  const html = `<!doctype html><html><body style="margin:0;background:#f2f3f6;color:#0c0e14;font-family:Onest,Arial,sans-serif;font-variant-numeric:tabular-nums"><main style="max-width:640px;margin:24px auto;background:white;padding:32px;border-radius:20px"><p style="color:#5d6270">SPORTY STOCKS · DAILY SUMMARY</p><h1 style="font-size:28px">${day}</h1>${attention.length > 0 ? `<section style="margin:0 0 24px;padding:16px 20px;border:2px solid #0c0e14;border-radius:16px"><p style="margin:0 0 8px;color:#5d6270">NEEDS ATTENTION</p>${attention.map(([title, detail]) => `<p style="margin:8px 0"><strong>${escapeHtml(title)}</strong><br>${escapeHtml(detail)}</p>`).join('')}</section>` : ''}<table style="width:100%;border-collapse:collapse">${rows.map(([label, value, detail]) => `<tr><td style="padding:14px 0;border-bottom:1px solid #e2e4ea">${escapeHtml(label)}<br><small style="color:#5d6270">${escapeHtml(detail)}</small></td><td style="padding:14px 0;border-bottom:1px solid #e2e4ea;text-align:right;font-weight:700">${escapeHtml(value)}</td></tr>`).join('')}</table></main></body></html>`
+  const subject = `Sporty Stocks daily summary — ${day}`
+  return {
+    subject:
+      attention.length > 0
+        ? `Needs attention: ${attention.map(([title]) => title).join(', ')} · ${subject}`
+        : subject,
+    html,
+    text,
+  }
 }
 function escapeHtml(value: string) {
   return value
