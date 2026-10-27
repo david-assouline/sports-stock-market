@@ -7,14 +7,14 @@ import { Text } from '@/components/text'
 import { INVITE_GIFT_SHARES } from '@/lib/social'
 import { useTheme } from '@/theme/theme'
 
-/** Invite prompt: the 25-share gift both players get, opening the invite screen. */
+/** Invite prompt: the 25-share gift both players get (the friend's at sign-up, the inviter's on the friend's first trade). */
 export function InviteCard() {
   const { c } = useTheme()
   return (
     <Pressable
       testID="invite-card"
       accessibilityRole="button"
-      accessibilityLabel={`Invite friends. You each get ${INVITE_GIFT_SHARES} free shares of a random team after their first trade.`}
+      accessibilityLabel={`Invite friends. You each get ${INVITE_GIFT_SHARES} free shares of a random team.`}
       onPress={() => router.push('/players/invite')}
       style={({ pressed }) => ({
         flexDirection: 'row',
@@ -63,8 +63,7 @@ export function InviteCard() {
           {`${INVITE_GIFT_SHARES} free shares each`}
         </Text>
         <Text variant="caption" color={c.onInk} style={{ opacity: 0.75 }}>
-          When a friend makes their first trade, you both open a gift of{' '}
-          {INVITE_GIFT_SHARES} shares in a random team.
+          Your friend’s arrive when they join, yours after their first trade.
         </Text>
       </View>
       <Icon name="chevron-right" size={20} color={c.onInk} />

@@ -10,7 +10,7 @@ import { Alert } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { AuthProvider, useAuth } from '@/lib/auth'
-import { GameProvider } from '@/lib/game'
+import { GameProvider, useGame } from '@/lib/game'
 import { initializeAnalytics, trackEvent, trackScreen } from '@/lib/analytics'
 import { analyticsScreen } from '@/lib/analytics-screen'
 import {
@@ -47,6 +47,7 @@ function Root() {
   const pendingInvite = usePendingInvite()
   const attemptedInvite = useRef<string | null>(null)
   const userId = session?.user.id
+  const { refresh: refreshGame } = useGame()
   useEffect(() => {
     // Opaque Supabase user ID only, so a crash can be matched to an account.
     void setCrashUser(userId ?? null)
@@ -72,6 +73,8 @@ function Root() {
           status: result.status === 'COMPLETED' ? 'completed' : 'pending',
         })
         setPendingInvite(null)
+        // The friend's invite gift is granted with the code; show it now.
+        void refreshGame()
       })
       .catch((error: unknown) => {
         const message =
@@ -81,7 +84,7 @@ function Root() {
         if (/already used/i.test(message)) setPendingInvite(null)
         else Alert.alert('Invite code could not be applied', message)
       })
-  }, [pendingInvite, userId, recovering, profile?.onboarded_at])
+  }, [pendingInvite, userId, recovering, profile?.onboarded_at, refreshGame])
 
   const onboarded = !!profile?.onboarded_at
   useEffect(() => {

@@ -274,3 +274,9 @@
 - Failure: several agents shared one checkout. One agent's `db push` applied another's migration files while they were still empty (created by `supabase migration new`, not yet written), recording those versions as applied with zero statements.
 - Detection: read-only checks showed the versions applied but the table missing.
 - Prevention: write a migration file's SQL in one step before any push can see it; when others share the checkout, apply only your own file (`supabase db query --linked -f <file>` then `supabase migration repair --status applied <version>`) or coordinate pushes. Never edit an applied migration; add a new one.
+
+## 2026-10-27 — `supabase migration new` waits on stdin
+
+- Failure: ran `supabase migration new <name>; cp <sql> <file>` from a non-interactive shell. The CLI read stdin (it accepts the SQL piped in), never exited, and left an empty migration file in the shared checkout for four minutes, the exact state the lesson above warns about.
+- Detection: the command timed out; `ps` showed `supabase migration new` still running and the file was 0 bytes.
+- Prevention: pipe the SQL in (`supabase migration new <name> < file.sql`) or pass `</dev/null`, then check the file size before pushing. Dry-run `supabase db push --dry-run` first and confirm the list holds only your own versions.

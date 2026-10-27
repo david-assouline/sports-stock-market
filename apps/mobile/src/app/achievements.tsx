@@ -5,14 +5,18 @@ import { Coins } from '@/components/coin'
 import { GameProgress } from '@/components/game-progress'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
+import { TradeUp } from '@/components/trade-up'
 import { BackHeader, Screen } from '@/components/ui'
 import { useGame } from '@/lib/game'
+import { luckLabel } from '@/lib/gift-odds'
 import { useTheme } from '@/theme/theme'
 
 export default function AchievementsScreen() {
   const game = useGame()
   const { c } = useTheme()
   const data = game.data
+  const freezes = data?.freezes ?? 0
+  const luck = luckLabel(data?.luck)
   return (
     <Screen onRefresh={() => game.refresh(true)}>
       <BackHeader />
@@ -21,7 +25,7 @@ export default function AchievementsScreen() {
       </Text>
       {data ? (
         <View
-          accessibilityLabel={`${data.streak}-day streak, best ${data.best_streak}`}
+          accessibilityLabel={`${data.streak}-day streak, best ${data.best_streak}, ${freezes} ${freezes === 1 ? 'freeze' : 'freezes'}`}
           style={{
             backgroundColor: c.surface,
             borderRadius: radius.card,
@@ -52,19 +56,50 @@ export default function AchievementsScreen() {
               variant="label"
               weight="700"
               color={c.text2}
-              style={{ alignSelf: 'flex-end', marginBottom: 8 }}
+              style={{ alignSelf: 'flex-end', marginBottom: 8, flex: 1 }}
             >
               {data.streak === 1 ? 'day' : 'days'}
             </Text>
+            {/* Freezes held: each one covers a missed day. */}
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+            >
+              <Icon
+                name="snowflake"
+                size={18}
+                color={freezes > 0 ? c.text : c.text3}
+              />
+              <Text
+                variant="label"
+                weight="700"
+                color={freezes > 0 ? c.text : c.text3}
+              >
+                {freezes}
+              </Text>
+            </View>
           </View>
           <Text variant="caption" color={c.text3}>
-            {data.opened_today
-              ? 'You’re in for today.'
-              : data.at_risk
-                ? 'Open today to keep it going.'
-                : 'Open the app to start your streak.'}{' '}
-            Open each day to discover a free team share.
+            {data.repair
+              ? `Open ${data.repair.due} to get your ${data.repair.streak}-day streak back.`
+              : data.opened_today
+                ? 'You’re in for today.'
+                : data.at_risk
+                  ? 'Open today to keep it going.'
+                  : data.streak > 0
+                    ? 'A freeze covers today if you miss it.'
+                    : 'Open the app to start your streak.'}{' '}
+            Every 7th day earns a freeze and a double share.
           </Text>
+          {luck ? (
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+            >
+              <Icon name="gift" size={14} color={c.text2} />
+              <Text variant="caption" color={c.text2}>
+                {luck}
+              </Text>
+            </View>
+          ) : null}
           <View style={{ height: 1, backgroundColor: c.bg }} />
           <View
             style={{
@@ -81,6 +116,7 @@ export default function AchievementsScreen() {
           </View>
         </View>
       ) : null}
+      <TradeUp />
       <GameProgress full />
     </Screen>
   )

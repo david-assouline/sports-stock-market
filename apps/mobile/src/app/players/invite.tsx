@@ -53,17 +53,10 @@ export default function InviteScreen() {
       })
       setPendingInvite(null)
       setTypedCode('')
-      setCodeNotice(
-        result.status === 'COMPLETED'
-          ? {
-              ok: true,
-              text: `You joined ${result.referrer_username}’s invite. Your ${INVITE_GIFT_SHARES}-share gift is in your gift box on Home.`,
-            }
-          : {
-              ok: true,
-              text: `You joined ${result.referrer_username}’s invite. Your ${INVITE_GIFT_SHARES}-share gift arrives after your first trade.`,
-            }
-      )
+      setCodeNotice({
+        ok: true,
+        text: `You joined ${result.referrer_username}’s invite. Your ${INVITE_GIFT_SHARES}-share gift is in your gift box on Home.`,
+      })
       await referral.refresh()
     } catch (error) {
       setCodeNotice({
@@ -129,8 +122,8 @@ export default function InviteScreen() {
           Bring your people.
         </Text>
         <Text variant="body" color={c.text2}>
-          You each get a gift of {INVITE_GIFT_SHARES} shares of a random team
-          after their first trade.
+          Friends get {INVITE_GIFT_SHARES} free shares when they join. You get{' '}
+          {INVITE_GIFT_SHARES} after their first trade.
         </Text>
       </View>
 

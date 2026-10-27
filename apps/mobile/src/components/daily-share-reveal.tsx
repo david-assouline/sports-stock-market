@@ -18,9 +18,16 @@ import {
 } from 'react-native'
 
 import { Coins } from '@/components/coin'
+import { Icon } from '@/components/icon'
 import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
-import type { DailyShare } from '@/lib/game'
+import type { DailyShare, GameEvent } from '@/lib/game'
+import {
+  luckLabel,
+  openAllSummary,
+  revealOrder,
+  tierOdds,
+} from '@/lib/gift-odds'
 import { trackEvent } from '@/lib/analytics'
 import { supabase } from '@/lib/supabase'
 import { useTheme } from '@/theme/theme'
@@ -118,8 +125,9 @@ type Phase = 'ready' | 'spinning' | 'revealed'
 const SOURCE = {
   daily: 'Daily reward',
   challenge: 'Weekly challenge',
-  badge: 'Badge unlocked',
+  badge: 'Badge earned',
   referral: 'Invite bonus',
+  tradeup: 'Trade-up',
 } as const
 type Source = keyof typeof SOURCE
 
@@ -128,6 +136,8 @@ export function DailyShareReveal({
   kind,
   name,
   remaining = 1,
+  joined = false,
+  onOpenAll,
   busy,
   error,
   onContinue,
@@ -139,6 +149,10 @@ export function DailyShareReveal({
   name?: string
   /** Unopened gifts including this one. */
   remaining?: number
+  /** An invite gift for joining (not for bringing a friend). */
+  joined?: boolean
+  /** Offered with 3+ gifts queued: reveal them all at once instead. */
+  onOpenAll?: () => void
   busy: boolean
   error: string | null
   onContinue: () => void
@@ -146,7 +160,10 @@ export function DailyShareReveal({
 }) {
   const { c } = useTheme()
   const source: Source =
-    kind === 'challenge' || kind === 'badge' || kind === 'referral'
+    kind === 'challenge' ||
+    kind === 'badge' ||
+    kind === 'referral' ||
+    kind === 'tradeup'
       ? kind
       : 'daily'
   // One gift can hold several shares of the same team.
@@ -274,11 +291,12 @@ export function DailyShareReveal({
 
   const open = () => {
     if (phase !== 'ready') return
-    void trackEvent({
-      name: 'daily_share_revealed',
-      sport: sportName(share.league),
-      source,
-    })
+    if (source !== 'tradeup')
+      void trackEvent({
+        name: 'daily_share_revealed',
+        sport: sportName(share.league),
+        source,
+      })
     // Without a reel (or with reduced motion) show the result straight away.
     if (!reel || reduceMotion.current) {
       offset.setValue(-(WIN_INDEX * SLOT + nudge))
@@ -309,6 +327,8 @@ export function DailyShareReveal({
 
   const loading = reel === undefined
   const revealed = phase === 'revealed'
+  const odds = tierOdds(share.tiers, share.pool)
+  const luck = luckLabel(share.luck)
 
   return (
     <View style={{ gap: 18 }}>
@@ -323,15 +343,23 @@ export function DailyShareReveal({
       >
         {source === 'daily'
           ? revealed
-            ? 'Today’s free share'
-            : 'Your daily share is ready.'
-          : revealed
             ? quantity > 1
-              ? 'Your free shares'
-              : 'Your free share'
-            : source === 'referral'
-              ? 'Thanks for bringing a friend.'
-              : (name ?? 'Your gift is ready.')}
+              ? 'Today’s free shares'
+              : 'Today’s free share'
+            : quantity > 1
+              ? (name ?? 'Your daily gift is ready.')
+              : 'Your daily share is ready.'
+          : source === 'tradeup' && !revealed
+            ? 'Your trade-up is ready.'
+            : revealed
+              ? quantity > 1
+                ? 'Your free shares'
+                : 'Your free share'
+              : source === 'referral'
+                ? joined
+                  ? 'Your invite gift is here.'
+                  : 'Thanks for bringing a friend.'
+                : (name ?? 'Your gift is ready.')}
       </Text>
       {!revealed && quantity > 1 ? (
         <Text
@@ -540,6 +568,39 @@ export function DailyShareReveal({
                 : `${share.pool} teams, same chance each.`}
             </Text>
           ) : null}
+          {odds.length > 0 ? (
+            // One line at any width: it shrinks before it wraps.
+            <Text
+              variant="caption"
+              align="center"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              accessibilityLabel={`Odds by tier: ${odds
+                .map((o) => `${o.rarity.label} ${o.percent}%`)
+                .join(', ')}`}
+            >
+              {odds.map((o, i) => (
+                <Text key={o.rarity.key} variant="caption">
+                  {i > 0 ? (
+                    <Text variant="caption" color={c.text3}>
+                      {' · '}
+                    </Text>
+                  ) : null}
+                  <Text
+                    variant="caption"
+                    weight="600"
+                    color={o.rarity.color}
+                  >{`${o.rarity.label} ${o.percent}%`}</Text>
+                </Text>
+              ))}
+            </Text>
+          ) : null}
+          {luck ? (
+            <Text variant="caption" color={c.text2} align="center">
+              {luck}
+            </Text>
+          ) : null}
         </View>
       )}
 
@@ -634,6 +695,25 @@ export function DailyShareReveal({
           )}
         </Pressable>
       )}
+      {!revealed && phase === 'ready' && onOpenAll ? (
+        <Pressable
+          testID="daily-share-open-all"
+          accessibilityRole="button"
+          accessibilityLabel={`Open all ${remaining} gifts`}
+          accessibilityState={{ disabled: busy }}
+          disabled={busy}
+          onPress={onOpenAll}
+          style={{
+            minHeight: 44,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text variant="label" weight="600">
+            Open all
+          </Text>
+        </Pressable>
+      ) : null}
       {revealed ? (
         <Pressable
           testID="daily-share-continue"
@@ -722,6 +802,249 @@ function ReelTile({ team, landed }: { team: ReelTeam; landed: boolean }) {
           backgroundColor: rarity.color,
         }}
       />
+    </View>
+  )
+}
+
+const FLIP_MS = 260
+const FLIP_GAP_MS = 320
+
+/**
+ * "Open all": every queued gift face down in a grid, flipping in turn with
+ * the rarest last, then one summary line. The server granted each gift
+ * before this opened; the grid only shows them.
+ */
+export function GiftGrid({
+  gifts,
+  busy,
+  error,
+  onContinue,
+}: {
+  gifts: GameEvent[]
+  busy: boolean
+  error: string | null
+  onContinue: () => void
+}) {
+  const { c } = useTheme()
+  const [ordered] = useState(() => revealOrder(gifts.filter((g) => g.share)))
+  const [flips] = useState(() => ordered.map(() => new Animated.Value(0)))
+  const [done, setDone] = useState(false)
+  const small = ordered.length > 9
+  const tile = small ? 64 : 84
+
+  useEffect(() => {
+    let active = true
+    const timers: ReturnType<typeof setTimeout>[] = []
+    const best = Math.max(
+      0,
+      ...ordered.map((g) => rarityFor(g.share ? sharePrice(g.share) : 0).level)
+    )
+    const land = () => {
+      if (!active) return
+      setDone(true)
+      void Haptics.notificationAsync(
+        Haptics.NotificationFeedbackType.Success
+      ).catch(() => {})
+      if (best >= 3)
+        timers.push(
+          setTimeout(() => {
+            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(
+              () => {}
+            )
+          }, 140)
+        )
+    }
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((reduce) => {
+        if (!active) return
+        if (reduce) {
+          for (const v of flips) v.setValue(1)
+          land()
+          return
+        }
+        flips.forEach((_, i) =>
+          timers.push(
+            setTimeout(
+              () => void Haptics.selectionAsync().catch(() => {}),
+              i * FLIP_GAP_MS
+            )
+          )
+        )
+        Animated.stagger(
+          FLIP_GAP_MS,
+          flips.map((v) =>
+            Animated.timing(v, {
+              toValue: 1,
+              duration: FLIP_MS,
+              easing: Easing.out(Easing.quad),
+              useNativeDriver: true,
+            })
+          )
+        ).start(({ finished }) => {
+          if (finished) land()
+        })
+      })
+    return () => {
+      active = false
+      timers.forEach(clearTimeout)
+      for (const v of flips) v.stopAnimation()
+    }
+  }, [ordered, flips])
+
+  return (
+    <View style={{ gap: 18 }}>
+      <Text variant="overline" color={c.text3} align="center">
+        {`${ordered.length} gifts`}
+      </Text>
+      <View
+        style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          gap: 8,
+        }}
+      >
+        {ordered.map((g, i) => {
+          const share = g.share!
+          const rarity = rarityFor(sharePrice(share))
+          const flip = flips[i]!
+          const qty = Math.max(1, Math.floor(share.quantity || 1))
+          return (
+            <View
+              key={g.id}
+              accessible
+              accessibilityLabel={`${rarity.label}: ${qty} ${share.teamName} ${qty === 1 ? 'share' : 'shares'}`}
+              style={{ width: tile, height: tile + 22 }}
+            >
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  borderRadius: 14,
+                  backgroundColor: c.trophySoft,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: flip.interpolate({
+                    inputRange: [0, 0.5, 0.51, 1],
+                    outputRange: [1, 1, 0, 0],
+                  }),
+                  transform: [
+                    {
+                      scaleX: flip.interpolate({
+                        inputRange: [0, 0.5, 1],
+                        outputRange: [1, 0, 1],
+                      }),
+                    },
+                  ],
+                }}
+              >
+                <Icon name="gift" size={small ? 20 : 26} color={c.trophy} />
+              </Animated.View>
+              <Animated.View
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  borderRadius: 14,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 2,
+                  backgroundColor: tint(
+                    rarity.color,
+                    ['10', '1F', '2B', '38', '47'][rarity.level] ?? '10'
+                  ),
+                  borderWidth: rarity.level >= 2 ? 1.5 : 0,
+                  borderColor: tint(rarity.color, '80'),
+                  opacity: flip.interpolate({
+                    inputRange: [0, 0.5, 0.51, 1],
+                    outputRange: [0, 0, 1, 1],
+                  }),
+                  transform: [
+                    {
+                      scaleX: flip.interpolate({
+                        inputRange: [0, 0.5, 1],
+                        outputRange: [1, 0, 1],
+                      }),
+                    },
+                  ],
+                }}
+              >
+                <TeamTile
+                  ticker={share.ticker}
+                  color={share.color}
+                  secondary={share.secondary}
+                  league={share.league}
+                  size={small ? 36 : 48}
+                />
+                <Text
+                  variant="overline"
+                  weight={rarity.level >= 3 ? '800' : '600'}
+                  color={rarity.color}
+                  numberOfLines={1}
+                  style={{ fontSize: 8, letterSpacing: 1 }}
+                >
+                  {rarity.label}
+                </Text>
+                {qty > 1 ? (
+                  <Text
+                    variant="caption"
+                    weight="700"
+                    style={{ position: 'absolute', top: 4, right: 6 }}
+                  >{`×${qty}`}</Text>
+                ) : null}
+              </Animated.View>
+            </View>
+          )
+        })}
+      </View>
+      <Text
+        variant="headline"
+        weight="700"
+        align="center"
+        accessibilityLiveRegion="polite"
+        style={{ opacity: done ? 1 : 0 }}
+      >
+        {openAllSummary(ordered)}
+      </Text>
+      {error ? (
+        <Text
+          variant="caption"
+          color={c.loss}
+          align="center"
+          accessibilityRole="alert"
+        >
+          {error}
+        </Text>
+      ) : null}
+      <Pressable
+        testID="gift-grid-continue"
+        accessibilityRole="button"
+        accessibilityLabel="Continue"
+        accessibilityState={{ disabled: busy }}
+        disabled={busy}
+        onPress={onContinue}
+        style={{
+          minHeight: 52,
+          backgroundColor: c.ink,
+          borderRadius: radius.button,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        {busy ? (
+          <ActivityIndicator color={c.onInk} />
+        ) : (
+          <Text variant="label" weight="700" color={c.onInk}>
+            Continue
+          </Text>
+        )}
+      </Pressable>
     </View>
   )
 }

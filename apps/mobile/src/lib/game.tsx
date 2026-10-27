@@ -1,7 +1,7 @@
 import { radius } from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
-import { DailyShareReveal } from '@/components/daily-share-reveal'
+import { DailyShareReveal, GiftGrid } from '@/components/daily-share-reveal'
 import { RewardToast } from '@/components/reward-toast'
 import {
   createContext,
@@ -27,6 +27,7 @@ import { Text } from '@/components/text'
 import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
 import { useTheme } from '@/theme/theme'
+import type { TierCounts } from '@/lib/gift-odds'
 
 export interface GameChallenge {
   key: string
@@ -66,6 +67,12 @@ export interface DailyShare {
   sports?: string[]
   /** Lowest share price in the draw (5 for a new player's first gifts). */
   minPrice?: number
+  /** Teams of each tier in the draw; each team has the same chance. */
+  tiers?: TierCounts
+  /** Gifts until Epic+ is guaranteed, counting this one (1 = this one). */
+  luck?: number | null
+  /** Drawn from Epic+ only by bad-luck protection. */
+  guaranteed?: boolean
 }
 export interface GameEvent {
   id: string
@@ -73,7 +80,14 @@ export interface GameEvent {
   key?: string
   /** Share gifts: false while the gift still waits on its challenge or badge chip. */
   claimed?: boolean
-  kind: 'daily' | 'challenge' | 'badge' | 'milestone' | 'season' | 'referral'
+  kind:
+    | 'daily'
+    | 'challenge'
+    | 'badge'
+    | 'milestone'
+    | 'season'
+    | 'referral'
+    | 'tradeup'
   name: string
   amount: number
   detail: string
@@ -96,6 +110,12 @@ export interface GameLayer {
   events: GameEvent[]
   /** Unopened share gifts, which may be more than the events page holds. */
   gift_count?: number
+  /** Streak freezes left (0-2); each covers one missed day. */
+  freezes?: number
+  /** A broken 7+ streak that opening today or tomorrow brings back. */
+  repair?: { streak: number; due: 'today' | 'tomorrow' } | null
+  /** Gifts until Epic+ is guaranteed, counting the next one. */
+  luck?: number | null
 }
 /** Gifts to reveal: every waiting gift, or the ones behind one chip. */
 type GiftQueue = 'all' | string[] | null
@@ -113,6 +133,8 @@ interface GameContextValue {
   claimGifts: (key: string) => Promise<boolean>
   /** Opens the inbox: reveals every gift in it one after another. */
   openGifts: () => void
+  /** Reveals specific gifts (by reward id), e.g. a trade-up's new gift. */
+  openGiftIds: (ids: string[]) => void
   /** Opens the first gifts on their own as soon as they arrive (onboarding). */
   welcome: () => void
 }
@@ -138,6 +160,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const unclaimed = shares.filter((e) => e.claimed === false)
   const giftCount = Math.max(data?.gift_count ?? 0, gifts.length)
   const openGifts = useCallback(() => setQueue('all'), [])
+  const openGiftIds = useCallback((ids: string[]) => setQueue(ids), [])
   // A new player's first gifts open by themselves instead of waiting behind
   // the Home icon.
   const [welcoming, setWelcoming] = useState(false)
@@ -219,6 +242,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         unclaimed,
         claimGifts,
         openGifts,
+        openGiftIds,
         welcome,
       }}
     >
@@ -226,6 +250,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
       {enabled && data ? (
         <RewardCelebration
           key={uid}
+          uid={uid ?? ''}
           events={data.events}
           queue={activeQueue}
           onQueueDone={() => {
@@ -241,6 +266,10 @@ export function GameProvider({ children }: { children: ReactNode }) {
     </GameContext.Provider>
   )
 }
+/** The game layer when it's mounted, else null (for shared UI like chips). */
+export function useOptionalGame() {
+  return useContext(GameContext)
+}
 export function useGame() {
   const ctx = useContext(GameContext)
   if (!ctx) throw new Error('GameProvider is missing')
@@ -251,11 +280,13 @@ export function useGame() {
  * opens them from Home or an earned chip, then reveal one at a time.
  */
 function RewardCelebration({
+  uid,
   events,
   queue,
   onQueueDone,
   refresh,
 }: {
+  uid: string
   events: GameEvent[]
   queue: GiftQueue
   onQueueDone: () => void
@@ -273,7 +304,9 @@ function RewardCelebration({
       (queue === 'all' || queue.includes(e.id))
   )
   const opening = shares[0]
-  const queueDone = queue !== null && !opening
+  // "Open all": every queued gift at once, in a quick grid.
+  const [bulk, setBulk] = useState<GameEvent[] | null>(null)
+  const queueDone = queue !== null && !opening && !bulk
   useEffect(() => {
     if (queueDone) onQueueDone()
   }, [queueDone, onQueueDone])
@@ -291,10 +324,13 @@ function RewardCelebration({
     setBusy(true)
     setError(null)
     try {
-      const { error } = await supabase.rpc('ack_game_events', {
-        p_ids: selected.map((e) => e.id),
-      })
-      if (error) throw error
+      // The server takes at most 20 per call.
+      for (let i = 0; i < selected.length; i += 20) {
+        const { error } = await supabase.rpc('ack_game_events', {
+          p_ids: selected.slice(i, i + 20).map((e) => e.id),
+        })
+        if (error) throw error
+      }
       // Acknowledged events are never shown again, so each is counted once.
       // A badge pays two openings; count it once, with the last one.
       for (const e of selected)
@@ -323,11 +359,15 @@ function RewardCelebration({
   const total = notices.reduce((sum, e) => sum + e.amount, 0)
   return (
     <Modal
-      visible={!!opening || notices.length > 0}
+      visible={!!bulk || !!opening || notices.length > 0}
       transparent
       animationType="fade"
       // Backing out of a gift keeps it waiting; it was granted either way.
-      onRequestClose={() => (opening ? onQueueDone() : void acknowledge())}
+      onRequestClose={() => {
+        if (bulk) setBulk(null)
+        if (bulk || opening) onQueueDone()
+        else void acknowledge()
+      }}
     >
       <View
         style={{
@@ -346,13 +386,28 @@ function RewardCelebration({
           }}
         >
           <ScrollView contentContainerStyle={{ gap: 16 }}>
-            {opening?.share ? (
+            {bulk ? (
+              <GiftGrid
+                gifts={bulk}
+                busy={busy}
+                error={error}
+                onContinue={() => {
+                  void acknowledge(bulk).then((closed) => {
+                    if (closed) setBulk(null)
+                  })
+                }}
+              />
+            ) : opening?.share ? (
               <DailyShareReveal
                 key={opening.id}
                 share={opening.share}
                 kind={opening.kind}
                 name={opening.name}
                 remaining={shares.length}
+                joined={opening.key === `referral:${uid}`}
+                onOpenAll={
+                  shares.length >= 3 ? () => setBulk(shares) : undefined
+                }
                 busy={busy}
                 error={error}
                 onContinue={() => void acknowledge([opening])}

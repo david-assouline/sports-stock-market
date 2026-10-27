@@ -20,6 +20,7 @@ export type IconName =
   | 'share'
   | 'eye'
   | 'eye-off'
+  | 'snowflake'
 
 interface IconProps {
   name: IconName
@@ -139,6 +140,12 @@ export function Icon({
         <Path
           {...p}
           d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49M14.08 14.16a3 3 0 0 1-4.24-4.24M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14M2 2l20 20"
+        />
+      )}
+      {name === 'snowflake' && (
+        <Path
+          {...p}
+          d="M2 12h20M12 2v20M20 16l-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"
         />
       )}
       {name === 'sun' && (

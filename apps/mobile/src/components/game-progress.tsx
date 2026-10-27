@@ -158,9 +158,7 @@ export function GameProgress({ full = false }: { full?: boolean }) {
             <BadgeRow key={badge.key} badge={badge} />
           ))}
           <Text variant="caption" color={c.text3}>
-            Badges pay once and weekly challenges pay every week. Each gift is
-            shares of one random active team; ×N is how many. Tap a gift to add
-            it to your gift box on Home.
+            Tap a gift to move it to your gift box.
           </Text>
         </>
       ) : null}

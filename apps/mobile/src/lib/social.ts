@@ -493,7 +493,7 @@ export function inviteUrl(code: string) {
 }
 
 export function inviteMessage(code: string) {
-  return `Trade your favorite teams with me on Sporty Stocks. We each get ${INVITE_GIFT_SHARES} free shares of a random team after your first trade: ${inviteUrl(code)}`
+  return `Trade your favorite teams with me on Sporty Stocks. You get ${INVITE_GIFT_SHARES} free shares of a random team when you join: ${inviteUrl(code)}`
 }
 
 export function useMyReferral() {

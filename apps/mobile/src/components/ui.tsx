@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTabBarClearance } from '@/components/floating-tab-bar'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
+import { useOptionalGame } from '@/lib/game'
 import { useTheme } from '@/theme/theme'
 
 /** Scrolling tab screen: safe-area top, 22px gutters, clears the floating bar. */
@@ -271,18 +272,27 @@ export function ChangeChip({
   )
 }
 
-/** Game layer: trophy-yellow streak chip. */
+/** Game layer: trophy-yellow streak chip, with any streak freezes held. */
 export function StreakChip({
   days,
   compact,
+  freezes,
 }: {
   days: number
   compact?: boolean
+  /** Defaults to the signed-in player's freezes. */
+  freezes?: number
 }) {
   const { c } = useTheme()
+  const game = useOptionalGame()
+  const held = freezes ?? game?.data?.freezes ?? 0
   return (
     <View
-      accessibilityLabel={`${days}-day streak`}
+      accessibilityLabel={
+        held > 0
+          ? `${days}-day streak, ${held} ${held === 1 ? 'freeze' : 'freezes'}`
+          : `${days}-day streak`
+      }
       style={{
         flexDirection: 'row',
         alignItems: 'center',
@@ -297,6 +307,19 @@ export function StreakChip({
       <Text variant="caption" weight="700" color={c.onTrophy}>
         {compact ? days : `${days}-day streak`}
       </Text>
+      {held > 0 ? (
+        <>
+          <Icon
+            name="snowflake"
+            size={12}
+            color={c.onTrophy}
+            strokeWidth={2.4}
+          />
+          <Text variant="caption" weight="700" color={c.onTrophy}>
+            {held}
+          </Text>
+        </>
+      ) : null}
     </View>
   )
 }
