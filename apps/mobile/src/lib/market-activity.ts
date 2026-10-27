@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 
 import { useAuth } from '@/lib/auth'
 import { n, unwrap, useQuery, type League } from '@/lib/queries'
+import { playerName } from '@/lib/player-name'
 import { supabase } from '@/lib/supabase'
 
 export type ActivityScope = 'everyone' | 'following'
@@ -60,7 +61,7 @@ export function useMarketActivity(scope: ActivityScope, limit = 5) {
           id: t.id,
           type: t.type,
           userId: t.user_id,
-          username: t.username ?? 'player',
+          username: playerName(t.username),
           avatarKey: t.avatar_key,
           teamId: t.team_id,
           teamName: t.full_name,

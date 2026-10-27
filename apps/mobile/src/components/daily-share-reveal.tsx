@@ -30,7 +30,7 @@ import {
   openAllSummary,
   revealOrder,
 } from '@/lib/gift-odds'
-import { featuredLine, weightedIndex } from '@/lib/quests'
+import { weightedIndex } from '@/lib/quests'
 import { trackEvent } from '@/lib/analytics'
 import { supabase } from '@/lib/supabase'
 import { useTheme } from '@/theme/theme'
@@ -376,7 +376,6 @@ export function DailyShareReveal({
   const revealed = phase === 'revealed'
   const odds = drawnGift ? drawOdds(share) : []
   const luck = drawnGift ? luckLabel(share.luck) : null
-  const featured = drawnGift ? featuredLine(share.featured) : null
 
   return (
     <View style={{ gap: 18 }}>
@@ -615,17 +614,6 @@ export function DailyShareReveal({
         </Animated.View>
       ) : (
         <View style={{ alignItems: 'center', gap: 6 }}>
-          {featured ? (
-            <Text variant="label" color={c.text2} align="center">
-              {featured}
-            </Text>
-          ) : drawnGift && share.pool ? (
-            <Text variant="label" color={c.text2} align="center">
-              {share.pool === 1
-                ? 'One team is in today’s draw.'
-                : `${share.pool} teams, same chance each.`}
-            </Text>
-          ) : null}
           {odds.length > 0 ? (
             // One line at any width: it shrinks before it wraps.
             <Text

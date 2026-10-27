@@ -484,21 +484,14 @@ function PositionCard({
           gap: 10,
         }}
       >
-        <Coins
-          value={pnl.amount}
-          variant="title"
-          weight="800"
-          color={color}
-          signed
-          decimals={2}
-        />
+        <Coins value={value} variant="title" weight="800" decimals={2} />
         {pnl.percent !== null && pnl.amount !== 0 ? (
           <ChangeChip pct={pnl.percent} />
         ) : null}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 14 }}>
         <Stat label="Shares" value={String(quantity)} />
-        <Stat label="Market value" coins={value} />
+        <Stat label="Gain" coins={pnl.amount} color={color} signed />
         <Stat label="Avg cost" coins={averageCost} />
         <Stat
           label="Payout if they win"
@@ -515,11 +508,15 @@ function Stat({
   value,
   coins,
   decimals = 2,
+  color,
+  signed,
 }: {
   label: string
   value?: string
   coins?: number
   decimals?: number
+  color?: string
+  signed?: boolean
 }) {
   const { c } = useTheme()
   return (
@@ -528,7 +525,14 @@ function Stat({
         {label}
       </Text>
       {coins !== undefined ? (
-        <Coins value={coins} variant="label" weight="700" decimals={decimals} />
+        <Coins
+          value={coins}
+          variant="label"
+          weight="700"
+          decimals={decimals}
+          color={color}
+          signed={signed}
+        />
       ) : (
         <Text variant="label" weight="700">
           {value}

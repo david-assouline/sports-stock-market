@@ -48,12 +48,6 @@ export function questStatus(
   return `Finish ${quests.items.length} for a gift`
 }
 
-/** "Featured: Brewers vs Rays · 3× in today's draw". */
-export function featuredLine(featured: Featured | null | undefined) {
-  if (!featured || !(featured.weight > 1)) return null
-  return `Featured: ${featured.away} vs ${featured.home} · ${featured.weight}× in today’s draw`
-}
-
 /**
  * Index for a random number r in [0, 1) where each item's chance is its
  * weight's share of the total. Mirrors the server's weighted draw.

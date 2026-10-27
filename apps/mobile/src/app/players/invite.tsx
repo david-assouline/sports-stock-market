@@ -4,6 +4,7 @@ import { Share, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
 import { Button, TextField } from '@/components/form'
+import { InviteShare } from '@/components/invite-share'
 import { Text } from '@/components/text'
 import { BackHeader, Screen, StateNote } from '@/components/ui'
 import {
@@ -13,10 +14,12 @@ import {
   redeemReferralCode,
   sendEmailInvite,
   setPendingInvite,
+  useInviteShare,
   useMyReferral,
   usePendingInvite,
 } from '@/lib/social'
 import { trackEvent } from '@/lib/analytics'
+import { redeemNotice } from '@/lib/invite-share'
 import { useTheme } from '@/theme/theme'
 
 interface Notice {
@@ -28,6 +31,7 @@ interface Notice {
 export default function InviteScreen() {
   const { c } = useTheme()
   const referral = useMyReferral()
+  const inviteShare = useInviteShare()
   const [email, setEmail] = useState('')
   const [sending, setSending] = useState(false)
   const [sharing, setSharing] = useState(false)
@@ -55,7 +59,11 @@ export default function InviteScreen() {
       setTypedCode('')
       setCodeNotice({
         ok: true,
-        text: `You joined ${result.referrer_username}’s invite. Your ${INVITE_GIFT_SHARES}-share gift is in your gift box on Home.`,
+        text: redeemNotice(
+          result.referrer_username,
+          INVITE_GIFT_SHARES,
+          result.invite_share?.teamName
+        ),
       })
       await referral.refresh()
     } catch (error) {
@@ -75,7 +83,10 @@ export default function InviteScreen() {
     setShareNotice(null)
     try {
       const shared = await Share.share({
-        message: inviteMessage(referral.data.code),
+        message: inviteMessage(
+          referral.data.code,
+          inviteShare.data?.held?.name
+        ),
       })
       // A dismissed sheet is not an invite (Android always reports shared).
       if (shared.action === Share.sharedAction)
@@ -111,7 +122,12 @@ export default function InviteScreen() {
 
   const canSend = /^\S+@\S+\.\S+$/.test(email) && !sending
   return (
-    <Screen refreshing={referral.refreshing} onRefresh={referral.refresh}>
+    <Screen
+      refreshing={referral.refreshing}
+      onRefresh={async () => {
+        await Promise.all([referral.refresh(), inviteShare.refresh()])
+      }}
+    >
       <BackHeader />
       <View style={{ gap: 8 }}>
         <Text
@@ -172,6 +188,8 @@ export default function InviteScreen() {
               </Text>
             </View>
           </View>
+
+          <InviteShare query={inviteShare} />
 
           <Button label="Share invite" onPress={share} busy={sharing} />
           <NoticeLine notice={shareNotice} />

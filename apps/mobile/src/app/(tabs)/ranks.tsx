@@ -93,9 +93,11 @@ function RanksScreen() {
   const followsNobody =
     scope === 'following' && !!board.data && rows.every((r) => r.isMe)
 
-  // The best-placed other player on this board; house accounts and blocked
-  // players can't be copied, so the server decides whether to offer it.
-  const leader = level ? undefined : rows.find((r) => !r.isMe && metric(r) > 0)
+  // This board's #1, unless that's you. House accounts and blocked players
+  // can't be copied, so the server decides whether to offer it.
+  const first = rows[0]
+  const leader =
+    level || !first || first.isMe || !(metric(first) > 0) ? undefined : first
   const canCopy = useCanCopyPortfolio(leader?.userId)
   const canCopyLeader = canCopy.data === true
   const [copying, setCopying] = useState(false)

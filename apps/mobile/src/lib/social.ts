@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react'
 import { Alert } from 'react-native'
 
 import { API_URL, useAuth } from '@/lib/auth'
+import { inviteText, type InviteShareState } from '@/lib/invite-share'
 import { n, unwrap, useQuery, type League } from '@/lib/queries'
+import { playerName } from '@/lib/player-name'
 import { supabase } from '@/lib/supabase'
 
 // ---------------------------------------------------------------------------
@@ -140,7 +142,7 @@ export function useLeaderboard(period: Period, scope: Scope, limit = 50) {
           .map((r) => ({
             rank: n(r.rank),
             userId: r.user_id,
-            username: r.username ?? 'player',
+            username: playerName(r.username),
             totalValue: n(r.total_value),
             gainPct: n(r.gain_pct),
             isMe: r.is_me,
@@ -214,7 +216,7 @@ export function usePlayerProfile(userId: string | undefined) {
         id: p.id,
         avatarKey: p.avatar_key,
         favoriteTeamId: p.favorite_team_id ?? null,
-        username: p.username ?? 'player',
+        username: playerName(p.username),
         joinedAt: p.joined_at,
         totalValue: n(p.total_value),
         cash: n(p.cash),
@@ -282,7 +284,7 @@ export function usePlayerSearch(query: string) {
         )
           .map((r) => ({
             userId: r.user_id,
-            username: r.username ?? 'player',
+            username: playerName(r.username),
             isFollowing: r.is_following,
             isMe: false,
           }))
@@ -317,7 +319,7 @@ export function useFollowList(userId: string | undefined, kind: FollowKind) {
         )
           .map((r) => ({
             userId: r.user_id,
-            username: r.username ?? 'player',
+            username: playerName(r.username),
             isFollowing: r.is_following,
             isMe: r.is_me,
           }))
@@ -492,8 +494,32 @@ export function inviteUrl(code: string) {
   return `https://www.sportystocks.com/i/${code}`
 }
 
-export function inviteMessage(code: string) {
-  return `Trade your favorite teams with me on Sporty Stocks. You get ${INVITE_GIFT_SHARES} free shares of a random team when you join: ${inviteUrl(code)}`
+export function inviteMessage(code: string, shareName?: string | null) {
+  return inviteText(inviteUrl(code), INVITE_GIFT_SHARES, shareName)
+}
+
+/** The gifted share held on my invite, or the ones I could add. */
+export function useInviteShare() {
+  const { session } = useAuth()
+  const uid = session?.user.id
+  return useQuery(
+    `invite-share:${uid}`,
+    async () =>
+      (await unwrap(supabase.rpc('get_invite_share'))) as InviteShareState,
+    !!uid
+  )
+}
+
+/** Moves one gifted share onto my invite. Server errors are player-facing. */
+export async function holdInviteShare(teamId: string) {
+  return (await unwrap(
+    supabase.rpc('hold_invite_share', { p_team: teamId })
+  )) as InviteShareState
+}
+
+/** Takes the held share back into my portfolio. */
+export async function cancelInviteShare() {
+  return (await unwrap(supabase.rpc('cancel_invite_share'))) as InviteShareState
 }
 
 export function useMyReferral() {
@@ -545,6 +571,8 @@ export async function redeemReferralCode(code: string) {
     referrer_id: string
     referrer_username: string
     status: string
+    /** The inviter's held share, when this account received it. */
+    invite_share?: { teamName: string } | null
   }
 }
 

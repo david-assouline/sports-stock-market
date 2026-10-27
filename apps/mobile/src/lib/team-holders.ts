@@ -1,5 +1,6 @@
 import { knownAvatar } from '@/lib/account'
 import { n, unwrap, useQuery } from '@/lib/queries'
+import { playerName } from '@/lib/player-name'
 import { supabase } from '@/lib/supabase'
 
 interface HolderRow {
@@ -21,7 +22,7 @@ export function useTeamHolders(teamId: string) {
     return rows.map((row) => ({
       rank: n(row.rank),
       userId: row.user_id,
-      username: row.username ?? 'player',
+      username: playerName(row.username),
       avatarKey: knownAvatar(row.avatar_key),
       quantity: n(row.quantity),
       averageCost: n(row.average_cost),

@@ -117,18 +117,6 @@ function HomeScreen() {
       </View>
 
       <GiftCard />
-      <CallItCard />
-      <DraftEntryCard />
-      {p ? (
-        <StarterPortfolioCard
-          balance={p.balance}
-          holdingsValue={p.total - p.balance}
-          onBought={() => {
-            void portfolio.refresh()
-            void investing.refresh()
-          }}
-        />
-      ) : null}
 
       {p && portfolio.error ? (
         <StateNote
@@ -206,7 +194,20 @@ function HomeScreen() {
       )}
 
       {p ? (
+        <StarterPortfolioCard
+          balance={p.balance}
+          holdingsValue={p.total - p.balance}
+          onBought={() => {
+            void portfolio.refresh()
+            void investing.refresh()
+          }}
+        />
+      ) : null}
+      <CallItCard />
+      <DraftEntryCard />
+      {p ? (
         <MyGamesToday
+          market={p.market}
           teams={[
             ...p.holdings.flatMap((h) =>
               h.team ? [{ team: h.team, quantity: h.quantity }] : []

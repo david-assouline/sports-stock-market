@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { drawOdds } from '../apps/mobile/src/lib/gift-odds'
 import {
-  featuredLine,
   friendStreakLabel,
   needsQuest,
   questStatus,
@@ -65,15 +64,6 @@ test('quest status follows the kickoff unlock', () => {
     questStatus(quests({ completed: true, rewarded: true }), time),
     'Done for today'
   )
-})
-
-test('featured line is one line, and only for a real boost', () => {
-  assert.equal(
-    featuredLine({ home: 'Yankees', away: 'Dodgers', weight: 3 }),
-    'Featured: Dodgers vs Yankees · 3× in today’s draw'
-  )
-  assert.equal(featuredLine({ home: 'A', away: 'B', weight: 1 }), null)
-  assert.equal(featuredLine(undefined), null)
 })
 
 test('featured odds use the weighted tier totals the server drew with', () => {

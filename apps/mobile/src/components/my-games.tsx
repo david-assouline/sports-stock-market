@@ -50,9 +50,18 @@ function useMyGames(names: readonly string[]) {
 }
 
 /** Home's game-day strip: the player's teams that play today or tonight. */
-export function MyGamesToday({ teams }: { teams: readonly MyTeam[] }) {
+export function MyGamesToday({
+  teams,
+  market = [],
+}: {
+  teams: readonly MyTeam[]
+  /** Every team, so opponents show their short name ("Brewers"). */
+  market?: readonly MarketTeam[]
+}) {
   const { c } = useTheme()
   const byName = new Map(teams.map((t) => [t.team.fullName, t] as const))
+  const shortName = (full: string) =>
+    market.find((t) => t.fullName === full)?.teamName ?? full
   const games = useMyGames([...byName.keys()])
   const rows = (games.data ?? [])
     .map((g) => {
@@ -69,8 +78,8 @@ export function MyGamesToday({ teams }: { teams: readonly MyTeam[] }) {
       {rows.map(({ game, mine }) => {
         const opponent =
           game.home_team === mine.team.fullName
-            ? `vs ${game.away_team}`
-            : `at ${game.home_team}`
+            ? `vs ${shortName(game.away_team)}`
+            : `at ${shortName(game.home_team)}`
         const started = Date.parse(game.commence_time) <= game.checked_at
         const score = started ? scoreLine(game, mine.team.fullName) : null
         return (

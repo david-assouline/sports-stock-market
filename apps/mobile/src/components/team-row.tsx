@@ -29,7 +29,9 @@ export function TeamRow({
   sellOnly?: boolean
 }) {
   const { c } = useTheme()
-  const up = team.changePct >= 0
+  // Green is for gains only: a flat day (0.00% once rounded) stays neutral.
+  const flat = Math.round(team.changePct * 100) === 0
+  const tone = flat ? c.text3 : team.changePct > 0 ? c.gain : c.loss
   return (
     <Link href={{ pathname: '/team/[id]', params: { id: team.id } }} asChild>
       <Pressable
@@ -65,7 +67,7 @@ export function TeamRow({
             data={team.sparkline}
             width={56}
             height={24}
-            color={up ? c.gain : c.loss}
+            color={tone}
             baselineColor="transparent"
           />
         ) : null}
@@ -79,7 +81,7 @@ export function TeamRow({
               showLabel={false}
             />
           ) : (
-            <Text variant="caption" color={up ? c.gain : c.loss}>
+            <Text variant="caption" color={tone}>
               {formatPercent(team.changePct)}
             </Text>
           )}
