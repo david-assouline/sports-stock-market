@@ -73,13 +73,27 @@ function isGameInProgress(game: Game): boolean {
   return !game.completed && game.scores !== null && game.scores.length > 0
 }
 
+/** Lock this long before kickoff. */
+const LOCK_BEFORE_MS = 2 * 60 * 60 * 1000
+/** A game that started longer ago than this is over, even if the feed never marked it. */
+const GAME_MAX_MS = 6 * 60 * 60 * 1000
+/** Stay locked after a game until pricing has run, but never longer than this. */
+const PRICE_WAIT_MAX_MS = 18 * 60 * 60 * 1000
+/** Pricing must run at least this long after kickoff to reflect the result. */
+const PRICE_AFTER_START_MS = 3 * 60 * 60 * 1000
+/** Each run renews locks this far ahead; the cron runs every 15 minutes. */
+const LOCK_RENEW_MS = 30 * 60 * 1000
+
+export const WAITING_FOR_PRICE_REASON = 'Waiting for the latest price.'
+
 /**
- * Lock teams that have upcoming or in-progress games
- * Should be called periodically (e.g., every hour)
+ * Lock teams from two hours before a game until their price has been updated
+ * after it, so nobody can buy a winner at its pre-game price. Runs every 15
+ * minutes with the service role (teams have no client update policy).
  */
 export async function lockUpcomingTeams(): Promise<TeamLockResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!supabaseUrl || !supabaseKey) {
     return {
@@ -99,13 +113,19 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
 
   try {
     const now = new Date()
-    const lockWindow = new Date(now.getTime() + 2 * 60 * 60 * 1000) // 2 hours from now
+    const lockWindow = new Date(now.getTime() + LOCK_BEFORE_MS)
+    const renewUntil = new Date(now.getTime() + LOCK_RENEW_MS).toISOString()
 
-    // Get games that are not completed and starting within 2 hours (or already started)
+    // Every game from the last 18 hours to two hours ahead. Old games the
+    // feed never marked completed fall outside the window instead of locking
+    // their teams forever.
     const { data: gamesData, error: gamesError } = await supabase
       .from('games')
       .select('*')
-      .eq('completed', false)
+      .gte(
+        'commence_time',
+        new Date(now.getTime() - PRICE_WAIT_MAX_MS).toISOString()
+      )
       .lte('commence_time', lockWindow.toISOString())
 
     if (gamesError) {
@@ -114,6 +134,21 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
     }
 
     const games = gamesData as Game[]
+
+    const { data: pricesData, error: pricesError } = await supabase
+      .from('team_prices')
+      .select('team_id, last_updated')
+    if (pricesError) {
+      result.errors.push(`Failed to fetch prices: ${pricesError.message}`)
+      return result
+    }
+    const priceUpdated = new Map<string, number>()
+    for (const p of (pricesData ?? []) as {
+      team_id: string
+      last_updated: string | null
+    }[])
+      if (p.last_updated)
+        priceUpdated.set(p.team_id, Date.parse(p.last_updated))
 
     // Build a map of team full_name -> team ID
     const { data: teamsData, error: teamsError } = await supabase
@@ -145,11 +180,17 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
     const lockReasons = new Map<string, { reason: string; until: string }>()
 
     for (const game of games) {
-      const inProgress = isGameInProgress(game)
-      const reason = inProgress ? 'Game in progress' : 'Game starting soon'
-      const lockUntil = inProgress
-        ? new Date(now.getTime() + 4 * 60 * 60 * 1000).toISOString() // 4 hours for in-progress
-        : game.commence_time
+      const start = Date.parse(game.commence_time)
+      const started = start <= now.getTime()
+      const live =
+        started &&
+        !game.completed &&
+        (isGameInProgress(game) || now.getTime() - start < GAME_MAX_MS)
+      const reason = live
+        ? 'Game in progress'
+        : started
+          ? WAITING_FOR_PRICE_REASON
+          : 'Game starting soon'
 
       // Normalize team names from API to match database
       const homeTeamName = normalizeTeamName(game.home_team, game.sport_title)
@@ -159,9 +200,17 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
       const homeTeamId = teamNameToId.get(homeTeamName)
       const awayTeamId = teamNameToId.get(awayTeamName)
 
+      // After the game, hold the lock only until pricing has caught up.
+      const needsLock = (teamId: string) =>
+        !started ||
+        live ||
+        (priceUpdated.get(teamId) ?? 0) < start + PRICE_AFTER_START_MS
+
       if (homeTeamId) {
-        teamsToLock.add(homeTeamId)
-        lockReasons.set(homeTeamId, { reason, until: lockUntil })
+        if (needsLock(homeTeamId)) {
+          teamsToLock.add(homeTeamId)
+          lockReasons.set(homeTeamId, { reason, until: renewUntil })
+        }
       } else {
         result.errors.push(
           `Unknown team: ${game.home_team} (normalized: ${homeTeamName})`
@@ -169,8 +218,10 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
       }
 
       if (awayTeamId) {
-        teamsToLock.add(awayTeamId)
-        lockReasons.set(awayTeamId, { reason, until: lockUntil })
+        if (needsLock(awayTeamId)) {
+          teamsToLock.add(awayTeamId)
+          lockReasons.set(awayTeamId, { reason, until: renewUntil })
+        }
       } else {
         result.errors.push(
           `Unknown team: ${game.away_team} (normalized: ${awayTeamName})`

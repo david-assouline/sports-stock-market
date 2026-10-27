@@ -6,7 +6,7 @@ const lockReasons = loadService('src/lib/services/lock-reasons.ts')
 const OUT = lockReasons.ELIMINATED_LOCK_REASON
 const past = '2026-10-01T00:00:00Z'
 
-function harness({ teams, games, expired }) {
+function harness({ teams, games, expired, prices = [] }) {
   const writes = []
   const client = {
     from(table) {
@@ -21,6 +21,9 @@ function harness({ teams, games, expired }) {
           return this
         },
         lte() {
+          return this
+        },
+        gte() {
           return this
         },
         lt() {
@@ -39,6 +42,8 @@ function harness({ teams, games, expired }) {
             ? null
             : table === 'games'
               ? games
+              : table === 'team_prices'
+                ? prices
               : filters.is_locked
                 ? expired
                 : teams
@@ -58,6 +63,7 @@ function harness({ teams, games, expired }) {
       process: {
         env: {
           NEXT_PUBLIC_SUPABASE_URL: 'https://fixture.invalid',
+          SUPABASE_SERVICE_ROLE_KEY: 'fixture',
           NEXT_PUBLIC_SUPABASE_ANON_KEY: 'fixture',
         },
       },
@@ -142,4 +148,55 @@ test('isTeamLocked keeps an elimination lock regardless of locked_until', async 
   assert.equal(out.locked, true)
   assert.equal(out.reason, OUT)
   assert.equal((await h.isTeamLocked('Finished')).locked, false)
+})
+
+const hoursAgo = (h) => new Date(Date.now() - h * 3_600_000).toISOString()
+
+test('a game that started without scores yet still locks both teams', async () => {
+  const h = harness({
+    teams: [team('Home'), team('Away')],
+    games: [
+      {
+        home_team: 'Home',
+        away_team: 'Away',
+        sport_title: 'NFL',
+        completed: false,
+        scores: null,
+        commence_time: hoursAgo(1),
+      },
+    ],
+    expired: [],
+  })
+  await h.lockUpcomingTeams()
+  assert.deepEqual(
+    h.writes.map((w) => [w.id, w.record.lock_reason]),
+    [
+      ['Home', 'Game in progress'],
+      ['Away', 'Game in progress'],
+    ]
+  )
+})
+
+test('after a game a team stays locked until its price updates', async () => {
+  const game = {
+    home_team: 'Repriced',
+    away_team: 'Waiting',
+    sport_title: 'NFL',
+    completed: true,
+    scores: [{ name: 'Repriced', score: '3' }],
+    commence_time: hoursAgo(8),
+  }
+  const h = harness({
+    teams: [team('Repriced'), team('Waiting')],
+    games: [game],
+    expired: [],
+    prices: [
+      { team_id: 'Repriced', last_updated: hoursAgo(1) },
+      { team_id: 'Waiting', last_updated: hoursAgo(9) },
+    ],
+  })
+  await h.lockUpcomingTeams()
+  assert.equal(h.writes.length, 1)
+  assert.equal(h.writes[0].id, 'Waiting')
+  assert.equal(h.writes[0].record.lock_reason, h.WAITING_FOR_PRICE_REASON)
 })
