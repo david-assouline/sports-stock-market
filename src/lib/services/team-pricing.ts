@@ -4,7 +4,7 @@
  * Updates team prices based on championship odds
  */
 
-import { createClient } from '@supabase/supabase-js'
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getActiveSportConfigs, getActiveOddsApiKey } from '@/lib/config/sports'
 import { normalizeTeamName } from '@/lib/config/team-name-mapping'
 import type {
@@ -20,10 +20,138 @@ interface OddsOutcome {
 
 interface OddsResponse {
   bookmakers: Array<{
+    key?: string
     markets: Array<{
       outcomes: OddsOutcome[]
     }>
   }>
+}
+
+// FanDuel prices every market it offers. Books pull a futures market as the
+// field narrows (FanDuel dropped the 2026 World Series once it began), so the
+// next book in this order takes over instead of the sport's prices freezing.
+const BOOKMAKER_PREFERENCE = ['fanduel', 'draftkings', 'betmgm', 'betrivers']
+
+// Shown after "Trading is paused." on team pages. Pricing alone sets and
+// clears this lock, so it must never match a game-lock reason.
+export const ELIMINATED_LOCK_REASON = 'Out of the championship race.'
+
+function preferredOutcomes(
+  bookmakers: OddsResponse['bookmakers']
+): OddsOutcome[] | undefined {
+  const rank = (key: string | undefined) => {
+    const index = BOOKMAKER_PREFERENCE.indexOf(key ?? '')
+    return index === -1 ? BOOKMAKER_PREFERENCE.length : index
+  }
+  return bookmakers
+    .filter((b) => b.markets[0]?.outcomes.length)
+    .sort((a, b) => rank(a.key) - rank(b.key))[0]?.markets[0]?.outcomes
+}
+
+/**
+ * Books drop a team from the championship market once it is knocked out.
+ * They also drop long shots from one list now and then, so only a team that
+ * no book lists counts as out. It is priced at 0 and locked, which keeps it
+ * out of trades and share gifts; pricing unlocks it if a book lists it again.
+ */
+async function retireEliminatedTeams(
+  supabase: SupabaseClient,
+  sport: string,
+  listedNames: Set<string>,
+  now: string
+): Promise<{ retired: number; errors: string[] }> {
+  const errors: string[] = []
+  let retired = 0
+
+  const { data: teamsData, error: teamsError } = await supabase
+    .from('teams')
+    .select('id, full_name, is_locked, lock_reason')
+    .eq('sport', sport)
+  if (teamsError) throw new Error(teamsError.message)
+  const teams = (teamsData ?? []) as Pick<
+    Team,
+    'id' | 'full_name' | 'is_locked' | 'lock_reason'
+  >[]
+
+  // A listed name with no team is a mapping gap, not an elimination. Retiring
+  // anything then could zero a team that is still alive.
+  const known = new Set(teams.map((t) => t.full_name))
+  const unknown = [...listedNames].filter((name) => !known.has(name))
+  if (unknown.length > 0) {
+    throw new Error(
+      `Eliminations skipped, no team matches ${unknown.map((n) => `"${n}"`).join(', ')}`
+    )
+  }
+
+  const out = teams.filter((t) => !listedNames.has(t.full_name))
+  if (out.length === 0) return { retired, errors }
+
+  const { data: pricesData, error: pricesError } = await supabase
+    .from('team_prices')
+    .select('*')
+    .in(
+      'team_id',
+      out.map((t) => t.id)
+    )
+  if (pricesError) throw new Error(pricesError.message)
+  const prices = new Map(
+    ((pricesData ?? []) as TeamPrice[]).map((p) => [p.team_id, p])
+  )
+
+  for (const team of out) {
+    try {
+      const price = prices.get(team.id)
+      const priced =
+        !!price &&
+        (price.current_price !== 0 || price.championship_win_probability !== 0)
+      const locked =
+        team.is_locked && team.lock_reason === ELIMINATED_LOCK_REASON
+      if (!priced && locked) continue
+
+      if (price && priced) {
+        const { error: historyError } = await supabase
+          .from('team_price_history')
+          .insert({
+            team_id: price.team_id,
+            championship_win_probability: price.championship_win_probability,
+            price: price.current_price,
+            timestamp: price.last_updated,
+          } satisfies TeamPriceHistoryInsert)
+        if (historyError) throw new Error(historyError.message)
+
+        const { error: updateError } = await supabase
+          .from('team_prices')
+          .update({
+            championship_win_probability: 0,
+            current_price: 0,
+            last_updated: now,
+          })
+          .eq('team_id', team.id)
+        if (updateError) throw new Error(updateError.message)
+      }
+
+      if (!locked) {
+        // No locked_until: the game-lock sweep only clears expired locks.
+        const { error: lockError } = await supabase
+          .from('teams')
+          .update({
+            is_locked: true,
+            lock_reason: ELIMINATED_LOCK_REASON,
+            locked_until: null,
+          })
+          .eq('id', team.id)
+        if (lockError) throw new Error(lockError.message)
+      }
+
+      retired++
+    } catch (err) {
+      errors.push(
+        `Error retiring ${team.full_name}: ${err instanceof Error ? err.message : 'Unknown'}`
+      )
+    }
+  }
+
+  return { retired, errors }
 }
 
 function calculateTeamPrice(
@@ -79,13 +207,8 @@ export async function updateTeamPricingCron(): Promise<{
         }
 
         const event = data[0]
-        const bookmaker = event.bookmakers[0]
-        if (!bookmaker) throw new Error('No bookmaker data available')
-
-        const market = bookmaker.markets[0]
-        if (!market) throw new Error('No market data available')
-
-        const outcomes = market.outcomes
+        const outcomes = preferredOutcomes(event.bookmakers)
+        if (!outcomes) throw new Error('No bookmaker data available')
 
         const totalProbability = outcomes.reduce(
           (sum, o) => sum + 1 / o.price,
@@ -169,6 +292,22 @@ export async function updateTeamPricingCron(): Promise<{
                 })
                 .eq('team_id', team.id)
               if (updateError) throw new Error(updateError.message)
+
+              // Listed again (a new season's market): trading reopens.
+              if (
+                team.is_locked &&
+                team.lock_reason === ELIMINATED_LOCK_REASON
+              ) {
+                const { error: unlockError } = await supabase
+                  .from('teams')
+                  .update({
+                    is_locked: false,
+                    lock_reason: null,
+                    locked_until: null,
+                  })
+                  .eq('id', team.id)
+                if (unlockError) throw new Error(unlockError.message)
+              }
             } else {
               // Create new price record
               const { error: insertError } = await supabase
@@ -188,6 +327,27 @@ export async function updateTeamPricingCron(): Promise<{
             console.error(`[CRON] ${msg}`)
             errors.push(msg)
           }
+        }
+
+        const listedNames = new Set(
+          event.bookmakers.flatMap((b) =>
+            b.markets.flatMap((m) =>
+              m.outcomes.map((o) =>
+                normalizeTeamName(o.name, sportConfig.sport)
+              )
+            )
+          )
+        )
+        const eliminated = await retireEliminatedTeams(
+          supabase,
+          sportConfig.sport,
+          listedNames,
+          now
+        )
+        updated += eliminated.retired
+        for (const msg of eliminated.errors) {
+          console.error(`[CRON] ${msg}`)
+          errors.push(msg)
         }
       } catch (err) {
         const msg = `Failed to update ${sportConfig.sport} pricing: ${err instanceof Error ? err.message : 'Unknown'}`

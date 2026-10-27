@@ -43,7 +43,7 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'americanfootball_nfl_super_bowl_winner',
-    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/americanfootball_nfl_super_bowl_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
+    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/americanfootball_nfl_super_bowl_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal`,
     oddsApiScoresKey: 'americanfootball_nfl',
   },
   NHL: {
@@ -52,7 +52,7 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'icehockey_nhl_championship_winner',
-    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/icehockey_nhl_championship_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
+    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/icehockey_nhl_championship_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal`,
     oddsApiScoresKey: 'icehockey_nhl',
   },
   NBA: {
@@ -61,7 +61,7 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'basketball_nba_championship_winner',
-    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/basketball_nba_championship_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
+    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/basketball_nba_championship_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal`,
     oddsApiScoresKey: 'basketball_nba',
   },
   MLB: {
@@ -70,7 +70,7 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'baseball_mlb_world_series_winner',
-    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/baseball_mlb_world_series_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal&bookmakers=fanduel`,
+    oddsApiUrl: `https://api.the-odds-api.com/v4/sports/baseball_mlb_world_series_winner/odds/?apiKey=__KEY__&regions=us&oddsFormat=decimal`,
     oddsApiScoresKey: 'baseball_mlb',
   },
 }

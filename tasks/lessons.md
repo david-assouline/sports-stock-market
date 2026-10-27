@@ -263,3 +263,8 @@
 
 - Detection: ran `git checkout <file>` to drop my own edit while another thread had uncommitted work in the same checkout.
 - Prevention: undo my own edits by editing them back, never by checkout/restore of a shared file; stage only my own files by path.
+
+## 2026-10-27 — Single-bookmaker pricing froze a sport for a week
+
+- Detection: baseball prices stopped on 2026-10-20 while the World Series was live; FanDuel had pulled the futures market and every run logged "No bookmaker data available", which nobody saw. Eliminated teams had also kept their last price since they dropped off the list.
+- Prevention: never depend on one external source for a live price; fall back across books. A team absent from every book is out (0 and locked); absence from one book is just a flicker. Pricing errors that repeat need an alert, not only a log line.

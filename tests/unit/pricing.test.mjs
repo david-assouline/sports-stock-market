@@ -2,6 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { loadService } from './helpers/module.mjs'
 
+const listed = (...names) => [
+  { markets: [{ outcomes: names.map((name) => ({ name, price: 2 })) }] },
+]
+
 function harness({
   payload,
   status = 200,
@@ -10,9 +14,29 @@ function harness({
   sports,
   failWrite,
   failRead,
+  teams,
+  prices,
 } = {}) {
   const writes = []
   const requests = []
+  const db = {
+    teams: (
+      teams ?? [
+        { id: 'Favourite', is_locked: false, lock_reason: null },
+        { id: 'Underdog', is_locked: false, lock_reason: null },
+      ]
+    )
+      .filter((t) => t.id !== missingTeam)
+      .map((t) => ({ full_name: t.id, ...t })),
+    prices: prices ?? [
+      {
+        team_id: 'Favourite',
+        current_price: 30,
+        championship_win_probability: 0.3,
+        last_updated: '2026-01-01T00:00:00Z',
+      },
+    ],
+  }
   const client = {
     from(table) {
       const filters = {}
@@ -25,28 +49,24 @@ function harness({
           filters[key] = value
           return this
         },
+        in(key, values) {
+          filters[key] = values
+          return this
+        },
         async single() {
           if (table === failRead)
             return {
               data: null,
               error: { code: '42501', message: 'Read denied' },
             }
+          const row =
+            table === 'teams'
+              ? db.teams.find((t) => t.full_name === filters.full_name)
+              : db.prices.find((p) => p.team_id === filters.team_id)
           return {
-            data:
-              table === 'teams'
-                ? filters.full_name === missingTeam
-                  ? null
-                  : { id: filters.full_name }
-                : filters.team_id === 'Favourite'
-                  ? {
-                      team_id: 'Favourite',
-                      current_price: 30,
-                      championship_win_probability: 0.3,
-                      last_updated: '2026-01-01T00:00:00Z',
-                    }
-                  : null,
+            data: row ?? null,
             error:
-              table === 'team_prices' && filters.team_id !== 'Favourite'
+              table === 'team_prices' && !row
                 ? { code: 'PGRST116', message: 'No price row' }
                 : null,
           }
@@ -62,10 +82,20 @@ function harness({
         },
         update(record) {
           action = 'update'
-          writes.push({ table, action: 'update', record })
+          writes.push({ table, action: 'update', record, filters })
           return this
         },
         then(resolve, reject) {
+          if (action === 'read')
+            return Promise.resolve({
+              data:
+                table === 'teams'
+                  ? db.teams
+                  : db.prices.filter((p) =>
+                      filters.team_id.includes(p.team_id)
+                    ),
+              error: null,
+            }).then(resolve, reject)
           return Promise.resolve({
             error:
               failWrite === `${table}:${action}`
@@ -189,8 +219,10 @@ test('an unmapped team reports its failure while other teams still update', asyn
   const result = await h.updateTeamPricingCron()
   assert.equal(result.updated, 1)
   assert.equal(result.success, false)
-  assert.equal(result.errors.length, 1)
+  assert.equal(result.errors.length, 2)
   assert.match(result.errors[0], /Team not found/)
+  // A name with no team must not be read as every other team being out.
+  assert.match(result.errors[1], /Eliminations skipped/)
   assert.equal(h.writes.length, 1)
   assert.equal(h.writes[0].record.team_id, 'Underdog')
 })
@@ -238,4 +270,171 @@ test('off-season configuration produces no odds requests', async () => {
   assert.equal((await h.updateTeamPricingCron()).updated, 0)
   assert.equal(h.requests.length, 0)
   assert.equal(h.writes.length, 0)
+})
+
+test('a book that pulls the market hands pricing to the next book in preference order', async () => {
+  const h = harness({
+    payload: [
+      {
+        bookmakers: [
+          { key: 'betrivers', ...listed('Favourite', 'Underdog')[0] },
+          { key: 'fanduel', markets: [] },
+          {
+            key: 'draftkings',
+            markets: [
+              {
+                outcomes: [
+                  { name: 'Favourite', price: 1.25 },
+                  { name: 'Underdog', price: 5 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  })
+  const result = await h.updateTeamPricingCron()
+  assert.equal(result.success, true)
+  const prices = h.writes.filter((w) => w.table === 'team_prices')
+  assert.deepEqual(
+    prices.map((w) => w.record.current_price),
+    [76, 19]
+  )
+})
+
+test('FanDuel keeps pricing whenever it lists the market', async () => {
+  const h = harness({
+    payload: [
+      {
+        bookmakers: [
+          { key: 'draftkings', ...listed('Favourite', 'Underdog')[0] },
+          {
+            key: 'fanduel',
+            markets: [
+              {
+                outcomes: [
+                  { name: 'Favourite', price: 1.25 },
+                  { name: 'Underdog', price: 5 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  })
+  await h.updateTeamPricingCron()
+  const prices = h.writes.filter((w) => w.table === 'team_prices')
+  assert.equal(prices[0].record.current_price, 76)
+})
+
+test('a team no book lists is priced at 0 and locked, keeping its last price in history', async () => {
+  const h = harness({
+    teams: [
+      { id: 'Favourite', is_locked: false, lock_reason: null },
+      { id: 'Underdog', is_locked: false, lock_reason: null },
+      { id: 'Knocked out', is_locked: false, lock_reason: null },
+    ],
+    prices: [
+      {
+        team_id: 'Knocked out',
+        current_price: 7.25,
+        championship_win_probability: 0.0764,
+        last_updated: '2026-10-15T08:01:38Z',
+      },
+    ],
+  })
+  const result = await h.updateTeamPricingCron()
+  assert.equal(result.success, true)
+  assert.equal(result.updated, 3)
+  const out = h.writes.filter(
+    (w) =>
+      w.filters?.team_id === 'Knocked out' ||
+      w.filters?.id === 'Knocked out' ||
+      w.record.team_id === 'Knocked out'
+  )
+  assert.deepEqual(
+    out.map((w) => `${w.table}:${w.action}`),
+    ['team_price_history:insert', 'team_prices:update', 'teams:update']
+  )
+  assert.equal(out[0].record.price, 7.25)
+  assert.equal(out[1].record.current_price, 0)
+  assert.equal(out[1].record.championship_win_probability, 0)
+  assert.equal(out[2].record.is_locked, true)
+  assert.equal(out[2].record.lock_reason, h.ELIMINATED_LOCK_REASON)
+  // The game-lock sweep only clears locks that have an expiry.
+  assert.equal(out[2].record.locked_until, null)
+})
+
+test('a team only one book still lists is not treated as out', async () => {
+  const h = harness({
+    payload: [
+      {
+        bookmakers: [
+          { key: 'fanduel', ...listed('Favourite')[0] },
+          { key: 'betmgm', ...listed('Favourite', 'Underdog')[0] },
+        ],
+      },
+    ],
+  })
+  await h.updateTeamPricingCron()
+  assert.equal(
+    h.writes.some((w) => w.table === 'teams'),
+    false
+  )
+  assert.equal(
+    h.writes.some(
+      (w) => w.table === 'team_prices' && w.record.current_price === 0
+    ),
+    false
+  )
+})
+
+test('an already retired team is left alone and a relisted one reopens', async () => {
+  const retired = {
+    is_locked: true,
+    lock_reason: 'Out of the championship race.',
+  }
+  const h = harness({
+    teams: [
+      { id: 'Favourite', ...retired },
+      { id: 'Underdog', is_locked: false, lock_reason: null },
+      { id: 'Still out', ...retired },
+      { id: 'Game day', is_locked: true, lock_reason: 'Game in progress' },
+    ],
+    prices: [
+      {
+        team_id: 'Favourite',
+        current_price: 0,
+        championship_win_probability: 0,
+        last_updated: '2026-01-01T00:00:00Z',
+      },
+      {
+        team_id: 'Still out',
+        current_price: 0,
+        championship_win_probability: 0,
+        last_updated: '2026-01-01T00:00:00Z',
+      },
+    ],
+    payload: [{ bookmakers: listed('Favourite', 'Underdog', 'Game day') }],
+  })
+  await h.updateTeamPricingCron()
+  const lockWrites = h.writes.filter((w) => w.table === 'teams')
+  // Records come from the sandboxed service, so compare plain copies.
+  assert.deepEqual(JSON.parse(JSON.stringify(lockWrites)), [
+    {
+      table: 'teams',
+      action: 'update',
+      record: { is_locked: false, lock_reason: null, locked_until: null },
+      filters: { id: 'Favourite' },
+    },
+  ])
+  assert.equal(
+    h.writes.some(
+      (w) =>
+        w.filters?.team_id === 'Still out' || w.record.team_id === 'Still out'
+    ),
+    false
+  )
 })
