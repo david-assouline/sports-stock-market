@@ -36,6 +36,9 @@ import { useTheme } from '@/theme/theme'
 import { useInvestingSummary } from '@/lib/investing'
 import { useMarket } from '@/lib/queries'
 import { PlayerHeader, playerMeta, TeamChip } from '@/components/player-header'
+import { Button } from '@/components/form'
+import { PortfolioOrderSheet } from '@/components/portfolio-order-sheet'
+import { useCanCopyPortfolio } from '@/lib/portfolio-order-rpc'
 
 const CONNECTIONS = ['Followers', 'Following'] as const
 
@@ -56,6 +59,8 @@ export default function PlayerScreen() {
     connection === 'Followers' ? 'followers' : 'following'
   )
   const [safetyBusy, setSafetyBusy] = useState(false)
+  const canCopy = useCanCopyPortfolio(p && !p.isMe ? p.id : undefined)
+  const [copying, setCopying] = useState(false)
 
   const setBlocked = async (block: boolean) => {
     if (!p || safetyBusy) return
@@ -179,6 +184,21 @@ export default function PlayerScreen() {
           username={p.username}
           following={p.isFollowing}
           wide
+        />
+      ) : null}
+      {!p.isMe && canCopy.data === true && p.holdings.length > 0 ? (
+        <Button
+          label="Copy portfolio"
+          variant="secondary"
+          accessibilityHint={`Buys ${p.username}'s team mix with coins you choose`}
+          onPress={() => setCopying(true)}
+        />
+      ) : null}
+      {!p.isMe ? (
+        <PortfolioOrderSheet
+          source={{ kind: 'copy', userId: p.id, username: p.username }}
+          visible={copying}
+          onClose={() => setCopying(false)}
         />
       ) : null}
       <View

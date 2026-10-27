@@ -1,3 +1,5 @@
+import { useCallback, useRef, useState } from 'react'
+
 import { useAuth } from '@/lib/auth'
 import { n, unwrap, useQuery, type League } from '@/lib/queries'
 import { supabase } from '@/lib/supabase'
@@ -75,4 +77,109 @@ export function useMarketActivity(scope: ActivityScope, limit = 5) {
     },
     !!session
   )
+}
+
+export type ReactionKey = 'fire' | 'clap'
+
+/** The one reaction set (stored as keys, drawn as emoji). */
+export const REACTIONS: readonly {
+  key: ReactionKey
+  emoji: string
+  label: string
+}[] = [
+  { key: 'fire', emoji: '🔥', label: 'Fire' },
+  { key: 'clap', emoji: '👏', label: 'Applause' },
+]
+
+interface ReactionRow {
+  transaction_id: string
+  user_id: string
+  reaction: ReactionKey
+}
+
+export interface ReactionState {
+  count: number
+  mine: boolean
+  /** A change for this reaction is still in flight. */
+  busy: boolean
+}
+
+/**
+ * Reaction counts for the visible activity rows, with optimistic one-tap
+ * toggles. Reactions are not trades: a failed toggle simply reverts.
+ */
+export function useActivityReactions(ids: string[]) {
+  const { session } = useAuth()
+  const me = session?.user.id
+  const key = ids.join(',')
+  const query = useQuery(
+    `activity-reactions:${key}`,
+    async () =>
+      (await unwrap(
+        supabase
+          .from('activity_reactions')
+          .select('transaction_id, user_id, reaction')
+          .in('transaction_id', ids)
+          .limit(2000)
+      )) as ReactionRow[],
+    !!session && ids.length > 0
+  )
+  // What this player has chosen since the last read, keyed `${id}:${reaction}`.
+  const [overrides, setOverrides] = useState<Record<string, boolean>>({})
+  const [pending, setPending] = useState<Record<string, boolean>>({})
+  const inFlight = useRef(new Set<string>())
+
+  const rows = query.data
+  const get = useCallback(
+    (id: string, reaction: ReactionKey): ReactionState => {
+      const k = `${id}:${reaction}`
+      let count = 0
+      let serverMine = false
+      for (const r of rows ?? []) {
+        if (r.transaction_id !== id || r.reaction !== reaction) continue
+        count += 1
+        if (r.user_id === me) serverMine = true
+      }
+      const mine = overrides[k] ?? serverMine
+      return {
+        count: count - (serverMine ? 1 : 0) + (mine ? 1 : 0),
+        mine,
+        busy: !!pending[k],
+      }
+    },
+    [rows, me, overrides, pending]
+  )
+
+  const toggle = useCallback(
+    async (id: string, reaction: ReactionKey) => {
+      const k = `${id}:${reaction}`
+      if (!me || inFlight.current.has(k)) return
+      inFlight.current.add(k)
+      const was = get(id, reaction).mine
+      setOverrides((o) => ({ ...o, [k]: !was }))
+      setPending((p) => ({ ...p, [k]: true }))
+      try {
+        const { error } = was
+          ? await supabase
+              .from('activity_reactions')
+              .delete()
+              .eq('transaction_id', id)
+              .eq('user_id', me)
+              .eq('reaction', reaction)
+          : await supabase
+              .from('activity_reactions')
+              .insert({ transaction_id: id, reaction })
+        // 23505: already reacted (another device); the end state is right.
+        if (error && error.code !== '23505') throw error
+      } catch {
+        setOverrides((o) => ({ ...o, [k]: was }))
+      } finally {
+        inFlight.current.delete(k)
+        setPending((p) => ({ ...p, [k]: false }))
+      }
+    },
+    [me, get]
+  )
+
+  return { get, toggle }
 }

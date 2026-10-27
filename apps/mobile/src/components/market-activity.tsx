@@ -1,5 +1,5 @@
 import { radius } from '@sporty/brand'
-import { Link } from 'expo-router'
+import { Link, router } from 'expo-router'
 import { Pressable, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
@@ -7,9 +7,12 @@ import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import { Avatar, Segmented, StateNote } from '@/components/ui'
 import { knownAvatar } from '@/lib/account'
+import { useAuth } from '@/lib/auth'
 import {
   type ActivityScope,
   type MarketActivity,
+  REACTIONS,
+  useActivityReactions,
   useMarketActivity,
 } from '@/lib/market-activity'
 import { timeAgo } from '@/lib/social'
@@ -42,6 +45,10 @@ export function MarketActivityList({
   query: ReturnType<typeof useMarketActivity>
   scope: ActivityScope
 }) {
+  const { session } = useAuth()
+  const reactions = useActivityReactions(
+    query.data?.items.map((item) => item.id) ?? []
+  )
   return (
     <View style={{ gap: 12 }}>
       <StateNote
@@ -59,7 +66,12 @@ export function MarketActivityList({
         }
       />
       {query.data?.items.map((item) => (
-        <ActivityCard key={item.id} item={item} />
+        <ActivityCard
+          key={item.id}
+          item={item}
+          mine={item.userId === session?.user.id}
+          reactions={reactions}
+        />
       ))}
       {scope === 'following' && query.data?.items.length === 0 ? (
         <Link href="/players/search" asChild>
@@ -78,7 +90,15 @@ export function MarketActivityList({
   )
 }
 
-function ActivityCard({ item }: { item: MarketActivity }) {
+function ActivityCard({
+  item,
+  mine,
+  reactions,
+}: {
+  item: MarketActivity
+  mine: boolean
+  reactions: ReturnType<typeof useActivityReactions>
+}) {
   const { c } = useTheme()
   return (
     <View
@@ -160,6 +180,67 @@ function ActivityCard({ item }: { item: MarketActivity }) {
           />
         </Pressable>
       </Link>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {REACTIONS.map((r) => {
+          const state = reactions.get(item.id, r.key)
+          return (
+            <Pressable
+              key={r.key}
+              accessibilityRole="button"
+              accessibilityLabel={`${r.label}, ${state.count}`}
+              accessibilityState={{ selected: state.mine, busy: state.busy }}
+              disabled={state.busy}
+              onPress={() => void reactions.toggle(item.id, r.key)}
+              hitSlop={4}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+                minHeight: 36,
+                paddingHorizontal: 10,
+                borderRadius: radius.pill,
+                backgroundColor: state.mine ? c.bg : 'transparent',
+              }}
+            >
+              <Text variant="label">{r.emoji}</Text>
+              {state.count > 0 ? (
+                <Text
+                  variant="caption"
+                  weight={state.mine ? '700' : undefined}
+                  color={state.mine ? c.text : c.text3}
+                >
+                  {state.count}
+                </Text>
+              ) : null}
+            </Pressable>
+          )
+        })}
+        {item.type === 'BUY' && !mine ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Buy ${item.teamName} too`}
+            onPress={() =>
+              router.push({
+                pathname: '/trade',
+                params: { id: item.teamId, side: 'buy' },
+              })
+            }
+            hitSlop={4}
+            style={{
+              marginLeft: 'auto',
+              minHeight: 36,
+              paddingHorizontal: 14,
+              borderRadius: radius.pill,
+              backgroundColor: c.bg,
+              justifyContent: 'center',
+            }}
+          >
+            <Text variant="caption" weight="700">
+              Buy too
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   )
 }
