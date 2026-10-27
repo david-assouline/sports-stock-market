@@ -3,6 +3,7 @@ import { useGame } from '@/lib/game'
 import { GameProgress } from '@/components/game-progress'
 import { GiftButton, GiftCard } from '@/components/gift-button'
 import { MyGamesToday } from '@/components/my-games'
+import { StarterPortfolioCard } from '@/components/starter-portfolio-card'
 import { Link, Redirect } from 'expo-router'
 import { Pressable, useWindowDimensions, View } from 'react-native'
 
@@ -100,6 +101,16 @@ function HomeScreen() {
       </View>
 
       <GiftCard />
+      {p ? (
+        <StarterPortfolioCard
+          balance={p.balance}
+          holdingsValue={p.total - p.balance}
+          onBought={() => {
+            void portfolio.refresh()
+            void investing.refresh()
+          }}
+        />
+      ) : null}
 
       {p && portfolio.error ? (
         <StateNote
