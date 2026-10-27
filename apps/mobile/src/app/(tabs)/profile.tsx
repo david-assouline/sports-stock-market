@@ -198,6 +198,20 @@ function ProfileScreen() {
           Streaks, challenges &amp; badges →
         </Text>
       </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/album')}
+        style={{
+          minHeight: 54,
+          padding: 16,
+          borderRadius: radius.card,
+          backgroundColor: c.surface,
+        }}
+      >
+        <Text variant="label" weight="700">
+          Season album →
+        </Text>
+      </Pressable>
       <Text variant="headline">Settings</Text>
       <View
         style={{

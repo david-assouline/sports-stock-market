@@ -139,6 +139,7 @@ function Root() {
           <Stack.Screen name="activity" />
           <Stack.Screen name="market-activity" />
           <Stack.Screen name="achievements" />
+          <Stack.Screen name="album" />
           <Stack.Screen name="edit-profile" />
           <Stack.Screen name="feedback" />
           <Stack.Screen name="players/[id]" />

@@ -1,5 +1,6 @@
 import { radius } from '@sporty/brand'
-import { View } from 'react-native'
+import { router } from 'expo-router'
+import { Pressable, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
 import { GameProgress } from '@/components/game-progress'
@@ -117,6 +118,31 @@ export default function AchievementsScreen() {
         </View>
       ) : null}
       <TradeUp />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Season album"
+        onPress={() => router.push('/album')}
+        style={{
+          minHeight: 56,
+          padding: 16,
+          borderRadius: radius.card,
+          backgroundColor: c.surface,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <Icon name="trophy" size={20} color={c.text} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="label" weight="700">
+            Season album
+          </Text>
+          <Text variant="caption" color={c.text3}>
+            Hold a whole division at once for a gift.
+          </Text>
+        </View>
+        <Icon name="chevron-right" size={18} color={c.text3} />
+      </Pressable>
       <GameProgress full />
       {data?.quest_badges?.length ? (
         <View style={{ gap: 10 }}>

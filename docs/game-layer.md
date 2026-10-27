@@ -34,3 +34,17 @@ Hosted migrations are applied. `scripts/verify-game-layer.sql` uses rolled-back 
 Simulator visual verification: real 5 SC daily reward, 1,005 SC balance, one-day streak, local Toronto reset, three challenge rows and badge catalogue. Owner confirmed the screen. Acknowledged reward disappeared. Full dark-mode/large-text/offline UI checks and physical haptic feedback remain release QA; no native binary rebuild was needed because no native dependency changed.
 
 The live signed-in simulator account legitimately received its 5 SC open reward. SQL fixtures and their rewards were rolled back. No real trade or season payout was performed for this verification. No commit/push or store submission.
+
+## Call it and the season album (2026-10-27)
+
+- **Call it:** one free pick a day on the featured game (New York date), changeable until
+  kickoff, no coins staked. Calls settle on read once the game has a final score; ties and
+  games with no result 3 days after kickoff are void. Only a loss breaks the streak. Streaks
+  of 3, 7 and 15 pay 1, 2 and 5 shares (kind `call`), again on each new run. Table `calls`,
+  RPCs `make_call`, `get_call`.
+- **Season album:** `team_divisions` maps all 124 teams. A set (a division, or a whole sport)
+  completes when the player holds every buyable team in it at once; teams below 0.50 SC don't
+  count, and a set closes once any of its teams is eliminated. Division = 3 shares, whole
+  sport = 25 shares plus a season badge, once per season (`album_season(sport)` = last
+  completed payout year + 1). Rewards are granted when the album screen loads
+  (`get_album` → `claim_album`, kind `album`).
