@@ -280,3 +280,9 @@
 - Failure: ran `supabase migration new <name>; cp <sql> <file>` from a non-interactive shell. The CLI read stdin (it accepts the SQL piped in), never exited, and left an empty migration file in the shared checkout for four minutes, the exact state the lesson above warns about.
 - Detection: the command timed out; `ps` showed `supabase migration new` still running and the file was 0 bytes.
 - Prevention: pipe the SQL in (`supabase migration new <name> < file.sql`) or pass `</dev/null`, then check the file size before pushing. Dry-run `supabase db push --dry-run` first and confirm the list holds only your own versions.
+
+## 2026-10-27 — Store captures from a stale Metro and an unchecked frame
+
+- Failure: two app edits never reached the simulator because Metro (no watchman on this machine) stopped seeing file changes, and a Ranks store capture went out with the daily-share sheet covering it because the reload popped the sheet after the screen was checked.
+- Detection: the app still showed removed copy after a reload; the uploaded Ranks board showed the sheet in the store console preview.
+- Prevention: after edits, restart Metro with `--clear` and confirm the change is in the bundle (`curl` the entry bundle and `grep`) before judging the screen. Open every capture file and look at it before building boards, and again before uploading.

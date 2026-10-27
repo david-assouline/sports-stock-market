@@ -30,7 +30,7 @@ BOARDS = [
     ('02-team', 'Back your', 'team', 'Prices follow championship odds', 'team.png'),
     ('03-market', 'Every team', 'one market', 'Football, basketball, hockey and baseball', 'market.png'),
     ('04-ranks', 'Beat your', 'friends', 'Daily, weekly and all-time leaderboards', 'ranks.png'),
-    ('05-game', 'Keep the', 'streak', 'Weekly challenges pay out in free shares', 'game.png'),
+    ('05-game', 'Trade up', 'your shares', 'Turn five shares into one rarer team', 'game.png'),
     ('06-invite', 'Bring your', 'crew', 'You each get 25 free shares', 'invite.png'),
 ]
 
