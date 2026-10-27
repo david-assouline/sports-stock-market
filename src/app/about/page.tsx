@@ -69,10 +69,9 @@ export default function AboutPage() {
 
         <h2 className={h2}>Why Sporty Coins</h2>
         <p className={p}>
-          Sporty Coins have no cash value, and there are no deposits,
-          withdrawals or real-money transactions. That makes it a game rather
-          than sports betting, and safe for every age, including students
-          meeting markets for the first time.
+          Sporty Coins have no cash value, and there is nothing to deposit or
+          withdraw. That makes it a game rather than sports betting, and safe
+          for every age, including students meeting markets for the first time.
         </p>
 
         <h2 className={h2}>How prices work</h2>

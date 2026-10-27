@@ -124,8 +124,8 @@ export function LandingFooter() {
 
         <p className="mt-10 border-t border-border pt-6 text-xs text-text-3">
           Sporty Stocks is a free game. Everything is played with Sporty Coins
-          (SC): no deposits, no withdrawals, no real-money prizes. Prices are
-          based on public championship odds.
+          (SC), with nothing to deposit or withdraw. Prices are based on public
+          championship odds.
         </p>
       </div>
     </footer>
