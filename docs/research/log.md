@@ -609,3 +609,16 @@ leaderboards) were **not** playtested. Screenshots: `docs/research/playtest-2026
 
 **Backlog changes.** New #4; #6 gains the empty-chart fallback; "Found in passing"
 gains the baseball freeze and stale Trending. 27 items; suggested order updated.
+
+## 2026-10-27 — Build-out: "fix everything"
+
+The owner asked to fix everything listed, audit every screen for simplicity, and restyle
+the App Store screenshots like HockeySync. Plan approved; parked items (leagues, Daily
+Draft, collection, "Call it") stayed parked. Work ran here plus six background agents in
+the same checkout; every batch was type-checked, linted and unit-tested (162 tests) and
+pushed to master, which ships app changes over the air. See the Status block at the top of
+`backlog.md` for what shipped where.
+
+Lessons: parallel `supabase db push` runs applied other agents' half-written migrations
+(now in `tasks/lessons.md`); native dependencies change the runtime fingerprint, so the
+native batch went last so earlier over-the-air fixes reached 2.1.0 players first.

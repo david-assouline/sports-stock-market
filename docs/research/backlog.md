@@ -40,6 +40,32 @@ Last re-ranked: 2026-10-27 (round 23).
 | 26  | Reel sound                                              | Medium        | M, native   |
 | 27  | "Open all" for queued gifts                             | Low–medium    | M           |
 
+### Status (2026-10-27, after the owner's "fix everything")
+
+**Live over the air (commits b8c6a9e…09729d0):** #3 gift card + first gifts open after
+onboarding · #4 guest first-team picker · #5 upside on the reveal · #6 championship odds,
+"if they win" row, chart fallback · #7 starter portfolio, copy portfolio, "Buy too" and
+reactions · #10 guest's first gift before sign-up · #11 "Your teams play" on Home · #13
+invite gift on sign-up · #14 daily quests, kickoff gift, featured matchup · #16 tier odds
+before opening (weighted) · #17 tier color · #19 bad-luck protection · #20 trade-up · #21
+streak freeze, repair, 7th-day ×2 · #22 friend streaks, friend picks, send a share · #27
+"Open all" · copy audit (one short line per screen) · "Found in passing" fixes.
+
+**Server live:** push sending (#2, waits for devices), pricing alerts, closed-market
+handling, game locks that actually lock (every 15 min, until repriced), stale moves dropped
+from Trending.
+
+**In the 2.2.0 store build (committed last; owner triggers EAS):** push registration with
+iOS provisional permission (#2), rating prompt (#8), reel sound + Sounds switch (#26),
+home-screen widget (#15). Needs an APNs key (iOS) and an FCM v1 key (Android) in EAS.
+Game-day Live Activity not built.
+
+**Owner:** age-rating answers (`docs/store-listing/age-rating.md`, #9), store console copy
+and screenshot upload (#12; boards restyled, need fresh signed-in captures), legal check
+before the win-back send (#1; `scripts/win-back-dormant.ts` is dry-run only).
+
+**Still parked:** leagues, Daily Draft, collection album, "Call it".
+
 ### Suggested order (rounds 20–21)
 
 The ranking says what matters most; this groups it by how it can ship.
