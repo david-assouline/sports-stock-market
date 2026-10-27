@@ -20,6 +20,7 @@ import {
   type AvatarKey,
 } from '@/lib/account'
 import { signOut, useAuth } from '@/lib/auth'
+import { useGame } from '@/lib/game'
 import { useMarket } from '@/lib/queries'
 import { errorMessage } from '@/lib/supabase'
 import { trackEvent } from '@/lib/analytics'
@@ -37,6 +38,7 @@ export function AccountForm({
 }) {
   const { c } = useTheme()
   const { acceptProfile, session } = useAuth()
+  const { welcome } = useGame()
   const market = useMarket()
   const [username, setUsername] = useState(onboarding ? '' : profile.username)
   const [avatar, setAvatar] = useState<AvatarKey>(
@@ -90,6 +92,7 @@ export function AccountForm({
           })
       }
       const saved = await saveAccountProfile(username, avatar)
+      if (onboarding) welcome()
       acceptProfile(saved)
       if (onboarding) {
         void trackEvent({

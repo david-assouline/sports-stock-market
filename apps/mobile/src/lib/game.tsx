@@ -113,6 +113,8 @@ interface GameContextValue {
   claimGifts: (key: string) => Promise<boolean>
   /** Opens the inbox: reveals every gift in it one after another. */
   openGifts: () => void
+  /** Opens the first gifts on their own as soon as they arrive (onboarding). */
+  welcome: () => void
 }
 const GameContext = createContext<GameContextValue | null>(null)
 
@@ -136,6 +138,12 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const unclaimed = shares.filter((e) => e.claimed === false)
   const giftCount = Math.max(data?.gift_count ?? 0, gifts.length)
   const openGifts = useCallback(() => setQueue('all'), [])
+  // A new player's first gifts open by themselves instead of waiting behind
+  // the Home icon.
+  const [welcoming, setWelcoming] = useState(false)
+  const welcome = useCallback(() => setWelcoming(true), [])
+  const activeQueue: GiftQueue =
+    queue ?? (welcoming && gifts.length > 0 ? 'all' : null)
   const error = enabled && result?.uid === uid ? result.error : null
   const refresh = useCallback(
     async (recordOpen = false) => {
@@ -211,6 +219,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         unclaimed,
         claimGifts,
         openGifts,
+        welcome,
       }}
     >
       {children}
@@ -218,8 +227,11 @@ export function GameProvider({ children }: { children: ReactNode }) {
         <RewardCelebration
           key={uid}
           events={data.events}
-          queue={queue}
-          onQueueDone={() => setQueue(null)}
+          queue={activeQueue}
+          onQueueDone={() => {
+            setQueue(null)
+            setWelcoming(false)
+          }}
           refresh={refresh}
         />
       ) : null}

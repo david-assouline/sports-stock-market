@@ -2,7 +2,9 @@ import {
   STARTING_BALANCE,
   accessibleTeamColor,
   canBuyAt,
+  CHAMPION_PAYOUT_PER_SHARE,
   formatCoinsText,
+  formatOdds,
   MIN_BUY_PRICE,
   formatPercent,
   radius,
@@ -260,7 +262,7 @@ export default function TradeSheet() {
         </Text>
         <Text variant="title" align="center" accessibilityRole="header">
           {won
-            ? `Cashed out on the ${team.teamName}.`
+            ? `Sold the ${team.teamName} for a gain.`
             : `Sold ${qty} ${team.teamName} ${qty === 1 ? 'share' : 'shares'}.`}
         </Text>
         <Coins
@@ -273,8 +275,8 @@ export default function TradeSheet() {
         />
         {sale.gainPct !== 0 ? <ChangeChip pct={sale.gainPct} /> : null}
         <Text variant="body" color={c.text2} align="center">
-          Realized P&amp;L on {qty} {qty === 1 ? 'share' : 'shares'}. Proceeds
-          are available to trade.
+          On {qty} {qty === 1 ? 'share' : 'shares'}. The coins are ready to
+          trade.
         </Text>
         <View style={{ marginTop: 'auto', width: '100%', gap: 6 }}>
           <Pressable
@@ -384,9 +386,7 @@ export default function TradeSheet() {
 
       {guest ? (
         <Text variant="body" color={c.text2}>
-          Try a trade with free Sporty Coins. Create an account to continue,
-          then review the latest price and confirm. No cash deposits or cash
-          winnings.
+          Create a free account to buy. Nothing to deposit or withdraw.
         </Text>
       ) : null}
       <View
@@ -439,6 +439,12 @@ export default function TradeSheet() {
       >
         <Row label={isBuy ? 'Cost' : 'You receive'} value={total} />
         <Row label="Available after" value={balanceAfter} />
+        {isBuy ? (
+          <Row
+            label={`If they win (${formatOdds(team.probability)} odds)`}
+            value={qty * CHAMPION_PAYOUT_PER_SHARE}
+          />
+        ) : null}
         {!isBuy && holding && qty <= owned ? (
           <View style={{ gap: 4 }}>
             <Text variant="overline" color={c.text3}>

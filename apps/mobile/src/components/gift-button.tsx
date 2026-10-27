@@ -1,7 +1,7 @@
 import { radius } from '@sporty/brand'
 import { router } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
-import { Animated, Pressable } from 'react-native'
+import { Animated, Pressable, View } from 'react-native'
 
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
@@ -78,6 +78,51 @@ export function GiftButton() {
           </Text>
         </Animated.View>
       ) : null}
+    </Pressable>
+  )
+}
+
+/**
+ * Today's free share, front and center on Home until it's opened. The header
+ * icon stays for everything else waiting in the inbox.
+ */
+export function GiftCard() {
+  const { c } = useTheme()
+  const { gifts, openGifts } = useGame()
+  if (!gifts.some((g) => g.kind === 'daily')) return null
+  return (
+    <Pressable
+      testID="gift-card"
+      accessibilityRole="button"
+      accessibilityLabel="Open today's free share"
+      onPress={openGifts}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        padding: 16,
+        borderRadius: radius.card,
+        backgroundColor: c.trophySoft,
+        opacity: pressed ? 0.8 : 1,
+      })}
+    >
+      <Icon name="gift" size={26} color={c.text} />
+      <Text variant="label" weight="700" style={{ flex: 1 }}>
+        Today’s free share is ready
+      </Text>
+      <View
+        style={{
+          paddingHorizontal: 16,
+          height: 36,
+          borderRadius: radius.pill,
+          backgroundColor: c.ink,
+          justifyContent: 'center',
+        }}
+      >
+        <Text variant="label" weight="700" color={c.onInk}>
+          Open
+        </Text>
+      </View>
     </Pressable>
   )
 }

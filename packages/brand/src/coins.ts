@@ -56,6 +56,18 @@ export function coinsLabel(value: number): string {
   return `${value < 0 ? 'minus ' : ''}${n.replace('−', '')} ${CURRENCY_NAME}`
 }
 
+/**
+ * Championship odds (0–1) as a whole percent people read at a glance:
+ * "12%", "<1%" for long shots, ">99%" for near-locks.
+ */
+export function formatOdds(probability: number): string {
+  if (!Number.isFinite(probability) || probability <= 0) return '0%'
+  const pct = probability * 100
+  if (pct < 1) return '<1%'
+  if (pct > 99) return '>99%'
+  return `${Math.round(pct)}%`
+}
+
 export function formatPercent(
   value: number,
   opts: { signed?: boolean } = {}

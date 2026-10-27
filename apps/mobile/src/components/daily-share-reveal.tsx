@@ -1,4 +1,11 @@
-import { radius, rarityFor, sportName, type Rarity } from '@sporty/brand'
+import {
+  CHAMPION_PAYOUT_PER_SHARE,
+  formatOdds,
+  radius,
+  rarityFor,
+  sportName,
+  type Rarity,
+} from '@sporty/brand'
 import * as Haptics from 'expo-haptics'
 import { useEffect, useRef, useState } from 'react'
 import {
@@ -362,7 +369,7 @@ export function DailyShareReveal({
                 bottom: 0,
                 left: 0,
                 right: 0,
-                backgroundColor: c.trophySoft,
+                backgroundColor: tint(rarity.color, '33'),
                 opacity: glow,
               }}
             />
@@ -389,6 +396,25 @@ export function DailyShareReveal({
               </View>
             ))}
           </Animated.View>
+          {revealed ? null : (
+            // The tier color arrives a beat before the team does.
+            <Animated.View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                top: 0,
+                bottom: 0,
+                left: 0,
+                right: 0,
+                backgroundColor: tint(rarity.color, '24'),
+                opacity: offset.interpolate({
+                  inputRange: [-(WIN_INDEX * SLOT), -(WIN_INDEX - 4) * SLOT],
+                  outputRange: [1, 0],
+                  extrapolate: 'clamp',
+                }),
+              }}
+            />
+          )}
           <View
             pointerEvents="none"
             style={{
@@ -399,6 +425,25 @@ export function DailyShareReveal({
               bottom: 0,
               width: 2,
               backgroundColor: c.trophy,
+            }}
+          />
+          <Animated.View
+            pointerEvents="none"
+            style={{
+              position: 'absolute',
+              left: '50%',
+              marginLeft: -1.5,
+              top: 0,
+              bottom: 0,
+              width: 3,
+              backgroundColor: rarity.color,
+              opacity: revealed
+                ? 1
+                : offset.interpolate({
+                    inputRange: [-(WIN_INDEX * SLOT), -(WIN_INDEX - 4) * SLOT],
+                    outputRange: [1, 0],
+                    extrapolate: 'clamp',
+                  }),
             }}
           />
         </View>
@@ -460,25 +505,8 @@ export function DailyShareReveal({
               ? `You got ${quantity} ${share.teamName} shares`
               : `You got 1 ${share.teamName} share`}
           </Text>
-          <View style={{ alignItems: 'center', gap: 4 }}>
-            <Coins value={share.value} variant="title" weight="700" />
-            <Text variant="caption" color={c.text3} align="center">
-              Value when awarded
-            </Text>
-          </View>
-          <Text variant="label" color={c.text2} align="center">
-            Added to your portfolio.
-          </Text>
-        </Animated.View>
-      ) : (
-        <View style={{ alignItems: 'center', gap: 6 }}>
-          {share.pool ? (
-            <Text variant="label" weight="600" align="center">
-              {share.pool === 1
-                ? 'One team is eligible today.'
-                : `Every team has the same 1 in ${share.pool} chance.`}
-            </Text>
-          ) : null}
+          <Coins value={share.value} variant="title" weight="700" />
+          {/* The share's real upside: price is championship odds × 100. */}
           <View
             style={{
               flexDirection: 'row',
@@ -488,18 +516,30 @@ export function DailyShareReveal({
               gap: 4,
             }}
           >
-            <Text variant="caption" color={c.text2}>
-              All active teams worth
+            <Text variant="label" color={c.text2}>
+              {formatOdds(sharePrice(share) / CHAMPION_PAYOUT_PER_SHARE)}{' '}
+              championship odds · pays
             </Text>
             <Coins
-              value={share.minPrice ?? MIN_PRICE}
-              variant="caption"
+              value={CHAMPION_PAYOUT_PER_SHARE * quantity}
+              variant="label"
               color={c.text2}
+              decimals={0}
             />
-            <Text variant="caption" color={c.text2}>
-              or more
+            <Text variant="label" color={c.text2}>
+              if they win
             </Text>
           </View>
+        </Animated.View>
+      ) : (
+        <View style={{ alignItems: 'center', gap: 6 }}>
+          {share.pool ? (
+            <Text variant="label" color={c.text2} align="center">
+              {share.pool === 1
+                ? 'One team is in today’s draw.'
+                : `${share.pool} teams, same chance each.`}
+            </Text>
+          ) : null}
         </View>
       )}
 
@@ -519,7 +559,13 @@ export function DailyShareReveal({
                 height: i % 3 === 0 ? 7 : 11,
                 borderRadius: i % 3 === 0 ? 4 : 1,
                 backgroundColor:
-                  i % 3 === 0 ? c.trophy : i % 3 === 1 ? c.text2 : c.text3,
+                  i % 3 === 0
+                    ? rarity.level >= 2
+                      ? rarity.color
+                      : c.trophy
+                    : i % 3 === 1
+                      ? c.text2
+                      : c.text3,
                 opacity: burst.interpolate({
                   inputRange: [0, 0.08, 0.65, 1],
                   outputRange: [0, 1, 1, 0],

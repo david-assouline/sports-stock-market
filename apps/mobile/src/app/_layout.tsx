@@ -119,6 +119,16 @@ function Root() {
               contentStyle: { backgroundColor: c.bg },
             }}
           />
+          <Stack.Screen
+            name="first-team"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.9],
+              sheetCornerRadius: 28,
+              sheetGrabberVisible: true,
+              contentStyle: { backgroundColor: c.bg },
+            }}
+          />
         </Stack.Protected>
         <Stack.Protected guard={!!session && !recovering && onboarded}>
           <Stack.Screen name="activity" />

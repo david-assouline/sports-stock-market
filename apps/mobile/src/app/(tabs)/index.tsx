@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useGame } from '@/lib/game'
 import { GameProgress } from '@/components/game-progress'
-import { GiftButton } from '@/components/gift-button'
+import { GiftButton, GiftCard } from '@/components/gift-button'
 import { Link, Redirect } from 'expo-router'
 import { Pressable, useWindowDimensions, View } from 'react-native'
 
@@ -95,6 +95,8 @@ function HomeScreen() {
           </View>
         ) : null}
       </View>
+
+      <GiftCard />
 
       {p && portfolio.error ? (
         <StateNote

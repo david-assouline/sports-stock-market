@@ -6,6 +6,7 @@ import {
   SPORT_EMOJI,
   sportName,
 } from '@sporty/brand'
+import { router } from 'expo-router'
 import { useMemo, useRef, useState } from 'react'
 import { TextInput, View } from 'react-native'
 
@@ -103,24 +104,18 @@ export default function MarketScreen() {
             gap: 10,
           }}
         >
-          <Text variant="headline">
-            Your sports knowledge. Your first team.
-          </Text>
+          <Text variant="headline">Pick your first team.</Text>
           <Text variant="body" color={c.text2}>
-            Start with {formatCoins(STARTING_BALANCE)} free Sporty Coins. Pick a
-            team, preview a trade, then build your portfolio. This is a game: no
-            cash deposits or cash winnings.
+            Start with {formatCoins(STARTING_BALANCE)} free Sporty Coins.
+            Nothing to deposit or withdraw.
           </Text>
           <Button
             label="Choose my first team"
             onPress={() => {
               void trackEvent({ name: 'first_team_started' })
-              search.current?.focus()
+              router.push('/first-team')
             }}
           />
-          <Text variant="caption" color={c.text3}>
-            Search for a team below, then tap Buy to preview.
-          </Text>
         </View>
       ) : null}
       <View

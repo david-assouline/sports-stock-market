@@ -4,6 +4,7 @@ import {
   canBuyAt,
   CHAMPION_PAYOUT_PER_SHARE,
   formatCoinsText,
+  formatOdds,
   formatPercent,
   MIN_BUY_PRICE,
   radius,
@@ -61,6 +62,11 @@ export default function TeamScreen() {
   const market = useMarket(guest)
   const teams = guest ? market : portfolio
   const history = useTeamHistory(id, range.days)
+  // A quiet week has no rows; fall back to the longest range rather than an
+  // empty chart.
+  const quiet = !!history.data && history.data.length === 0 && range.days < 90
+  const longest = useTeamHistory(quiet ? id : undefined, 90)
+  const shown = quiet ? RANGES[RANGES.length - 1]! : range
 
   const holding = portfolio.data?.holdings.find((h) => h.teamId === id)
   const team =
@@ -88,7 +94,11 @@ export default function TeamScreen() {
     )
   }
 
-  const series = history.data && history.data.length > 1 ? history.data : null
+  const series = withCurrentPrice(
+    quiet ? longest.data : history.data,
+    team.price,
+    shown.days
+  )
   const points = series?.map((p) => p.price) ?? team.sparkline
   const returnPct =
     holding && holding.totalCost > 0
@@ -160,7 +170,14 @@ export default function TeamScreen() {
             coinColor="#FFFFFF"
             decimals={2}
           />
-          <ChangeChip pct={team.changePct} onColor />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <ChangeChip pct={team.changePct} onColor />
+            {team.price > 0 ? (
+              <Text variant="label" weight="600" color="#FFFFFF">
+                {formatOdds(team.probability)} championship odds
+              </Text>
+            ) : null}
+          </View>
         </View>
 
         <View style={{ padding: 22, gap: 16 }}>
@@ -186,7 +203,7 @@ export default function TeamScreen() {
               width={width - 44}
               height={200}
               color={accessibleChartColor(tint, c.bg)}
-              showTime={range.days <= 7}
+              showTime={shown.days <= 7}
             />
           ) : points.length > 1 ? (
             // Market sparkline until the dated history arrives.
@@ -207,7 +224,7 @@ export default function TeamScreen() {
               <Pressable
                 key={r.label}
                 accessibilityRole="button"
-                accessibilityState={{ selected: r.label === range.label }}
+                accessibilityState={{ selected: r.label === shown.label }}
                 onPress={() => setRange(r)}
                 style={{
                   minWidth: 56,
@@ -216,13 +233,13 @@ export default function TeamScreen() {
                   justifyContent: 'center',
                   borderRadius: radius.chip,
                   backgroundColor:
-                    r.label === range.label ? tint : 'transparent',
+                    r.label === shown.label ? tint : 'transparent',
                 }}
               >
                 <Text
                   variant="mono"
                   weight="700"
-                  color={r.label === range.label ? '#FFFFFF' : c.text3}
+                  color={r.label === shown.label ? '#FFFFFF' : c.text3}
                 >
                   {r.label}
                 </Text>
@@ -301,7 +318,7 @@ export default function TeamScreen() {
               decimals={0}
             />
             <Text variant="caption" color={c.text3} style={{ flexShrink: 1 }}>
-              per share if they win the title
+              a share if they win the championship
             </Text>
           </View>
           {holding && holding.quantity > 0 ? (
@@ -516,4 +533,28 @@ function Stat({
       )}
     </View>
   )
+}
+
+/**
+ * End the line at today's price so a quiet stretch still draws, and give a
+ * team with no rows at all a flat line instead of an empty chart.
+ */
+function withCurrentPrice(
+  rows: { t: number; price: number }[] | undefined,
+  price: number,
+  days: number
+) {
+  if (!rows) return null
+  const now = Date.now()
+  const last = rows[rows.length - 1]
+  if (rows.length === 0)
+    return [
+      { t: now - days * 86_400_000, price },
+      { t: now, price },
+    ]
+  return last && last.price === price && now - last.t < 3_600_000
+    ? rows.length > 1
+      ? rows
+      : [{ t: now - days * 86_400_000, price }, ...rows]
+    : [...rows, { t: now, price }]
 }
