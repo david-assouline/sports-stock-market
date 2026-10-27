@@ -270,6 +270,11 @@ test('streak reminder: 3+ days, last opened yesterday, local evening only', () =
       .skip,
     'nothing_to_send'
   )
+  // A streak freeze covers tonight, so there is nothing to save.
+  assert.equal(
+    planPush(candidate({ ...atRisk, freezes: 1 }), EVENING).skip,
+    'nothing_to_send'
+  )
 })
 
 test('leaderboard: only a real pass this week, once per player per week', () => {

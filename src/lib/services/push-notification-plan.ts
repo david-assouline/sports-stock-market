@@ -80,6 +80,8 @@ export const pushCandidateSchema = z.object({
   user_id: z.string(),
   timezone: z.string().nullable(),
   streak: num,
+  /** Streak freezes held; a freeze covers tonight, so no streak push. */
+  freezes: num.default(0),
   last_open_date: z.string().nullable(),
   last_open_at: z.string().nullable(),
   tokens: z.array(
@@ -333,6 +335,7 @@ export function planPush(candidate: PushCandidate, now: Date): PushPlan {
   // 3. A 3+ day streak that ends tonight unless they open the app.
   if (
     candidate.streak >= MIN_STREAK &&
+    !(candidate.freezes > 0) &&
     candidate.last_open_date === previousDate(clock.date) &&
     clock.hour >= STREAK_EVENING_START_HOUR
   )
