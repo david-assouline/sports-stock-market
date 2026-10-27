@@ -71,7 +71,7 @@ async function loadReel(share: DailyShare): Promise<ReelTeam[] | null> {
     .filter(
       (r) =>
         r.id !== share.teamId &&
-        Number(r.price) >= MIN_PRICE &&
+        Number(r.price) >= (share.minPrice ?? MIN_PRICE) &&
         (!share.sports || share.sports.includes(r.sport))
     )
     .map((r) => ({
@@ -491,7 +491,11 @@ export function DailyShareReveal({
             <Text variant="caption" color={c.text2}>
               All active teams worth
             </Text>
-            <Coins value={MIN_PRICE} variant="caption" color={c.text2} />
+            <Coins
+              value={share.minPrice ?? MIN_PRICE}
+              variant="caption"
+              color={c.text2}
+            />
             <Text variant="caption" color={c.text2}>
               or more
             </Text>

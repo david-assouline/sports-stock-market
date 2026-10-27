@@ -64,6 +64,8 @@ export interface DailyShare {
   pool?: number
   /** Sports that were in season for the draw. */
   sports?: string[]
+  /** Lowest share price in the draw (5 for a new player's first gifts). */
+  minPrice?: number
 }
 export interface GameEvent {
   id: string
