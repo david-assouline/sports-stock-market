@@ -56,8 +56,8 @@ handling, game locks that actually lock (every 15 min, until repriced), stale mo
 from Trending.
 
 **In the 2.2.0 store build (committed last; owner triggers EAS):** push registration with
-iOS provisional permission (#2), rating prompt (#8), reel sound + Sounds switch (#26),
-home-screen widget (#15). Needs an APNs key (iOS) and an FCM v1 key (Android) in EAS.
+iOS provisional permission (#2), rating prompt (#8), reel sound + Sounds switch (#26).
+The home-screen widget (#15) was built, then held back at the owner's request. Needs an APNs key (iOS) and an FCM v1 key (Android) in EAS.
 Game-day Live Activity not built.
 
 **Owner:** age-rating answers (`docs/store-listing/age-rating.md`, #9), store console copy
