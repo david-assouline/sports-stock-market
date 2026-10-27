@@ -26,6 +26,9 @@ import {
   type Period,
   type Scope,
 } from '@/lib/social'
+import { Button } from '@/components/form'
+import { PortfolioOrderSheet } from '@/components/portfolio-order-sheet'
+import { useCanCopyPortfolio } from '@/lib/portfolio-order-rpc'
 import { useTheme } from '@/theme/theme'
 import { GuestGate } from '@/components/guest-gate'
 import { useAuth } from '@/lib/auth'
@@ -89,6 +92,13 @@ function RanksScreen() {
   const listRows = level || top.length < 3 ? top : top.slice(3)
   const followsNobody =
     scope === 'following' && !!board.data && rows.every((r) => r.isMe)
+
+  // The best-placed other player on this board; house accounts and blocked
+  // players can't be copied, so the server decides whether to offer it.
+  const leader = level ? undefined : rows.find((r) => !r.isMe && metric(r) > 0)
+  const canCopy = useCanCopyPortfolio(leader?.userId)
+  const canCopyLeader = canCopy.data === true
+  const [copying, setCopying] = useState(false)
 
   const gainColor = (r: LeaderRow) =>
     r.gainPct > 0 ? c.gain : r.gainPct < 0 ? c.loss : c.text3
@@ -274,6 +284,26 @@ function RanksScreen() {
               ? 'The leading players are tied right now.'
               : `The leading players are tied ${PERIOD_PHRASE[periodLabel]}.`
           }
+        />
+      ) : null}
+
+      {leader && canCopyLeader ? (
+        <Button
+          label={`Copy ${leader.username}'s portfolio`}
+          variant="secondary"
+          accessibilityHint={`Buys the #${leader.rank} player's team mix with coins you choose`}
+          onPress={() => setCopying(true)}
+        />
+      ) : null}
+      {leader ? (
+        <PortfolioOrderSheet
+          source={{
+            kind: 'copy',
+            userId: leader.userId,
+            username: leader.username,
+          }}
+          visible={copying}
+          onClose={() => setCopying(false)}
         />
       ) : null}
 
