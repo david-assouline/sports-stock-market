@@ -1,0 +1,3 @@
+-- Recorded as applied on the hosted database while this file was still empty
+-- (a concurrent db push), so nothing here ran. The real migration is
+-- 20261027161821_create_pricing_sport_health_table.sql. Kept empty to match what the database recorded.

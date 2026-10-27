@@ -1,0 +1,173 @@
+/**
+ * PRICING HEALTH
+ *
+ * Remembers, per sport, whether the update-prices cron priced it, and emails
+ * the owner when a sport keeps failing. Baseball froze for a week in October
+ * 2026 while every run logged an error nobody read.
+ *
+ * Alerting rules, to stay quiet about one-off blips without going silent:
+ * - a sport alerts once it has failed (or its market has been closed) on
+ *   ALERT_AFTER_RUNS consecutive runs
+ * - while it stays unhealthy it alerts again at most every REALERT_AFTER_MS
+ * - the first healthy run after an alert sends one "updating again" note
+ */
+
+import { createClient } from '@supabase/supabase-js'
+import {
+  sendPricingAlertEmail,
+  type PricingAlertSport,
+} from '@/lib/email/resend'
+import type {
+  SportPricingResult,
+  SportPricingStatus,
+} from '@/lib/services/team-pricing'
+
+export const ALERT_AFTER_RUNS = 2
+export const REALERT_AFTER_MS = 24 * 60 * 60 * 1000
+
+export interface PricingHealthRow {
+  sport: string
+  status: SportPricingStatus
+  consecutive_failures: number
+  first_failed_at: string | null
+  last_detail: string | null
+  last_alerted_at: string | null
+}
+
+export interface PricingHealthPlan {
+  rows: PricingHealthRow[]
+  alerts: PricingAlertSport[]
+  recovered: string[]
+}
+
+export function planPricingHealth(
+  previous: PricingHealthRow[],
+  results: SportPricingResult[],
+  now: Date
+): PricingHealthPlan {
+  const bySport = new Map(previous.map((row) => [row.sport, row]))
+  const plan: PricingHealthPlan = { rows: [], alerts: [], recovered: [] }
+  const nowIso = now.toISOString()
+
+  for (const result of results) {
+    const prev = bySport.get(result.sport)
+
+    if (result.status === 'ok') {
+      if (prev?.last_alerted_at) plan.recovered.push(result.sport)
+      plan.rows.push({
+        sport: result.sport,
+        status: 'ok',
+        consecutive_failures: 0,
+        first_failed_at: null,
+        last_detail: null,
+        last_alerted_at: null,
+      })
+      continue
+    }
+
+    const continuing = !!prev && prev.status !== 'ok'
+    const runs = continuing ? prev.consecutive_failures + 1 : 1
+    const since = (continuing && prev.first_failed_at) || nowIso
+    const lastAlertedAt = continuing ? prev.last_alerted_at : null
+    const due =
+      runs >= ALERT_AFTER_RUNS &&
+      (!lastAlertedAt ||
+        now.getTime() - new Date(lastAlertedAt).getTime() >= REALERT_AFTER_MS)
+
+    if (due)
+      plan.alerts.push({
+        sport: result.sport,
+        status: result.status,
+        consecutiveRuns: runs,
+        since,
+        detail: result.detail,
+      })
+    plan.rows.push({
+      sport: result.sport,
+      status: result.status,
+      consecutive_failures: runs,
+      first_failed_at: since,
+      last_detail: result.detail,
+      last_alerted_at: due ? nowIso : lastAlertedAt,
+    })
+  }
+
+  return plan
+}
+
+/**
+ * Persist this run's per-sport status and send any alert that is due. Never
+ * throws: problems come back in `errors` so the cron can report them.
+ */
+export async function recordPricingHealth(
+  results: SportPricingResult[],
+  now = new Date()
+): Promise<{ alerted: string[]; recovered: string[]; errors: string[] }> {
+  const outcome = {
+    alerted: [] as string[],
+    recovered: [] as string[],
+    errors: [] as string[],
+  }
+  if (results.length === 0) return outcome
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !serviceKey) {
+    outcome.errors.push('Pricing health not recorded: service role not set')
+    return outcome
+  }
+
+  try {
+    const supabase = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    })
+
+    const { data, error: readError } = await supabase
+      .from('pricing_sport_health')
+      .select(
+        'sport, status, consecutive_failures, first_failed_at, last_detail, last_alerted_at'
+      )
+      .in(
+        'sport',
+        results.map((r) => r.sport)
+      )
+    if (readError) throw new Error(`read failed: ${readError.message}`)
+    const previous = (data ?? []) as PricingHealthRow[]
+
+    const plan = planPricingHealth(previous, results, now)
+
+    if (plan.alerts.length > 0 || plan.recovered.length > 0) {
+      const sent = await sendPricingAlertEmail({
+        alerts: plan.alerts,
+        recovered: plan.recovered,
+      })
+      if (sent.success) {
+        outcome.alerted = plan.alerts.map((a) => a.sport)
+        outcome.recovered = plan.recovered
+      } else {
+        outcome.errors.push(
+          `Pricing alert not sent: ${sent.error ?? 'unknown'}`
+        )
+        // Leave the alert due so the next run tries again.
+        const prevAlert = new Map(
+          previous.map((row) => [row.sport, row.last_alerted_at])
+        )
+        for (const alert of plan.alerts) {
+          const row = plan.rows.find((r) => r.sport === alert.sport)
+          if (row) row.last_alerted_at = prevAlert.get(alert.sport) ?? null
+        }
+      }
+    }
+
+    const { error: writeError } = await supabase
+      .from('pricing_sport_health')
+      .upsert(plan.rows, { onConflict: 'sport' })
+    if (writeError) throw new Error(`write failed: ${writeError.message}`)
+  } catch (err) {
+    outcome.errors.push(
+      `Pricing health ${err instanceof Error ? err.message : 'failed'}`
+    )
+  }
+
+  return outcome
+}

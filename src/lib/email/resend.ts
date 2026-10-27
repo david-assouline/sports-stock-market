@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { sportName } from '@sporty/brand'
 
 /**
  * Send bonus awarded notification email to referrer
@@ -557,6 +558,98 @@ export async function sendInviteEmail({
   } catch (error) {
     console.error(
       '[RESEND] Error sending invite email:',
+      error instanceof Error ? error.message : 'unknown error'
+    )
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to send email',
+    }
+  }
+}
+
+export interface PricingAlertSport {
+  sport: string
+  status: 'failed' | 'market_closed'
+  consecutiveRuns: number
+  since: string
+  detail: string | null
+}
+
+/**
+ * Tell the owner a sport's prices have stopped updating (see
+ * src/lib/services/pricing-health.ts for when this fires), and which sports
+ * have recovered since the last alert.
+ */
+export async function sendPricingAlertEmail({
+  alerts,
+  recovered,
+}: {
+  alerts: PricingAlertSport[]
+  recovered: string[]
+}): Promise<{ success: boolean; error?: string }> {
+  if (!process.env.RESEND_API_KEY) {
+    console.error('RESEND_API_KEY is not set')
+    return { success: false, error: 'Email service not configured' }
+  }
+
+  const label = (s: PricingAlertSport) =>
+    s.status === 'market_closed' ? 'futures market closed' : 'pricing failing'
+  const subject =
+    alerts.length > 0
+      ? `Prices not updating: ${alerts.map((a) => sportName(a.sport)).join(', ')}`
+      : `Prices updating again: ${recovered.map(sportName).join(', ')}`
+  const lines = [
+    ...alerts.map(
+      (a) =>
+        `${sportName(a.sport)}: ${label(a)} for ${a.consecutiveRuns} runs in a row (since ${a.since}).${a.detail ? `\n${a.detail}` : ''}`
+    ),
+    ...recovered.map(
+      (sport) => `${sportName(sport)}: prices are updating again.`
+    ),
+  ]
+
+  try {
+    const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
+      from: 'Sporty Stocks <notifications@sportystocks.com>',
+      to: ['david.raphael.assouline@gmail.com'],
+      subject,
+      text: [
+        ...lines,
+        'Source: /api/cron/update-prices. State is in the pricing_sport_health table.',
+      ].join('\n\n'),
+      html: `
+        <!DOCTYPE html>
+        <html>
+          <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #0c0e14; max-width: 600px; margin: 0 auto; padding: 20px;">
+            <h2>${escapeHtml(subject)}</h2>
+            ${alerts
+              .map(
+                (a) => `
+              <p><strong>${escapeHtml(sportName(a.sport))}</strong>: ${label(a)} for ${a.consecutiveRuns} runs in a row (since ${escapeHtml(a.since)}).</p>
+              ${a.detail ? `<p style="white-space: pre-wrap; background: #f2f3f6; padding: 12px 16px; border-radius: 8px; font-size: 14px;">${escapeHtml(a.detail)}</p>` : ''}`
+              )
+              .join('')}
+            ${recovered
+              .map(
+                (sport) =>
+                  `<p><strong>${escapeHtml(sportName(sport))}</strong>: prices are updating again.</p>`
+              )
+              .join('')}
+            <p style="color: #5d6270; font-size: 14px;">Source: <code>/api/cron/update-prices</code>. State is in the <code>pricing_sport_health</code> table. While a sport is still failing this repeats at most once a day.</p>
+          </body>
+        </html>
+      `,
+    })
+
+    if (error) {
+      console.error('[RESEND] Error sending pricing alert:', error.message)
+      return { success: false, error: error.message }
+    }
+
+    return { success: true }
+  } catch (error) {
+    console.error(
+      '[RESEND] Error sending pricing alert:',
       error instanceof Error ? error.message : 'unknown error'
     )
     return {

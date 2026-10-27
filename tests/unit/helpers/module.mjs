@@ -20,7 +20,7 @@ export function loadService(relativePath, imports = {}, globals = {}) {
     {
       exports,
       Error,
-      console: { error() {}, log() {} },
+      console: { error() {}, log() {}, warn() {} },
       process: { env: {} },
       require(name) {
         if (!Object.hasOwn(imports, name))

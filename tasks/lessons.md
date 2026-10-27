@@ -268,3 +268,9 @@
 
 - Detection: baseball prices stopped on 2026-10-20 while the World Series was live; FanDuel had pulled the futures market and every run logged "No bookmaker data available", which nobody saw. Eliminated teams had also kept their last price since they dropped off the list.
 - Prevention: never depend on one external source for a live price; fall back across books. A team absent from every book is out (0 and locked); absence from one book is just a flicker. Pricing errors that repeat need an alert, not only a log line.
+
+## 2026-10-27 — Parallel agents and `supabase db push`
+
+- Failure: several agents shared one checkout. One agent's `db push` applied another's migration files while they were still empty (created by `supabase migration new`, not yet written), recording those versions as applied with zero statements.
+- Detection: read-only checks showed the versions applied but the table missing.
+- Prevention: write a migration file's SQL in one step before any push can see it; when others share the checkout, apply only your own file (`supabase db query --linked -f <file>` then `supabase migration repair --status applied <version>`) or coordinate pushes. Never edit an applied migration; add a new one.

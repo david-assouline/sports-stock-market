@@ -48,6 +48,8 @@ export async function updateSession(request: NextRequest) {
     '/privacy',
     '/terms',
     '/contact',
+    // Signed email unsubscribe links (the token is the authorization).
+    '/unsubscribe',
   ]
 
   // Public route prefixes accessible without authentication (SEO-critical pages)
@@ -67,6 +69,8 @@ export async function updateSession(request: NextRequest) {
     '/api/feedback',
     '/api/invite',
     '/api/report',
+    // RFC 8058 one-click unsubscribe; checks its signed token itself.
+    '/api/unsubscribe',
     // Invite landing pages (/i/CODE).
     '/i/',
     '/sitemap',

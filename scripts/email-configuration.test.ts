@@ -41,6 +41,18 @@ test('email module loads without a key and every send fails explicitly without n
         inviteLink: 'https://example.com/i/ABCDEF',
         bonusAmount: 100,
       }),
+      email.sendPricingAlertEmail({
+        alerts: [
+          {
+            sport: 'MLB',
+            status: 'failed',
+            consecutiveRuns: 2,
+            since: '2026-10-20T00:00:00Z',
+            detail: null,
+          },
+        ],
+        recovered: [],
+      }),
     ])
     for (const result of results)
       assert.deepEqual(result, {

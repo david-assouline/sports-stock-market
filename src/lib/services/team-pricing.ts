@@ -7,6 +7,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { getActiveSportConfigs, getActiveOddsApiKey } from '@/lib/config/sports'
 import { normalizeTeamName } from '@/lib/config/team-name-mapping'
+import { ELIMINATED_LOCK_REASON } from '@/lib/services/lock-reasons'
 import type {
   Team,
   TeamPrice,
@@ -32,9 +33,26 @@ interface OddsResponse {
 // next book in this order takes over instead of the sport's prices freezing.
 const BOOKMAKER_PREFERENCE = ['fanduel', 'draftkings', 'betmgm', 'betrivers']
 
-// Shown after "Trading is paused." on team pages. Pricing alone sets and
-// clears this lock, so it must never match a game-lock reason.
-export const ELIMINATED_LOCK_REASON = 'Out of the championship race.'
+export { ELIMINATED_LOCK_REASON }
+
+/**
+ * How one sport's pricing went in a run.
+ * - ok: prices written (or nothing needed writing)
+ * - market_closed: the odds service answered but no book lists the futures
+ *   market. Prices are kept as they are and nobody is retired, since an empty
+ *   list says nothing about who is still in the race.
+ * - failed: the request failed or at least one team could not be priced
+ */
+export type SportPricingStatus = 'ok' | 'market_closed' | 'failed'
+
+export interface SportPricingResult {
+  sport: string
+  status: SportPricingStatus
+  detail: string | null
+}
+
+export const MARKET_CLOSED_DETAIL =
+  'No bookmaker lists the championship market. Prices kept as they were.'
 
 function preferredOutcomes(
   bookmakers: OddsResponse['bookmakers']
@@ -171,8 +189,10 @@ export async function updateTeamPricingCron(): Promise<{
   success: boolean
   updated: number
   errors: string[]
+  sports: SportPricingResult[]
 }> {
   const errors: string[] = []
+  const sports: SportPricingResult[] = []
   let updated = 0
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -181,7 +201,12 @@ export async function updateTeamPricingCron(): Promise<{
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !supabaseServiceKey) {
-    return { success: false, updated: 0, errors: ['Supabase not configured'] }
+    return {
+      success: false,
+      updated: 0,
+      errors: ['Supabase not configured'],
+      sports,
+    }
   }
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
@@ -189,6 +214,8 @@ export async function updateTeamPricingCron(): Promise<{
   try {
     const activeSports = getActiveSportConfigs()
     for (const sportConfig of activeSports) {
+      const sportErrors: string[] = []
+      let marketClosed = false
       try {
         const url = sportConfig.oddsApiUrl.replace(
           '__KEY__',
@@ -200,15 +227,25 @@ export async function updateTeamPricingCron(): Promise<{
           throw new Error(`Championship Odds API returned ${response.status}`)
         }
 
-        const data: OddsResponse[] = await response.json()
-
-        if (!data || !data[0]) {
-          throw new Error('No data returned from Championship Odds API')
+        const data: unknown = await response.json()
+        if (!Array.isArray(data)) {
+          throw new Error('Championship Odds API returned an unexpected body')
         }
 
-        const event = data[0]
-        const outcomes = preferredOutcomes(event.bookmakers)
-        if (!outcomes) throw new Error('No bookmaker data available')
+        // An empty list, or an event no book prices, means every book has
+        // pulled the futures market. Keep prices; retiring against an empty
+        // list would zero every team.
+        const event = data[0] as OddsResponse | undefined
+        const outcomes = event
+          ? preferredOutcomes(event.bookmakers ?? [])
+          : undefined
+        if (!event || !outcomes) {
+          marketClosed = true
+          console.warn(
+            `[CRON] ${sportConfig.sport} market closed: ${MARKET_CLOSED_DETAIL}`
+          )
+          continue
+        }
 
         const totalProbability = outcomes.reduce(
           (sum, o) => sum + 1 / o.price,
@@ -325,7 +362,7 @@ export async function updateTeamPricingCron(): Promise<{
           } catch (err) {
             const msg = `Error updating ${outcome.name}: ${err instanceof Error ? err.message : 'Unknown'}`
             console.error(`[CRON] ${msg}`)
-            errors.push(msg)
+            sportErrors.push(msg)
           }
         }
 
@@ -347,20 +384,37 @@ export async function updateTeamPricingCron(): Promise<{
         updated += eliminated.retired
         for (const msg of eliminated.errors) {
           console.error(`[CRON] ${msg}`)
-          errors.push(msg)
+          sportErrors.push(msg)
         }
       } catch (err) {
         const msg = `Failed to update ${sportConfig.sport} pricing: ${err instanceof Error ? err.message : 'Unknown'}`
         console.error(`[CRON] ${msg}`)
-        errors.push(msg)
+        sportErrors.push(msg)
+      } finally {
+        errors.push(...sportErrors)
+        sports.push({
+          sport: sportConfig.sport,
+          status:
+            sportErrors.length > 0
+              ? 'failed'
+              : marketClosed
+                ? 'market_closed'
+                : 'ok',
+          detail:
+            sportErrors.length > 0
+              ? sportErrors.join('\n')
+              : marketClosed
+                ? MARKET_CLOSED_DETAIL
+                : null,
+        })
       }
     }
 
-    return { success: errors.length === 0, updated, errors }
+    return { success: errors.length === 0, updated, errors, sports }
   } catch (err) {
     const msg = `Failed to update team pricing: ${err instanceof Error ? err.message : 'Unknown'}`
     console.error(`[CRON] ${msg}`)
     errors.push(msg)
-    return { success: false, updated, errors }
+    return { success: false, updated, errors, sports }
   }
 }

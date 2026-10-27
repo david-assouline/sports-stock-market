@@ -6,6 +6,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { normalizeTeamName } from '@/lib/config/team-name-mapping'
+import { ELIMINATED_LOCK_REASON } from '@/lib/services/lock-reasons'
 import type { Team, Game } from '@/lib/supabase/types'
 
 export interface TeamLockResult {
@@ -46,6 +47,11 @@ export async function isTeamLocked(teamId: string): Promise<TeamLockStatus> {
 
   if (!team) {
     return { locked: false }
+  }
+
+  // An elimination lock has no expiry; only pricing clears it.
+  if (team.is_locked && team.lock_reason === ELIMINATED_LOCK_REASON) {
+    return { locked: true, reason: team.lock_reason }
   }
 
   // Check if lock has expired
@@ -112,17 +118,26 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
     // Build a map of team full_name -> team ID
     const { data: teamsData, error: teamsError } = await supabase
       .from('teams')
-      .select('id, full_name, sport')
+      .select('id, full_name, sport, is_locked, lock_reason')
 
     if (teamsError) {
       result.errors.push(`Failed to fetch teams: ${teamsError.message}`)
       return result
     }
 
-    const teams = teamsData as Pick<Team, 'id' | 'full_name' | 'sport'>[]
+    const teams = teamsData as Pick<
+      Team,
+      'id' | 'full_name' | 'sport' | 'is_locked' | 'lock_reason'
+    >[]
     const teamNameToId = new Map<string, string>()
+    // Eliminated teams stay locked with pricing's reason and no expiry. A game
+    // lock would replace that reason and give the sweep below an expiry to
+    // clear, reopening trading on a team priced at 0.
+    const eliminated = new Set<string>()
     for (const team of teams) {
       teamNameToId.set(team.full_name, team.id)
+      if (team.is_locked && team.lock_reason === ELIMINATED_LOCK_REASON)
+        eliminated.add(team.id)
     }
 
     // Track which teams should be locked
@@ -166,7 +181,7 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
     // Lock teams
     for (const teamId of teamsToLock) {
       const lockInfo = lockReasons.get(teamId)
-      if (!lockInfo) continue
+      if (!lockInfo || eliminated.has(teamId)) continue
 
       const { error } = await supabase
         .from('teams')
@@ -185,18 +200,26 @@ export async function lockUpcomingTeams(): Promise<TeamLockResult> {
     }
 
     // Unlock teams whose lock has expired
-    const { data: lockedTeamsData } = await supabase
+    const { data: lockedTeamsData, error: lockedTeamsError } = await supabase
       .from('teams')
-      .select('id, locked_until')
+      .select('id, locked_until, lock_reason')
       .eq('is_locked', true)
       .lt('locked_until', now.toISOString())
 
+    if (lockedTeamsError) {
+      result.errors.push(
+        `Failed to fetch expired locks: ${lockedTeamsError.message}`
+      )
+      return result
+    }
+
     const expiredTeams = (lockedTeamsData || []) as Pick<
       Team,
-      'id' | 'locked_until'
+      'id' | 'locked_until' | 'lock_reason'
     >[]
 
     for (const team of expiredTeams) {
+      if (team.lock_reason === ELIMINATED_LOCK_REASON) continue
       if (!teamsToLock.has(team.id)) {
         const { error } = await supabase
           .from('teams')

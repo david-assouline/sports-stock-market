@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { loadService } from './helpers/module.mjs'
 
+const lockReasons = loadService('src/lib/services/lock-reasons.ts')
+
 const listed = (...names) => [
   { markets: [{ outcomes: names.map((name) => ({ name, price: 2 })) }] },
 ]
@@ -123,6 +125,7 @@ function harness({
         getActiveOddsApiKey: () => 'fixture-key',
       },
       '@/lib/config/team-name-mapping': { normalizeTeamName: (name) => name },
+      '@/lib/services/lock-reasons': lockReasons,
     },
     {
       process: {
@@ -137,7 +140,7 @@ function harness({
           ok: status === 200,
           status,
           json: async () =>
-            payload ?? [
+            (typeof payload === 'function' ? payload(url) : payload) ?? [
               {
                 bookmakers: [
                   {
@@ -198,20 +201,60 @@ test('unconfigured pricing never calls the odds service or writes prices', async
   assert.equal(h.writes.length, 0)
 })
 
-test('failed or incomplete odds responses leave existing prices untouched and report diagnostics', async () => {
-  for (const fixture of [
-    { status: 503 },
-    { payload: [] },
-    { payload: [{ bookmakers: [] }] },
-    { payload: [{ bookmakers: [{ markets: [] }] }] },
-  ]) {
+test('failed odds responses leave existing prices untouched and report the sport as failed', async () => {
+  for (const fixture of [{ status: 503 }, { payload: { message: 'quota' } }]) {
     const h = harness(fixture)
     const result = await h.updateTeamPricingCron()
     assert.equal(result.updated, 0)
     assert.equal(result.success, false)
     assert.equal(result.errors.length, 1)
     assert.equal(h.writes.length, 0)
+    assert.equal(result.sports.length, 1)
+    assert.equal(result.sports[0].sport, 'NFL')
+    assert.equal(result.sports[0].status, 'failed')
+    assert.equal(result.sports[0].detail, result.errors[0])
   }
+})
+
+test('a fully closed futures market keeps prices, retires nobody and is flagged, not thrown', async () => {
+  for (const payload of [
+    [],
+    [{ bookmakers: [] }],
+    [{ bookmakers: [{ key: 'fanduel', markets: [] }] }],
+    [{ bookmakers: [{ key: 'fanduel', markets: [{ outcomes: [] }] }] }],
+  ]) {
+    const h = harness({ payload })
+    const result = await h.updateTeamPricingCron()
+    assert.equal(result.success, true, JSON.stringify(payload))
+    assert.equal(result.updated, 0)
+    assert.equal(result.errors.length, 0)
+    // An empty list must never read as every team being knocked out.
+    assert.equal(h.writes.length, 0)
+    assert.equal(result.sports[0].status, 'market_closed')
+    assert.equal(result.sports[0].detail, h.MARKET_CLOSED_DETAIL)
+  }
+})
+
+test('one sport with a closed market does not throw away the rest of the run', async () => {
+  const sport = (name) => ({
+    sport: name,
+    championship_payout: 100,
+    house_edge: 0.95,
+    oddsApiUrl: `https://fixture.invalid/${name}/__KEY__`,
+  })
+  const h = harness({
+    sports: [sport('MLB'), sport('NFL')],
+    payload: (url) => (url.includes('/MLB/') ? [] : undefined),
+  })
+  const result = await h.updateTeamPricingCron()
+  assert.equal(result.success, true)
+  assert.equal(h.requests.length, 2)
+  assert.equal(
+    result.sports.map((s) => `${s.sport}:${s.status}`).join(),
+    'MLB:market_closed,NFL:ok'
+  )
+  assert.equal(result.updated, 2)
+  assert.equal(h.writes.filter((w) => w.table === 'team_prices').length, 2)
 })
 
 test('an unmapped team reports its failure while other teams still update', async () => {

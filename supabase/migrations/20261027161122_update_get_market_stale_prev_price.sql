@@ -1,0 +1,3 @@
+-- Recorded as applied on the hosted database while this file was still empty
+-- (a concurrent db push), so nothing here ran. The real migration is
+-- 20261027161822_update_get_market_stale_prev_price.sql. Kept empty to match what the database recorded.

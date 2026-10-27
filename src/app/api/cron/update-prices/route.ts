@@ -22,9 +22,8 @@ export async function GET(request: NextRequest) {
   try {
     // Step 1: Update team pricing
     console.log('[CRON] Updating team pricing...')
-    const { updateTeamPricingCron } = await import(
-      '@/lib/services/team-pricing'
-    )
+    const { updateTeamPricingCron } =
+      await import('@/lib/services/team-pricing')
     const pricingResult = await updateTeamPricingCron()
 
     console.log(
@@ -46,15 +45,49 @@ export async function GET(request: NextRequest) {
       console.error('[CRON] Lock errors:', lockResult.errors)
     }
 
-    const allErrors = [...pricingResult.errors, ...lockResult.errors]
+    // Step 3: Remember each sport's outcome and email the owner when one
+    // keeps failing or its market stays closed.
+    const failedSports = pricingResult.sports
+      .filter((s) => s.status === 'failed')
+      .map((s) => s.sport)
+    const marketClosed = pricingResult.sports
+      .filter((s) => s.status === 'market_closed')
+      .map((s) => s.sport)
+    if (marketClosed.length > 0) {
+      console.warn('[CRON] Futures market closed, prices kept:', marketClosed)
+    }
+    const { recordPricingHealth } =
+      await import('@/lib/services/pricing-health')
+    const health = await recordPricingHealth(pricingResult.sports)
+    if (health.errors.length > 0) {
+      console.error('[CRON] Pricing health errors:', health.errors)
+    }
+
+    const allErrors = [
+      ...pricingResult.errors,
+      ...lockResult.errors,
+      ...health.errors,
+    ]
+
+    // A sport that could not be priced, or alerting that could not run, fails
+    // the request so it shows as a failed cron run, not a quiet 200. A closed
+    // market keeps its prices and is reported (and alerted on) without
+    // failing the run.
+    const failed = !pricingResult.success || health.errors.length > 0
 
     const response = {
-      success: pricingResult.success && lockResult.errors.length === 0,
+      success: !failed && lockResult.errors.length === 0,
       message: `Updated ${pricingResult.updated} teams, locked ${lockResult.teamsLocked} teams`,
       pricing: {
         updated: pricingResult.updated,
+        failedSports: failedSports.length > 0 ? failedSports : undefined,
+        marketClosed: marketClosed.length > 0 ? marketClosed : undefined,
         errors:
           pricingResult.errors.length > 0 ? pricingResult.errors : undefined,
+      },
+      alerts: {
+        sent: health.alerted.length > 0 ? health.alerted : undefined,
+        recovered: health.recovered.length > 0 ? health.recovered : undefined,
       },
       teamLocks: {
         locked: lockResult.teamsLocked,
@@ -65,7 +98,7 @@ export async function GET(request: NextRequest) {
       timestamp: new Date().toISOString(),
     }
 
-    return NextResponse.json(response)
+    return NextResponse.json(response, { status: failed ? 500 : 200 })
   } catch (error) {
     return createErrorResponse(error, startTime)
   }
