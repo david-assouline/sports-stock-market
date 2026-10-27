@@ -105,7 +105,10 @@ test('digest confirms prices are current when the pricing check finds nothing', 
   )
   assert.equal(content.subject, 'Sporty Stocks daily summary — 2026-10-27')
   assert.match(content.text, /Prices: Up to date/)
-  assert.doesNotMatch(content.text + content.html, /NEEDS ATTENTION/)
+  assert.doesNotMatch(
+    content.text + content.html,
+    /NEEDS ATTENTION|Needs attention/
+  )
 })
 test('pricing problems lead the digest and its subject, by sport name', () => {
   const content = renderDailyDigest(
@@ -135,7 +138,8 @@ test('pricing problems lead the digest and its subject, by sport name', () => {
     )
   )
   assert.ok(
-    content.html.indexOf('NEEDS ATTENTION') < content.html.indexOf('<table')
+    content.html.indexOf('Needs attention') <
+      content.html.indexOf('App activity')
   )
   assert.ok(content.html.includes('recorded &lt;x&gt;.'))
   assert.doesNotMatch(

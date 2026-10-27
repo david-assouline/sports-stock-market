@@ -1,4 +1,4 @@
-import { sportName } from '@sporty/brand'
+import { palette, sportName } from '@sporty/brand'
 import { z } from 'zod'
 
 export const DIGEST_TIMEZONE = 'America/Toronto'
@@ -217,8 +217,84 @@ export function renderDailyDigest(
       : []),
     ...rows.map(([label, value, detail]) => `${label}: ${value} (${detail})`),
   ].join('\n')
-  const html = `<!doctype html><html><body style="margin:0;background:#f2f3f6;color:#0c0e14;font-family:Onest,Arial,sans-serif;font-variant-numeric:tabular-nums"><main style="max-width:640px;margin:24px auto;background:white;padding:32px;border-radius:20px"><p style="color:#5d6270">SPORTY STOCKS · DAILY SUMMARY</p><h1 style="font-size:28px">${day}</h1>${attention.length > 0 ? `<section style="margin:0 0 24px;padding:16px 20px;border:2px solid #0c0e14;border-radius:16px"><p style="margin:0 0 8px;color:#5d6270">NEEDS ATTENTION</p>${attention.map(([title, detail]) => `<p style="margin:8px 0"><strong>${escapeHtml(title)}</strong><br>${escapeHtml(detail)}</p>`).join('')}</section>` : ''}<table style="width:100%;border-collapse:collapse">${rows.map(([label, value, detail]) => `<tr><td style="padding:14px 0;border-bottom:1px solid #e2e4ea">${escapeHtml(label)}<br><small style="color:#5d6270">${escapeHtml(detail)}</small></td><td style="padding:14px 0;border-bottom:1px solid #e2e4ea;text-align:right;font-weight:700">${escapeHtml(value)}</td></tr>`).join('')}</table></main></body></html>`
   const subject = `Sporty Stocks daily summary — ${day}`
+  const preheader =
+    attention.length > 0
+      ? `Needs attention: ${attention.map(([title]) => title).join(', ')}.`
+      : `${number(current.buys + current.sells)} trades, ${number(current.new_accounts)} new accounts, prices up to date.`
+  // Same layout as the HockeySync daily digest (dark header, stats panel,
+  // callout, light footer) in Sporty's tokens: tables and inline styles only,
+  // since Outlook ignores <style> and Gmail strips SVG.
+  const statRows = rows
+    .map(([label, value, detail], i) => {
+      const border =
+        i === rows.length - 1 ? '' : `border-bottom:1px solid ${C.line};`
+      return `<tr>
+        <td style="font-family:${FONT}; font-size:14px; color:${C.text}; padding:13px 8px 13px 0; ${border} text-align:left; vertical-align:top;">${escapeHtml(label)}<div style="margin-top:2px; font-size:12px; line-height:1.5; color:${C.text3};">${escapeHtml(detail)}</div></td>
+        <td style="font-family:${FONT}; font-size:15px; font-weight:700; color:${C.text}; padding:13px 0 13px 8px; ${border} text-align:right; vertical-align:top; white-space:nowrap; ${TNUM}">${escapeHtml(value)}</td>
+      </tr>`
+    })
+    .join('')
+  const callout =
+    attention.length === 0
+      ? ''
+      : `${sectionLabel('Needs attention')}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 26px;">
+  <tr><td bgcolor="${C.lossSoft}" style="border-left:4px solid ${C.loss}; border-radius:0 6px 6px 0; padding:14px 16px; font-family:${FONT}; font-size:14px; line-height:1.55; color:${C.text};">${attention
+    .map(
+      ([title, detail], i) =>
+        `<div style="${i === 0 ? '' : 'margin-top:12px;'}"><strong style="color:${C.loss};">${escapeHtml(title)}</strong><br>${escapeHtml(detail)}</div>`
+    )
+    .join('')}</td></tr>
+</table>`
+  const body = `${callout}
+${sectionLabel('App activity')}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:0 0 26px;">
+  <tr><td bgcolor="${C.surface}" style="border:1px solid ${C.line}; border-radius:8px; padding:4px 20px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">${statRows}</table>
+  </td></tr>
+</table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:28px auto 8px;">
+  <tr><td bgcolor="${C.ink}" style="border-radius:6px;">
+    <a href="${SITE}/admin" style="display:inline-block; padding:13px 32px; font-family:${FONT}; font-size:15px; font-weight:600; color:${C.onInk}; text-decoration:none; border-radius:6px;">Open admin</a>
+  </td></tr>
+</table>`
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light" />
+<title>${escapeHtml(subject)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&family=Martian+Mono:wght@500&display=swap" rel="stylesheet" />
+</head>
+<body style="margin:0; padding:0; background-color:${C.surface}; -webkit-text-size-adjust:100%;">
+  <div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">${escapeHtml(preheader)}${'&nbsp;&zwnj;'.repeat(9)}</div>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="${C.surface}">
+    <tr><td align="center" style="padding:28px 12px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:600px; max-width:100%;">
+        <tr><td bgcolor="${C.bg}" style="border:1px solid ${C.line}; border-radius:10px; overflow:hidden;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+            <tr><td bgcolor="${C.ink}" align="center" style="padding:28px 24px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"><tr>
+                <td style="padding-right:8px; vertical-align:middle;"><img src="${SITE}/assets/green-logo.png" width="30" height="30" alt="Sporty Stocks" style="display:block; border:0;" /></td>
+                <td style="font-family:${FONT}; font-size:20px; font-weight:700; color:${C.onInk}; letter-spacing:-0.3px; vertical-align:middle;">Sporty Stocks</td>
+              </tr></table>
+              <div style="margin-top:6px; font-family:${MONO}; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:1.2px; color:${C.text3};">Daily summary</div>
+              <div style="margin-top:4px; font-family:${FONT}; font-size:14px; color:${C.onInk}; ${TNUM}">${escapeHtml(day)}</div>
+            </td></tr>
+            <tr><td style="padding:32px 32px 28px;">${body}</td></tr>
+            <tr><td bgcolor="${C.surface}" align="center" style="border-top:1px solid ${C.line}; padding:22px 32px; border-radius:0 0 9px 9px;">
+              <div style="font-family:${FONT}; font-size:11px; line-height:1.6; color:${C.text3};">This is an automated digest. Please do not reply to this email.<br/>&copy; ${day.slice(0, 4)} Sporty Stocks &middot; <a href="${SITE}" style="color:${C.text3}; text-decoration:none;">sportystocks.com</a></div>
+            </td></tr>
+          </table>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
+`
   return {
     subject:
       attention.length > 0
@@ -227,6 +303,16 @@ export function renderDailyDigest(
     html,
     text,
   }
+}
+const C = palette.light
+const SITE = 'https://sportystocks.com'
+const FONT =
+  "Onest, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif"
+const MONO = "'Martian Mono', ui-monospace, Menlo, Consolas, monospace"
+const TNUM = "font-variant-numeric:tabular-nums; font-feature-settings:'tnum';"
+/** Small caps overline above a panel, as in the HockeySync digest. */
+function sectionLabel(text: string) {
+  return `<div style="margin:0 0 12px; font-family:${MONO}; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:1px; color:${C.text3};">${escapeHtml(text)}</div>`
 }
 function escapeHtml(value: string) {
   return value
