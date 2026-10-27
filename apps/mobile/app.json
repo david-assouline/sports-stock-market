@@ -22,7 +22,10 @@
         "applinks:www.sportystocks.com",
         "applinks:sportystocks.com"
       ],
-      "googleServicesFile": "./firebase/GoogleService-Info.plist"
+      "googleServicesFile": "./firebase/GoogleService-Info.plist",
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.sportystocks.twa",
