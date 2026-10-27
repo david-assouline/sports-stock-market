@@ -21,7 +21,6 @@ import { useInvestingSummary } from '@/lib/investing'
 import { useTheme } from '@/theme/theme'
 import { useAuth } from '@/lib/auth'
 import { askForPushPermission } from '@/lib/notifications'
-import { updatePortfolioWidget } from '@/lib/portfolio-widget'
 import { askForReviewAtHighPoint } from '@/lib/review-prompt'
 import { useFavoriteTeam } from '@/lib/favorite-team'
 import {
@@ -64,20 +63,6 @@ function HomeScreen() {
   useEffect(() => {
     if (giftOpened) void askForPushPermission()
   }, [giftOpened])
-  // Keep the home screen widget in step with Home.
-  const widgetTotal = p?.total
-  const widgetChange = p?.dayChangePct
-  const widgetStreak = game.data?.streak
-  const widgetGift = game.gifts.some((g) => g.kind === 'daily')
-  useEffect(() => {
-    if (widgetTotal === undefined || widgetChange === undefined) return
-    updatePortfolioWidget({
-      total: widgetTotal,
-      dayChangePct: widgetChange,
-      streak: widgetStreak ?? 0,
-      giftReady: widgetGift,
-    })
-  }, [widgetTotal, widgetChange, widgetStreak, widgetGift])
   // A week-long streak is a high point worth a rating prompt.
   const streak = game.data?.streak ?? 0
   useEffect(() => {

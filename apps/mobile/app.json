@@ -122,21 +122,6 @@
         {
           "enableBackgroundRemoteNotifications": false
         }
-      ],
-      [
-        "expo-widgets",
-        {
-          "widgets": [
-            {
-              "name": "PortfolioWidget",
-              "displayName": "Sporty Stocks",
-              "description": "Your portfolio, streak and free share.",
-              "ios": {
-                "supportedFamilies": ["systemSmall"]
-              }
-            }
-          ]
-        }
       ]
     ],
     "experiments": {
