@@ -21,7 +21,9 @@ import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
 import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
-import type { DailyShare, GameEvent } from '@/lib/game'
+import { useGame, type DailyShare, type GameEvent } from '@/lib/game'
+import { playLanding, playTick, useReelSound } from '@/lib/reel-sound'
+import { askForReviewAtHighPoint } from '@/lib/review-prompt'
 import {
   drawOdds,
   luckLabel,
@@ -42,6 +44,8 @@ const WIN_INDEX = 38
 // Start a few slots in so the reel is full on both sides of the marker.
 const START_INDEX = 3
 const SPIN_MS = 5600
+/** Closest two reel ticks (sound and haptic) may be. */
+const TICK_GAP_MS = 45
 
 interface ReelTeam {
   key: string
@@ -187,6 +191,8 @@ export function DailyShareReveal({
   // One gift can hold several shares of the same team.
   const quantity = Math.max(1, Math.floor(share.quantity || 1))
   const rarity = rarityFor(sharePrice(share))
+  const game = useGame()
+  useReelSound()
   const [glow] = useState(() => new Animated.Value(0))
   const [phase, setPhase] = useState<Phase>('ready')
   const [reel, setReel] = useState<ReelTeam[] | null | undefined>(
@@ -252,6 +258,10 @@ export function DailyShareReveal({
 
   const finish = () => {
     setPhase('revealed')
+    playLanding(rarity.level)
+    // An Elite or Legendary pull is a high point worth a rating prompt.
+    if (rarity.level >= 3 && drawnGift)
+      void askForReviewAtHighPoint(game.data?.best_streak ?? 0)
     void Haptics.notificationAsync(
       Haptics.NotificationFeedbackType.Success
     ).catch(() => {})
@@ -333,10 +343,17 @@ export function DailyShareReveal({
     }
     setPhase('spinning')
     let last = START_INDEX
+    let lastTick = 0
     const id = offset.addListener(({ value }) => {
       const slot = Math.round(-value / SLOT)
       if (slot !== last) {
         last = slot
+        // The fast first second crosses slots quicker than a tick can
+        // read, so space them out rather than buzzing.
+        const now = Date.now()
+        if (now - lastTick < TICK_GAP_MS) return
+        lastTick = now
+        playTick()
         void Haptics.selectionAsync().catch(() => {})
       }
     })

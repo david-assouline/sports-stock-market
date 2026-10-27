@@ -28,6 +28,7 @@ import { Text } from '@/components/text'
 import { ChangeChip, StateNote } from '@/components/ui'
 import { trade, useMarket, usePortfolio } from '@/lib/queries'
 import { useGame } from '@/lib/game'
+import { askForReviewAtHighPoint } from '@/lib/review-prompt'
 import { trackEvent } from '@/lib/analytics'
 import { TradeFailure, TradeSubmission } from '@/lib/trade-state'
 import { useTheme } from '@/theme/theme'
@@ -187,6 +188,8 @@ export default function TradeSheet() {
         gain: Number(result.realized_gain),
         gainPct: Number(result.realized_gain_pct),
       })
+      if (Number(result.realized_gain) > 0)
+        void askForReviewAtHighPoint(game.data?.best_streak ?? 0)
       setBusy(false)
     } else router.back()
   }

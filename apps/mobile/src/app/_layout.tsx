@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 
 import { AuthProvider, useAuth } from '@/lib/auth'
 import { GameProvider, useGame } from '@/lib/game'
+import { usePushNotifications } from '@/lib/notifications'
 import { initializeAnalytics, trackEvent, trackScreen } from '@/lib/analytics'
 import { analyticsScreen } from '@/lib/analytics-screen'
 import {
@@ -87,6 +88,7 @@ function Root() {
   }, [pendingInvite, userId, recovering, profile?.onboarded_at, refreshGame])
 
   const onboarded = !!profile?.onboarded_at
+  usePushNotifications(!!session && !recovering && onboarded)
   useEffect(() => {
     // Meta ads attribution on iOS: ask for tracking only once the player has
     // finished onboarding (new or existing), never on a cold first launch.

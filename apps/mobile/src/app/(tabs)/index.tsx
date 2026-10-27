@@ -20,6 +20,9 @@ import { usePortfolio, usePortfolioHistory } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
 import { useTheme } from '@/theme/theme'
 import { useAuth } from '@/lib/auth'
+import { askForPushPermission } from '@/lib/notifications'
+import { updatePortfolioWidget } from '@/lib/portfolio-widget'
+import { askForReviewAtHighPoint } from '@/lib/review-prompt'
 import { useFavoriteTeam } from '@/lib/favorite-team'
 import {
   ActivityFilters,
@@ -54,6 +57,32 @@ function HomeScreen() {
     }
   }, [rewardTotal, refreshPortfolio, refreshInvesting])
   const p = portfolio.data
+  // Ask for real push permission once today's gift has been opened: the
+  // player has just seen what a push would be for.
+  const giftOpened =
+    !!game.data?.opened_today && !game.gifts.some((g) => g.kind === 'daily')
+  useEffect(() => {
+    if (giftOpened) void askForPushPermission()
+  }, [giftOpened])
+  // Keep the home screen widget in step with Home.
+  const widgetTotal = p?.total
+  const widgetChange = p?.dayChangePct
+  const widgetStreak = game.data?.streak
+  const widgetGift = game.gifts.some((g) => g.kind === 'daily')
+  useEffect(() => {
+    if (widgetTotal === undefined || widgetChange === undefined) return
+    updatePortfolioWidget({
+      total: widgetTotal,
+      dayChangePct: widgetChange,
+      streak: widgetStreak ?? 0,
+      giftReady: widgetGift,
+    })
+  }, [widgetTotal, widgetChange, widgetStreak, widgetGift])
+  // A week-long streak is a high point worth a rating prompt.
+  const streak = game.data?.streak ?? 0
+  useEffect(() => {
+    if (streak >= 7) void askForReviewAtHighPoint(streak)
+  }, [streak])
   const up = (p?.dayChange ?? 0) >= 0
   const series = [...(history.data ?? []), ...(p ? [p.total] : [])]
   // The chart is colored by its own period change, not just today's.

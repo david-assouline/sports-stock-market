@@ -2,7 +2,7 @@
   "expo": {
     "name": "Sporty Stocks",
     "slug": "sporty-stocks",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "sportystocks",
@@ -16,7 +16,7 @@
     "ios": {
       "bundleIdentifier": "com.sportystocks.app",
       "supportsTablet": true,
-      "buildNumber": "10",
+      "buildNumber": "11",
       "usesAppleSignIn": true,
       "associatedDomains": [
         "applinks:www.sportystocks.com",
@@ -33,7 +33,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "versionCode": 25,
+      "versionCode": 26,
       "intentFilters": [
         {
           "action": "VIEW",
@@ -114,6 +114,28 @@
         "expo-tracking-transparency",
         {
           "userTrackingPermission": "Sporty Stocks uses this to see which of our ads brought you here, so we can show our ads to more sports fans like you."
+        }
+      ],
+      "expo-audio",
+      [
+        "expo-notifications",
+        {
+          "enableBackgroundRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "PortfolioWidget",
+              "displayName": "Sporty Stocks",
+              "description": "Your portfolio, streak and free share.",
+              "ios": {
+                "supportedFamilies": ["systemSmall"]
+              }
+            }
+          ]
         }
       ]
     ],

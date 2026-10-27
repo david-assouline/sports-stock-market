@@ -1,7 +1,7 @@
 import { formatPercent, radius } from '@sporty/brand'
 import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Alert, Pressable, View } from 'react-native'
+import { ActivityIndicator, Alert, Pressable, Switch, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
 import { HoldingsRing } from '@/components/holdings-ring'
@@ -14,6 +14,7 @@ import { deleteAccount, signOut, useAuth } from '@/lib/auth'
 import { usePortfolio } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
 import { useGame } from '@/lib/game'
+import { useSoundSetting } from '@/lib/reel-sound'
 import { useTheme } from '@/theme/theme'
 import { GuestGate } from '@/components/guest-gate'
 import { InviteCard } from '@/components/invite-card'
@@ -35,6 +36,7 @@ export default function ProfileRoute() {
 
 function ProfileScreen() {
   const { c, mode, setMode } = useTheme()
+  const [sounds, setSounds] = useSoundSetting()
   const { refreshProfile } = useAuth()
   const portfolio = usePortfolio()
   const investing = useInvestingSummary()
@@ -220,6 +222,16 @@ function ProfileScreen() {
           value={mode === 'dark' ? 'Dark' : 'Light'}
           onChange={(v) => setMode(v === 'Dark' ? 'dark' : 'light')}
         />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Text variant="label" style={{ flex: 1 }}>
+            Sounds
+          </Text>
+          <Switch
+            value={sounds}
+            onValueChange={setSounds}
+            accessibilityLabel="Sounds"
+          />
+        </View>
       </View>
 
       <Pressable
