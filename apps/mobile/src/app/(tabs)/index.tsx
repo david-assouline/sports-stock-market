@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useGame } from '@/lib/game'
 import { GameProgress } from '@/components/game-progress'
+import { CallItCard } from '@/components/call-it-card'
 import { GiftButton, GiftCard } from '@/components/gift-button'
 import { MyGamesToday } from '@/components/my-games'
 import { StarterPortfolioCard } from '@/components/starter-portfolio-card'
@@ -115,6 +116,7 @@ function HomeScreen() {
       </View>
 
       <GiftCard />
+      <CallItCard />
       {p ? (
         <StarterPortfolioCard
           balance={p.balance}

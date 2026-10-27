@@ -107,6 +107,8 @@ export interface GameEvent {
     | 'guest'
     | 'pick'
     | 'sent'
+    | 'album'
+    | 'call'
   name: string
   amount: number
   detail: string

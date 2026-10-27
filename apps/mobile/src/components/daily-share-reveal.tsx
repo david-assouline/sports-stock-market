@@ -150,6 +150,8 @@ const SOURCE = {
   guest: 'Welcome gift',
   pick: 'Friend pick',
   sent: 'From a friend',
+  album: 'Season album',
+  call: 'Call it',
 } as const
 type Source = keyof typeof SOURCE
 
