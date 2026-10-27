@@ -29,12 +29,12 @@ export default function ShopScreen() {
           Coming soon
         </Text>
         <Text variant="body" color={c.text2} align="center">
-          Personalize your profile with cosmetic items using Sporty Coins.
+          Cosmetics for your profile.
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Coin size={11} color={c.text3} />
           <Text variant="caption" color={c.text3}>
-            Keep earning. The Shop opens in a future update.
+            Coming soon.
           </Text>
         </View>
       </View>

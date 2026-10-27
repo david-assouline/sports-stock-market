@@ -130,8 +130,7 @@ export function AccountForm({
       {onboarding ? (
         <View style={{ gap: 6 }}>
           <Text variant="body" color={c.text2}>
-            Choose a public username to start playing. You can personalize your
-            avatar and favorite team later in Profile.
+            Pick a username, an avatar and your team.
           </Text>
           <Text variant="caption" color={c.text3}>
             Your Sporty Coins balance

@@ -55,7 +55,7 @@ export default function RanksRoute() {
     <GuestGate
       title="Ranks"
       icon="ranks"
-      detail="Create an account to see where you stand against other players and climb the weekly leaderboard."
+      detail="Create a free account to join the leaderboard."
       returnTo="/ranks"
     />
   )

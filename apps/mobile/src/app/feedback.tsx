@@ -89,7 +89,7 @@ export default function FeedbackScreen() {
       ) : (
         <>
           <Text color={c.text2}>
-            Bugs, ideas, or anything we could do better. We read every message.
+            Bugs, ideas, anything. We read every message.
           </Text>
           <TextInput
             accessibilityLabel="Feedback message"

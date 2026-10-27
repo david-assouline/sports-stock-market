@@ -27,7 +27,7 @@ export default function ProfileRoute() {
     <GuestGate
       title="Profile"
       icon="profile"
-      detail="Create an account to build a portfolio, earn badges and keep your streak going."
+      detail="Create a free account to keep your teams and your streak."
       returnTo="/profile"
     />
   )

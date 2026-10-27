@@ -93,7 +93,7 @@ export function RewardToast({
   const toast = next ?? null
   const toastKey = toast?.key
   const announcement = toast
-    ? `${toast.kind === 'challenge' ? 'Challenge complete' : 'Badge unlocked'}: ${toast.name}`
+    ? `${toast.kind === 'challenge' ? 'Challenge complete' : 'Badge earned'}: ${toast.name}`
     : undefined
   const markShown = useCallback(
     (key: string) => {
@@ -157,7 +157,7 @@ export function RewardToast({
       <Pressable
         testID="reward-toast"
         accessibilityRole="button"
-        accessibilityLabel={`${toast.kind === 'challenge' ? 'Challenge complete' : 'Badge unlocked'}: ${toast.name}. View your gifts`}
+        accessibilityLabel={`${toast.kind === 'challenge' ? 'Challenge complete' : 'Badge earned'}: ${toast.name}. View your gifts`}
         onPress={() => {
           markShown(toast.key)
           router.push('/achievements')
@@ -184,9 +184,7 @@ export function RewardToast({
         />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="overline" color={c.onTrophy}>
-            {toast.kind === 'challenge'
-              ? 'Challenge complete'
-              : 'Badge unlocked'}
+            {toast.kind === 'challenge' ? 'Challenge complete' : 'Badge earned'}
           </Text>
           <Text variant="label" weight="700" color={c.onTrophy}>
             {toast.name}

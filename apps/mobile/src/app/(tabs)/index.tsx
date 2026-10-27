@@ -169,7 +169,7 @@ function HomeScreen() {
               }}
             >
               <Text variant="caption" color={c.text3} align="center">
-                Your chart fills in as daily snapshots come in.
+                Your chart starts tomorrow.
               </Text>
             </View>
           )}
