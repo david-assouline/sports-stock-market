@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Alert, View } from 'react-native'
 
 import { FavoriteTeamPicker } from '@/components/favorite-team-picker'
+import { FriendStreaks } from '@/components/friend-streaks'
 import { PlayerHeader, playerMeta, TeamChip } from '@/components/player-header'
 import { saveFavoriteTeam } from '@/lib/account'
 import { trackEvent } from '@/lib/analytics'
@@ -18,7 +19,7 @@ import { errorMessage } from '@/lib/supabase'
  * public profile, plus a team chip that opens the picker right here.
  */
 export function ProfileHeader() {
-  const { profile, acceptProfile } = useAuth()
+  const { profile, acceptProfile, session } = useAuth()
   const team = useFavoriteTeam()
   const market = useMarket()
   const game = useGame()
@@ -78,6 +79,7 @@ export function ProfileHeader() {
           disabled={saving}
         />
       ) : null}
+      <FriendStreaks userId={session?.user.id} isMe />
     </View>
   )
 }

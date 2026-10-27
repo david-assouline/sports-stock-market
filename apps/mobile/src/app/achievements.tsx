@@ -118,6 +118,43 @@ export default function AchievementsScreen() {
       ) : null}
       <TradeUp />
       <GameProgress full />
+      {data?.quest_badges?.length ? (
+        <View style={{ gap: 10 }}>
+          <Text variant="headline">Quest badges</Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+            {data.quest_badges.map((month) => (
+              <View
+                key={month}
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  gap: 6,
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                  borderRadius: radius.chip,
+                  backgroundColor: c.trophy,
+                }}
+              >
+                <Icon name="badge" size={14} color={c.onTrophy} />
+                <Text variant="caption" weight="700" color={c.onTrophy}>
+                  {monthLabel(month)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
     </Screen>
   )
+}
+
+/** "2026-10" → "Oct 2026". */
+function monthLabel(month: string) {
+  const [y, m] = month.split('-').map(Number)
+  if (!y || !m) return month
+  return new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString(undefined, {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
 }

@@ -33,6 +33,21 @@ export function tierOdds(
     })
 }
 
+interface DrawSnapshot {
+  tiers?: TierCounts
+  pool?: number
+  /** Featured draws: each tier's total weight (a featured team counts 3). */
+  tierWeights?: TierCounts
+  poolWeight?: number
+}
+
+/** The odds a gift was drawn with, featured weights included. */
+export function drawOdds(share: DrawSnapshot): TierOdds[] {
+  return share.tierWeights && share.poolWeight
+    ? tierOdds(share.tierWeights, share.poolWeight)
+    : tierOdds(share.tiers, share.pool)
+}
+
 /** The bad-luck meter: how many gifts until Epic or better is guaranteed. */
 export function luckLabel(luck: number | null | undefined): string | null {
   if (!luck || !Number.isFinite(luck) || luck < 1) return null

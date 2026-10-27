@@ -36,6 +36,7 @@ import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import { ChangeChip, StateNote } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
+import { useRecordQuest } from '@/lib/game'
 import { useMarket, usePortfolio, useTeamHistory } from '@/lib/queries'
 import { useTheme } from '@/theme/theme'
 
@@ -55,6 +56,8 @@ export default function TeamScreen() {
 
   const { session } = useAuth()
   const guest = !session
+  // Daily quest: open a team that plays today (the server checks the game).
+  useRecordQuest('team-today', id)
 
   // The market snapshot inside usePortfolio already holds every team; guests
   // have no portfolio, so they read the public market directly.

@@ -6,11 +6,12 @@ import {
   SPORT_EMOJI,
   sportName,
 } from '@sporty/brand'
-import { router } from 'expo-router'
-import { useMemo, useRef, useState } from 'react'
+import { router, useFocusEffect } from 'expo-router'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { TextInput, View } from 'react-native'
 
 import { Button } from '@/components/form'
+import { GuestGiftCard } from '@/components/guest-gift-card'
 import { trackEvent } from '@/lib/analytics'
 import { Icon } from '@/components/icon'
 import { TeamRow } from '@/components/team-row'
@@ -18,6 +19,7 @@ import { TeamHighlightCard } from '@/components/team-highlight-card'
 import { Text } from '@/components/text'
 import { FilterChips, Screen, Segmented, StateNote } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
+import { useOptionalGame } from '@/lib/game'
 import { useMarket } from '@/lib/queries'
 import { topDailyMovers } from '@/lib/market-movers'
 import { useTeamResults } from '@/lib/team-results'
@@ -85,6 +87,14 @@ export default function MarketScreen() {
     })),
   ]
   const scores = useTeamResults(trending.map(({ team }) => team.id))
+  // Daily quest: check today's movers here.
+  const recordQuest = useOptionalGame()?.recordQuest
+  const hasMovers = trending.length > 0
+  useFocusEffect(
+    useCallback(() => {
+      if (hasMovers) recordQuest?.('movers')
+    }, [hasMovers, recordQuest])
+  )
 
   return (
     <Screen
@@ -95,6 +105,7 @@ export default function MarketScreen() {
         Market
       </Text>
 
+      {!session ? <GuestGiftCard /> : null}
       {!session ? (
         <View
           style={{

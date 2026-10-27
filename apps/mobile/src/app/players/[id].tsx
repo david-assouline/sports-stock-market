@@ -8,7 +8,9 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useState, type ReactNode } from 'react'
 import { Alert, Pressable, View } from 'react-native'
 
+import { FriendStreaks } from '@/components/friend-streaks'
 import { PlayerBadges } from '@/components/player-badges'
+import { SendShare } from '@/components/send-share'
 import { Coins } from '@/components/coin'
 import { PerformanceCard } from '@/components/performance-card'
 import { PlayerMenu } from '@/components/player-menu'
@@ -39,6 +41,7 @@ import { PlayerHeader, playerMeta, TeamChip } from '@/components/player-header'
 import { Button } from '@/components/form'
 import { PortfolioOrderSheet } from '@/components/portfolio-order-sheet'
 import { useCanCopyPortfolio } from '@/lib/portfolio-order-rpc'
+import { useRecordQuest } from '@/lib/game'
 
 const CONNECTIONS = ['Followers', 'Following'] as const
 
@@ -61,6 +64,8 @@ export default function PlayerScreen() {
   const [safetyBusy, setSafetyBusy] = useState(false)
   const canCopy = useCanCopyPortfolio(p && !p.isMe ? p.id : undefined)
   const [copying, setCopying] = useState(false)
+  // Daily quest: visiting someone you follow (the server checks the follow).
+  useRecordQuest('friend', p?.id, !!p && !p.isMe && p.isFollowing)
 
   const setBlocked = async (block: boolean) => {
     if (!p || safetyBusy) return
@@ -186,6 +191,8 @@ export default function PlayerScreen() {
           wide
         />
       ) : null}
+      <FriendStreaks userId={p.id} username={p.username} isMe={p.isMe} />
+      {!p.isMe ? <SendShare friendId={p.id} username={p.username} /> : null}
       {!p.isMe && canCopy.data === true && p.holdings.length > 0 ? (
         <Button
           label="Copy portfolio"

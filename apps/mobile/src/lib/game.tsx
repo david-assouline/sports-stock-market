@@ -28,6 +28,8 @@ import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
 import { useTheme } from '@/theme/theme'
 import type { TierCounts } from '@/lib/gift-odds'
+import { claimGuestGift } from '@/lib/guest-gift'
+import { needsQuest, type GameQuests, type QuestKey } from '@/lib/quests'
 
 export interface GameChallenge {
   key: string
@@ -73,6 +75,19 @@ export interface DailyShare {
   luck?: number | null
   /** Drawn from Epic+ only by bad-luck protection. */
   guaranteed?: boolean
+  /** Featured matchup: these teams were `weight`× as likely in this draw. */
+  featured?: {
+    teamIds: string[]
+    weight: number
+    home: string
+    away: string
+    kickoff?: string
+  } | null
+  /** Featured draws: total weight per tier and overall. */
+  tierWeights?: TierCounts
+  poolWeight?: number
+  /** Sent shares and friend picks: who it came from. */
+  from?: string
 }
 export interface GameEvent {
   id: string
@@ -88,6 +103,10 @@ export interface GameEvent {
     | 'season'
     | 'referral'
     | 'tradeup'
+    | 'quest'
+    | 'guest'
+    | 'pick'
+    | 'sent'
   name: string
   amount: number
   detail: string
@@ -116,6 +135,37 @@ export interface GameLayer {
   repair?: { streak: number; due: 'today' | 'tomorrow' } | null
   /** Gifts until Epic+ is guaranteed, counting the next one. */
   luck?: number | null
+  /** Today's three quests; null before the first sync of the day. */
+  quests?: GameQuests | null
+  /** Months with a collectible quest badge, "2026-10". */
+  quest_badges?: string[]
+  /** Today's featured game (3× in daily gift draws). */
+  featured?: {
+    home: string
+    away: string
+    homeId: string
+    awayId: string
+    kickoff: string
+    weight: number
+  } | null
+  /** A free face-down pick from a followed player's Elite+ pull. */
+  friend_pick?: FriendPickOffer | null
+}
+export interface PickTeam {
+  ticker: string
+  teamName: string
+  league: string
+  color: string
+  secondary: string | null
+  price?: number
+}
+export interface FriendPickOffer {
+  id: string
+  tier: 'elite' | 'legendary'
+  expiresAt: string
+  from: { id: string; username: string }
+  /** The five teams in name order; which card holds which is server-only. */
+  teams: PickTeam[]
 }
 /** Gifts to reveal: every waiting gift, or the ones behind one chip. */
 type GiftQueue = 'all' | string[] | null
@@ -137,6 +187,8 @@ interface GameContextValue {
   openGiftIds: (ids: string[]) => void
   /** Opens the first gifts on their own as soon as they arrive (onboarding). */
   welcome: () => void
+  /** Reports a screen-based quest; the server checks it. No-op if not needed. */
+  recordQuest: (key: QuestKey, ref?: string) => void
 }
 const GameContext = createContext<GameContextValue | null>(null)
 
@@ -168,9 +220,16 @@ export function GameProvider({ children }: { children: ReactNode }) {
   const activeQueue: GiftQueue =
     queue ?? (welcoming && gifts.length > 0 ? 'all' : null)
   const error = enabled && result?.uid === uid ? result.error : null
+  // A gift opened as a guest goes to the new account before its first sync.
+  const guestChecked = useRef<string | null>(null)
   const refresh = useCallback(
     async (recordOpen = false) => {
       if (!uid || !enabled) return
+      if (guestChecked.current !== uid) {
+        guestChecked.current = uid
+        if (!(await claimGuestGift().catch(() => false)))
+          guestChecked.current = null
+      }
       const ticket = ++seq.current
       try {
         const timezone =
@@ -193,6 +252,22 @@ export function GameProvider({ children }: { children: ReactNode }) {
       }
     },
     [uid, enabled]
+  )
+  const quests = data?.quests
+  const recordQuest = useCallback(
+    (key: QuestKey, ref?: string) => {
+      if (!uid || !enabled || !needsQuest(quests, key)) return
+      const ticket = ++seq.current
+      void Promise.resolve(
+        supabase.rpc('record_quest', { p_quest: key, p_ref: ref ?? null })
+      )
+        .then(({ data, error }) => {
+          if (!error && data && ticket === seq.current)
+            setResult({ uid, data: data as GameLayer, error: null })
+        })
+        .catch(() => {})
+    },
+    [uid, enabled, quests]
   )
   const claimGifts = useCallback(
     async (key: string) => {
@@ -229,6 +304,21 @@ export function GameProvider({ children }: { children: ReactNode }) {
     )
     return () => clearTimeout(timer)
   }, [enabled, data, refresh])
+  const unlockIn =
+    data?.quests?.completed && !data.quests.rewarded
+      ? data.quests.unlock_seconds
+      : 0
+  useEffect(() => {
+    if (!enabled || unlockIn <= 0) return
+    // The quest gift is granted by the first sync after kickoff.
+    const timer = setTimeout(
+      () => {
+        if (AppState.currentState === 'active') void refresh()
+      },
+      Math.min(86_400_000, unlockIn * 1000 + 1500)
+    )
+    return () => clearTimeout(timer)
+  }, [enabled, unlockIn, refresh])
 
   return (
     <GameContext.Provider
@@ -244,6 +334,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         openGifts,
         openGiftIds,
         welcome,
+        recordQuest,
       }}
     >
       {children}
@@ -269,6 +360,13 @@ export function GameProvider({ children }: { children: ReactNode }) {
 /** The game layer when it's mounted, else null (for shared UI like chips). */
 export function useOptionalGame() {
   return useContext(GameContext)
+}
+/** Reports a screen-based daily quest when the screen opens (if it's needed). */
+export function useRecordQuest(key: QuestKey, ref?: string, when = true) {
+  const record = useContext(GameContext)?.recordQuest
+  useEffect(() => {
+    if (when) record?.(key, ref)
+  }, [record, key, ref, when])
 }
 export function useGame() {
   const ctx = useContext(GameContext)

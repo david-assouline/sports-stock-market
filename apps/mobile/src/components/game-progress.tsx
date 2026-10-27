@@ -4,6 +4,8 @@ import * as Haptics from 'expo-haptics'
 import { useState, type ReactNode } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
 import { Coins } from '@/components/coin'
+import { DailyQuests } from '@/components/daily-quests'
+import { FriendPickCard } from '@/components/friend-pick'
 import { Text } from '@/components/text'
 import { Icon } from '@/components/icon'
 import { InviteCard } from '@/components/invite-card'
@@ -27,6 +29,8 @@ export function GameProgress({ full = false }: { full?: boolean }) {
     )
   return (
     <View style={{ gap: 14 }}>
+      <FriendPickCard />
+      <DailyQuests full={full} />
       <View
         style={{
           flexDirection: 'row',

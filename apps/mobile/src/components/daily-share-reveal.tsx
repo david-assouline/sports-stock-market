@@ -23,11 +23,12 @@ import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import type { DailyShare, GameEvent } from '@/lib/game'
 import {
+  drawOdds,
   luckLabel,
   openAllSummary,
   revealOrder,
-  tierOdds,
 } from '@/lib/gift-odds'
+import { featuredLine, weightedIndex } from '@/lib/quests'
 import { trackEvent } from '@/lib/analytics'
 import { supabase } from '@/lib/supabase'
 import { useTheme } from '@/theme/theme'
@@ -96,6 +97,19 @@ async function loadReel(share: DailyShare): Promise<ReelTeam[] | null> {
       price: Number(r.price),
     }))
   if (fillers.length === 0) return null
+  // A featured matchup was 3× as likely in the draw, so it shows up 3× as
+  // often on the reel too.
+  const boosted = new Set(
+    (share.featured?.teamIds ?? []).filter((id) => id !== share.teamId)
+  )
+  const boostedTickers = new Set(
+    (data as MarketRow[])
+      .filter((r) => boosted.has(r.id))
+      .map((r) => r.abbreviation)
+  )
+  const weights = fillers.map((f) =>
+    boostedTickers.has(f.ticker) ? (share.featured?.weight ?? 1) : 1
+  )
   const winner = {
     ticker: share.ticker,
     color: share.color,
@@ -107,7 +121,7 @@ async function loadReel(share: DailyShare): Promise<ReelTeam[] | null> {
     key: String(i),
     ...(i === WIN_INDEX
       ? winner
-      : fillers[Math.floor(Math.random() * fillers.length)]!),
+      : fillers[weightedIndex(weights, Math.random())]!),
   }))
 }
 
@@ -128,6 +142,10 @@ const SOURCE = {
   badge: 'Badge earned',
   referral: 'Invite bonus',
   tradeup: 'Trade-up',
+  quest: 'Daily quests',
+  guest: 'Welcome gift',
+  pick: 'Friend pick',
+  sent: 'From a friend',
 } as const
 type Source = keyof typeof SOURCE
 
@@ -142,6 +160,7 @@ export function DailyShareReveal({
   error,
   onContinue,
   onViewTeam,
+  primaryLabel = 'View team',
 }: {
   share: DailyShare
   /** Which reward paid this opening; anything else reads as the daily share. */
@@ -157,21 +176,22 @@ export function DailyShareReveal({
   error: string | null
   onContinue: () => void
   onViewTeam: () => void
+  /** The revealed state's main button (a guest signs up instead). */
+  primaryLabel?: string
 }) {
   const { c } = useTheme()
   const source: Source =
-    kind === 'challenge' ||
-    kind === 'badge' ||
-    kind === 'referral' ||
-    kind === 'tradeup'
-      ? kind
-      : 'daily'
+    kind && kind !== 'daily' && kind in SOURCE ? (kind as Source) : 'daily'
+  // A sent share wasn't drawn, so there's no reel or odds to show.
+  const drawnGift = source !== 'sent' && source !== 'pick'
   // One gift can hold several shares of the same team.
   const quantity = Math.max(1, Math.floor(share.quantity || 1))
   const rarity = rarityFor(sharePrice(share))
   const [glow] = useState(() => new Animated.Value(0))
   const [phase, setPhase] = useState<Phase>('ready')
-  const [reel, setReel] = useState<ReelTeam[] | null | undefined>()
+  const [reel, setReel] = useState<ReelTeam[] | null | undefined>(
+    drawnGift ? undefined : null
+  )
   const [showConfetti, setShowConfetti] = useState(false)
   const [burst] = useState(() => new Animated.Value(0))
   const [progress] = useState(() => new Animated.Value(0))
@@ -185,6 +205,7 @@ export function DailyShareReveal({
 
   useEffect(() => {
     let active = true
+    if (!drawnGift) return
     void loadReel(drawn)
       .then((r) => {
         if (active) setReel(r)
@@ -195,7 +216,7 @@ export function DailyShareReveal({
     return () => {
       active = false
     }
-  }, [drawn])
+  }, [drawn, drawnGift])
 
   useEffect(() => {
     let active = true
@@ -291,7 +312,14 @@ export function DailyShareReveal({
 
   const open = () => {
     if (phase !== 'ready') return
-    if (source !== 'tradeup')
+    if (
+      source === 'daily' ||
+      source === 'challenge' ||
+      source === 'badge' ||
+      source === 'referral' ||
+      source === 'quest' ||
+      source === 'guest'
+    )
       void trackEvent({
         name: 'daily_share_revealed',
         sport: sportName(share.league),
@@ -327,8 +355,9 @@ export function DailyShareReveal({
 
   const loading = reel === undefined
   const revealed = phase === 'revealed'
-  const odds = tierOdds(share.tiers, share.pool)
-  const luck = luckLabel(share.luck)
+  const odds = drawnGift ? drawOdds(share) : []
+  const luck = drawnGift ? luckLabel(share.luck) : null
+  const featured = drawnGift ? featuredLine(share.featured) : null
 
   return (
     <View style={{ gap: 18 }}>
@@ -351,15 +380,21 @@ export function DailyShareReveal({
               : 'Your daily share is ready.'
           : source === 'tradeup' && !revealed
             ? 'Your trade-up is ready.'
-            : revealed
-              ? quantity > 1
-                ? 'Your free shares'
-                : 'Your free share'
-              : source === 'referral'
-                ? joined
-                  ? 'Your invite gift is here.'
-                  : 'Thanks for bringing a friend.'
-                : (name ?? 'Your gift is ready.')}
+            : source === 'sent' && !revealed
+              ? `${share.from ?? name ?? 'A friend'} sent you a share.`
+              : source === 'guest' && !revealed
+                ? 'Your free share is ready.'
+                : source === 'quest' && !revealed && name === 'Daily quests'
+                  ? 'Your quest gift is ready.'
+                  : revealed
+                    ? quantity > 1
+                      ? 'Your free shares'
+                      : 'Your free share'
+                    : source === 'referral'
+                      ? joined
+                        ? 'Your invite gift is here.'
+                        : 'Thanks for bringing a friend.'
+                      : (name ?? 'Your gift is ready.')}
       </Text>
       {!revealed && quantity > 1 ? (
         <Text
@@ -561,7 +596,11 @@ export function DailyShareReveal({
         </Animated.View>
       ) : (
         <View style={{ alignItems: 'center', gap: 6 }}>
-          {share.pool ? (
+          {featured ? (
+            <Text variant="label" color={c.text2} align="center">
+              {featured}
+            </Text>
+          ) : drawnGift && share.pool ? (
             <Text variant="label" color={c.text2} align="center">
               {share.pool === 1
                 ? 'One team is in today’s draw.'
@@ -673,7 +712,7 @@ export function DailyShareReveal({
           testID={revealed ? 'daily-share-view-team' : 'daily-share-reveal'}
           accessibilityRole="button"
           accessibilityLabel={
-            revealed ? 'View team' : 'Reveal your daily share'
+            revealed ? primaryLabel : 'Reveal your daily share'
           }
           accessibilityState={{ disabled: busy || loading }}
           disabled={busy || loading}
@@ -690,7 +729,7 @@ export function DailyShareReveal({
             <ActivityIndicator color={c.onInk} />
           ) : (
             <Text variant="label" weight="700" color={c.onInk}>
-              {revealed ? 'View team' : 'Open'}
+              {revealed ? primaryLabel : 'Open'}
             </Text>
           )}
         </Pressable>
