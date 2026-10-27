@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useGame } from '@/lib/game'
 import { GameProgress } from '@/components/game-progress'
 import { GiftButton, GiftCard } from '@/components/gift-button'
+import { MyGamesToday } from '@/components/my-games'
 import { Link, Redirect } from 'expo-router'
 import { Pressable, useWindowDimensions, View } from 'react-native'
 
@@ -18,6 +19,7 @@ import { usePortfolio, usePortfolioHistory } from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
 import { useTheme } from '@/theme/theme'
 import { useAuth } from '@/lib/auth'
+import { useFavoriteTeam } from '@/lib/favorite-team'
 import {
   ActivityFilters,
   MarketActivityList,
@@ -38,6 +40,7 @@ function HomeScreen() {
   const history = usePortfolioHistory()
   const investing = useInvestingSummary()
   const game = useGame()
+  const favorite = useFavoriteTeam()
   const [activityScope, setActivityScope] = useState<ActivityScope>('everyone')
   const activity = useMarketActivity(activityScope)
   const rewardTotal = game.data?.earned
@@ -173,6 +176,18 @@ function HomeScreen() {
         </>
       )}
 
+      {p ? (
+        <MyGamesToday
+          teams={[
+            ...p.holdings.flatMap((h) =>
+              h.team ? [{ team: h.team, quantity: h.quantity }] : []
+            ),
+            ...(favorite && !p.holdings.some((h) => h.teamId === favorite.id)
+              ? [{ team: favorite, quantity: 0 }]
+              : []),
+          ]}
+        />
+      ) : null}
       {portfolio.error && !p ? null : <MarketMovers teams={p?.market} />}
       <View style={{ gap: 12 }}>
         <View

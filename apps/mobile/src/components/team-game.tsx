@@ -11,7 +11,7 @@ import { useTheme } from '@/theme/theme'
 const SCORE_FRESH_MS = 15 * 60_000
 
 /** "Tonight · 8:00 PM", "Tomorrow · 1:00 PM", "Sat, Oct 10 · 4:05 PM". */
-function kickoffLabel(iso: string, now: number): string {
+export function kickoffLabel(iso: string, now: number): string {
   const start = new Date(iso)
   const time = start.toLocaleTimeString(undefined, {
     hour: 'numeric',
