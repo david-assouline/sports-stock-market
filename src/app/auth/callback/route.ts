@@ -31,15 +31,11 @@ export async function GET(request: Request) {
             string | undefined
           const needsOnboarding = !providedUsername
 
-          // If no username provided, generate a temporary one from email
+          // If no username provided, use the same id-only handle as the
+          // handle_new_user trigger (never derived from the email, which is
+          // shown publicly on leaderboards)
           const username =
-            providedUsername ||
-            `user_${
-              user.email
-                ?.split('@')[0]
-                ?.replace(/[^a-z0-9]/gi, '')
-                .slice(0, 10) || 'new'
-            }_${user.id.slice(0, 6)}`
+            providedUsername || `user_${user.id.replace(/-/g, '').slice(0, 15)}`
 
           // Use service role client to bypass RLS for profile creation —
           // auth.uid() may not be available yet during the callback exchange
