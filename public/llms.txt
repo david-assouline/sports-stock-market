@@ -10,7 +10,7 @@
 - Sell any time during the season, or hold to the final. Each share of the champion pays 100 SC.
 - Leaderboards to compete with friends and other fans.
 - Sporty Coins have no cash value and cannot be bought, cashed out or withdrawn. This is a game, not gambling.
-- Available on Android (Google Play) and iOS.
+- Available on iOS (App Store) and Android (Google Play).
 
 ## How it differs from sports betting
 
@@ -33,6 +33,7 @@
 ## Get the app
 
 - [Get the app](https://sportystocks.com/app): Links to the App Store and Google Play.
+- [App Store](https://apps.apple.com/app/sporty-stocks-trade-teams/id6818886002)
 - [Google Play](https://play.google.com/store/apps/details?id=com.sportystocks.twa)
 
 ## Optional

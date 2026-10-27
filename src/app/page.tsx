@@ -19,7 +19,7 @@ import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config/app-links'
 // Prices move a few times a day; refresh the cached page at most every 15 min.
 export const revalidate = 900
 
-const STORE_URLS = [PLAY_STORE_URL, ...(APP_STORE_URL ? [APP_STORE_URL] : [])]
+const STORE_URLS = [PLAY_STORE_URL, APP_STORE_URL]
 
 export const metadata: Metadata = {
   title: { absolute: 'Sporty Stocks | Free Sports Stock Market Game' },

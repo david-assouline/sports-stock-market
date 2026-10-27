@@ -8,7 +8,7 @@ import { SiteHeader } from '@/components/marketing/site-header'
 export const metadata: Metadata = {
   title: 'Get the app',
   description:
-    'Sporty Stocks lives on your phone. Buy shares in your teams with 1,000 Sporty Coins. Free on Android. iOS is coming soon.',
+    'Sporty Stocks lives on your phone. Buy shares in your teams with 1,000 Sporty Coins. Free on iOS and Android.',
   alternates: { canonical: 'https://sportystocks.com/app' },
 }
 
@@ -23,8 +23,7 @@ export default function GetTheAppPage() {
         <p className="text-lg text-text-2">
           Sporty Stocks lives on your phone now. Start with{' '}
           <Coins value={1000} /> of Sporty Coins (SC). Buy shares in your teams
-          and collect <Coins value={100} /> a share if they win it all. No real
-          money, ever.
+          and collect <Coins value={100} /> a share if they win it all.
         </p>
         <GetAppButtons className="mt-2" />
       </main>

@@ -4,6 +4,7 @@ import { Coins } from '@/components/coin'
 import { LandingFooter } from '@/components/landing-footer'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { SiteHeader } from '@/components/marketing/site-header'
+import { APP_STORE_ID } from '@/lib/config/app-links'
 import {
   INVITE_GIFT_SHARES,
   inviteCodeSchema,
@@ -17,10 +18,19 @@ interface InvitePageProps {
   params: Promise<{ code: string }>
 }
 
-export const metadata: Metadata = {
-  title: 'You are invited',
-  description: 'Join a friend on Sporty Stocks.',
-  robots: { index: false, follow: false },
+export async function generateMetadata({
+  params,
+}: InvitePageProps): Promise<Metadata> {
+  const { code } = await params
+  return {
+    title: 'You are invited',
+    description: 'Join a friend on Sporty Stocks.',
+    robots: { index: false, follow: false },
+    // Safari's banner opens the app straight onto this invite.
+    other: {
+      'apple-itunes-app': `app-id=${APP_STORE_ID}, app-argument=https://sportystocks.com/i/${encodeURIComponent(code)}`,
+    },
+  }
 }
 
 /** Resolves an invite code to the inviter's public username, or null. */

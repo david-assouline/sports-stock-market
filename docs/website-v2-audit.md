@@ -27,4 +27,4 @@ Direction: graphite marketing pages, Onest for copy and all numbers, quiet conte
 
 Unmodified official SVGs downloaded from [Apple marketing resources](https://developer.apple.com/app-store/marketing/guidelines/) and [Google Partner Marketing Hub](https://partnermarketinghub.withgoogle.com/brands/google-play/google-play/lockups-icons-badges/). Keep proportions, artwork and clear space intact. Source asset URLs and retrieval date recorded in `public/assets/stores/README.md`.
 
-Actual iOS listing URL is still required from the owner; set `NEXT_PUBLIC_APP_STORE_URL` once verified. The code validates an app-specific apps.apple.com URL and otherwise shows iOS Coming soon. No listing ID has been invented and no app has been published.
+The iOS app is live on the App Store (id6818886002); its listing URL lives in `src/lib/config/app-links.ts` next to the Google Play URL.

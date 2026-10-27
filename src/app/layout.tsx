@@ -6,15 +6,13 @@ import { Suspense } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { LoadingSpinner } from '@/components/loading-spinner'
 import { GoogleAnalytics } from '@/components/google-analytics'
-import { APP_STORE_URL } from '@/lib/config/app-links'
+import { APP_STORE_ID } from '@/lib/config/app-links'
 
 // Website typography: Onest for copy and numbers (owner-approved).
 const onest = Onest({
   variable: '--font-onest',
   subsets: ['latin'],
 })
-
-const appStoreId = APP_STORE_URL?.match(/id(\d+)/)?.[1]
 
 // Static on purpose: reading request headers here would make every page
 // dynamic and uncacheable. The dev subdomain gets its noindex from the proxy
@@ -92,8 +90,8 @@ export const metadata: Metadata = {
       ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION }
       : undefined,
   },
-  // Safari's Smart App Banner, once the App Store listing is live.
-  other: appStoreId ? { 'apple-itunes-app': `app-id=${appStoreId}` } : {},
+  // Safari's Smart App Banner.
+  other: { 'apple-itunes-app': `app-id=${APP_STORE_ID}` },
 }
 
 export const viewport: Viewport = {
