@@ -1,293 +1,167 @@
 #!/usr/bin/env python3
-"""Store screenshot boards. Writes one HTML board per screen for Google Play
-(1080x1920, this folder), iPhone 6.7" (1284x2778, iphone/) and iPad 13"
-(2064x2752, tablet/), then renders each to PNG with headless Chrome.
+"""Store screenshot boards, in the HockeySync layout: a dark navy page with
+faint chart lines, a two-line uppercase title (white, then logo green), one
+short gray subtitle, and a light-theme capture in a titanium device frame that
+runs off the bottom edge.
 
-Phone boards put a real simulator capture (1206x2622, source/) inside a drawn
-iPhone frame on a brand-colored page, with a headline and one floating
-callout. Captures predate some copy and reward changes, so each board lists
-patches drawn over the capture (positions in source pixels): mock P&L on Home,
-gift chips instead of coin rewards, the 25-share invite line, a trending price
-above the 0.50 floor and real-looking usernames on Ranks.
-Run: python3 make-boards.py
+Outputs (HTML board + PNG rendered by headless Chrome):
+  iphone-69/  iPhone 6.9"  1320x2868
+  iphone/     iPhone 6.7"  1284x2778
+  ./          Google Play  1080x1920
+  tablet/     iPad 13"     2064x2752
+
+Captures are used as-is, never painted over. Phone captures are 1206x2622 in
+source/; iPad captures are 2064x2752 in tablet/source/. To refresh the boards,
+replace those files (same names) and run: python3 make-boards.py
 """
 import pathlib
 import subprocess
 
 HERE = pathlib.Path(__file__).resolve().parent
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-SRC_W, SRC_H = 1206, 2622
 
-INK, TEXT2, TEXT3 = '#0C0E14', '#3B404C', '#5D6270'
-SURFACE, GAIN, LOSS, TROPHY = '#F2F3F6', '#1A7F36', '#C2410C', '#FFD23F'
+GREEN = '#58CF5C'  # BRAND_GREEN in packages/brand/src/tokens.ts (logo green)
+SUB = '#C3C9D6'
+NAVY_TOP, NAVY_BOTTOM = '#0A1120', '#13213B'
 
-GIFT_SVG = (
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" '
-    'stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/>'
-    '<path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>'
-    '<path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>'
-)
-COIN = '<img class="coin" src="{p}source/coin-green.svg" alt="">'
-
-
-# Mock P&L lines for Home: (center y in source, amount, percent, gain?)
-HOME_MOCK = [
-    (693, '12.60', '+9.20%', True),
-    (880, '21.20', '+18.40%', True),
-    (1065, '9.00', '+10.86%', True),
-    (1250, '3.30', '−4.33%', False),
-    (1437, '6.44', '+16.37%', True),
-]
-
-
-def patch(x, y, w, h, body='', bg='#FFFFFF', style=''):
-    """A box drawn over the capture in source pixels. bg is a color, or
-    (file, sx, sy) to copy a clean region of a capture as the background."""
-    if isinstance(bg, tuple):
-        f, sx, sy = bg
-        fill = f'background:url({{p}}source/{f}) {-sx}px {-sy}px/{SRC_W}px {SRC_H}px'
-    else:
-        fill = f'background:{bg}'
-    return (f'<div class="patch" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
-            f'{fill};{style}">{body}</div>')
-
-
-def gift_chip(y, shares):
-    """Unclaimed challenge reward: trophy chip with a gift and ×N (game-progress.tsx)."""
-    return (patch(880, y - 4, 220, 80, bg=SURFACE)
-            + f'<div class="gift" style="top:{y}px">{GIFT_SVG}<span>×{shares}</span></div>')
-
-
-def home_patches():
-    # Recomposed below: content from source y 470 sits at 210, so shift -260.
-    out = []
-    for y, amount, pct, gain in HOME_MOCK:
-        color = GAIN if gain else LOSS
-        sign = '+' if gain else '−'
-        out.append(
-            f'<div class="mock" style="top:{y - 260 - 32}px;color:{color}">'
-            f'<span>{sign}{COIN}{amount}</span><span>({pct})</span></div>')
-    out += [gift_chip(y - 260, n) for y, n in [(1749, 3), (1920, 2), (2091, 4)]]
-    return ''.join(out)
-
-
-def game_patches():
-    return (patch(100, 875, 1000, 66, bg=SURFACE,
-                  body='<span class="cap">Open each day to discover a free team share.</span>')
-            + ''.join(gift_chip(y, n) for y, n in [(1365, 3), (1614, 2), (1863, 4)]))
-
-
-def invite_patches():
-    return patch(60, 550, 1100, 150, body=(
-        '<span class="sub">You each get a gift of 25 shares of a random<br>'
-        'team after their first trade.</span>'))
-
-
-def market_patches():
-    # Orioles card: clean card area to the right of the price as background.
-    return patch(150, 1030, 160, 66, bg=('market.png', 400, 1030),
-                 body='<span class="price">0.86</span>')
-
-
-def team_patches():
-    # Turn the week into a gain: 1.53 -> 1.70 (+11.11%), plateau runs to today.
-    return (
-        patch(175, 335, 320, 135, bg=('team.png', 600, 335),
-              body='<span class="hero">1.70</span>')
-        + patch(80, 545, 250, 50, bg='#FFFFFF',
-                body=f'<span class="badge" style="color:{GAIN}">▲ +11.11%</span>')
-        + patch(870, 885, 108, 50, bg=('team.png', 600, 885))
-        + patch(978, 885, 22, 50, bg=('team.png', 950, 885))
-        + patch(885, 930, 115, 320, bg=('team.png', 500, 930))
-        + '<div class="patch" style="left:965px;top:897px;width:26px;height:26px;'
-          'border-radius:50%;background:#552583"></div>')
-
-
-def ranks_patches():
-    rows = [
-        (1545, 4, 'mapleleafs_mo', '+8.39%'),
-        (1690, 5, 'hoopsdad', '+6.00%'),
-        (1834, 6, 'gridiron_gal', '+4.12%'),
-        (1978, 7, '561JayT', '+3.57%'),
-        (2122, 8, 'Acen55', '+2.80%'),
-        (2267, 9, 'puckluck', '+1.94%'),
-        (2555, 10, 'Alandmark', '+1.20%'),
-    ]
-    return ''.join(patch(
-        60, y - 46, 1090, 92, body=(
-            f'<span class="rk">{rank}</span><span class="nm">{name}</span>'
-            f'<span class="pc">{pct}</span>'), style='display:flex;align-items:center')
-        for y, rank, name, pct in rows)
-
-
-def callout(kind, p):
-    coin = COIN.format(p=p)
-    if kind == 'home':
-        return ('<div class="label">Cowboys · 40 shares</div>'
-                f'<div class="big" style="color:{GAIN}">+18.40%</div>')
-    if kind == 'team':
-        return ('<div class="label">If they win it all</div>'
-                f'<div class="big">{coin}100<small> a share</small></div>')
-    if kind == 'game':
-        return (f'<div class="row"><span class="giftbig">{GIFT_SVG}</span>'
-                '<div><div class="label">Weekly challenge done</div>'
-                '<div class="big">×3 gifts</div></div></div>')
-    return (f'<div class="row"><span class="giftbig">{GIFT_SVG}</span>'
-            '<div><div class="label">You and your friend</div>'
-            '<div class="big">25 shares each</div></div></div>')
-
-
+# file, title line 1, title line 2, subtitle, phone capture
 BOARDS = [
-    # file, headline, source, page bg, text color, callout, callout side, callout y (0-1 of phone)
-    ('01-home', 'Your teams.<br>Your portfolio.', 'home.png', INK, '#FFFFFF', 'home', 'right', .775),
-    ('02-team', 'Buy shares.<br>Back your teams.', 'team.png', '#552583', '#FFFFFF', 'team', 'left', .38),
-    ('03-market', 'The stock market game<br>for sports fans.', 'market.png', '#005A9C', '#FFFFFF', None, None, 0),
-    ('04-ranks', 'Your picks.<br>Your bragging rights.', 'ranks.png', SURFACE, INK, None, None, 0),
-    ('05-game', 'Keep the streak.<br>Unlock free shares.', 'game.png', TROPHY, INK, 'game', 'right', .37),
-    ('06-invite', 'Better with<br>friends.', 'invite.png', INK, '#FFFFFF', 'invite', 'left', .38),
+    ('01-home', 'Free shares', 'every day', 'A sports stock market game. Nothing to buy.', 'home.png'),
+    ('02-team', 'Back your', 'team', 'Prices follow championship odds', 'team.png'),
+    ('03-market', 'Every team', 'one market', 'Football, basketball, hockey and baseball', 'market.png'),
+    ('04-ranks', 'Beat your', 'friends', 'Daily, weekly and all-time leaderboards', 'ranks.png'),
+    ('05-game', 'Keep the', 'streak', 'Weekly challenges pay out in free shares', 'game.png'),
+    ('06-invite', 'Bring your', 'crew', 'You each get 25 free shares', 'invite.png'),
 ]
 
-PATCHES = {
-    '01-home': home_patches, '05-game': game_patches, '06-invite': invite_patches,
-    '03-market': market_patches, '02-team': team_patches, '04-ranks': ranks_patches,
+# iPad: file, board it borrows its caption from, capture in tablet/source/
+TABLET = [
+    ('01-home', '01-home', 'ipad-home.png'),
+    ('02-team', '02-team', 'ipad-team.png'),
+    ('03-market', '03-market', 'ipad-market.png'),
+    ('04-game', '05-game', 'ipad-game.png'),
+]
+
+PHONE_SIZES = {
+    'iphone-69': (HERE / 'iphone-69', 1320, 2868),
+    'iphone': (HERE / 'iphone', 1284, 2778),
+    'play': (HERE, 1080, 1920),
 }
+PHONE_SRC = (1206, 2622)
+TABLET_SIZE = (HERE / 'tablet', 2064, 2752)
+TABLET_SRC = (2064, 2752)
 
-SIZES = {
-    # out dir, board w, board h, h1 top, h1 size, phone width, phone top
-    'play': (HERE, 1080, 1920, 88, 84, 760, 330),
-    'iphone': (HERE / 'iphone', 1284, 2778, 150, 116, 1010, 560),
-}
-
-
-def screen(name, src, p):
-    """The capture, in source pixels. Home is recomposed: a clean status bar
-    (from market.png), its content scrolled to Your teams, and the tab bar."""
-    patches = PATCHES.get(name, lambda: '')().replace('{p}', p)
-    if name == '01-home':
-        img = (f'<div class="slice" style="top:0;height:150px;background:url({p}source/market.png) 0 0/{SRC_W}px {SRC_H}px"></div>'
-               f'<div class="slice" style="top:210px;height:1810px;background:url({p}source/home.png) 0 -470px/{SRC_W}px {SRC_H}px"></div>'
-               f'<div class="slice" style="top:2280px;height:342px;background:url({p}source/home.png) 0 -2280px/{SRC_W}px {SRC_H}px"></div>')
-    else:
-        img = f'<img src="{p}source/{src}" alt="Sporty Stocks app screen">'
-    return f'<div class="shot">{img}{patches}</div>'
+# Brushed titanium: dark at the rounded edges, bright highlights just inside.
+TITANIUM = ('linear-gradient(90deg,#6E7077 0%,#D9DADE 1.6%,#B9BBC1 4%,#CDCFD3 20%,'
+            '#E4E5E8 50%,#CDCFD3 80%,#B9BBC1 96%,#D9DADE 98.4%,#6E7077 100%)')
+TITANIUM_V = 'linear-gradient(180deg,#E6E7EA,#A9ABB1 45%,#D3D4D8)'
 
 
-def board(name, headline, src, bg, fg, kind, side, cy, size):
-    out_dir, w, h, h1_top, h1_size, pw, ptop = SIZES[size]
+def page_css(p, w, h, u):
+    """Fonts, the navy page and its faint chart-line texture. u = px per unit
+    of a 1320-wide board."""
+    lines = ''.join(
+        f'<line x1="0" y1="{y}" x2="{w}" y2="{y}"/>' for y in range(round(h * .14), h, round(250 * u)))
+    pts = [(0, .78), (.12, .74), (.22, .77), (.34, .66), (.46, .69), (.58, .55),
+           (.70, .60), (.82, .44), (.92, .48), (1, .36)]
+    chart = ' '.join(f'{round(x * w)},{round(y * h)}' for x, y in pts)
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">'
+           f'<g stroke="rgba(255,255,255,.035)" stroke-width="{max(1, round(2 * u))}">{lines}</g>'
+           f'<polyline points="{chart}" fill="none" stroke="rgba(88,207,92,.10)" '
+           f'stroke-width="{round(5 * u)}" stroke-linejoin="round"/>'
+           f'<polyline points="{chart}" fill="none" stroke="rgba(255,255,255,.05)" '
+           f'stroke-width="{round(60 * u)}" stroke-linejoin="round" transform="translate(0 {round(140 * u)})"/>'
+           '</svg>')
+    svg_uri = 'data:image/svg+xml;utf8,' + svg.replace('#', '%23').replace('"', "'")
+    return f'''@font-face{{font-family:Onest;src:url({p}fonts/onest-black.ttf);font-weight:900}}
+@font-face{{font-family:Onest;src:url({p}fonts/onest-semibold.ttf);font-weight:600}}
+*{{box-sizing:border-box}}
+html,body{{margin:0;background:{NAVY_TOP};font-family:Onest,sans-serif}}
+.board{{width:{w}px;height:{h}px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 70% 32% at 50% 6%,rgba(70,110,190,.28),rgba(70,110,190,0)),
+  linear-gradient(180deg,{NAVY_TOP},{NAVY_BOTTOM})}}
+.texture{{position:absolute;inset:0;background:url("{svg_uri}") 0 0/{w}px {h}px no-repeat}}
+.beam{{position:absolute;left:-20%;top:-10%;width:140%;height:120%;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.035) 46%,rgba(255,255,255,0) 56%)}}
+h1{{position:absolute;left:0;right:0;margin:0;text-align:center;font-weight:900;text-transform:uppercase;
+  line-height:.94;letter-spacing:-.035em;color:#FFFFFF}}
+h1 span{{display:block;color:{GREEN}}}
+.sub{{position:absolute;left:0;right:0;margin:0;text-align:center;font-weight:600;color:{SUB};letter-spacing:-.01em}}'''
+
+
+def frame_css(cls, fw, metal, bezel, radius, sw, sh):
+    """A titanium device: metal band, black bezel, white screen."""
+    return f'''.{cls}{{position:absolute;width:{fw}px;border-radius:{radius}px;padding:{metal}px;background:{TITANIUM};
+  box-shadow:inset 0 0 0 {max(1, metal // 6)}px rgba(255,255,255,.35),0 {metal * 3}px {metal * 8}px rgba(0,0,0,.5)}}
+.{cls} .bezel{{border-radius:{radius - metal}px;padding:{bezel}px;background:#050608}}
+.{cls} .screen{{position:relative;width:{sw}px;height:{sh}px;border-radius:{radius - metal - bezel}px;overflow:hidden;background:#FFFFFF}}
+.{cls} .screen>img{{display:block;width:{sw}px;height:{sh}px}}
+.btn{{position:absolute;background:{TITANIUM_V};border-radius:{max(2, metal // 3)}px}}'''
+
+
+def phone_board(name, line1, line2, sub, src, size):
+    out_dir, w, h = PHONE_SIZES[size]
     p = '' if out_dir == HERE else '../'
-    bezel = round(pw * 0.032)
-    sw = pw - 2 * bezel
-    scale = sw / SRC_W
-    sh = round(SRC_H * scale)
-    ph = sh + 2 * bezel
-    pleft = (w - pw) // 2
-    u = pw / 1000  # callout unit
-    c_top = ptop + round(ph * cy)
-    c_x = f'left:{pleft - round(70 * u)}px' if side == 'left' else f'right:{pleft - round(70 * u)}px'
-    tilt = -3 if side == 'left' else 3
+    u = w / 1320
+    title, title_top = round(156 * u), round(170 * u)
+    sub_size, sub_top = round(54 * u), round(498 * u)
+    pw = round(w * .84)
+    metal, bezel = round(pw * .018), round(pw * .021)
+    radius = round(pw * .165)
+    sw = pw - 2 * (metal + bezel)
+    sh = round(sw * PHONE_SRC[1] / PHONE_SRC[0])
+    ptop, pleft = round(690 * u), (w - pw) // 2
+    island_w, island_h, island_t = round(sw * .31), round(sw * .092), round(sw * .027)
+    bw = round(metal * .9)
+    btns = ''.join(
+        f'<div class="btn" style="left:{x}px;top:{ptop + round(pw * t)}px;width:{bw}px;height:{round(pw * hh)}px"></div>'
+        for x, t, hh in [(pleft - bw + 1, .30, .07), (pleft - bw + 1, .46, .13), (pleft - bw + 1, .63, .13),
+                         (pleft + pw - 1, .52, .20)])
     return f'''<!doctype html><html lang="en"><meta charset="utf-8"><title>{name}</title>
 <style>
-@font-face{{font-family:Onest;src:url({p}fonts/onest-bold.ttf);font-weight:700}}
-@font-face{{font-family:Onest;src:url({p}fonts/onest-semibold.ttf);font-weight:600}}
-@font-face{{font-family:Onest;src:url({p}fonts/onest-regular.ttf);font-weight:400}}
-*{{box-sizing:border-box}}
-html,body{{margin:0;background:{bg};font-family:Onest,sans-serif;font-variant-numeric:tabular-nums}}
-.board{{width:{w}px;height:{h}px;position:relative;overflow:hidden;background:{bg}}}
-.glow{{position:absolute;left:50%;top:{ptop + ph * .35}px;width:{pw * 1.5}px;height:{pw * 1.5}px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,{.10 if fg == '#FFFFFF' else .55}),rgba(255,255,255,0))}}
-h1{{position:absolute;left:0;right:0;top:{h1_top}px;margin:0;text-align:center;color:{fg};font-size:{h1_size}px;line-height:1.04;letter-spacing:{-h1_size * 0.045}px;font-weight:700}}
-.phone{{position:absolute;left:{pleft}px;top:{ptop}px;width:{pw}px;height:{ph}px;padding:{bezel}px;border-radius:{round(pw * .16)}px;background:#0B0C10;
-  box-shadow:0 0 0 {max(3, round(pw * .007))}px #4A4E58,0 0 0 {max(4, round(pw * .010))}px #1C1E24,0 {round(60 * u)}px {round(120 * u)}px rgba(0,0,0,.38)}}
-.btn{{position:absolute;width:{round(9 * u)}px;background:#3A3D46;border-radius:{round(4 * u)}px}}
-.screen{{position:relative;width:{sw}px;height:{sh}px;border-radius:{round(pw * .13)}px;overflow:hidden;background:#FFFFFF}}
-.island{{position:absolute;left:50%;top:{round(sw * .028)}px;width:{round(sw * .31)}px;height:{round(sw * .09)}px;transform:translateX(-50%);background:#000;border-radius:999px;z-index:2}}
-.shot{{position:absolute;left:0;top:0;width:{SRC_W}px;height:{SRC_H}px;transform:scale({scale});transform-origin:0 0;background:#FFFFFF}}
-.shot>img{{display:block;width:{SRC_W}px;height:{SRC_H}px}}
-.slice{{position:absolute;left:0;width:{SRC_W}px}}
-.patch{{position:absolute}}
-.coin{{height:.8em;width:auto;vertical-align:-.08em;margin:0 .06em}}
-.mock{{position:absolute;right:66px;height:64px;padding-left:40px;display:flex;align-items:center;gap:16px;background:#FFFFFF;font-size:40px}}
-.gift{{position:absolute;right:115px;height:72px;padding:0 28px;display:flex;align-items:center;gap:12px;background:{TROPHY};border-radius:24px;color:{INK};font-size:40px;font-weight:700}}
-.gift svg{{width:40px;height:40px}}
-.cap{{position:absolute;left:14px;top:8px;font-size:38px;color:{TEXT3}}}
-.sub{{position:absolute;left:6px;top:4px;font-size:44px;line-height:75px;color:{TEXT2}}}
-.price{{position:absolute;left:2px;top:0;font-size:66px;line-height:66px;font-weight:700;color:#FFFFFF;letter-spacing:1px}}
-.hero{{position:absolute;left:8px;top:-8px;font-size:150px;line-height:150px;font-weight:700;color:#FFFFFF;letter-spacing:-2px}}
-.badge{{position:absolute;left:4px;top:2px;font-family:'Martian Mono',monospace;font-size:41px;line-height:46px}}
-.rk{{width:139px;padding-left:6px;font-size:40px;color:{TEXT3}}}
-.nm{{flex:1;font-size:46px;font-weight:700;color:{INK}}}
-.pc{{font-size:44px;font-weight:600;color:{GAIN};padding-right:10px}}
-.callout{{position:absolute;{c_x};top:{c_top}px;transform:rotate({tilt}deg);background:#FFFFFF;color:{INK};border-radius:{round(36 * u)}px;padding:{round(30 * u)}px {round(40 * u)}px;
-  box-shadow:0 {round(24 * u)}px {round(60 * u)}px rgba(12,14,20,.28),0 0 0 1px rgba(12,14,20,.05)}}
-.callout .label{{font-size:{round(30 * u)}px;font-weight:600;color:{TEXT3}}}
-.callout .big{{font-size:{round(64 * u)}px;font-weight:700;letter-spacing:{-1.5 * u}px;line-height:1.1;margin-top:{round(6 * u)}px}}
-.callout .big small{{font-size:{round(32 * u)}px;font-weight:600;color:{TEXT3};letter-spacing:0}}
-.callout .row{{display:flex;align-items:center;gap:{round(26 * u)}px}}
-.giftbig{{display:flex;align-items:center;justify-content:center;width:{round(104 * u)}px;height:{round(104 * u)}px;border-radius:{round(28 * u)}px;background:{TROPHY};color:{INK}}}
-.giftbig svg{{width:{round(58 * u)}px;height:{round(58 * u)}px}}
+{page_css(p, w, h, u)}
+h1{{top:{title_top}px;font-size:{title}px}}
+.sub{{top:{sub_top}px;font-size:{sub_size}px}}
+{frame_css('phone', pw, metal, bezel, radius, sw, sh)}
+.phone{{left:{pleft}px;top:{ptop}px}}
+.island{{position:absolute;left:50%;top:{island_t}px;width:{island_w}px;height:{island_h}px;transform:translateX(-50%);background:#000;border-radius:999px;z-index:2}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400&amp;display=swap" rel="stylesheet">
-<main class="board"><div class="glow"></div><h1>{headline}</h1>
-<div class="phone">
-<div class="btn" style="left:{-round(9 * u)}px;top:{round(ph * .14)}px;height:{round(ph * .04)}px"></div>
-<div class="btn" style="left:{-round(9 * u)}px;top:{round(ph * .21)}px;height:{round(ph * .07)}px"></div>
-<div class="btn" style="left:{-round(9 * u)}px;top:{round(ph * .30)}px;height:{round(ph * .07)}px"></div>
-<div class="btn" style="right:{-round(9 * u)}px;top:{round(ph * .24)}px;height:{round(ph * .11)}px"></div>
-<div class="screen"><div class="island"></div>{screen(name, src, p)}</div></div>
-{f'<div class="callout">{callout(kind, p)}</div>' if kind else ''}
+<main class="board"><div class="beam"></div><div class="texture"></div>
+<h1>{line1}<span>{line2}</span></h1>
+<p class="sub">{sub}</p>
+{btns}
+<div class="phone"><div class="bezel"><div class="screen"><div class="island"></div><img src="{p}source/{src}" alt="Sporty Stocks app screen"></div></div></div>
 </main></html>
 '''
 
 
-# iPad 13" (2064x2752): full iPad capture framed under the headline.
-TABLET = [
-    ('01-home', 'Your teams.<br>Your portfolio.', 'ipad-home.png'),
-    ('02-team', 'Buy shares.<br>Back your teams.', 'ipad-team.png'),
-    ('03-market', 'The stock market<br>game for sports fans.', 'ipad-market.png'),
-    ('04-game', 'Keep the streak.<br>Earn your coins.', 'ipad-game.png'),
-]
-TABLET_MOCK_Y = [1508, 1632, 1756, 1880, 2004]
-
-
-def tablet_board(name, headline, src):
-    overlay = ''
-    if name == '01-home':
-        rows = []
-        for y, (_old_y, amount, pct, gain) in zip(TABLET_MOCK_Y, HOME_MOCK):
-            color = '#1A7F36' if gain else '#C2410C'
-            sign = '+' if gain else '−'
-            rows.append(
-                f'<div class="mock" style="top:{y - 21}px">'
-                f'<span style="color:{color}">{sign}<img src="source/coin-green.svg" alt="">{amount}</span>'
-                f'<span style="color:{color}">({pct})</span></div>'
-            )
-        # Unrealized in the Performance card = sum of the mock moves above.
-        rows.append(
-            '<div class="perf" style="top:932px;height:54px;font-size:44px;font-weight:700;color:#1A7F36">'
-            '+<img src="source/coin-green.svg" alt="">45.94</div>'
-            '<div class="perf" style="top:994px;height:32px;font-size:25px;font-family:Martian Mono,monospace;color:#1A7F36">+9.25%</div>'
-        )
-        overlay = ''.join(rows)
+def tablet_board(name, line1, line2, sub, src):
+    _out, w, h = TABLET_SIZE
+    u = w / 2064
+    fw = round(w * .84)
+    metal, bezel = round(22 * u), round(34 * u)
+    radius = round(96 * u)
+    sw = fw - 2 * (metal + bezel)
+    sh = round(sw * TABLET_SRC[1] / TABLET_SRC[0])
+    ftop, fleft = round(700 * u), (w - fw) // 2
+    bw = round(metal * .9)
+    btns = (f'<div class="btn" style="left:{fleft + fw - round(fw * .14)}px;top:{ftop - bw + 1}px;width:{round(fw * .08)}px;height:{bw}px"></div>'
+            f'<div class="btn" style="left:{fleft + fw - 1}px;top:{ftop + round(fw * .08)}px;width:{bw}px;height:{round(fw * .06)}px"></div>'
+            f'<div class="btn" style="left:{fleft + fw - 1}px;top:{ftop + round(fw * .15)}px;width:{bw}px;height:{round(fw * .06)}px"></div>')
     return f'''<!doctype html><html lang="en"><meta charset="utf-8"><title>{name}</title>
 <style>
-@font-face{{font-family:Onest;src:url(../fonts/onest-bold.ttf);font-weight:700}}
-@font-face{{font-family:Onest;src:url(../fonts/onest-semibold.ttf);font-weight:600}}
-@font-face{{font-family:Onest;src:url(../fonts/onest-regular.ttf);font-weight:400}}
-*{{box-sizing:border-box}}
-html,body{{margin:0;background:#F2F3F6;color:#0C0E14;font-family:Onest,sans-serif}}
-.board{{width:2064px;height:2752px;position:relative;overflow:hidden;background:#F2F3F6}}
-.brand{{position:absolute;left:120px;top:60px;font-size:40px;font-weight:600;color:#5D6270}}
-h1{{position:absolute;left:120px;top:140px;margin:0;font-size:122px;line-height:1.06;letter-spacing:-5px;font-weight:700}}
-.frame{{position:absolute;left:198px;top:460px;width:1668px;height:2224px;border-radius:32px;overflow:hidden;background:#FFFFFF;box-shadow:0 0 0 2px #E2E4EA}}
-.shot{{position:absolute;left:0;top:0;width:2064px;height:2752px;transform:scale({1668 / 2064});transform-origin:0 0}}
-.shot>img{{display:block;width:2064px;height:2752px}}
-.mock{{position:absolute;right:43px;height:42px;padding-left:28px;display:flex;align-items:center;gap:11px;background:#FFFFFF;font-size:26px;font-weight:400;font-variant-numeric:tabular-nums}}
-.mock img{{height:.8em;width:auto;vertical-align:-.08em;margin:0 .06em}}
-.perf{{position:absolute;left:74px;width:340px;display:flex;align-items:center;background:#F2F3F6;font-variant-numeric:tabular-nums}}
-.perf img{{height:.8em;width:auto;margin:0 .06em}}
+{page_css('../', w, h, w / 1320)}
+h1{{top:{round(150 * u)}px;font-size:{round(196 * u)}px}}
+.sub{{top:{round(548 * u)}px;font-size:{round(66 * u)}px}}
+{frame_css('tablet', fw, metal, bezel, radius, sw, sh)}
+.tablet{{left:{fleft}px;top:{ftop}px}}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400&amp;display=swap" rel="stylesheet">
-<main class="board"><div class="brand">Sporty Stocks</div><h1>{headline}</h1>
-<div class="frame"><div class="shot"><img src="source/{src}" alt="Sporty Stocks iPad screen">{overlay}</div></div></main></html>
+<main class="board"><div class="beam"></div><div class="texture"></div>
+<h1>{line1}<span>{line2}</span></h1>
+<p class="sub">{sub}</p>
+{btns}
+<div class="tablet"><div class="bezel"><div class="screen"><img src="source/{src}" alt="Sporty Stocks iPad screen"></div></div></div>
+</main></html>
 '''
 
 
@@ -302,17 +176,18 @@ def render(html, png, w, h):
 
 
 def main():
-    for size, (out_dir, w, h, *_rest) in SIZES.items():
+    for size, (out_dir, w, h) in PHONE_SIZES.items():
         out_dir.mkdir(exist_ok=True)
-        for b in BOARDS:
-            html = out_dir / f'{b[0]}.html'
-            html.write_text(board(*b, size))
-            render(html, out_dir / f'{b[0]}.png', w, h)
-    tablet = HERE / 'tablet'
-    for name, headline, src in TABLET:
-        html = tablet / f'{name}.html'
-        html.write_text(tablet_board(name, headline, src))
-        render(html, tablet / f'{name}.png', 2064, 2752)
+        for name, *rest in BOARDS:
+            html = out_dir / f'{name}.html'
+            html.write_text(phone_board(name, *rest, size))
+            render(html, out_dir / f'{name}.png', w, h)
+    captions = {name: rest[:3] for name, *rest in BOARDS}
+    out_dir, w, h = TABLET_SIZE
+    for name, caption_from, src in TABLET:
+        html = out_dir / f'{name}.html'
+        html.write_text(tablet_board(name, *captions[caption_from], src))
+        render(html, out_dir / f'{name}.png', w, h)
 
 
 if __name__ == '__main__':

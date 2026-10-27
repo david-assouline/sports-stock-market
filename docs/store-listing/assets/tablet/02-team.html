@@ -1,21 +1,32 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>02-team</title>
 <style>
-@font-face{font-family:Onest;src:url(../fonts/onest-bold.ttf);font-weight:700}
+@font-face{font-family:Onest;src:url(../fonts/onest-black.ttf);font-weight:900}
 @font-face{font-family:Onest;src:url(../fonts/onest-semibold.ttf);font-weight:600}
-@font-face{font-family:Onest;src:url(../fonts/onest-regular.ttf);font-weight:400}
 *{box-sizing:border-box}
-html,body{margin:0;background:#F2F3F6;color:#0C0E14;font-family:Onest,sans-serif}
-.board{width:2064px;height:2752px;position:relative;overflow:hidden;background:#F2F3F6}
-.brand{position:absolute;left:120px;top:60px;font-size:40px;font-weight:600;color:#5D6270}
-h1{position:absolute;left:120px;top:140px;margin:0;font-size:122px;line-height:1.06;letter-spacing:-5px;font-weight:700}
-.frame{position:absolute;left:198px;top:460px;width:1668px;height:2224px;border-radius:32px;overflow:hidden;background:#FFFFFF;box-shadow:0 0 0 2px #E2E4EA}
-.shot{position:absolute;left:0;top:0;width:2064px;height:2752px;transform:scale(0.8081395348837209);transform-origin:0 0}
-.shot>img{display:block;width:2064px;height:2752px}
-.mock{position:absolute;right:43px;height:42px;padding-left:28px;display:flex;align-items:center;gap:11px;background:#FFFFFF;font-size:26px;font-weight:400;font-variant-numeric:tabular-nums}
-.mock img{height:.8em;width:auto;vertical-align:-.08em;margin:0 .06em}
-.perf{position:absolute;left:74px;width:340px;display:flex;align-items:center;background:#F2F3F6;font-variant-numeric:tabular-nums}
-.perf img{height:.8em;width:auto;margin:0 .06em}
+html,body{margin:0;background:#0A1120;font-family:Onest,sans-serif}
+.board{width:2064px;height:2752px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 70% 32% at 50% 6%,rgba(70,110,190,.28),rgba(70,110,190,0)),
+  linear-gradient(180deg,#0A1120,#13213B)}
+.texture{position:absolute;inset:0;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='2064' height='2752'><g stroke='rgba(255,255,255,.035)' stroke-width='3'><line x1='0' y1='385' x2='2064' y2='385'/><line x1='0' y1='776' x2='2064' y2='776'/><line x1='0' y1='1167' x2='2064' y2='1167'/><line x1='0' y1='1558' x2='2064' y2='1558'/><line x1='0' y1='1949' x2='2064' y2='1949'/><line x1='0' y1='2340' x2='2064' y2='2340'/><line x1='0' y1='2731' x2='2064' y2='2731'/></g><polyline points='0,2147 248,2036 454,2119 702,1816 949,1899 1197,1514 1445,1651 1692,1211 1899,1321 2064,991' fill='none' stroke='rgba(88,207,92,.10)' stroke-width='8' stroke-linejoin='round'/><polyline points='0,2147 248,2036 454,2119 702,1816 949,1899 1197,1514 1445,1651 1692,1211 1899,1321 2064,991' fill='none' stroke='rgba(255,255,255,.05)' stroke-width='94' stroke-linejoin='round' transform='translate(0 219)'/></svg>") 0 0/2064px 2752px no-repeat}
+.beam{position:absolute;left:-20%;top:-10%;width:140%;height:120%;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.035) 46%,rgba(255,255,255,0) 56%)}
+h1{position:absolute;left:0;right:0;margin:0;text-align:center;font-weight:900;text-transform:uppercase;
+  line-height:.94;letter-spacing:-.035em;color:#FFFFFF}
+h1 span{display:block;color:#58CF5C}
+.sub{position:absolute;left:0;right:0;margin:0;text-align:center;font-weight:600;color:#C3C9D6;letter-spacing:-.01em}
+h1{top:150px;font-size:196px}
+.sub{top:548px;font-size:66px}
+.tablet{position:absolute;width:1734px;border-radius:96px;padding:22px;background:linear-gradient(90deg,#6E7077 0%,#D9DADE 1.6%,#B9BBC1 4%,#CDCFD3 20%,#E4E5E8 50%,#CDCFD3 80%,#B9BBC1 96%,#D9DADE 98.4%,#6E7077 100%);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 66px 176px rgba(0,0,0,.5)}
+.tablet .bezel{border-radius:74px;padding:34px;background:#050608}
+.tablet .screen{position:relative;width:1622px;height:2163px;border-radius:40px;overflow:hidden;background:#FFFFFF}
+.tablet .screen>img{display:block;width:1622px;height:2163px}
+.btn{position:absolute;background:linear-gradient(180deg,#E6E7EA,#A9ABB1 45%,#D3D4D8);border-radius:7px}
+.tablet{left:165px;top:700px}
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400&amp;display=swap" rel="stylesheet">
-<main class="board"><div class="brand">Sporty Stocks</div><h1>Buy shares.<br>Back your teams.</h1>
-<div class="frame"><div class="shot"><img src="source/ipad-team.png" alt="Sporty Stocks iPad screen"></div></div></main></html>
+<main class="board"><div class="beam"></div><div class="texture"></div>
+<h1>Back your<span>team</span></h1>
+<p class="sub">Prices follow championship odds</p>
+<div class="btn" style="left:1656px;top:681px;width:139px;height:20px"></div><div class="btn" style="left:1898px;top:839px;width:20px;height:104px"></div><div class="btn" style="left:1898px;top:960px;width:20px;height:104px"></div>
+<div class="tablet"><div class="bezel"><div class="screen"><img src="source/ipad-team.png" alt="Sporty Stocks iPad screen"></div></div></div>
+</main></html>
