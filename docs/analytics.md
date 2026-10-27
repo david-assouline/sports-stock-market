@@ -38,9 +38,12 @@ the Firebase app-instance ID only.
 | `trade_buy` / `trade_sell` | Server confirmed the trade                                                                            | `ticker`, `sport` (sport name, e.g. `Hockey`), `quantity`, `amount_bucket`  |
 | `invite_shared`            | Share sheet reported "shared" (iOS; Android always reports it) or invite email accepted by the server | `method`: `share_sheet` \| `email`                                          |
 | `invite_redeemed`          | Referral code accepted                                                                                | `source`: `link` \| `code`; `status`: `completed` (bonus paid) \| `pending` |
-| `share_card_shared`        | Share sheet opened with an image card (expo-sharing cannot tell share from dismiss)                   | `card`: `sale` \| `rank` \| `position`                                      |
+| `share_card_shared`        | Share sheet opened with an image card (expo-sharing cannot tell share from dismiss)                   | `card`: `sale` \| `rank` \| `position` \| `draft`                           |
 | `challenge_complete`       | Reward celebration acknowledged (once per reward)                                                     | `title`: server catalogue name of the challenge                             |
 | `badge_earned`             | Same, for badges                                                                                      | `title`: server catalogue name of the badge                                 |
+| `draft_started`            | First pick of the day's Daily Draft saved                                                             | `signed_in`: `yes` \| `no`                                                  |
+| `draft_submitted`          | Fifth pick saved (the draft is in)                                                                    | `signed_in`; `longshots`: long shots picked, 0-5                            |
+| `draft_shared`             | Share sheet opened for a draft result (text with the result link; iOS adds the card image)            | `status`: `live` \| `final`                                                 |
 
 `amount_bucket` is the trade's Sporty Coin total in bands: `0`, `<10`,
 `10-49`, `50-99`, `100-499`, `500-999`, `1000+`. The exact total is never sent.
@@ -59,7 +62,7 @@ union in `analytics-events.ts` and to this table.
 To use parameters in GA4 reports (not just DebugView), register them once in
 GA4 → Admin → Custom definitions: event-scoped dimensions `method`, `ticker`,
 `sport`, `source`, `status`, `card`, `title`, `with_team`, `amount_bucket`,
-and a custom metric `quantity`.
+`signed_in`, and custom metrics `quantity` and `longshots`.
 
 `trade_complete` (side/league) was replaced by `trade_buy`/`trade_sell` on
 2026-10-04. Builds running older JavaScript still send the old event until
@@ -80,6 +83,22 @@ JavaScript was published for Android production on 2026-10-06 (update group
 `f9b4c5fd-ddb8-4728-9d31-e9129e73d35b`); installed build23 is compatible.
 Live delivery remains unverified. Normal Firebase event uploads may batch for
 approximately one hour; use DebugView for immediate device verification.
+
+## Website events
+
+The website sends GA4 custom events only from the Daily Draft (`/draft`),
+through `window.gtag`, which exists only in production
+(`src/components/google-analytics.tsx`). Same rules as the app: no IDs, no
+URLs, no free text.
+
+| Event             | When                                                    | Parameters                            |
+| ----------------- | ------------------------------------------------------- | ------------------------------------- |
+| `draft_started`   | First pick of the day's draft saved                     | `signed_in`: `no`                     |
+| `draft_submitted` | Fifth pick saved                                        | `signed_in`: `no`; `longshots`        |
+| `draft_shared`    | Share button on a result (native share sheet or copied) | `status`; `method`: `share` \| `copy` |
+| `draft_app_click` | "Play daily in the app" store badge area clicked        | `from`: `play` \| `result`            |
+
+Code: `src/app/draft/analytics.ts`.
 
 ## Crash reporting
 
@@ -154,15 +173,15 @@ App Tracking Transparency prompt is accepted. The prompt appears once, right
 after a player finishes onboarding (existing players see it on their next
 launch); `src/lib/meta.ts`. Review notes must say where it appears.
 
-| Data type                           | Linked to user | Tracking | Purposes                                                           | Why                                                    |
-| ----------------------------------- | -------------- | -------- | ------------------------------------------------------------------ | ------------------------------------------------------ |
-| Identifiers → User ID               | Yes            | No       | App Functionality, Analytics                                       | Account, and Crashlytics user ID on crash reports      |
-| Identifiers → Device ID             | Yes            | Yes      | Analytics, App Functionality, Developer's Advertising or Marketing | Firebase/Crashlytics IDs; IDFA and IDFV for Meta       |
-| Usage Data → Product Interaction    | No             | Yes      | Analytics, Developer's Advertising or Marketing                    | Screen views, events; Meta installs and app opens      |
-| Usage Data → Advertising Data       | No             | Yes      | Developer's Advertising or Marketing                               | Which Meta ad led to the install                       |
-| Diagnostics → Crash Data            | Yes            | No       | App Functionality                                                  | Crashlytics, tagged with the user ID                   |
-| Diagnostics → Other Diagnostic Data | Yes            | No       | App Functionality                                                  | Crashlytics device state, breadcrumbs, custom keys     |
-| Location → Coarse Location          | No             | Yes      | Analytics, Developer's Advertising or Marketing                    | GA and Meta derive city/country from the IP address    |
+| Data type                           | Linked to user | Tracking | Purposes                                                           | Why                                                 |
+| ----------------------------------- | -------------- | -------- | ------------------------------------------------------------------ | --------------------------------------------------- |
+| Identifiers → User ID               | Yes            | No       | App Functionality, Analytics                                       | Account, and Crashlytics user ID on crash reports   |
+| Identifiers → Device ID             | Yes            | Yes      | Analytics, App Functionality, Developer's Advertising or Marketing | Firebase/Crashlytics IDs; IDFA and IDFV for Meta    |
+| Usage Data → Product Interaction    | No             | Yes      | Analytics, Developer's Advertising or Marketing                    | Screen views, events; Meta installs and app opens   |
+| Usage Data → Advertising Data       | No             | Yes      | Developer's Advertising or Marketing                               | Which Meta ad led to the install                    |
+| Diagnostics → Crash Data            | Yes            | No       | App Functionality                                                  | Crashlytics, tagged with the user ID                |
+| Diagnostics → Other Diagnostic Data | Yes            | No       | App Functionality                                                  | Crashlytics device state, breadcrumbs, custom keys  |
+| Location → Coarse Location          | No             | Yes      | Analytics, Developer's Advertising or Marketing                    | GA and Meta derive city/country from the IP address |
 
 Not collected by these tools: precise location, contacts, purchases (Sporty
 Coins have no cash value), health, browsing history.

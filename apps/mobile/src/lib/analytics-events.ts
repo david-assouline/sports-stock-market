@@ -52,8 +52,13 @@ export type AnalyticsEvent =
     }
   | { name: 'share_card_shared'; card: ShareCardKind }
   | { name: 'challenge_complete' | 'badge_earned'; title: string }
+  /** Daily Draft: first pick of the day's draft made. */
+  | { name: 'draft_started'; signedIn: boolean }
+  /** Fifth pick saved; `longshots` is how many long shots were picked (0-5). */
+  | { name: 'draft_submitted'; signedIn: boolean; longshots: number }
+  | { name: 'draft_shared'; status: 'live' | 'final' }
 
-export type ShareCardKind = 'sale' | 'rank' | 'position'
+export type ShareCardKind = 'sale' | 'rank' | 'position' | 'draft'
 
 type Params = Record<string, string | number>
 
@@ -119,6 +124,15 @@ export function eventParams(event: AnalyticsEvent): Params {
     case 'challenge_complete':
     case 'badge_earned':
       return { title: short(event.title) }
+    case 'draft_started':
+      return { signed_in: event.signedIn ? 'yes' : 'no' }
+    case 'draft_submitted':
+      return {
+        signed_in: event.signedIn ? 'yes' : 'no',
+        longshots: Math.max(0, Math.min(5, Math.round(event.longshots))),
+      }
+    case 'draft_shared':
+      return { status: event.status }
   }
 }
 

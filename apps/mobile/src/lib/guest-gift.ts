@@ -1,13 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
-import * as Crypto from 'expo-crypto'
 import { useCallback, useEffect, useState } from 'react'
 
 import type { DailyShare } from '@/lib/game'
+import { getInstallToken } from '@/lib/install-token'
 import { errorMessage, supabase } from '@/lib/supabase'
 
 /**
  * A guest's first gift. The server draws and holds one team per install
- * token for 7 days; the device only keeps the token and what it was shown.
+ * token (see install-token.ts) for 7 days; the device keeps the token and
+ * what it was shown.
  * Nothing is granted until a new account claims it (see GameProvider).
  */
 const KEY = 'sporty.guest-gift.v1'
@@ -54,7 +55,8 @@ function live(gift: GuestGift | null): GuestGift | null {
 export async function drawGuestGift(): Promise<GuestGift | null> {
   const stored = live(await read())
   if (stored?.share) return stored
-  const token = stored?.token ?? Crypto.randomUUID()
+  // A record from before the shared install token keeps its own token.
+  const token = stored?.token ?? (await getInstallToken())
   const { data, error } = await supabase.rpc('draw_guest_gift', {
     p_token: token,
   })

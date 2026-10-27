@@ -61,6 +61,8 @@ export async function updateSession(request: NextRequest) {
     '/learn',
     '/glossary',
     '/compare',
+    // Daily Draft and its shared result pages (/draft/ID), played as a guest.
+    '/draft',
     '/delete-account',
     '/api/cron',
     '/api/webhooks',

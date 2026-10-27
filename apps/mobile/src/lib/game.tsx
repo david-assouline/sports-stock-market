@@ -28,6 +28,7 @@ import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
 import { useTheme } from '@/theme/theme'
 import type { TierCounts } from '@/lib/gift-odds'
+import { claimDrafts } from '@/lib/draft'
 import { claimGuestGift } from '@/lib/guest-gift'
 import { needsQuest, type GameQuests, type QuestKey } from '@/lib/quests'
 
@@ -231,6 +232,8 @@ export function GameProvider({ children }: { children: ReactNode }) {
         guestChecked.current = uid
         if (!(await claimGuestGift().catch(() => false)))
           guestChecked.current = null
+        // Drafts played as a guest on this install move to the account too.
+        void claimDrafts().catch(() => {})
       }
       const ticket = ++seq.current
       try {

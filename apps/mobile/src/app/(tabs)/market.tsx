@@ -18,6 +18,7 @@ import { TeamRow } from '@/components/team-row'
 import { TeamHighlightCard } from '@/components/team-highlight-card'
 import { Text } from '@/components/text'
 import { FilterChips, Screen, Segmented, StateNote } from '@/components/ui'
+import { DraftEntryCard } from '@/components/draft-entry-card'
 import { useAuth } from '@/lib/auth'
 import { useOptionalGame } from '@/lib/game'
 import { useMarket } from '@/lib/queries'
@@ -106,6 +107,7 @@ export default function MarketScreen() {
       </Text>
 
       {!session ? <GuestGiftCard /> : null}
+      {!session ? <DraftEntryCard /> : null}
       {!session ? (
         <View
           style={{

@@ -124,6 +124,7 @@ function Root() {
               contentStyle: { backgroundColor: c.bg },
             }}
           />
+          <Stack.Screen name="draft" />
           <Stack.Screen
             name="first-team"
             options={{

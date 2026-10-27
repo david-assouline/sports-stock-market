@@ -10,6 +10,7 @@ export function analyticsScreen(pathname: string): string | null {
     '/activity': 'activity',
     '/achievements': 'achievements',
     '/album': 'album',
+    '/draft': 'draft',
     '/edit-profile': 'edit_profile',
     '/feedback': 'feedback',
     '/onboarding': 'onboarding',

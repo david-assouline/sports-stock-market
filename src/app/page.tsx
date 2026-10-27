@@ -245,6 +245,12 @@ export default async function HomePage() {
             <p className="mt-3 text-sm text-text-3">
               Start with <Coins value={1000} />. Free to play. No cash value.
             </p>
+            <Link
+              href="/draft"
+              className="mt-4 inline-block text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80"
+            >
+              Or play today’s Daily Draft in your browser
+            </Link>
           </div>
           <figure className="mx-auto w-full max-w-[300px] sm:max-w-[320px]">
             <div className="overflow-hidden rounded-[2.8rem] border-[8px] border-[#292c34] bg-surface ring-1 ring-white/15">
