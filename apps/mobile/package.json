@@ -64,7 +64,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "update:production": "node scripts/publish-update.mjs production"
+    "update:production": "node scripts/publish-update.mjs production",
+    "upload:play": "node scripts/upload-play.mjs"
   },
   "private": true
 }
