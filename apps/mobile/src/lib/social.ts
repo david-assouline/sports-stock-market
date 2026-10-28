@@ -6,7 +6,14 @@ import { Alert } from 'react-native'
 
 import { API_URL, useAuth } from '@/lib/auth'
 import { inviteText, type InviteShareState } from '@/lib/invite-share'
-import { n, unwrap, useQuery, type League } from '@/lib/queries'
+import {
+  fetchMarket,
+  n,
+  unwrap,
+  useQuery,
+  type League,
+  type MarketTeam,
+} from '@/lib/queries'
 import { playerName } from '@/lib/player-name'
 import { supabase } from '@/lib/supabase'
 
@@ -27,6 +34,8 @@ export interface LeaderRow {
   gainPct: number
   isMe: boolean
   isFollowing: boolean
+  /** Their biggest position by current value, for the row's crest. */
+  topTeam?: MarketTeam
 }
 
 export interface PlayerHolding {
@@ -113,6 +122,50 @@ async function withAvatars<T extends { userId: string }>(
   return rows.map((row) => ({ ...row, avatarKey: avatars[row.userId] }))
 }
 
+/**
+ * Each player's biggest holding by current value. Holdings are public game
+ * data; a failed read just leaves the plain avatars.
+ */
+async function withTopTeams<T extends { userId: string }>(
+  rows: T[]
+): Promise<(T & { topTeam?: MarketTeam })[]> {
+  if (!rows.length) return rows
+  try {
+    const ids = rows.map((row) => row.userId)
+    const [market, holdings] = await Promise.all([
+      fetchMarket(),
+      (async () => {
+        // PostgREST caps a response at 1000 rows, so page through.
+        const all: { user_id: string; team_id: string; quantity: number }[] = []
+        for (let from = 0; ; from += 1000) {
+          const page = await unwrap(
+            supabase
+              .from('holdings')
+              .select('user_id, team_id, quantity')
+              .in('user_id', ids)
+              .order('id')
+              .range(from, from + 999)
+          )
+          all.push(...page)
+          if (page.length < 1000) return all
+        }
+      })(),
+    ])
+    const teams = new Map(market.map((t) => [t.id, t]))
+    const top = new Map<string, { team: MarketTeam; value: number }>()
+    for (const h of holdings) {
+      const team = teams.get(h.team_id)
+      if (!team) continue
+      const value = n(h.quantity) * team.price
+      const best = top.get(h.user_id)
+      if (!best || value > best.value) top.set(h.user_id, { team, value })
+    }
+    return rows.map((row) => ({ ...row, topTeam: top.get(row.userId)?.team }))
+  } catch {
+    return rows
+  }
+}
+
 export function useLeaderboard(period: Period, scope: Scope, limit = 50) {
   return useQuery(
     `leaderboard:${period}:${scope}:${limit}`,
@@ -127,7 +180,7 @@ export function useLeaderboard(period: Period, scope: Scope, limit = 50) {
         ),
         myBlockedIds(),
       ])
-      return withAvatars(
+      const board = await withAvatars(
         (
           rows as {
             rank: number
@@ -150,6 +203,7 @@ export function useLeaderboard(period: Period, scope: Scope, limit = 50) {
           }))
           .filter((r) => !blocked.has(r.userId))
       )
+      return withTopTeams(board)
     }
   )
 }

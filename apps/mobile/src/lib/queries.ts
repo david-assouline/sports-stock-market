@@ -166,7 +166,7 @@ function toMarketTeam(r: MarketRow): MarketTeam {
   }
 }
 
-async function fetchMarket(): Promise<MarketTeam[]> {
+export async function fetchMarket(): Promise<MarketTeam[]> {
   const rows = await unwrap(supabase.rpc('get_market'))
   return (rows as MarketRow[]).map(toMarketTeam)
 }

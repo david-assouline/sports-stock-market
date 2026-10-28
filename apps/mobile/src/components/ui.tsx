@@ -8,6 +8,7 @@ import {
   RefreshControl,
   ScrollView,
   View,
+  type ScrollViewProps,
   type ViewStyle,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -23,16 +24,20 @@ export function Screen({
   children,
   refreshing,
   onRefresh,
+  onScroll,
 }: {
   children: ReactNode
   refreshing?: boolean
   onRefresh?: () => void
+  onScroll?: ScrollViewProps['onScroll']
 }) {
   const { c } = useTheme()
   const insets = useSafeAreaInsets()
   const bottom = useTabBarClearance()
   return (
     <ScrollView
+      onScroll={onScroll}
+      scrollEventThrottle={onScroll ? 32 : undefined}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       automaticallyAdjustKeyboardInsets
