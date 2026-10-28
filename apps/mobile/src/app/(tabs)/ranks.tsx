@@ -149,7 +149,9 @@ function RanksScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Screen
-        refreshing={board.refreshing}
+        // Only a refetch of a board already on screen shows the pull spinner;
+        // a new board's first load would push the filter row under the header.
+        refreshing={board.refreshing && !board.loading}
         onRefresh={board.refresh}
         onScroll={(e) => {
           scrollY.current = e.nativeEvent.contentOffset.y
@@ -213,7 +215,7 @@ function RanksScreen() {
           </Pressable>
         </View>
 
-        {me && !meOnPodium ? (
+        {me && !meOnPodium && !followsNobody ? (
           <View
             style={{
               backgroundColor: c.surface,
