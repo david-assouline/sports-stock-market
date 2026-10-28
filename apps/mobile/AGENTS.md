@@ -31,7 +31,7 @@ Run lint and typecheck before declaring any task done.
 
 ## Building with EAS
 
-Store builds run locally with `eas build --local`, and uploads go straight to the stores (`npm run upload:play` for Android; Transporter or `xcrun altool` for iOS), not through EAS cloud build/submit. See the Mobile App section of the root CLAUDE.md. Over-the-air updates still use `eas update` (`npm run update:production`). Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
+Store builds run locally with `eas build --local`, and uploads go straight to the stores (`npm run upload:play` for Android; `npm run upload:appstore` for iOS), not through EAS cloud build/submit. See the Mobile App section of the root CLAUDE.md. Over-the-air updates still use `eas update` (`npm run update:production`). Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
