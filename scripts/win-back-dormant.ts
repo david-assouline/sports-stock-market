@@ -1,7 +1,8 @@
 /**
- * Win-back email: dry run only.
+ * Win-back email.
  *
- *   npx tsx scripts/win-back-dormant.ts [--dry-run] [--sample-out <file.html>]
+ *   npx tsx scripts/win-back-dormant.ts [--sample-out <file.html>]
+ *   npx tsx scripts/win-back-dormant.ts --send --confirm <eligible count>
  *
  * Selects dormant players: signed up between --from and --to (default
  * 2026-02-01 to 2026-10-01, i.e. Feb-Sep 2026), never opened the new app (no
@@ -9,10 +10,11 @@
  * turned email off (users.email_notifications). House accounts are skipped.
  * Prints counts and writes one rendered sample to --sample-out.
  *
- * This script cannot send email. Sending waits for the owner's legal check;
- * a send step would be added deliberately after that, not switched on by a
- * flag here. Reads use the service role and are paginated: PostgREST caps a
- * response at 1000 rows.
+ * Without --send nothing is sent. --send also needs --confirm with the exact
+ * eligible count from a dry run, so a changed audience stops the send. Each
+ * player's email carries a Resend idempotency key, so a rerun within 24h
+ * skips anyone already emailed. Reads use the service role and are
+ * paginated: PostgREST caps a response at 1000 rows.
  */
 
 import { writeFileSync } from 'node:fs'
@@ -20,6 +22,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { config } from 'dotenv'
+import { Resend } from 'resend'
 import { z } from 'zod'
 import { renderWinBackEmail } from '../src/lib/email/win-back'
 import {
@@ -30,12 +33,17 @@ import {
 const SITE_URL = 'https://sportystocks.com'
 const PAGE = 1000
 const CHUNK = 100
+const FROM = 'Sporty Stocks <notifications@sportystocks.com>'
+const CAMPAIGN = 'win-back-2026-10'
+// Resend's default limit is 2 requests a second.
+const SEND_GAP_MS = 600
 // Stands in for a real player in the sample's unsubscribe links, so the file
 // on disk never holds a working link for anyone.
 const SAMPLE_USER_ID = '00000000-0000-4000-8000-000000000000'
 
 const argsSchema = z.object({
   send: z.boolean(),
+  confirm: z.coerce.number().int().positive().optional(),
   from: z.iso.date(),
   to: z.iso.date(),
   sampleOut: z.string().min(1),
@@ -48,6 +56,7 @@ function parseArgs(argv: string[]) {
   }
   return argsSchema.parse({
     send: argv.includes('--send'),
+    confirm: value('--confirm'),
     from: value('--from') ?? '2026-02-01',
     to: value('--to') ?? '2026-10-01',
     sampleOut: value('--sample-out') ?? join(tmpdir(), 'win-back-sample.html'),
@@ -169,7 +178,12 @@ async function select(db: SupabaseClient, from: string, to: string) {
     noHoldings: 0,
     eligible: 0,
   }
-  const eligible: { id: string; teamCount: number; value: number }[] = []
+  const eligible: {
+    id: string
+    email: string
+    teamCount: number
+    value: number
+  }[] = []
   for (const user of users) {
     const portfolio = portfolios.get(user.id)
     if (!user.email?.trim()) counts.noEmail++
@@ -181,6 +195,7 @@ async function select(db: SupabaseClient, from: string, to: string) {
       counts.eligible++
       eligible.push({
         id: user.id,
+        email: user.email.trim(),
         teamCount: portfolio.teams.size,
         value: Math.round(portfolio.value * 100) / 100,
       })
@@ -191,19 +206,13 @@ async function select(db: SupabaseClient, from: string, to: string) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2))
-  if (args.send) {
-    console.error(
-      'Sending is not available: the owner needs a legal check first. Nothing was sent.'
-    )
-    process.exitCode = 1
-    return
-  }
 
   config({ path: '.env.local', quiet: true })
   const env = z
     .object({
       NEXT_PUBLIC_SUPABASE_URL: z.url(),
       SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+      RESEND_API_KEY: z.string().min(1).optional(),
     })
     .parse(process.env)
   const db = createClient(
@@ -213,6 +222,7 @@ async function main() {
   )
 
   const { counts, eligible } = await select(db, args.from, args.to)
+  if (args.send) return send(env, eligible, args.confirm)
   console.log(
     `Win-back dry run, signed up ${args.from} to ${args.to} (exclusive)`
   )
@@ -258,9 +268,55 @@ async function main() {
   console.log(`Would email ${eligible.length} players. Nothing was sent.`)
 }
 
+async function send(
+  env: { SUPABASE_SERVICE_ROLE_KEY: string; RESEND_API_KEY?: string },
+  eligible: { id: string; email: string; teamCount: number; value: number }[],
+  confirm: number | undefined
+) {
+  if (!env.RESEND_API_KEY) throw new Error('RESEND_API_KEY is not set.')
+  if (confirm !== eligible.length)
+    throw new Error(
+      `--confirm ${confirm ?? '(missing)'} does not match ${eligible.length} eligible players; rerun the dry run.`
+    )
+  const resend = new Resend(env.RESEND_API_KEY)
+  const secret = env.SUPABASE_SERVICE_ROLE_KEY
+  let sent = 0
+  const failed: string[] = []
+  for (const player of eligible) {
+    const oneClick = unsubscribeOneClickUrl(SITE_URL, player.id, secret)
+    const email = renderWinBackEmail({
+      teamCount: player.teamCount,
+      portfolioValue: player.value,
+      unsubscribeUrl: unsubscribePageUrl(SITE_URL, player.id, secret),
+      oneClickUnsubscribeUrl: oneClick,
+      appUrl: SITE_URL,
+    })
+    const { error } = await resend.emails.send(
+      {
+        from: FROM,
+        to: [player.email],
+        subject: email.subject,
+        html: email.html,
+        text: email.text,
+        headers: email.headers,
+      },
+      { idempotencyKey: `${CAMPAIGN}/${player.id}` }
+    )
+    // Player ids only in logs, never addresses.
+    if (error) failed.push(`${player.id}: ${error.message}`)
+    else sent++
+    await new Promise((resolve) => setTimeout(resolve, SEND_GAP_MS))
+  }
+  console.log(`Sent ${sent} of ${eligible.length}.`)
+  if (failed.length) {
+    console.error(`Failed ${failed.length}:\n${failed.join('\n')}`)
+    process.exitCode = 1
+  }
+}
+
 void main().catch((error: unknown) => {
   console.error(
-    'Win-back dry run failed; nothing was sent.',
+    'Win-back run failed.',
     error instanceof Error ? error.message : error
   )
   process.exitCode = 1
