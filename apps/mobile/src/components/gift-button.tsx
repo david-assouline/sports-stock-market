@@ -83,7 +83,7 @@ export function GiftButton() {
 }
 
 /**
- * Today's free share, front and center on Home until it's opened. The header
+ * Today's share, front and center on Home until it's opened. The header
  * icon stays for everything else waiting in the inbox.
  */
 export function GiftCard() {
@@ -94,7 +94,7 @@ export function GiftCard() {
     <Pressable
       testID="gift-card"
       accessibilityRole="button"
-      accessibilityLabel="Open today's free share"
+      accessibilityLabel="Open today's share"
       onPress={openGifts}
       style={({ pressed }) => ({
         flexDirection: 'row',
@@ -108,7 +108,7 @@ export function GiftCard() {
     >
       <Icon name="gift" size={26} color={c.text} />
       <Text variant="label" weight="700" style={{ flex: 1 }}>
-        Today’s free share is ready
+        Today’s share is ready
       </Text>
       <View
         style={{

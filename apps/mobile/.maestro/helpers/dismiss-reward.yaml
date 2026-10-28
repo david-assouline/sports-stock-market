@@ -8,7 +8,7 @@ appId: com.sportystocks.twa
       - assertVisible: 'Added to your portfolio.'
       - tapOn: 'Continue'
       - extendedWaitUntil:
-          notVisible: 'Today’s free share'
+          notVisible: 'Today’s share'
           timeout: 15000
 - runFlow:
     when:

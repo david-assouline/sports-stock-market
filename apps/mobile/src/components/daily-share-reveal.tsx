@@ -391,8 +391,8 @@ export function DailyShareReveal({
         {source === 'daily'
           ? revealed
             ? quantity > 1
-              ? 'Today’s free shares'
-              : 'Today’s free share'
+              ? 'Today’s shares'
+              : 'Today’s share'
             : quantity > 1
               ? (name ?? 'Your daily gift is ready.')
               : 'Your daily share is ready.'
@@ -401,13 +401,13 @@ export function DailyShareReveal({
             : source === 'sent' && !revealed
               ? `${share.from ?? name ?? 'A friend'} sent you a share.`
               : source === 'guest' && !revealed
-                ? 'Your free share is ready.'
+                ? 'Your share is ready.'
                 : source === 'quest' && !revealed && name === 'Daily quests'
                   ? 'Your quest gift is ready.'
                   : revealed
                     ? quantity > 1
-                      ? 'Your free shares'
-                      : 'Your free share'
+                      ? 'Your shares'
+                      : 'Your share'
                     : source === 'referral'
                       ? joined
                         ? 'Your invite gift is here.'

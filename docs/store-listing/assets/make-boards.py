@@ -26,7 +26,7 @@ NAVY_TOP, NAVY_BOTTOM = '#0A1120', '#13213B'
 
 # file, title line 1, title line 2, subtitle, phone capture
 BOARDS = [
-    ('01-home', 'Free shares', 'every day', 'A sports stock market game. Nothing to buy.', 'home.png'),
+    ('01-home', 'A new share', 'every day', 'Spin the reel for a random team', 'home.png'),
     ('02-team', 'Back your', 'team', 'Prices follow championship odds', 'team.png'),
     ('03-market', 'Every team', 'one market', 'Football, basketball, hockey and baseball', 'market.png'),
     ('04-ranks', 'Beat your', 'friends', 'Daily, weekly and all-time leaderboards', 'ranks.png'),
@@ -35,9 +35,9 @@ BOARDS = [
 ]
 
 # Apple rejects screenshots that mention price, and counts "free" as price
-# (guideline 2.3.7, Oct 2026). The home and invite captures say "free share"
-# in the app itself, so the App Store sets leave them out and renumber.
-APPLE_BOARDS = ['02-team', '03-market', '04-ranks', '05-game']
+# (guideline 2.3.7, Oct 2026). The invite capture says "free shares" in the
+# app itself, so the App Store sets leave it out and renumber.
+APPLE_BOARDS = ['01-home', '02-team', '03-market', '04-ranks', '05-game']
 
 # iPad (App Store only): file, board it borrows its caption from, capture in
 # tablet/source/

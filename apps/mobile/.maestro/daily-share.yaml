@@ -57,7 +57,7 @@ tags:
 - tapOn: 'Reveal your daily share'
 # The reel spins for about six seconds before landing on the granted team.
 - extendedWaitUntil:
-    visible: 'Today’s free share'
+    visible: 'Today’s share'
     timeout: 15000
 - assertVisible: 'You got 1 .* share'
 - assertVisible: 'Added to your portfolio.'

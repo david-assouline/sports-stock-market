@@ -58,7 +58,7 @@ export function GuestGiftCard() {
         <Text variant="label" weight="700" style={{ flex: 1 }}>
           {share && gift?.revealed
             ? `Sign up to keep your ${share.teamName} share`
-            : 'Your free share is ready'}
+            : 'Your share is ready'}
         </Text>
         <Button
           label={share && gift?.revealed ? 'Sign up' : 'Open'}
