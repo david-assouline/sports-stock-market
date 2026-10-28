@@ -34,12 +34,17 @@ BOARDS = [
     ('06-invite', 'Bring your', 'crew', 'You each get 25 free shares', 'invite.png'),
 ]
 
-# iPad: file, board it borrows its caption from, capture in tablet/source/
+# Apple rejects screenshots that mention price, and counts "free" as price
+# (guideline 2.3.7, Oct 2026). The home and invite captures say "free share"
+# in the app itself, so the App Store sets leave them out and renumber.
+APPLE_BOARDS = ['02-team', '03-market', '04-ranks', '05-game']
+
+# iPad (App Store only): file, board it borrows its caption from, capture in
+# tablet/source/
 TABLET = [
-    ('01-home', '01-home', 'ipad-home.png'),
-    ('02-team', '02-team', 'ipad-team.png'),
-    ('03-market', '03-market', 'ipad-market.png'),
-    ('04-game', '05-game', 'ipad-game.png'),
+    ('01-team', '02-team', 'ipad-team.png'),
+    ('02-market', '03-market', 'ipad-market.png'),
+    ('03-game', '05-game', 'ipad-game.png'),
 ]
 
 PHONE_SIZES = {
@@ -178,7 +183,11 @@ def render(html, png, w, h):
 def main():
     for size, (out_dir, w, h) in PHONE_SIZES.items():
         out_dir.mkdir(exist_ok=True)
-        for name, *rest in BOARDS:
+        boards = BOARDS
+        if size != 'play':
+            boards = [(f'{i:02d}-{b[0][3:]}', *b[1:])
+                      for i, b in enumerate((b for b in BOARDS if b[0] in APPLE_BOARDS), 1)]
+        for name, *rest in boards:
             html = out_dir / f'{name}.html'
             html.write_text(phone_board(name, *rest, size))
             render(html, out_dir / f'{name}.png', w, h)
