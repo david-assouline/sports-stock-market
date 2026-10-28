@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
+import { getAppAnalytics } from '@/lib/services/app-analytics-report'
 import { sendDailyAppDigest } from '@/lib/services/daily-app-digest'
 import { digestWindow } from '@/lib/services/daily-app-digest-format'
 
@@ -23,6 +24,9 @@ export async function GET(request: NextRequest) {
       reason: 'Production cron only',
     })
   const now = new Date()
+  // Checks the GA4 connection for yesterday's numbers; sends nothing.
+  if (request.nextUrl.searchParams.get('check') === 'analytics')
+    return NextResponse.json(await getAppAnalytics(digestWindow(now).day))
   // Authenticated manual invocation can deliver immediately; ordinary cron waits until 11:00 Toronto.
   if (
     !digestWindow(now).due &&

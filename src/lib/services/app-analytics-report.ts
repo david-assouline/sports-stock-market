@@ -24,6 +24,35 @@ const reportSchema = z.object({
 })
 const base64 = (value: unknown) =>
   Buffer.from(JSON.stringify(value)).toString('base64url')
+// A ReportError's message is safe to show in the email: it names the failing
+// step, never a key or a Google response body.
+class ReportError extends Error {}
+
+/**
+ * The key file as pasted into Vercel. Accepts the raw JSON, JSON that was
+ * stringified a second time, or base64 of the JSON, and a private key whose
+ * newlines arrived as a literal backslash-n.
+ */
+function readAccount(raw: string) {
+  const attempts = [raw.trim(), Buffer.from(raw.trim(), 'base64').toString()]
+  for (const text of attempts) {
+    try {
+      let value: unknown = JSON.parse(text)
+      if (typeof value === 'string') value = JSON.parse(value)
+      const account = accountSchema.safeParse(value)
+      if (account.success)
+        return {
+          ...account.data,
+          private_key: account.data.private_key.replace(/\\n/g, '\n'),
+        }
+    } catch {
+      // Try the next encoding.
+    }
+  }
+  throw new ReportError(
+    'GA4 key in GA4_SERVICE_ACCOUNT_JSON could not be read as a service account JSON file.'
+  )
+}
 export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
   if (!process.env.GA4_SERVICE_ACCOUNT_JSON)
     return {
@@ -31,14 +60,20 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
       reason: 'GA4 reporting credentials are not configured.',
     }
   try {
-    const account = accountSchema.parse(
-      JSON.parse(process.env.GA4_SERVICE_ACCOUNT_JSON)
-    )
+    const account = readAccount(process.env.GA4_SERVICE_ACCOUNT_JSON)
     const now = Math.floor(Date.now() / 1000)
     const input = `${base64({ alg: 'RS256', typ: 'JWT' })}.${base64({ iss: account.client_email, scope: 'https://www.googleapis.com/auth/analytics.readonly', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })}`
     const signer = createSign('RSA-SHA256')
     signer.update(input)
-    const assertion = `${input}.${signer.sign(account.private_key, 'base64url')}`
+    let signature: string
+    try {
+      signature = signer.sign(account.private_key, 'base64url')
+    } catch {
+      throw new ReportError(
+        'GA4 private key in GA4_SERVICE_ACCOUNT_JSON is not a valid PEM key.'
+      )
+    }
+    const assertion = `${input}.${signature}`
     const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -49,7 +84,15 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
       signal: AbortSignal.timeout(12000),
       cache: 'no-store',
     })
-    if (!tokenResponse.ok) throw new Error('GA4 authentication failed.')
+    if (!tokenResponse.ok) {
+      // Google's error code (e.g. invalid_grant) says why; it holds no secret.
+      const body = z
+        .object({ error: z.string().max(60) })
+        .safeParse(await tokenResponse.json().catch(() => null))
+      throw new ReportError(
+        `Google rejected the GA4 service account (HTTP ${tokenResponse.status}${body.success ? `, ${body.data.error}` : ''}); the key may be deleted or disabled.`
+      )
+    }
     const token = z
       .object({ access_token: z.string() })
       .parse(await tokenResponse.json())
@@ -79,7 +122,7 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
         }
       )
       if (!response.ok)
-        throw new Error(
+        throw new ReportError(
           `GA4 reporting unavailable (HTTP ${response.status}); check API enablement and property Reader access.`
         )
       return reportSchema.parse(await response.json())
@@ -131,8 +174,7 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
     return {
       available: false,
       reason:
-        error instanceof Error &&
-        error.message.startsWith('GA4 reporting unavailable')
+        error instanceof ReportError
           ? error.message
           : 'GA4 authentication or reporting failed; check server configuration.',
     }
