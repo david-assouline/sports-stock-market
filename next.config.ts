@@ -8,9 +8,11 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // One host for search engines: www goes to the apex domain. First, so
-      // old www links still reach the redirects below.
+      // old www links still reach the redirects below. /.well-known stays on
+      // www: Android and iOS refuse redirects when verifying app links, so the
+      // www invite links would open the browser instead of the app.
       {
-        source: '/:path*',
+        source: '/:path((?!\\.well-known/).*)',
         has: [{ type: 'host', value: 'www.sportystocks.com' }],
         destination: 'https://sportystocks.com/:path*',
         permanent: true,
