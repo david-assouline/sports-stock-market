@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>03-market</title>
+<style>
+@font-face{font-family:Onest;src:url(../../../fonts/onest-black.ttf);font-weight:900}
+@font-face{font-family:Onest;src:url(../../../fonts/onest-semibold.ttf);font-weight:600}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0A1120;font-family:Onest,sans-serif}
+.board{width:1320px;height:2868px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 70% 32% at 50% 6%,rgba(70,110,190,.28),rgba(70,110,190,0)),
+  linear-gradient(180deg,#0A1120,#13213B)}
+.texture{position:absolute;inset:0;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1320' height='2868'><g stroke='rgba(255,255,255,.035)' stroke-width='2'><line x1='0' y1='402' x2='1320' y2='402'/><line x1='0' y1='652' x2='1320' y2='652'/><line x1='0' y1='902' x2='1320' y2='902'/><line x1='0' y1='1152' x2='1320' y2='1152'/><line x1='0' y1='1402' x2='1320' y2='1402'/><line x1='0' y1='1652' x2='1320' y2='1652'/><line x1='0' y1='1902' x2='1320' y2='1902'/><line x1='0' y1='2152' x2='1320' y2='2152'/><line x1='0' y1='2402' x2='1320' y2='2402'/><line x1='0' y1='2652' x2='1320' y2='2652'/></g><polyline points='0,2237 158,2122 290,2208 449,1893 607,1979 766,1577 924,1721 1082,1262 1214,1377 1320,1032' fill='none' stroke='rgba(88,207,92,.10)' stroke-width='5' stroke-linejoin='round'/><polyline points='0,2237 158,2122 290,2208 449,1893 607,1979 766,1577 924,1721 1082,1262 1214,1377 1320,1032' fill='none' stroke='rgba(255,255,255,.05)' stroke-width='60' stroke-linejoin='round' transform='translate(0 140)'/></svg>") 0 0/1320px 2868px no-repeat}
+.beam{position:absolute;left:-20%;top:-10%;width:140%;height:120%;
+  background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.035) 46%,rgba(255,255,255,0) 56%)}
+h1{position:absolute;left:0;right:0;margin:0;text-align:center;font-weight:900;text-transform:uppercase;
+  line-height:.94;letter-spacing:-.035em;color:#FFFFFF}
+h1 span{display:block;color:#58CF5C}
+.sub{position:absolute;left:0;right:0;margin:0;text-align:center;font-weight:600;color:#C3C9D6;letter-spacing:-.01em}
+h1{top:170px;font-size:156px}
+.sub{top:498px;font-size:54px}
+.phone{position:absolute;width:1109px;border-radius:183px;padding:20px;background:linear-gradient(90deg,#6E7077 0%,#D9DADE 1.6%,#B9BBC1 4%,#CDCFD3 20%,#E4E5E8 50%,#CDCFD3 80%,#B9BBC1 96%,#D9DADE 98.4%,#6E7077 100%);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 60px 160px rgba(0,0,0,.5)}
+.phone .bezel{border-radius:163px;padding:23px;background:#050608}
+.phone .screen{position:relative;width:1023px;height:2224px;border-radius:140px;overflow:hidden;background:#FFFFFF}
+.phone .screen>img{display:block;width:1023px;height:2224px}
+.btn{position:absolute;background:linear-gradient(180deg,#E6E7EA,#A9ABB1 45%,#D3D4D8);border-radius:6px}
+.phone{left:105px;top:690px}
+.island{position:absolute;left:50%;top:28px;width:317px;height:94px;transform:translateX(-50%);background:#000;border-radius:999px;z-index:2}
+</style>
+<main class="board"><div class="beam"></div><div class="texture"></div>
+<h1>Every team<span>one market</span></h1>
+<p class="sub">Football, basketball, hockey and baseball</p>
+<div class="btn" style="left:88px;top:1023px;width:18px;height:78px"></div><div class="btn" style="left:88px;top:1200px;width:18px;height:144px"></div><div class="btn" style="left:88px;top:1389px;width:18px;height:144px"></div><div class="btn" style="left:1213px;top:1267px;width:18px;height:222px"></div>
+<div class="phone"><div class="bezel"><div class="screen"><div class="island"></div><img src="../../../source/market.png" alt="Sporty Stocks app screen"></div></div></div>
+</main></html>

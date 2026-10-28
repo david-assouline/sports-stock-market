@@ -13,9 +13,11 @@ Outputs (HTML board + PNG rendered by headless Chrome):
 Captures are used as-is, never painted over. Phone captures are 1206x2622 in
 source/; iPad captures are 2064x2752 in tablet/source/. To refresh the boards,
 replace those files (same names) and run: python3 make-boards.py
+Custom product page sets (cpp/): python3 make-boards.py cpp
 """
 import pathlib
 import subprocess
+import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -38,6 +40,16 @@ BOARDS = [
 # (guideline 2.3.7, Oct 2026). The invite capture says "free shares" in the
 # app itself, so the App Store sets leave it out and renumber.
 APPLE_BOARDS = ['01-home', '02-team', '03-market', '04-ranks', '05-game']
+
+# App Store custom product pages for the tagline test: each leads with its own
+# tagline board, then the regular App Store boards minus the one whose capture
+# it reuses. Written to cpp/<page>/iphone-69 and cpp/<page>/iphone.
+CUSTOM_PAGES = {
+    'wall-street': ('01-tagline', 'Wall Street', 'for sports',
+                    'Buy and sell teams as their odds move', 'market.png'),
+    'own-your-teams': ('01-tagline', 'Own the teams', 'you believe in',
+                       'Back them before everyone else does', 'team.png'),
+}
 
 # iPad (App Store only): file, board it borrows its caption from, capture in
 # tablet/source/
@@ -104,9 +116,10 @@ def frame_css(cls, fw, metal, bezel, radius, sw, sh):
 .btn{{position:absolute;background:{TITANIUM_V};border-radius:{max(2, metal // 3)}px}}'''
 
 
-def phone_board(name, line1, line2, sub, src, size):
+def phone_board(name, line1, line2, sub, src, size, p=None):
     out_dir, w, h = PHONE_SIZES[size]
-    p = '' if out_dir == HERE else '../'
+    if p is None:
+        p = '' if out_dir == HERE else '../'
     u = w / 1320
     title, title_top = round(156 * u), round(170 * u)
     sub_size, sub_top = round(54 * u), round(498 * u)
@@ -180,7 +193,25 @@ def render(html, png, w, h):
     print(png.relative_to(HERE))
 
 
+def custom_pages():
+    apple = [b for b in BOARDS if b[0] in APPLE_BOARDS]
+    for page, lead in CUSTOM_PAGES.items():
+        rest = [b for b in apple if b[4] != lead[4]]
+        boards = [lead] + [(f'{i:02d}-{b[0][3:]}', *b[1:]) for i, b in enumerate(rest, 2)]
+        for size in ('iphone-69', 'iphone'):
+            _dir, w, h = PHONE_SIZES[size]
+            out_dir = HERE / 'cpp' / page / size
+            out_dir.mkdir(parents=True, exist_ok=True)
+            for name, *caption in boards:
+                html = out_dir / f'{name}.html'
+                html.write_text(phone_board(name, *caption, size, p='../../../'))
+                render(html, out_dir / f'{name}.png', w, h)
+
+
 def main():
+    if sys.argv[1:] == ['cpp']:
+        custom_pages()
+        return
     for size, (out_dir, w, h) in PHONE_SIZES.items():
         out_dir.mkdir(exist_ok=True)
         boards = BOARDS
