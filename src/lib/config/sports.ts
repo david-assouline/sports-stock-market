@@ -66,7 +66,9 @@ export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
   },
   MLB: {
     sport: 'MLB',
-    isActive: true,
+    // Off since the 2026 World Series was paid out (Brewers, 2026-10-28).
+    // Turn back on, together with sport_settings, when 2027 futures are listed.
+    isActive: false,
     championship_payout: 100.0,
     house_edge: 0.95,
     oddsApiKey: 'baseball_mlb_world_series_winner',
