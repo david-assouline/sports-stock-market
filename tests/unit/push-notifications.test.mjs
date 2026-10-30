@@ -2,10 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   PAUSED_COPY,
+  SEASON_RESULTS_PATH,
   gameResultCopy,
   isQuietHour,
   localClock,
+  payoutCopy,
   planPush,
+  pushCandidateSchema,
 } from '../../src/lib/services/push-notification-plan.ts'
 import {
   EXPO_PUSH_URL,
@@ -50,6 +53,7 @@ function candidate(over = {}) {
     history: [],
     gifts: { count: 0, latest_id: null, latest_at: null },
     game_moves: [],
+    payouts: [],
     week_start: '2026-10-26T04:00:00+00:00',
     weekly_gain: 2,
     weekly_gain_prev: 1,
@@ -144,6 +148,70 @@ test('priority: game result beats gift beats streak beats leaderboard', () => {
   const leaderboard = planPush(candidate({ passed_by: [passer] }), EVENING).send
   assert.equal(leaderboard?.kind, 'leaderboard')
   assert.equal(leaderboard?.data.path, '/ranks')
+})
+
+const payout = (over = {}) => ({
+  payout_id: 'p1',
+  sport: 'MLB',
+  champion_name: 'Brewers',
+  champion_shares: 3,
+  amount: 300,
+  retired_teams: ['Rays'],
+  ...over,
+})
+
+test('championship payout outranks everything and goes once per payout', () => {
+  const all = {
+    payouts: [payout()],
+    game_moves: [move()],
+    gifts: giftWaiting(EVENING),
+    passed_by: [passer],
+  }
+  const sent = planPush(candidate(all), EVENING).send
+  assert.equal(sent?.kind, 'payout')
+  assert.equal(sent?.ref, 'payout:p1')
+  assert.equal(sent?.data.path, SEASON_RESULTS_PATH)
+  const history = [
+    {
+      id: 'h1',
+      kind: 'payout',
+      ref: 'payout:p1',
+      status: 'sent',
+      local_day: '2026-10-26',
+      sent_at: ago(EVENING, 30),
+      opened_at: null,
+    },
+  ]
+  assert.equal(
+    planPush(candidate({ ...all, history }), EVENING).send?.kind,
+    'game_result'
+  )
+  // Quiet hours and the daily cap still hold.
+  assert.equal(planPush(candidate(all), LATE).skip, 'quiet_hours')
+  // Candidates from before the payouts field existed still parse.
+  const { payouts: _omitted, ...legacy } = candidate()
+  assert.deepEqual(pushCandidateSchema.parse(legacy).payouts, [])
+})
+
+test('payout copy: winners hear the amount, everyone else the retirement', () => {
+  assert.equal(
+    payoutCopy(payout()),
+    'The Brewers won the championship. Your 3 shares paid out 300 SC.'
+  )
+  assert.equal(
+    payoutCopy(payout({ champion_shares: 1, amount: 100 })),
+    'The Brewers won the championship. Your 1 share paid out 100 SC.'
+  )
+  assert.equal(
+    payoutCopy(payout({ champion_shares: 0, amount: 0 })),
+    'The Brewers won the championship. Baseball season is over, so your Rays shares were retired.'
+  )
+  assert.equal(
+    payoutCopy(
+      payout({ champion_shares: 0, amount: 0, retired_teams: ['Rays', 'Cubs'] })
+    ),
+    'The Brewers won the championship. Baseball season is over, so your baseball shares were retired.'
+  )
 })
 
 test('game result applies the 0.50 SC mover floor to the current price', () => {
@@ -430,6 +498,8 @@ test('copy never uses currency, cash wording, league names or guilt', () => {
     ).send?.body,
     planPush(candidate({ passed_by: [passer] }), NOON).send?.body,
     PAUSED_COPY,
+    payoutCopy(payout()),
+    payoutCopy(payout({ champion_shares: 0, amount: 0 })),
   ]
   for (const body of bodies) {
     assert.ok(body)

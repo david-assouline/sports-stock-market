@@ -9,14 +9,15 @@
  * Rules
  * - At most one push per player per local calendar day (any kind, any outcome).
  * - Never between 22:00 and 08:00 in the player's timezone.
- * - Priority: game result that moved a held team 5%+ (current price at least
- *   0.50 SC) > gift waiting >
+ * - Priority: championship payout settled in the last 7 days > game result
+ *   that moved a held team 5%+ (current price at least 0.50 SC) > gift waiting >
  *   streak at risk (local evening) > followed player passed you this week.
  * - Stop rule: once pushes have gone unanswered for 14 days (no app open since
  *   the first of them), send one "We'll stop these for now." and then nothing
  *   until the player opens the app again.
  */
 
+import { formatCoinsText, sportName } from '@sporty/brand'
 import { z } from 'zod'
 
 export const DEFAULT_TIMEZONE = 'America/New_York'
@@ -30,6 +31,8 @@ export const GAME_MOVE_THRESHOLD = 0.05
 export const MOVER_PRICE_FLOOR = 0.5
 export const GIFT_REMINDER_DELAY_MS = 3 * 60 * 60 * 1000
 export const STOP_AFTER_DAYS = 14
+/** The app's Activity screen, opened on its Season results tab. */
+export const SEASON_RESULTS_PATH = '/activity?kind=seasons'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -39,6 +42,7 @@ export const pushKinds = [
   'streak',
   'leaderboard',
   'paused',
+  'payout',
 ] as const
 export type PushKind = (typeof pushKinds)[number]
 
@@ -69,6 +73,15 @@ const gameMoveSchema = z.object({
   price_now: num,
 })
 
+const payoutSchema = z.object({
+  payout_id: z.string(),
+  sport: z.string(),
+  champion_name: z.string(),
+  champion_shares: num,
+  amount: num,
+  retired_teams: z.array(z.string()),
+})
+
 const passerSchema = z.object({
   user_id: z.string(),
   username: z.string(),
@@ -94,6 +107,7 @@ export const pushCandidateSchema = z.object({
     latest_at: z.string().nullable(),
   }),
   game_moves: z.array(gameMoveSchema),
+  payouts: z.array(payoutSchema).default([]),
   week_start: z.string(),
   weekly_gain: num.nullable(),
   weekly_gain_prev: num.nullable(),
@@ -103,6 +117,7 @@ export const pushCandidateSchema = z.object({
 export type PushCandidate = z.infer<typeof pushCandidateSchema>
 export type PushHistoryItem = z.infer<typeof historySchema>
 export type GameMove = z.infer<typeof gameMoveSchema>
+export type SeasonPayout = z.infer<typeof payoutSchema>
 
 export interface PushDecision {
   userId: string
@@ -195,6 +210,23 @@ export function gameResultCopy(move: GameMove) {
   if (us < them)
     return `Final: ${move.opponent_name} ${them}, ${move.team_name} ${us}. ${tail}`
   return `${move.team_name} and ${move.opponent_name} tied ${us}–${them}. ${tail}`
+}
+
+export function payoutCopy(payout: SeasonPayout) {
+  const won = `The ${payout.champion_name} won the championship.`
+  if (payout.champion_shares > 0) {
+    const shares =
+      payout.champion_shares === 1
+        ? 'Your 1 share'
+        : `Your ${quantityFormat.format(payout.champion_shares)} shares`
+    return `${won} ${shares} paid out ${formatCoinsText(payout.amount)}.`
+  }
+  const sport = sportName(payout.sport)
+  const retired =
+    payout.retired_teams.length === 1
+      ? `your ${payout.retired_teams[0]} shares were retired`
+      : `your ${sport.toLowerCase()} shares were retired`
+  return `${won} ${sport} season is over, so ${retired}.`
 }
 
 export function giftCopy(count: number) {
@@ -297,7 +329,22 @@ export function planPush(candidate: PushCandidate, now: Date): PushPlan {
 
   const refs = new Set(candidate.history.flatMap((h) => (h.ref ? [h.ref] : [])))
 
-  // 1. A held team's latest game moved its price 5%+.
+  // 1. A championship payout settled this player's positions.
+  const payout = candidate.payouts.find(
+    (p) => !refs.has(`payout:${p.payout_id}`)
+  )
+  if (payout)
+    return {
+      send: {
+        ...base,
+        kind: 'payout',
+        ref: `payout:${payout.payout_id}`,
+        body: payoutCopy(payout),
+        data: { kind: 'payout', path: SEASON_RESULTS_PATH },
+      },
+    }
+
+  // 2. A held team's latest game moved its price 5%+.
   const move = pickGameMove(candidate, refs)
   if (move)
     return {
@@ -314,7 +361,7 @@ export function planPush(candidate: PushCandidate, now: Date): PushPlan {
       },
     }
 
-  // 2. A gift is waiting, a few hours after it arrived; once per newest gift.
+  // 3. A gift is waiting, a few hours after it arrived; once per newest gift.
   const gifts = candidate.gifts
   if (
     gifts.count > 0 &&
@@ -332,7 +379,7 @@ export function planPush(candidate: PushCandidate, now: Date): PushPlan {
       },
     }
 
-  // 3. A 3+ day streak that ends tonight unless they open the app.
+  // 4. A 3+ day streak that ends tonight unless they open the app.
   if (
     candidate.streak >= MIN_STREAK &&
     !(candidate.freezes > 0) &&
@@ -349,7 +396,7 @@ export function planPush(candidate: PushCandidate, now: Date): PushPlan {
       },
     }
 
-  // 4. Someone they follow moved ahead of them on this week's leaderboard.
+  // 5. Someone they follow moved ahead of them on this week's leaderboard.
   const mine = candidate.weekly_gain
   const minePrev = candidate.weekly_gain_prev
   const week = candidate.week_start.slice(0, 10)

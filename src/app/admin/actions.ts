@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { runSeasonPayout } from '@/lib/services/season-payout'
+import { sendSeasonPayoutEmails } from '@/lib/services/season-payout-emails'
 
 const ADMIN_USER_ID =
   process.env.ADMIN_USER_ID ?? 'da780c1e-9b6f-4165-9cc1-ee79194def73'
@@ -31,5 +32,16 @@ export async function triggerSeasonPayout(
   }
 
   const validated = SeasonPayoutSchema.parse(input)
-  return runSeasonPayout({ ...validated, triggeredBy: user.id })
+  const result = await runSeasonPayout({ ...validated, triggeredBy: user.id })
+  if (result.status !== 'COMPLETED') return { ...result, emails: null }
+  // The payout push needs nothing here: send-notifications picks it up.
+  // An email failure must not read as a failed payout; rerun it with
+  // scripts/send-season-payout-emails.ts.
+  const emails = await sendSeasonPayoutEmails(result.payoutId).catch(
+    (error: unknown) => ({
+      status: 'failed' as const,
+      errors: [error instanceof Error ? error.message : String(error)],
+    })
+  )
+  return { ...result, emails }
 }

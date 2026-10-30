@@ -497,6 +497,7 @@ export type Database = {
       season_payouts: {
         Row: {
           purchased_before: string | null
+          emails_sent_at: string | null
           id: string
           sport: Sport
           season_year: number
@@ -513,6 +514,7 @@ export type Database = {
         }
         Insert: {
           purchased_before?: string | null
+          emails_sent_at?: string | null
           id?: string
           sport: Sport
           season_year: number
@@ -529,6 +531,7 @@ export type Database = {
         }
         Update: {
           purchased_before?: string | null
+          emails_sent_at?: string | null
           id?: string
           sport?: Sport
           season_year?: number
