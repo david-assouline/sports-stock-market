@@ -260,6 +260,13 @@ export default async function OddsPage({ params }: OddsPageProps) {
             >
               See every {page.noun} team&apos;s stock
             </Link>
+            .{' '}
+            <Link
+              href="/movers"
+              className="font-semibold text-foreground underline"
+            >
+              See today&apos;s biggest movers
+            </Link>
             .
           </p>
         </section>

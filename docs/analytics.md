@@ -29,7 +29,7 @@ the Firebase app-instance ID only.
 One coarse user property, `signup_week` (the account's ISO sign-up week, such
 as `2026-W44`; cleared when signed out), lets reports split by cohort without
 identifying anyone (`setSignupWeek` in `analytics.ts`, added 2026-11-01). It
-must be registered as a user-scoped custom dimension in GA4 to show in reports.
+is registered as a user-scoped custom dimension in GA4 (2026-11-01).
 
 | Event                      | When                                                                                                              | Parameters                                                                                                                                         |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

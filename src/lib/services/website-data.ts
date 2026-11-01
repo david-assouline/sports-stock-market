@@ -151,3 +151,61 @@ export async function getDivisionPairs(
   }
   return pairs
 }
+
+type Game = Database['public']['Tables']['games']['Row']
+
+/** Finished games that started after `since`, newest first. */
+export async function getRecentGames(
+  since: Date
+): Promise<
+  Pick<Game, 'home_team' | 'away_team' | 'scores' | 'commence_time'>[]
+> {
+  const supabase = createClient()
+  const { data, error } = await supabase
+    .from('games')
+    .select('home_team, away_team, scores, commence_time')
+    .eq('completed', true)
+    .gte('commence_time', since.toISOString())
+    .order('commence_time', { ascending: false })
+  if (error) {
+    console.error('[WEBSITE] Games unavailable:', error.code)
+    return []
+  }
+  return data ?? []
+}
+
+export type Champion =
+  Database['public']['Functions']['get_champions']['Returns'][number]
+
+/** Every finished season's champion and payout totals, newest first. */
+export async function getChampions(): Promise<Champion[]> {
+  const supabase = createClient()
+  const { data, error } = await supabase.rpc('get_champions')
+  if (error) {
+    console.error('[WEBSITE] Champions unavailable:', error.code)
+    return []
+  }
+  // numeric columns arrive as strings
+  return (data ?? []).map((c) => ({
+    ...c,
+    amount_paid: Number(c.amount_paid),
+    payout_per_share: Number(c.payout_per_share),
+  }))
+}
+
+/** The champion's daily closing price through the end of its season. */
+export async function getChampionPrices(
+  sport: Champion['sport'],
+  year: number
+): Promise<{ day: string; price: number }[]> {
+  const supabase = createClient()
+  const { data, error } = await supabase.rpc('get_champion_prices', {
+    p_sport: sport,
+    p_year: year,
+  })
+  if (error) {
+    console.error('[WEBSITE] Champion prices unavailable:', error.code)
+    return []
+  }
+  return (data ?? []).map((d) => ({ day: d.day, price: Number(d.price) }))
+}

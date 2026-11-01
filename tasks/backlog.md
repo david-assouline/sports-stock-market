@@ -10,13 +10,12 @@ Last updated: 2026-11-01 (second pass).
 
 ## Verify (no decision needed)
 
-- [ ] **Android push works.** On 2026-11-01 `play-publisher@sportystocks.iam.gserviceaccount.com`
-      (the FCM key in Expo) got _Firebase Cloud Messaging API Admin_. Confirm the
-      first Android push sent after that has `receipt_status = 'ok'` in `push_log`.
-      Before the fix every Android receipt was `error` (`DeveloperError`, FCM 403).
-- [ ] **Batched price job in production.** The first run on the new code was
-      2026-11-01 04:00Z. Check its duration in Vercel logs (the old code ran 51–60s
-      against a 60s limit) and that `pricing_sport_health` is `ok` for every sport.
+- [x] **Android push works.** Confirmed 2026-11-01: after the FCM key got
+      _Firebase Cloud Messaging API Admin_, the 13:30Z push to an Android-only
+      player came back `ok` (every earlier Android receipt was `error`).
+- [x] **Batched price job in production.** Confirmed 2026-11-01: the 04:00,
+      08:00 and 12:00Z runs took 10–12s (the old code ran 51–60s against a 60s
+      limit), and `pricing_sport_health` is `ok` for every sport in season.
 - [ ] **App changes on a real device** (shipped by OTA 2026-11-01, never run signed in):
   - [ ] Tapping a push that launches a closed app opens the right screen and sets
         `push_log.opened_at`.
@@ -74,14 +73,18 @@ from the league codes); "Free to play. No cash value." stays on the home page;
 the unused repository layer is deleted; the app sets a `signup_week` GA4 user
 property.
 
-- [ ] **Register `signup_week` in GA4** (Admin → Custom definitions → user
-      scope) so it shows in reports. Needs the owner's GA admin access.
+- [x] **Register `signup_week` in GA4**: done 2026-11-01 (user scope, property
+      557174592). Values appear once signed-in players open the updated app.
 
 ## Website and SEO
 
-- [ ] Growth pages: daily movers, "why did X drop today" from game results,
-      season result pages. (Championship odds by sport shipped 2026-11-01 as
-      `/odds/hockey`, `/odds/football`, `/odds/basketball`.)
+- [x] Growth pages: season result pages shipped 2026-11-01 as `/champions` and
+      `/champions/{sport}/{year}` (read-only `get_champions` and
+      `get_champion_prices` functions), linked from the footer, sitemap and
+      `llms.txt`. Football 2025–26 has no game data, so its page has no chart. (Championship odds by sport shipped
+      2026-11-01 as `/odds/hockey`, `/odds/football`, `/odds/basketball`; daily
+      movers with the game behind each move shipped 2026-11-01 as `/movers`,
+      owner approved the preview.)
 
 ## Features (roadmap)
 

@@ -6,6 +6,7 @@ import type { Database, Sport } from '@/lib/supabase/types'
 import { SPORT_PAGES, sportSlug } from './teams/sports'
 import { COMPARE_SPORTS } from './compare/sports'
 import { ODDS_SPORTS } from './odds/sports'
+import { getChampions } from '@/lib/services/website-data'
 
 function createStaticClient() {
   return createClient<Database>(
@@ -20,8 +21,9 @@ export const revalidate = 86400
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://sportystocks.com'
 
-  const [teamEntries, ...compareEntries] = await Promise.all([
+  const [teamEntries, championEntries, ...compareEntries] = await Promise.all([
     teamPages(baseUrl),
+    championPages(baseUrl),
     ...COMPARE_SPORTS.map((s) => comparePages(baseUrl, s.sport, s.slug)),
   ])
 
@@ -29,7 +31,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticPages(baseUrl),
     ...teamEntries,
     ...glossaryPages(baseUrl),
+    ...championEntries,
     ...compareEntries.flat(),
+  ]
+}
+
+async function championPages(baseUrl: string): Promise<MetadataRoute.Sitemap> {
+  const champions = await getChampions()
+  return [
+    {
+      url: `${baseUrl}/champions`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    },
+    ...champions.map((c) => ({
+      url: `${baseUrl}/champions/${sportSlug(c.sport)}/${c.season_year}`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly' as const,
+      priority: 0.5,
+    })),
   ]
 }
 
@@ -53,6 +74,12 @@ function staticPages(baseUrl: string): MetadataRoute.Sitemap {
       changeFrequency: 'daily' as const,
       priority: 0.8,
     })),
+    {
+      url: `${baseUrl}/movers`,
+      lastModified: new Date(),
+      changeFrequency: 'hourly' as const,
+      priority: 0.8,
+    },
     // The download page: where every store call to action points.
     {
       url: `${baseUrl}/app`,

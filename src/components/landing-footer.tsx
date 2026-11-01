@@ -11,6 +11,8 @@ const LINK_GROUPS = [
       { href: '/how-to-play', label: 'How to play' },
       { href: '/teams', label: 'Teams' },
       { href: '/compare', label: 'Compare teams' },
+      { href: '/movers', label: "Today's movers" },
+      { href: '/champions', label: 'Champions' },
     ],
   },
   {

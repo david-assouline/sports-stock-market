@@ -656,6 +656,23 @@ export type Database = {
         Args: { p_limit?: number }
         Returns: Json
       }
+      get_champions: {
+        Args: Record<string, never>
+        Returns: {
+          sport: Sport
+          season_year: number
+          champion_team_id: string
+          decided_at: string | null
+          winner_players: number
+          players: number
+          amount_paid: number
+          payout_per_share: number
+        }[]
+      }
+      get_champion_prices: {
+        Args: { p_sport: Sport; p_year: number }
+        Returns: { day: string; price: number }[]
+      }
       get_team_game: {
         Args: { p_team_id: string }
         Returns: Json
