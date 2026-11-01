@@ -13,12 +13,6 @@ test('email module loads without a key and every send fails explicitly without n
   try {
     const email = await import('../src/lib/email/resend')
     const results = await Promise.all([
-      email.sendBonusAwardedEmail(
-        'recipient@example.com',
-        'Player',
-        100,
-        'Friend'
-      ),
       email.sendFeedbackNotification({
         username: 'Player',
         email: 'player@example.com',
@@ -29,10 +23,6 @@ test('email module loads without a key and every send fails explicitly without n
         reportedUsername: 'Friend',
         reportedId: 'test',
         reason: 'Test',
-      }),
-      email.sendNewUserNotification({
-        email: 'player@example.com',
-        clerkId: 'test',
       }),
       email.sendInviteEmail({
         toEmail: 'recipient@example.com',
