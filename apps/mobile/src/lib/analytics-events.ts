@@ -8,6 +8,10 @@ export type AuthMethod = 'email' | 'apple' | 'google'
 
 export type AnalyticsEvent =
   | { name: 'first_team_started' | 'trade_preview' }
+  /** Watchlist: a team starred or unstarred, an alert price saved. */
+  | { name: 'team_watched' | 'team_unwatched' | 'price_alert_set' }
+  /** The weekly recap screen was opened. */
+  | { name: 'recap_viewed' }
   | { name: 'auth_started'; method: AuthMethod; flow: 'create' | 'sign_in' }
   | {
       name: 'auth_result'
@@ -87,7 +91,7 @@ export type AnalyticsEvent =
 /** What sent a guest to sign-in. */
 export type SignupTrigger = 'trade' | 'holders' | 'gate' | 'gift'
 
-export type ShareCardKind = 'sale' | 'rank' | 'position' | 'draft'
+export type ShareCardKind = 'sale' | 'rank' | 'position' | 'draft' | 'recap'
 
 type Params = Record<string, string | number>
 
@@ -158,6 +162,10 @@ export function eventParams(event: AnalyticsEvent): Params {
   switch (event.name) {
     case 'first_team_started':
     case 'trade_preview':
+    case 'team_watched':
+    case 'team_unwatched':
+    case 'price_alert_set':
+    case 'recap_viewed':
       return {}
     case 'auth_started':
       return { method: event.method, flow: event.flow }

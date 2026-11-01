@@ -96,14 +96,16 @@ owner's reaction before more are built.
 1. [ ] **Final-whistle reprice (M).** When `sync-games` sees a final, reprice that
        sport at once and send the real move ("Oilers won. Your 12 shares: +◆8.40").
        Today the result can take up to 4h to reach prices.
-2. [ ] **Lock countdown chips (S).** "Locks in 42m" on held and favorite teams and
-       in the trade sheet.
-3. [ ] **Price alerts and a watchlist (M).** Star teams and get alerted at a price or
-       on a ±10% day. A `price_alert` push kind that skips the 1-a-day cap but
-       keeps quiet hours.
-4. [ ] **Weekly recap and share card (M).** Monday morning: the week's change,
-       best and worst team, rank move and call record, with one share card. It's
-       the template for Season Wrapped.
+2. [x] **Lock countdown chips (S).** Built 2026-11-01, not shipped: `get_market`
+       returns `locks_at`; the chip shows on held, favorite and watched teams
+       (Home, Market) and the trade sheet explains the lock.
+3. [x] **Price alerts and a watchlist (M).** Built 2026-11-01, not shipped:
+       `watched_teams` (20 max), star and alert price on the team screen, a
+       Watching section on Market, `price_alert` pushes from the hourly job
+       (3 a day max, quiet hours kept, outside the daily cap).
+4. [x] **Weekly recap and share card (M).** Built 2026-11-01, not shipped:
+       `get_weekly_recap`, the `/recap` screen and share card, a Home card from
+       Monday to Wednesday, and a Monday/Tuesday `recap` push when the week moved.
 5. [ ] **Private groups (L).** A group code reusing the `/i/CODE` plumbing,
        scored by % return since joining. Call them "Groups", never "leagues".
 

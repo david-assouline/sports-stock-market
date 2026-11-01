@@ -23,6 +23,7 @@ import { Coins } from '@/components/coin'
 import { ActivityLinks } from '@/components/activity-links'
 import { TeamGameCard } from '@/components/team-game'
 import { TeamHolders } from '@/components/team-holders'
+import { PriceAlertCard, WatchStar } from '@/components/watch-controls'
 import { Icon } from '@/components/icon'
 import { LineChart } from '@/components/line-chart'
 import { PriceChart } from '@/components/price-chart'
@@ -38,6 +39,7 @@ import { ChangeChip, StateNote } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
 import { useRecordQuest } from '@/lib/game'
 import { useMarket, usePortfolio, useTeamHistory } from '@/lib/queries'
+import { useWatchlist } from '@/lib/watchlist'
 import { useTheme } from '@/theme/theme'
 
 const RANGES = [
@@ -56,6 +58,7 @@ export default function TeamScreen() {
 
   const { session } = useAuth()
   const guest = !session
+  const watchlist = useWatchlist()
   // Daily quest: open a team that plays today (the server checks the game).
   useRecordQuest('team-today', id)
 
@@ -103,6 +106,7 @@ export default function TeamScreen() {
     shown.days
   )
   const points = series?.map((p) => p.price) ?? team.sparkline
+  const watch = watchlist.data?.get(team.id)
   const returnPct =
     holding && holding.totalCost > 0
       ? ((holding.value - holding.totalCost) / holding.totalCost) * 100
@@ -165,6 +169,14 @@ export default function TeamScreen() {
                 {team.fullName}
               </Text>
             </View>
+            {guest ? null : (
+              <WatchStar
+                teamId={team.id}
+                teamName={team.teamName}
+                watching={!!watchlist.data?.has(team.id)}
+                onChange={watchlist.refresh}
+              />
+            )}
           </View>
           <Coins
             value={team.price}
@@ -302,6 +314,15 @@ export default function TeamScreen() {
               value={holding.value}
               cost={holding.totalCost}
               averageCost={holding.averageCost}
+            />
+          ) : null}
+
+          {watch && !guest ? (
+            <PriceAlertCard
+              teamId={team.id}
+              price={team.price}
+              watch={watch}
+              onChange={watchlist.refresh}
             />
           ) : null}
 

@@ -22,6 +22,7 @@ import { useAuth } from '@/lib/auth'
 import { useRequireAccount } from '@/lib/return-to'
 import { tradeQuantity } from '@/lib/pending-destination'
 import { Coins } from '@/components/coin'
+import { TradeLockNote } from '@/components/lock-chip'
 import { TeamTile } from '@/components/team-tile'
 import { CardHeadline, ShareCard, useShareCard } from '@/components/share-card'
 import { Text } from '@/components/text'
@@ -395,6 +396,14 @@ export default function TradeSheet() {
           </View>
         </View>
       </View>
+
+      {!guest ? (
+        <TradeLockNote
+          locksAt={team.locksAt}
+          isLocked={team.isLocked}
+          lockReason={team.lockReason}
+        />
+      ) : null}
 
       {guest ? (
         <Text variant="body" color={c.text2}>

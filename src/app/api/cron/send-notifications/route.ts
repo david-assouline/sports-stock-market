@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
+import { runPriceAlerts } from '@/lib/services/price-alerts'
 import { runPushNotifications } from '@/lib/services/push-notifications'
 
 export const runtime = 'nodejs'
@@ -11,7 +12,8 @@ const isOn = (value: string | null | undefined) =>
 
 /**
  * Hourly: at most one push per player per local day, outside 22:00–08:00
- * local. `?dry_run=1` (or PUSH_NOTIFICATIONS_DRY_RUN=1) returns who would get
+ * local, then a second pass for watchlist price alerts (their own cap of 3 a
+ * day; see price-alert-plan.ts). `?dry_run=1` (or PUSH_NOTIFICATIONS_DRY_RUN=1) returns who would get
  * what without writing or sending; add `&all_players=1` to evaluate every
  * player as if they had a device registered.
  */
@@ -52,7 +54,17 @@ export async function GET(request: NextRequest) {
     )
     if (broken.length > 0)
       console.error('[SEND_NOTIFICATIONS] Push delivery errors:', broken)
-    return NextResponse.json(summary)
+    // Separate so a price alert failure never hides the main run's result.
+    let priceAlerts: Awaited<ReturnType<typeof runPriceAlerts>> | null = null
+    try {
+      priceAlerts = await runPriceAlerts({ dryRun })
+    } catch (error) {
+      console.error(
+        '[SEND_NOTIFICATIONS] Price alerts failed:',
+        error instanceof Error ? error.message : 'Unknown error'
+      )
+    }
+    return NextResponse.json({ ...summary, priceAlerts })
   } catch (error) {
     console.error(
       '[SEND_NOTIFICATIONS] Run failed:',

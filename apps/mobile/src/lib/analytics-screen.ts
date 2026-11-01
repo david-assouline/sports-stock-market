@@ -24,6 +24,7 @@ export function analyticsScreen(pathname: string): string | null {
     '/players/report': 'report_player',
     '/first-team': 'first_team',
     '/market-activity': 'market_activity',
+    '/recap': 'weekly_recap',
   }
   if (Object.hasOwn(screens, pathname)) return screens[pathname] ?? null
   if (/^\/team\/[^/]+$/.test(pathname)) return 'team'

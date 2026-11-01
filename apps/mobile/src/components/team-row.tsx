@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native'
 import { Coins } from '@/components/coin'
 import { Icon } from '@/components/icon'
 import { LineChart } from '@/components/line-chart'
+import { LockChip } from '@/components/lock-chip'
 import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import { UnrealizedPnl } from '@/components/unrealized-pnl'
@@ -19,6 +20,7 @@ export function TeamRow({
   value,
   cost,
   sellOnly = false,
+  showLock = false,
 }: {
   team: MarketTeam
   subtitle?: string
@@ -27,6 +29,8 @@ export function TeamRow({
   cost?: number
   /** Priced under the buy minimum: faded with a lock (it can still be sold). */
   sellOnly?: boolean
+  /** Show "Locks in 42m" / "Locked" for teams the player cares about. */
+  showLock?: boolean
 }) {
   const { c } = useTheme()
   // Green is for gains only: a flat day (0.00% once rounded) stays neutral.
@@ -65,6 +69,9 @@ export function TeamRow({
             <Text variant="caption" color={c.text3}>
               {subtitle ?? sportEmoji(team.league)}
             </Text>
+            {showLock ? (
+              <LockChip locksAt={team.locksAt} isLocked={team.isLocked} />
+            ) : null}
           </View>
         </View>
         {sparkline && team.sparkline.length > 1 ? (

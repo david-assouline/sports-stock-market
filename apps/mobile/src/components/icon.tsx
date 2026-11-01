@@ -21,6 +21,7 @@ export type IconName =
   | 'eye'
   | 'eye-off'
   | 'snowflake'
+  | 'star'
 
 interface IconProps {
   name: IconName
@@ -118,6 +119,13 @@ export function Icon({
         </>
       )}
       {name === 'chevron-right' && <Path {...p} d="m9 6 6 6-6 6" />}
+      {name === 'star' && (
+        <Path
+          {...p}
+          fill={fill}
+          d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z"
+        />
+      )}
       {name === 'moon' && (
         <Path {...p} d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />
       )}

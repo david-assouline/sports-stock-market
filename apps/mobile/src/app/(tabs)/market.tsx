@@ -21,7 +21,8 @@ import { FilterChips, Screen, Segmented, StateNote } from '@/components/ui'
 import { DraftEntryCard } from '@/components/draft-entry-card'
 import { useAuth } from '@/lib/auth'
 import { useOptionalGame } from '@/lib/game'
-import { useMarket } from '@/lib/queries'
+import { useHeldTeamIds, useMarket } from '@/lib/queries'
+import { useWatchlist } from '@/lib/watchlist'
 import { topDailyMovers } from '@/lib/market-movers'
 import { useTeamResults } from '@/lib/team-results'
 import { teamResultLabel } from '@/lib/team-result-label'
@@ -37,6 +38,12 @@ export default function MarketScreen() {
   const market = useMarket()
   const { session, profile } = useAuth()
   const myTeamId = profile?.favorite_team_id ?? null
+  const held = useHeldTeamIds().data
+  const watchlist = useWatchlist().data
+  // Teams whose lock countdown matters to this player.
+  const cares = (id: string) =>
+    id === myTeamId || !!held?.has(id) || !!watchlist?.has(id)
+  const watched = (market.data ?? []).filter((t) => watchlist?.has(t.id))
   const search = useRef<TextInput>(null)
   const [league, setLeague] = useState<(typeof LEAGUES)[number]>('All')
   const [query, setQuery] = useState('')
@@ -219,6 +226,25 @@ export default function MarketScreen() {
         </>
       ) : null}
 
+      {watched.length > 0 && !query ? (
+        <>
+          <Text variant="overline" color={c.text3}>
+            Watching
+          </Text>
+          <View style={{ gap: 14 }}>
+            {watched.map((t) => (
+              <TeamRow
+                key={t.id}
+                team={t}
+                sparkline
+                sellOnly={!canBuyAt(t.price)}
+                showLock
+              />
+            ))}
+          </View>
+        </>
+      ) : null}
+
       <Text variant="overline" color={c.text3}>
         {current === 'All' ? 'All teams' : sportName(current)}
       </Text>
@@ -248,6 +274,7 @@ export default function MarketScreen() {
             team={t}
             sparkline
             sellOnly={!canBuyAt(t.price)}
+            showLock={cares(t.id)}
           />
         ))}
       </View>

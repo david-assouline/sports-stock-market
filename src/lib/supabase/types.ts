@@ -628,6 +628,7 @@ export type Database = {
           is_locked: boolean
           lock_reason: string | null
           sparkline: number[]
+          locks_at: string | null
         }[]
       }
       get_account_profile: { Args: Record<string, never>; Returns: Json }

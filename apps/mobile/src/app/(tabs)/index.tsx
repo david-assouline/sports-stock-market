@@ -3,6 +3,7 @@ import { useGame } from '@/lib/game'
 import { GameProgress } from '@/components/game-progress'
 import { CallItCard } from '@/components/call-it-card'
 import { DraftEntryCard } from '@/components/draft-entry-card'
+import { RecapEntryCard } from '@/components/recap-entry-card'
 import { GiftButton, GiftCard } from '@/components/gift-button'
 import { MyGamesToday } from '@/components/my-games'
 import { StarterPortfolioCard } from '@/components/starter-portfolio-card'
@@ -216,6 +217,7 @@ function HomeScreen() {
         />
       ) : null}
       <CallItCard />
+      <RecapEntryCard />
       <DraftEntryCard />
       {p ? (
         <MyGamesToday
@@ -287,6 +289,7 @@ function HomeScreen() {
                 subtitle={`${h.quantity} ${h.quantity === 1 ? 'share' : 'shares'}`}
                 value={h.value}
                 cost={h.totalCost}
+                showLock
               />
             ) : null
           )}

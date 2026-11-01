@@ -19,9 +19,9 @@ Notifications.setNotificationHandler({
   }),
 })
 
-const PATHS = new Set(['/', '/ranks', '/activity?kind=seasons'])
+const PATHS = new Set(['/', '/ranks', '/activity?kind=seasons', '/recap'])
 
-/** Only routes we send ourselves: Home, Ranks, season results or a team page. */
+/** Only routes we send ourselves: Home, Ranks, season results, the weekly recap or a team page. */
 function safePath(value: unknown): Href | null {
   if (typeof value !== 'string') return null
   if (PATHS.has(value)) return value as Href

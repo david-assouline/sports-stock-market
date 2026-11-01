@@ -109,6 +109,8 @@ export interface MarketTeam {
   probability: number
   isLocked: boolean
   lockReason: string | null
+  /** When trading locks before the team's next game (ms), within a day. */
+  locksAt: number | null
   sparkline: number[]
 }
 
@@ -144,6 +146,7 @@ interface MarketRow {
   is_locked: boolean
   lock_reason: string | null
   sparkline: (number | string)[] | null
+  locks_at?: string | null
 }
 
 function toMarketTeam(r: MarketRow): MarketTeam {
@@ -162,6 +165,7 @@ function toMarketTeam(r: MarketRow): MarketTeam {
     probability: n(r.probability),
     isLocked: r.is_locked,
     lockReason: r.lock_reason,
+    locksAt: r.locks_at ? Date.parse(r.locks_at) : null,
     sparkline: (r.sparkline ?? []).map(n),
   }
 }
@@ -198,6 +202,26 @@ export function useProfile() {
         balance: n(row.balance),
         deposits: n(row.deposits),
       }
+    },
+    !!uid
+  )
+}
+
+/** Ids of the teams the signed-in player holds (for Market's lock chips). */
+export function useHeldTeamIds() {
+  const { session } = useAuth()
+  const uid = session?.user.id
+  return useQuery(
+    `held-teams:${uid}`,
+    async (): Promise<Set<string>> => {
+      const rows = await unwrap(
+        supabase
+          .from('holdings')
+          .select('team_id')
+          .eq('user_id', uid ?? '')
+          .gt('quantity', 0)
+      )
+      return new Set(rows.map((r) => r.team_id))
     },
     !!uid
   )

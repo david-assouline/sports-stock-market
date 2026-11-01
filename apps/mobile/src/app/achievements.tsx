@@ -143,6 +143,31 @@ export default function AchievementsScreen() {
         </View>
         <Icon name="chevron-right" size={18} color={c.text3} />
       </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Your week in review"
+        onPress={() => router.push('/recap')}
+        style={{
+          minHeight: 56,
+          padding: 16,
+          borderRadius: radius.card,
+          backgroundColor: c.surface,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <Icon name="ranks" size={20} color={c.text} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="label" weight="700">
+            Your week
+          </Text>
+          <Text variant="caption" color={c.text3}>
+            Last week&apos;s change, best team, rank and calls.
+          </Text>
+        </View>
+        <Icon name="chevron-right" size={18} color={c.text3} />
+      </Pressable>
       <GameProgress full />
       {data?.quest_badges?.length ? (
         <View style={{ gap: 10 }}>

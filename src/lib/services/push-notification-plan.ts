@@ -7,11 +7,14 @@
  * get_push_candidates() and acts on the result.
  *
  * Rules
- * - At most one push per player per local calendar day (any kind, any outcome).
+ * - At most one push per player per local calendar day (any kind, any outcome),
+ *   except price alerts, which have their own cap (price-alert-plan.ts).
  * - Never between 22:00 and 08:00 in the player's timezone.
  * - Priority: championship payout settled in the last 7 days > game result
- *   that moved a held team 5%+ (current price at least 0.50 SC) > gift waiting >
- *   streak at risk (local evening) > followed player passed you this week.
+ *   that moved a held team 5%+ (current price at least 0.50 SC) > last week's
+ *   recap (Monday or Tuesday from 9:00, once a week, if the week moved) > gift
+ *   waiting > streak at risk (local evening) > followed player passed you
+ *   this week.
  * - Stop rule: once pushes have gone unanswered for 14 days (no app open since
  *   the first of them), send one "We'll stop these for now." and then nothing
  *   until the player opens the app again.
@@ -31,6 +34,9 @@ export const GAME_MOVE_THRESHOLD = 0.05
 export const MOVER_PRICE_FLOOR = 0.5
 export const GIFT_REMINDER_DELAY_MS = 3 * 60 * 60 * 1000
 export const STOP_AFTER_DAYS = 14
+export const RECAP_START_HOUR = 9
+/** The app's weekly recap screen. */
+export const RECAP_PATH = '/recap'
 /** The app's Activity screen, opened on its Season results tab. */
 export const SEASON_RESULTS_PATH = '/activity?kind=seasons'
 
@@ -43,12 +49,14 @@ export const pushKinds = [
   'leaderboard',
   'paused',
   'payout',
+  'price_alert',
+  'recap',
 ] as const
 export type PushKind = (typeof pushKinds)[number]
 
 const num = z.coerce.number().finite()
 
-const historySchema = z.object({
+export const historySchema = z.object({
   id: z.string(),
   kind: z.enum(pushKinds),
   ref: z.string().nullable(),
@@ -112,6 +120,11 @@ export const pushCandidateSchema = z.object({
   weekly_gain: num.nullable(),
   weekly_gain_prev: num.nullable(),
   passed_by: z.array(passerSchema),
+  /** Last full week's values, once this Monday's snapshot exists. */
+  recap: z
+    .object({ week: z.string(), start_value: num, end_value: num })
+    .nullable()
+    .default(null),
 })
 
 export type PushCandidate = z.infer<typeof pushCandidateSchema>
@@ -248,6 +261,24 @@ export function leaderboardCopy(name: string, theirs: number, mine: number) {
   return `${name} moved past you on this week's leaderboard: ${signedPct(theirs)} to your ${signedPct(mine)}.`
 }
 
+/** Last week's change in percent, or null without an opening value. */
+export function recapChangePct(startValue: number, endValue: number) {
+  return startValue > 0 ? ((endValue - startValue) / startValue) * 100 : null
+}
+
+export function recapCopy(startValue: number, endValue: number) {
+  const change = endValue - startValue
+  const pct = recapChangePct(startValue, endValue) ?? 0
+  const coins = formatCoinsText(Math.abs(change), { decimals: 2 })
+  return `Your week: ${signedPct(pct)} (${change < 0 ? '−' : '+'}${coins}). See how your teams did.`
+}
+
+/** Monday or Tuesday in the player's calendar. */
+function earlyInWeek(isoDate: string) {
+  const day = new Date(`${isoDate}T12:00:00Z`).getUTCDay()
+  return day === 1 || day === 2
+}
+
 export const PAUSED_COPY =
   "We'll stop these for now. Your teams will be right here when you're back."
 
@@ -258,8 +289,10 @@ export const PAUSED_COPY =
 const time = (iso: string | null | undefined) =>
   iso ? Date.parse(iso) : Number.NaN
 
+type StopRuleInput = Pick<PushCandidate, 'history' | 'last_open_at'>
+
 /** Sent pushes the player has not answered with an app open. */
-export function unansweredPushes(candidate: PushCandidate) {
+export function unansweredPushes(candidate: StopRuleInput) {
   const lastOpen = time(candidate.last_open_at)
   return candidate.history.filter(
     (h) =>
@@ -269,7 +302,7 @@ export function unansweredPushes(candidate: PushCandidate) {
 }
 
 /** 'stopped' once the final push went out, 'due' when it should go out now. */
-export function stopRuleState(candidate: PushCandidate, now: Date) {
+export function stopRuleState(candidate: StopRuleInput, now: Date) {
   const unanswered = unansweredPushes(candidate)
   if (unanswered.some((h) => h.kind === 'paused')) return 'stopped' as const
   const first = Math.min(...unanswered.map((h) => time(h.sent_at)))
@@ -312,7 +345,11 @@ export function planPush(candidate: PushCandidate, now: Date): PushPlan {
 
   const stop = stopRuleState(candidate, now)
   if (stop === 'stopped') return { skip: 'stopped' }
-  if (candidate.history.some((h) => h.local_day === clock.date))
+  if (
+    candidate.history.some(
+      (h) => h.local_day === clock.date && h.kind !== 'price_alert'
+    )
+  )
     return { skip: 'already_sent_today' }
   if (isQuietHour(clock.hour)) return { skip: 'quiet_hours' }
 
@@ -361,7 +398,31 @@ export function planPush(candidate: PushCandidate, now: Date): PushPlan {
       },
     }
 
-  // 3. A gift is waiting, a few hours after it arrived; once per newest gift.
+  // 3. Last week's recap, early in the week, once. A week that didn't move
+  // (cash only) has nothing to tell.
+  const recap = candidate.recap
+  const recapPct = recap
+    ? recapChangePct(recap.start_value, recap.end_value)
+    : null
+  if (
+    recap &&
+    recapPct !== null &&
+    Math.abs(recapPct) >= 0.05 &&
+    earlyInWeek(clock.date) &&
+    clock.hour >= RECAP_START_HOUR &&
+    !refs.has(`recap:${recap.week}`)
+  )
+    return {
+      send: {
+        ...base,
+        kind: 'recap',
+        ref: `recap:${recap.week}`,
+        body: recapCopy(recap.start_value, recap.end_value),
+        data: { kind: 'recap', path: RECAP_PATH },
+      },
+    }
+
+  // 4. A gift is waiting, a few hours after it arrived; once per newest gift.
   const gifts = candidate.gifts
   if (
     gifts.count > 0 &&
@@ -379,7 +440,7 @@ export function planPush(candidate: PushCandidate, now: Date): PushPlan {
       },
     }
 
-  // 4. A 3+ day streak that ends tonight unless they open the app.
+  // 5. A 3+ day streak that ends tonight unless they open the app.
   if (
     candidate.streak >= MIN_STREAK &&
     !(candidate.freezes > 0) &&
@@ -396,7 +457,7 @@ export function planPush(candidate: PushCandidate, now: Date): PushPlan {
       },
     }
 
-  // 5. Someone they follow moved ahead of them on this week's leaderboard.
+  // 6. Someone they follow moved ahead of them on this week's leaderboard.
   const mine = candidate.weekly_gain
   const minePrev = candidate.weekly_gain_prev
   const week = candidate.week_start.slice(0, 10)
