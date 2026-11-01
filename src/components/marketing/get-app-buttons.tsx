@@ -1,5 +1,8 @@
 import Image from 'next/image'
-import { APP_STORE_URL, PLAY_STORE_WEBSITE_URL } from '@/lib/config/app-links'
+import {
+  APP_STORE_WEBSITE_URL,
+  PLAY_STORE_WEBSITE_URL,
+} from '@/lib/config/app-links'
 import { cn } from '@/lib/utils'
 
 /**
@@ -17,7 +20,7 @@ export function GetAppButtons({
   return (
     <div className={cn('flex flex-wrap items-center gap-1 -ml-3', className)}>
       <a
-        href={APP_STORE_URL}
+        href={APP_STORE_WEBSITE_URL}
         data-store="ios"
         className={link}
         aria-label="Download Sporty Stocks on the App Store"

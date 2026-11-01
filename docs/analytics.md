@@ -65,10 +65,14 @@ Never send: email, username, Supabase user ID, invite/referral codes, balances
 or exact amounts, free text, URLs or error messages. Add new events to the
 union in `analytics-events.ts` and to this table.
 
-To use parameters in GA4 reports (not just DebugView), register them once in
-GA4 → Admin → Custom definitions: event-scoped dimensions `method`, `ticker`,
-`sport`, `source`, `status`, `card`, `title`, `with_team`, `amount_bucket`,
-`signed_in`, `trigger`, `prompt`, `outcome`, and custom metrics `quantity` and `longshots`.
+To use parameters in GA4 reports (not just DebugView), register them in
+GA4 → Admin → Custom definitions (property 557174592, which holds the iOS,
+Android and website streams). Registered as of 2026-11-01: event-scoped
+dimensions `amount_bucket`, `card`, `flow`, `from`, `method`, `outcome`,
+`prompt`, `side`, `signed_in`, `since_signup`, `source`, `sport`, `status`,
+`store`, `ticker`, `title`, `trigger`, `with_team`, and custom metrics
+`quantity` and `longshots`. A new parameter needs its own entry here. Values
+only appear in reports from the day it's registered, not retroactively.
 
 `trade_complete` (side/league) was replaced by `trade_buy`/`trade_sell` on
 2026-10-04. Builds running older JavaScript still send the old event until
@@ -108,8 +112,9 @@ URLs, no free text.
 Code: `src/app/draft/analytics.ts`; `store_click` is a delegated listener in
 `src/components/google-analytics.tsx`, keyed on the badges' `data-store`.
 Website Play links also carry `referrer=utm_source=sportystocks.com&utm_medium=website`
-for Play Console acquisition reports. App Store campaign links need the
-account's provider token (`pt`), which isn't set up yet.
+for Play Console acquisition reports. App Store links carry
+`pt=129303591&ct=website&mt=8`, so App Store Connect → Analytics → Campaigns
+shows website installs (once at least 5 accounts install through it).
 
 ## Crash reporting
 
