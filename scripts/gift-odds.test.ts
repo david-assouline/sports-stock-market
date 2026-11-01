@@ -166,3 +166,18 @@ test('trade-ups only take gifted shares, under the player lock, and roll back wi
   assert.match(trade, /'COMPLETED',0,0\)/)
   assert.match(sql, /ENABLE ROW LEVEL SECURITY/)
 })
+
+test('trade-ups count only gifts still held: sells and past seasons reduce them', () => {
+  const sql = migration('_update_gift_trade_up_shares_held_only.sql')
+  // Everything counts from the sport's last completed payout.
+  assert.match(sql, /sp\.status='COMPLETED'/)
+  assert.match(sql, /r\.created_at>since\.at/)
+  assert.match(sql, /used\.created_at>since\.at/)
+  // Shares sold since the first gift come off what can be traded up.
+  assert.match(sql, /tx\.type='SELL' AND tx\.status='COMPLETED'/)
+  assert.match(sql, /tx\.created_at>=g\.first_at/)
+  assert.match(sql, /g\.q-COALESCE\(u\.q,0\)-COALESCE\(sold\.q,0\)/)
+  // Still capped by what the player holds, and still private.
+  assert.match(sql, /LEAST\(h\.quantity,r\.q\)/)
+  assert.match(sql, /FROM PUBLIC,anon,authenticated/)
+})

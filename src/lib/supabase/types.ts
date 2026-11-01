@@ -283,6 +283,9 @@ export type Database = {
           cost_basis: number | null
           realized_pnl: number | null
           season_payout_id: string | null
+          // Basis that left a holding without a sale (gift send, invite hold,
+          // trade-up); kept out of realized P&L.
+          transferred_cost: number | null
           id: string
           user_id: string
           type: TransactionType
@@ -300,6 +303,7 @@ export type Database = {
           cost_basis?: number | null
           realized_pnl?: number | null
           season_payout_id?: string | null
+          transferred_cost?: number | null
           id?: string
           user_id: string
           type: TransactionType

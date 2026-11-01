@@ -42,24 +42,13 @@ Last updated: 2026-11-01 (second pass).
       (it's a peer of `expo-audio`, installed today only through `expo`). This
       changes the runtime fingerprint, so it can only ship in a store build.
 
-## Game economy (needs your call; database changes)
+## Game economy
 
-- [ ] **Medium: the 0.95 price factor gives players the edge.** Price =
-      p × 100 × 0.95 and the payout is 100, so buying every team in a sport costs
-      about 95 and returns 100. Options: price at p × 100 / 0.95, or pay
-      `100 × house_edge`.
-- [ ] **Medium: trade-ups don't count gift shares that were sold.** Sell gifted
-      shares, rebuy, trade up. Subtract sells and expiries since the first gift, or
-      track "gifted shares remaining".
-- [ ] **Medium (mostly mitigated): a payout retry could retire positions opened
-      between attempts for 0.** A failed run now keeps trading closed, which stops
-      new positions. Remaining hardening: skip players who already have a
-      transaction on that payout id.
-- [ ] **Low: gift sends, invite holds and trade-ups drop cost basis** from
-      realized P&L, so a ledger replay doesn't reconcile. Record the basis on those
-      EXPIRY rows.
+All four items decided and shipped 2026-11-01.
 
-Fixed 2026-11-01: late payouts paying shares bought after the title, trading
+Fixed 2026-11-01: the price factor now keeps a 5% house edge (odds × 100 ÷
+0.95), trade-ups count only gifts still held, payout retries skip players already
+settled, gift transfers record their basis (`transactions.transferred_cost`), late payouts paying shares bought after the title, trading
 during a payout, and buying a frozen-price champion after a final (trading now
 closes from the final until the payout).
 

@@ -292,3 +292,9 @@
 - Failure: the owner asked for 24 hours of non-stop audits and fixes with one report at the end. I wrote the report after the first pass and waited for a commit decision, then did a short second round and stopped again.
 - Detection: the owner came back after 24 hours and asked whether there was more to do; the report's own leftover lists still held work that needed no decision.
 - Prevention: for an open-ended "keep going" run, keep a queue of items that need no decision and work through it before reporting. A pending commit or push question isn't a reason to stop; leave it in the report. Stop only when the only items left need the owner.
+
+## 2026-11-01 — Promised "no visible change" before reading the readers
+
+- Failure: offered the owner "record cost basis on gift EXPIRY rows; nothing players see changes" as the recommended option. The app's Activity detail and `get_investing_summary` both read `transactions.cost_basis`, so the change would have shown a 0% return on every gift send and diluted the investing return.
+- Detection: grepped `cost_basis` across the app before writing the migration.
+- Prevention: before telling the owner a data change is invisible, grep every reader of the column (app, website, SQL functions) and say which ones were checked. When it isn't invisible, use a new column or say what changes.
