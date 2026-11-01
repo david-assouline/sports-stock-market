@@ -264,7 +264,16 @@ export async function signInWithGoogle() {
   throw new Error('Google sign-in did not create a session.')
 }
 
-const authLinks = createAuthLinkCompleter(supabase.auth)
+// An email account signing in through a link (not a password reset) has just
+// confirmed its address: the step between sign-up and onboarding.
+const authLinks = createAuthLinkCompleter(supabase.auth, (result) => {
+  if (!result.recovery && result.session.user.app_metadata.provider === 'email')
+    void trackEvent({
+      name: 'auth_result',
+      method: 'email',
+      outcome: 'confirmed',
+    })
+})
 export const completeAuthLink = authLinks.complete
 
 export async function requestPasswordReset(email: string) {

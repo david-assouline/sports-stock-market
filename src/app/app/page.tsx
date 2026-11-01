@@ -10,6 +10,27 @@ export const metadata: Metadata = {
   description:
     'Sporty Stocks lives on your phone. Buy shares in your teams with 1,000 Sporty Coins. Free on iOS and Android.',
   alternates: { canonical: 'https://sportystocks.com/app' },
+  openGraph: {
+    title: 'Get the Sporty Stocks app',
+    description:
+      'Buy shares in your teams with 1,000 Sporty Coins. Free on iOS and Android.',
+    url: 'https://sportystocks.com/app',
+    images: [
+      {
+        url: '/assets/meta-img.png',
+        width: 1200,
+        height: 630,
+        alt: 'Sporty Stocks on iOS and Android',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Get the Sporty Stocks app',
+    description:
+      'Buy shares in your teams with 1,000 Sporty Coins. Free on iOS and Android.',
+    images: ['/assets/meta-img.png'],
+  },
 }
 
 export default function GetTheAppPage() {

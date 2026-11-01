@@ -20,6 +20,8 @@ function createStaticClient() {
 
 // The team list rarely changes; refresh daily.
 export const revalidate = 86400
+// Only the listed sports exist; any other slug is a 404.
+export const dynamicParams = false
 
 interface SportComparePageProps {
   params: Promise<{ sport: string }>

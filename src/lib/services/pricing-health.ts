@@ -10,6 +10,9 @@
  *   ALERT_AFTER_RUNS consecutive runs
  * - while it stays unhealthy it alerts again at most every REALERT_AFTER_MS
  * - the first healthy run after an alert sends one "updating again" note
+ * - a streak whose last run is older than STREAK_EXPIRES_MS (the sport was
+ *   switched off) starts over, so switching a sport back on doesn't alert on
+ *   its first run
  */
 
 import { createClient } from '@supabase/supabase-js'
@@ -24,6 +27,8 @@ import type {
 
 export const ALERT_AFTER_RUNS = 2
 export const REALERT_AFTER_MS = 24 * 60 * 60 * 1000
+// Runs are 4-hourly; a day without one means the sport was off.
+export const STREAK_EXPIRES_MS = 24 * 60 * 60 * 1000
 
 export interface PricingHealthRow {
   sport: string
@@ -32,6 +37,8 @@ export interface PricingHealthRow {
   first_failed_at: string | null
   last_detail: string | null
   last_alerted_at: string | null
+  /** Set by the database on every write; absent on rows this run builds. */
+  updated_at?: string
 }
 
 export interface PricingHealthPlan {
@@ -65,7 +72,10 @@ export function planPricingHealth(
       continue
     }
 
-    const continuing = !!prev && prev.status !== 'ok'
+    const expired =
+      !!prev?.updated_at &&
+      now.getTime() - Date.parse(prev.updated_at) > STREAK_EXPIRES_MS
+    const continuing = !!prev && prev.status !== 'ok' && !expired
     const runs = continuing ? prev.consecutive_failures + 1 : 1
     const since = (continuing && prev.first_failed_at) || nowIso
     const lastAlertedAt = continuing ? prev.last_alerted_at : null
@@ -125,7 +135,7 @@ export async function recordPricingHealth(
     const { data, error: readError } = await supabase
       .from('pricing_sport_health')
       .select(
-        'sport, status, consecutive_failures, first_failed_at, last_detail, last_alerted_at'
+        'sport, status, consecutive_failures, first_failed_at, last_detail, last_alerted_at, updated_at'
       )
       .in(
         'sport',

@@ -81,6 +81,7 @@ export function DailyQuests({ full = false }: { full?: boolean }) {
               accessibilityLabel={`${q.name}, ${q.done ? 'done' : 'to do'}`}
               disabled={!go}
               onPress={go}
+              hitSlop={{ top: 2, bottom: 2 }}
               style={({ pressed }) => ({
                 flexDirection: 'row',
                 alignItems: 'center',

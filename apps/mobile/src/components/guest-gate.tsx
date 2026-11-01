@@ -21,7 +21,7 @@ export function GuestGate({
   returnTo: Href
 }) {
   const { c } = useTheme()
-  const requireAccount = useRequireAccount()
+  const requireAccount = useRequireAccount('gate')
 
   return (
     <Screen>

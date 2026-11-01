@@ -56,6 +56,14 @@ test('GA4 reader filters native platforms, aggregates first opens and surfaces u
             dimensionValues: [{ value: 'invite_shared' }, { value: 'iOS' }],
             metricValues: [{ value: '2' }],
           },
+          {
+            dimensionValues: [{ value: 'signup_prompted' }, { value: 'iOS' }],
+            metricValues: [{ value: '5' }],
+          },
+          {
+            dimensionValues: [{ value: 'sign_up' }, { value: 'Android' }],
+            metricValues: [{ value: '2' }],
+          },
         ],
       })
     }
@@ -69,6 +77,12 @@ test('GA4 reader filters native platforms, aggregates first opens and surfaces u
       assert.equal(result.sessions, 20)
       assert.equal(result.firstTradeEvents, 3)
       assert.equal(result.referralsSent, 6)
+      assert.deepEqual(result.funnel, {
+        signupPrompts: 5,
+        authStarts: 0,
+        signUps: 2,
+        firstTrades: 3,
+      })
       assert.equal(result.thresholded, true)
     }
     fail = true

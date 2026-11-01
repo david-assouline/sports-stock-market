@@ -236,14 +236,17 @@ function ClaimChip({
         useNativeDriver: true,
       }),
     ]).start(() => {
-      void claimGifts(rewardKey).then((ok) => {
-        if (ok)
-          void Haptics.notificationAsync(
-            Haptics.NotificationFeedbackType.Success
-          ).catch(() => {})
-        else setFailed(true)
-        setBusy(false)
-      })
+      void claimGifts(rewardKey)
+        .catch(() => false)
+        .then((ok) => {
+          if (ok)
+            void Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Success
+            ).catch(() => {})
+          // A thrown claim must not leave the button stuck on busy.
+          else setFailed(true)
+          setBusy(false)
+        })
     })
   }
   return (

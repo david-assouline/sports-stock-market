@@ -218,3 +218,34 @@ test('SDK errors never expose tokens or internal diagnostic text', async () => {
       !error.message.includes('SECRET') && /expired/.test(error.message)
   )
 })
+
+test('the completion hook runs once per link, however often it is delivered', async () => {
+  const seen = []
+  const handler = exports.createAuthLinkCompleter(
+    {
+      verifyOtp: async () => ({
+        data: { session: { user: { id: 'player' } } },
+        error: null,
+      }),
+    },
+    (result) => seen.push(result.recovery)
+  )
+  const url = 'sportystocks://auth/callback?token_hash=hash&type=signup'
+  await Promise.all([handler.complete(url), handler.complete(url)])
+  assert.deepEqual(seen, [false])
+})
+
+test('a failed link never runs the completion hook', async () => {
+  let calls = 0
+  const handler = exports.createAuthLinkCompleter(
+    {
+      exchangeCodeForSession: async () => ({
+        data: { session: null },
+        error: { message: 'expired' },
+      }),
+    },
+    () => calls++
+  )
+  await assert.rejects(handler.complete('sportystocks://auth/callback?code=x'))
+  assert.equal(calls, 0)
+})

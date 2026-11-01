@@ -1,82 +1,22 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { createClient as createServiceClient } from '@supabase/supabase-js'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = searchParams.get('next') ?? '/'
+  // Same-site paths only. "//evil.com", "/\evil.com" or "@evil.com" would be
+  // joined onto the host below and send the newly signed-in player elsewhere.
+  const requested = searchParams.get('next') ?? '/'
+  const next =
+    requested.startsWith('/') && !/^\/[/\\]/.test(requested) ? requested : '/'
 
   if (code) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
-      // Check if user profile exists in our users table
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-
-      if (user) {
-        // Check if user exists in our database
-        const { data: existingUser } = await supabase
-          .from('users')
-          .select('id')
-          .eq('id', user.id)
-          .single()
-
-        // If user doesn't exist, create their profile
-        if (!existingUser) {
-          // Generate username from metadata or create a temporary one
-          const providedUsername = user.user_metadata?.username as
-            string | undefined
-          const needsOnboarding = !providedUsername
-
-          // If no username provided, use the same id-only handle as the
-          // handle_new_user trigger (never derived from the email, which is
-          // shown publicly on leaderboards)
-          const username =
-            providedUsername || `user_${user.id.replace(/-/g, '').slice(0, 15)}`
-
-          // Use service role client to bypass RLS for profile creation —
-          // auth.uid() may not be available yet during the callback exchange
-          const serviceClient = createServiceClient(
-            process.env.NEXT_PUBLIC_SUPABASE_URL!,
-            process.env.SUPABASE_SERVICE_ROLE_KEY!
-          )
-          const { error: insertError } = await serviceClient
-            .from('users')
-            .insert({
-              id: user.id,
-              email: user.email || '',
-              username,
-              balance: 10000,
-              deposits: 10000,
-            })
-
-          if (insertError) {
-            console.error(
-              '[auth/callback] Failed to create user profile:',
-              insertError
-            )
-          }
-
-          // If no username was provided (e.g., Google OAuth), redirect to onboarding
-          if (needsOnboarding) {
-            const forwardedHost = request.headers.get('x-forwarded-host')
-            const isLocalEnv = process.env.NODE_ENV === 'development'
-            if (isLocalEnv) {
-              return NextResponse.redirect(`${origin}/onboarding`)
-            } else if (forwardedHost) {
-              return NextResponse.redirect(
-                `https://${forwardedHost}/onboarding`
-              )
-            } else {
-              return NextResponse.redirect(`${origin}/onboarding`)
-            }
-          }
-        }
-      }
-
+      // The handle_new_user trigger creates the profile row when the auth
+      // user is inserted, so there is nothing to create here. (A fallback
+      // insert used to live here, with a 10,000 starting balance.)
       const forwardedHost = request.headers.get('x-forwarded-host')
       const isLocalEnv = process.env.NODE_ENV === 'development'
       if (isLocalEnv) {

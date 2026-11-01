@@ -4,6 +4,7 @@ import {
   amountBucket,
   authMethod,
   eventParams,
+  signupAgeBucket,
 } from '../apps/mobile/src/lib/analytics-events.ts'
 
 test('trade events send a coarse amount band, never the exact total', () => {
@@ -41,21 +42,32 @@ test('auth providers map to fixed labels', () => {
   assert.equal(authMethod('someone@example.com'), 'email')
 })
 
-test('first trade sends only its side and sport, without account or transaction IDs', () => {
+test('first trade sends its side, sport and a sign-up age band, without account or transaction IDs', () => {
   assert.deepEqual(
     eventParams({ name: 'first_trade', side: 'buy', sport: 'Hockey' }),
-    {
-      side: 'buy',
-      sport: 'Hockey',
-    }
+    { side: 'buy', sport: 'Hockey', since_signup: 'unknown' }
   )
+  const createdAt = new Date(Date.now() - 2 * 60_000).toISOString()
   assert.deepEqual(
-    eventParams({ name: 'first_trade', side: 'sell', sport: 'Football' }),
-    {
+    eventParams({
+      name: 'first_trade',
       side: 'sell',
       sport: 'Football',
-    }
+      accountCreatedAt: createdAt,
+    }),
+    { side: 'sell', sport: 'Football', since_signup: '<5m' }
   )
+})
+
+test('sign-up age bands are coarse and never negative', () => {
+  const now = Date.parse('2026-10-31T12:00:00Z')
+  const ago = (min: number) => new Date(now - min * 60_000).toISOString()
+  assert.equal(signupAgeBucket(ago(30), now), '<1h')
+  assert.equal(signupAgeBucket(ago(600), now), '<1d')
+  assert.equal(signupAgeBucket(ago(3 * 1440), now), '<7d')
+  assert.equal(signupAgeBucket(ago(30 * 1440), now), '7d+')
+  assert.equal(signupAgeBucket(ago(-10), now), 'unknown')
+  assert.equal(signupAgeBucket('not a date', now), 'unknown')
 })
 
 test('free-text parameters are capped at the GA4 limit', () => {
@@ -79,5 +91,24 @@ test('daily share reveal is an engagement event without player IDs or exact rewa
       source: 'challenge',
     }),
     { sport: 'Hockey', source: 'challenge' }
+  )
+})
+
+test('first-run funnel events send only fixed categories', () => {
+  assert.deepEqual(eventParams({ name: 'signup_prompted', trigger: 'gift' }), {
+    trigger: 'gift',
+  })
+  assert.deepEqual(
+    eventParams({ name: 'first_team_picked', sport: 'Hockey' }),
+    { sport: 'Hockey' }
+  )
+  assert.deepEqual(eventParams({ name: 'guest_gift_claimed' }), {})
+  assert.deepEqual(
+    eventParams({
+      name: 'push_permission',
+      prompt: 'full',
+      outcome: 'denied',
+    }),
+    { prompt: 'full', outcome: 'denied' }
   )
 })

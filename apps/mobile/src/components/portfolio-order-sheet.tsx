@@ -16,6 +16,7 @@ import { Button } from '@/components/form'
 import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import { trackEvent } from '@/lib/analytics'
+import { useAuth } from '@/lib/auth'
 import { useGame } from '@/lib/game'
 import {
   budgetOptions,
@@ -93,6 +94,7 @@ function SheetBody({
   const insets = useSafeAreaInsets()
   const profile = useProfile()
   const game = useGame()
+  const { session } = useAuth()
   const balance = profile.data?.balance
   const [picked, setBudget] = useState<number | null>(null)
   const fallback =
@@ -190,6 +192,7 @@ function SheetBody({
         name: 'first_trade',
         side: 'buy',
         sport: sportName(first.league),
+        accountCreatedAt: session?.user.created_at,
       })
     void game.refresh().catch(() => {})
     void Haptics.notificationAsync(

@@ -29,6 +29,23 @@ export const metadata: Metadata = {
     description:
       'A sports stock market for students learning how markets work.',
     url: 'https://sportystocks.com/learn',
+    images: [
+      {
+        url: '/assets/meta-img.png',
+        width: 1200,
+        height: 630,
+        alt: 'Learn how markets work with Sporty Stocks',
+      },
+    ],
+  },
+  // A page's own openGraph replaces the root's entirely, so the image and the
+  // Twitter card are restated here.
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Learn Stock Trading | Free Educational Game for Students',
+    description:
+      'A sports stock market for students learning how markets work.',
+    images: ['/assets/meta-img.png'],
   },
 }
 
@@ -154,8 +171,8 @@ export default function LearnPage() {
         </p>
 
         <PageCta title="Start learning today.">
-          Get the free app and practice with <Coins value={1000} /> of play
-          money. No credit card.
+          Get the free app and practice with <Coins value={1000} />. No credit
+          card.
         </PageCta>
       </main>
 

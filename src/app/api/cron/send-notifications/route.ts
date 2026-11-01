@@ -40,12 +40,19 @@ export async function GET(request: NextRequest) {
     })
 
   try {
-    return NextResponse.json(
-      await runPushNotifications({
-        dryRun,
-        allPlayers: dryRun && isOn(params.get('all_players')),
-      })
+    const summary = await runPushNotifications({
+      dryRun,
+      allPlayers: dryRun && isOn(params.get('all_players')),
+    })
+    // A lost device is routine; any other receipt error means pushes aren't
+    // reaching players (on 2026-10-30 every Android push failed with an FCM
+    // permission error that nothing surfaced).
+    const broken = Object.entries(summary.receiptErrors).filter(
+      ([code]) => code !== 'DeviceNotRegistered'
     )
+    if (broken.length > 0)
+      console.error('[SEND_NOTIFICATIONS] Push delivery errors:', broken)
+    return NextResponse.json(summary)
   } catch (error) {
     console.error(
       '[SEND_NOTIFICATIONS] Run failed:',

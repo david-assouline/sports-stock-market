@@ -5,13 +5,20 @@ import type { Metadata } from 'next'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { TeamAvatar } from '@/components/team-avatar'
 import { Coins } from '@/components/coin'
-import { getTeamsBySport } from '@/lib/supabase/repositories/team'
-import { getTeamPricesByIds } from '@/lib/supabase/repositories/team-price'
+import {
+  getPublicTeamPrices,
+  getPublicTeams,
+} from '@/lib/services/website-data'
 import { SPORT_PAGES, formatOdds, getSportPage, sportTag } from '../sports'
 
 interface SportPageProps {
   params: Promise<{ sport: string }>
 }
+
+// Cached and refreshed every 15 minutes, like the team pages. Only the listed
+// sports exist; any other slug is a 404.
+export const revalidate = 900
+export const dynamicParams = false
 
 export function generateStaticParams() {
   return SPORT_PAGES.map(({ slug }) => ({ sport: slug }))
@@ -65,10 +72,10 @@ export default async function SportPage({ params }: SportPageProps) {
   const page = getSportPage(sport)
   if (!page) notFound()
 
-  const teams = (await getTeamsBySport(page.sport)).sort((a, b) =>
+  const teams = (await getPublicTeams(page.sport)).sort((a, b) =>
     a.full_name.localeCompare(b.full_name)
   )
-  const prices = await getTeamPricesByIds(teams.map((t) => t.id))
+  const prices = await getPublicTeamPrices(teams.map((t) => t.id))
   const priceByTeam = new Map(prices.map((p) => [p.team_id, p]))
 
   const jsonLd = {

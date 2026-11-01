@@ -50,7 +50,7 @@ export default function TradeSheet() {
   const insets = useSafeAreaInsets()
   const { session } = useAuth()
   const guest = !session
-  const requireAccount = useRequireAccount()
+  const requireAccount = useRequireAccount('trade')
   const market = useMarket(guest)
   const portfolio = usePortfolio()
   const source = guest ? market : portfolio
@@ -175,6 +175,7 @@ export default function TradeSheet() {
         name: 'first_trade',
         side: isBuy ? 'buy' : 'sell',
         sport: sportName(team.league),
+        accountCreatedAt: session?.user.created_at,
       })
     void game.refresh().catch(() => {})
     void Haptics.notificationAsync(
@@ -184,9 +185,11 @@ export default function TradeSheet() {
       setFirstBuy(true)
       setBusy(false)
     } else if (!isBuy && result.realized_gain !== undefined) {
+      // A missing percentage (no cost basis) shows no chip rather than NaN%.
+      const gainPct = Number(result.realized_gain_pct)
       setSale({
         gain: Number(result.realized_gain),
-        gainPct: Number(result.realized_gain_pct),
+        gainPct: Number.isFinite(gainPct) ? gainPct : 0,
       })
       if (Number(result.realized_gain) > 0)
         void askForReviewAtHighPoint(game.data?.best_streak ?? 0)
@@ -558,6 +561,7 @@ export default function TradeSheet() {
         testID="trade-submit"
         accessibilityRole="button"
         disabled={!canSubmit}
+        accessibilityState={{ disabled: !canSubmit }}
         onPress={submit}
         style={{
           marginTop: 'auto',

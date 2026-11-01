@@ -5,6 +5,10 @@
  */
 
 import { createClient } from '@supabase/supabase-js'
+import {
+  getOddsApiKeys,
+  ODDS_API_KEY_RETRY_STATUSES,
+} from '@/lib/config/sports'
 import type { GameInsert, GameScore } from '@/lib/supabase/types'
 
 export interface OddsApiSyncResult {
@@ -57,18 +61,12 @@ export async function syncGamesFromOddsApi(
     errors: [],
   }
 
-  const day = new Date().getUTCDate()
-  const apiKey =
-    day <= 15 ? process.env.ODDS_API_KEY : process.env.ODDS_API_KEY_2
+  const keys = getOddsApiKeys()
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-  if (!apiKey) {
-    result.errors.push(
-      day <= 15
-        ? 'ODDS_API_KEY environment variable not set'
-        : 'ODDS_API_KEY_2 environment variable not set'
-    )
+  if (!keys.length) {
+    result.errors.push('ODDS_API_KEY and ODDS_API_KEY_2 are not set')
     return result
   }
 
@@ -81,9 +79,17 @@ export async function syncGamesFromOddsApi(
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
   try {
-    const url = `https://api.the-odds-api.com/v4/sports/${sportKey}/scores/?daysFrom=${daysFrom}&apiKey=${apiKey}`
-
-    const response = await fetch(url)
+    let response!: Response
+    for (const [i, key] of keys.entries()) {
+      response = await fetch(
+        `https://api.the-odds-api.com/v4/sports/${sportKey}/scores/?daysFrom=${daysFrom}&apiKey=${key}`
+      )
+      if (
+        !ODDS_API_KEY_RETRY_STATUSES.has(response.status) ||
+        i === keys.length - 1
+      )
+        break
+    }
 
     if (!response.ok) {
       const errorText = await response.text()
@@ -112,13 +118,20 @@ export async function syncGamesFromOddsApi(
         // Check if game exists
         const { data: existing } = await supabase
           .from('games')
-          .select('id, completed, scores, last_update')
+          .select('id, commence_time, completed, scores, last_update')
           .eq('id', game.id)
           .single()
 
         if (existing) {
           // Check if anything actually changed
+          // A postponed or rescheduled game moves its start; team locks are
+          // timed from it. Compared as instants: the database and the API
+          // format the same time differently (+00:00 vs Z).
+          const moved =
+            Date.parse(existing.commence_time) !==
+            Date.parse(gameData.commence_time)
           const hasChanges =
+            moved ||
             existing.completed !== gameData.completed ||
             existing.last_update !== gameData.last_update ||
             JSON.stringify(existing.scores) !== JSON.stringify(gameData.scores)
@@ -132,6 +145,7 @@ export async function syncGamesFromOddsApi(
           const { error } = await supabase
             .from('games')
             .update({
+              commence_time: gameData.commence_time,
               completed: gameData.completed,
               scores: gameData.scores,
               last_update: gameData.last_update,

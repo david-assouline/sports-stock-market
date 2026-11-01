@@ -75,6 +75,7 @@ test('digest includes referral sends and omits the requested footer in HTML and 
       sessions: 25,
       firstTradeEvents: 4,
       referralsSent: 6,
+      funnel: { signupPrompts: 5, authStarts: 4, signUps: 3, firstTrades: 4 },
       timezone: 'America/Toronto',
       thresholded: true,
     },

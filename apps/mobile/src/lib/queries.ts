@@ -287,10 +287,11 @@ export function usePortfolioHistory() {
           .from('portfolio_history')
           .select('total_value, snapshot_at')
           .eq('user_id', uid ?? '')
-          .order('snapshot_at', { ascending: true })
+          // Newest 120, so a long history still ends at today.
+          .order('snapshot_at', { ascending: false })
           .limit(120)
       )
-      return rows.map((r) => n(r.total_value))
+      return rows.map((r) => n(r.total_value)).reverse()
     },
     !!uid
   )

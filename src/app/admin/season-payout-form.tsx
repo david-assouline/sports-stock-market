@@ -42,6 +42,7 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
   const [championTeamId, setChampionTeamId] = useState('')
   const [seasonYear, setSeasonYear] = useState(new Date().getFullYear())
   const [payoutPerShare, setPayoutPerShare] = useState(100)
+  const [decidedAt, setDecidedAt] = useState('')
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [result, setResult] = useState<SeasonPayoutResult | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -73,6 +74,10 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
           championTeamId,
           seasonYear,
           payoutPerShare,
+          // datetime-local is in the admin's own time zone.
+          purchasedBefore: decidedAt
+            ? new Date(decidedAt).toISOString()
+            : undefined,
         })
         setResult(res)
       } catch (err) {
@@ -168,6 +173,22 @@ export function SeasonPayoutForm({ teams }: { teams: Team[] }) {
                 className="h-11 rounded-lg bg-background"
               />
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="decided-at">Title decided at (late payouts)</Label>
+            <Input
+              id="decided-at"
+              type="datetime-local"
+              value={decidedAt}
+              onChange={(e) => setDecidedAt(e.target.value)}
+              aria-describedby="decided-at-help"
+              className="h-11 rounded-lg bg-background"
+            />
+            <p id="decided-at-help" className="text-xs text-text-2">
+              Only shares bought before this time are settled. Leave empty when
+              paying out right after the title.
+            </p>
           </div>
 
           <Button

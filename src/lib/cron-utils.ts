@@ -4,6 +4,7 @@
  * Shared utilities for cron job routes
  */
 
+import { timingSafeEqual } from 'node:crypto'
 import { type NextRequest, NextResponse } from 'next/server'
 
 // ============================================================================
@@ -31,7 +32,11 @@ export function isValidCronRequest(request: NextRequest): boolean {
 
   const expectedAuth = `Bearer ${cronSecret}`
 
-  if (authHeader !== expectedAuth) {
+  // Constant-time, so response timing can't be used to guess the secret.
+  if (
+    Buffer.byteLength(authHeader) !== Buffer.byteLength(expectedAuth) ||
+    !timingSafeEqual(Buffer.from(authHeader), Buffer.from(expectedAuth))
+  ) {
     console.error('[CRON] Invalid authorization token')
     return false
   }

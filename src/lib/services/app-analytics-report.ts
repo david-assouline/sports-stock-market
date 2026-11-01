@@ -143,7 +143,10 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
     let androidFirstOpens = 0,
       iosFirstOpens = 0,
       firstTradeEvents = 0,
-      referralsSent = 0
+      referralsSent = 0,
+      signupPrompts = 0,
+      authStarts = 0,
+      signUps = 0
     for (const row of events.rows ?? []) {
       const [event, platform] = row.dimensionValues ?? []
       const value = metric(row.metricValues[0]?.value)
@@ -153,6 +156,9 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
         iosFirstOpens += value
       if (event?.value === 'first_trade') firstTradeEvents += value
       if (event?.value === 'invite_shared') referralsSent += value
+      if (event?.value === 'signup_prompted') signupPrompts += value
+      if (event?.value === 'auth_started') authStarts += value
+      if (event?.value === 'sign_up') signUps += value
     }
     return {
       available: true,
@@ -161,6 +167,12 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
       iosFirstOpens,
       firstTradeEvents,
       referralsSent,
+      funnel: {
+        signupPrompts,
+        authStarts,
+        signUps,
+        firstTrades: firstTradeEvents,
+      },
       activeUsers: metric(activity.rows?.[0]?.metricValues[0]?.value),
       sessions: metric(activity.rows?.[0]?.metricValues[1]?.value),
       timezone: events.metadata?.timeZone ?? 'property timezone',

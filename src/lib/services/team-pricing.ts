@@ -5,7 +5,11 @@
  */
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { getActiveSportConfigs, getActiveOddsApiKey } from '@/lib/config/sports'
+import {
+  getActiveSportConfigs,
+  getOddsApiKeys,
+  ODDS_API_KEY_RETRY_STATUSES,
+} from '@/lib/config/sports'
 import { normalizeTeamName } from '@/lib/config/team-name-mapping'
 import { ELIMINATED_LOCK_REASON } from '@/lib/services/lock-reasons'
 import type {
@@ -35,6 +39,10 @@ const BOOKMAKER_PREFERENCE = ['fanduel', 'draftkings', 'betmgm', 'betrivers']
 
 export { ELIMINATED_LOCK_REASON }
 
+// Teams priced at once. Enough to finish a sport in a few round trips without
+// opening a connection burst against the database.
+const WRITE_CONCURRENCY = 8
+
 /**
  * How one sport's pricing went in a run.
  * - ok: prices written (or nothing needed writing)
@@ -54,6 +62,12 @@ export interface SportPricingResult {
 export const MARKET_CLOSED_DETAIL =
   'No bookmaker lists the championship market. Prices kept as they were.'
 
+// A book must list at least this share of the fullest book's teams to price.
+// Prices are normalized over the teams a book lists, so a short list (a book
+// that dropped part of the field) inflates every team on it. Charts showed
+// whole sports jumping and falling back as books came and went.
+export const MIN_BOOK_COVERAGE = 0.8
+
 function preferredOutcomes(
   bookmakers: OddsResponse['bookmakers']
 ): OddsOutcome[] | undefined {
@@ -61,8 +75,15 @@ function preferredOutcomes(
     const index = BOOKMAKER_PREFERENCE.indexOf(key ?? '')
     return index === -1 ? BOOKMAKER_PREFERENCE.length : index
   }
-  return bookmakers
-    .filter((b) => b.markets[0]?.outcomes.length)
+  const listing = bookmakers.filter((b) => b.markets[0]?.outcomes.length)
+  const fullest = Math.max(
+    0,
+    ...listing.map((b) => b.markets[0]?.outcomes.length ?? 0)
+  )
+  return listing
+    .filter(
+      (b) => (b.markets[0]?.outcomes.length ?? 0) >= fullest * MIN_BOOK_COVERAGE
+    )
     .sort((a, b) => rank(a.key) - rank(b.key))[0]?.markets[0]?.outcomes
 }
 
@@ -217,11 +238,20 @@ export async function updateTeamPricingCron(): Promise<{
       const sportErrors: string[] = []
       let marketClosed = false
       try {
-        const url = sportConfig.oddsApiUrl.replace(
-          '__KEY__',
-          getActiveOddsApiKey()
-        )
-        const response = await fetch(url)
+        const keys = getOddsApiKeys()
+        let response: Response | undefined
+        for (const [i, key] of keys.entries()) {
+          response = await fetch(sportConfig.oddsApiUrl.replace('__KEY__', key))
+          if (
+            !ODDS_API_KEY_RETRY_STATUSES.has(response.status) ||
+            i === keys.length - 1
+          )
+            break
+          console.warn(
+            `[CRON] Odds API key ${i + 1} returned ${response.status}; trying the other key`
+          )
+        }
+        if (!response) throw new Error('No Odds API key configured')
 
         if (!response.ok) {
           throw new Error(`Championship Odds API returned ${response.status}`)
@@ -247,37 +277,60 @@ export async function updateTeamPricingCron(): Promise<{
           continue
         }
 
-        const totalProbability = outcomes.reduce(
-          (sum, o) => sum + 1 / o.price,
-          0
+        // Odds at or below evens-on-certainty (1.0) are bad data: they would
+        // give a probability of 1 or more (or Infinity) and skew every team.
+        const priced = outcomes.filter(
+          (o) => Number.isFinite(o.price) && o.price > 1
         )
+        for (const o of outcomes) {
+          if (priced.includes(o)) continue
+          const msg = `Error updating ${o.name}: invalid odds ${o.price}`
+          console.error(`[CRON] ${msg}`)
+          sportErrors.push(msg)
+        }
+
+        const totalProbability = priced.reduce((sum, o) => sum + 1 / o.price, 0)
 
         const now = new Date().toISOString()
 
-        for (const outcome of outcomes) {
+        // One read per table for the whole sport. Looking each team up in turn
+        // took four round trips a team and ran the job past its time limit,
+        // leaving the last teams unpriced and the health check unrecorded.
+        const { data: teamsData, error: teamsError } = await supabase
+          .from('teams')
+          .select('id, full_name, is_locked, lock_reason')
+          .eq('sport', sportConfig.sport)
+        if (teamsError) throw new Error(teamsError.message)
+        const teamsByName = new Map(
+          (
+            (teamsData ?? []) as Pick<
+              Team,
+              'id' | 'full_name' | 'is_locked' | 'lock_reason'
+            >[]
+          ).map((t) => [t.full_name, t])
+        )
+
+        const { data: pricesData, error: pricesError } = await supabase
+          .from('team_prices')
+          .select('*')
+          .in(
+            'team_id',
+            [...teamsByName.values()].map((t) => t.id)
+          )
+        if (pricesError) throw new Error(pricesError.message)
+        const pricesByTeam = new Map(
+          ((pricesData ?? []) as TeamPrice[]).map((p) => [p.team_id, p])
+        )
+
+        const priceOutcome = async (outcome: OddsOutcome) => {
           try {
-            const rawTeamName = outcome.name
             const teamFullName = normalizeTeamName(
-              rawTeamName,
+              outcome.name,
               sportConfig.sport
             )
+            const normalizedProbability = 1 / outcome.price / totalProbability
 
-            const decimalOdds = outcome.price
-            const impliedProbability = 1 / decimalOdds
-            const normalizedProbability = impliedProbability / totalProbability
-
-            // Look up team
-            const { data: teamData, error: teamError } = await supabase
-              .from('teams')
-              .select('*')
-              .eq('full_name', teamFullName)
-              .eq('sport', sportConfig.sport)
-              .single()
-
-            if (teamError) throw new Error(teamError.message)
-
-            const team = teamData as Team | null
-
+            const team = teamsByName.get(teamFullName)
             if (!team) {
               throw new Error(
                 `Team not found: "${teamFullName}" (${sportConfig.sport})`
@@ -289,20 +342,7 @@ export async function updateTeamPricingCron(): Promise<{
               house_edge: sportConfig.house_edge,
             })
 
-            // Get existing price to save to history
-            const { data: existingPriceData, error: priceReadError } =
-              await supabase
-                .from('team_prices')
-                .select('*')
-                .eq('team_id', team.id)
-                .single()
-
-            // A team may not have a price yet. Other read failures must not be
-            // mistaken for an absent row and followed by an insert.
-            if (priceReadError && priceReadError.code !== 'PGRST116')
-              throw new Error(priceReadError.message)
-
-            const existingPrice = existingPriceData as TeamPrice | null
+            const existingPrice = pricesByTeam.get(team.id)
 
             if (existingPrice) {
               // Save historical record
@@ -364,6 +404,14 @@ export async function updateTeamPricingCron(): Promise<{
             console.error(`[CRON] ${msg}`)
             sportErrors.push(msg)
           }
+        }
+
+        // Teams are independent, so their writes run a few at a time. Each
+        // team still writes history before its new price.
+        for (let i = 0; i < priced.length; i += WRITE_CONCURRENCY) {
+          await Promise.all(
+            priced.slice(i, i + WRITE_CONCURRENCY).map(priceOutcome)
+          )
         }
 
         const listedNames = new Set(

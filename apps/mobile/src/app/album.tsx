@@ -59,7 +59,9 @@ export default function AlbumScreen() {
     void Haptics.notificationAsync(
       Haptics.NotificationFeedbackType.Success
     ).catch(() => {})
-    void refreshGame().then(() => openGiftIds(ids))
+    void refreshGame()
+      .then(() => openGiftIds(ids))
+      .catch(() => {})
   }, [granted, refreshGame, openGiftIds])
 
   const sports = album.data?.sports ?? []

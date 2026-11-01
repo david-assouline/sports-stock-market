@@ -621,8 +621,10 @@ function memoryStore(
     async awaitingReceipts() {
       return awaiting
     },
-    async recordReceipts(id, status) {
+    receiptErrors: new Map(),
+    async recordReceipts(id, status, _checkedAt, errors) {
       receipts.set(id, status)
+      this.receiptErrors.set(id, errors)
     },
   }
 }
@@ -746,6 +748,10 @@ test('live run claims, sends, records tickets and drops unregistered devices', a
   assert.equal(store.receipts.get('old-2'), 'error')
   assert.equal(store.receipts.has('old-3'), false) // not ready; retried next run
   assert.equal(summary.receiptsChecked, 2)
+  // Error codes are kept so a broken delivery path is visible.
+  assert.deepEqual(store.receiptErrors.get('old-1'), [])
+  assert.deepEqual(store.receiptErrors.get('old-2'), ['DeviceNotRegistered'])
+  assert.deepEqual(summary.receiptErrors, { DeviceNotRegistered: 1 })
   assert.deepEqual(
     [...store.deleted].sort(),
     [

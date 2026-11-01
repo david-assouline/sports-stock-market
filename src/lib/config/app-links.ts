@@ -7,3 +7,12 @@ export const APP_STORE_URL = `https://apps.apple.com/app/sporty-stocks-trade-tea
 
 export const PLAY_STORE_URL =
   'https://play.google.com/store/apps/details?id=com.sportystocks.twa'
+
+/**
+ * The Play link for the website's install buttons. The referrer puts website
+ * installs under their own source in Play Console acquisition reports. Keep
+ * the bare PLAY_STORE_URL for structured data, where it names the listing.
+ */
+export const PLAY_STORE_WEBSITE_URL = `${PLAY_STORE_URL}&referrer=${encodeURIComponent(
+  'utm_source=sportystocks.com&utm_medium=website'
+)}`

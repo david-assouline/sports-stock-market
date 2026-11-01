@@ -60,10 +60,22 @@ export default function MarketScreen() {
   }
 
   const teams = market.data ?? []
+  // Only sports with listed teams get a chip: a sport switched off between
+  // seasons would otherwise open an empty list.
+  const leagues = useMemo(
+    () =>
+      market.data
+        ? LEAGUES.filter(
+            (l) => l === 'All' || market.data?.some((t) => t.league === l)
+          )
+        : LEAGUES,
+    [market.data]
+  )
+  const current = leagues.includes(league) ? league : 'All'
   const list = useMemo(() => {
     const q = query.trim().toLowerCase()
     const matches = (market.data ?? [])
-      .filter((t) => league === 'All' || t.league === league)
+      .filter((t) => current === 'All' || t.league === current)
       .filter(
         (t) => !q || `${t.fullName} ${t.ticker}`.toLowerCase().includes(q)
       )
@@ -75,8 +87,10 @@ export default function MarketScreen() {
     // My team pinned first whenever it's in the current filter.
     const mine = matches.find((t) => t.id === myTeamId)
     return mine ? [mine, ...matches.filter((t) => t !== mine)] : matches
-  }, [market.data, league, query, sort, descending, myTeamId])
-  const eligible = teams.filter((t) => league === 'All' || t.league === league)
+  }, [market.data, current, query, sort, descending, myTeamId])
+  const eligible = teams.filter(
+    (t) => current === 'All' || t.league === current
+  )
   const trending = [
     ...topDailyMovers(eligible, 1).map((team) => ({
       team,
@@ -163,8 +177,8 @@ export default function MarketScreen() {
       </View>
 
       <Segmented
-        options={LEAGUES}
-        value={league}
+        options={leagues}
+        value={current}
         onChange={setLeague}
         labels={SPORT_EMOJI}
         // Screen readers say the sport, never the league name.
@@ -206,7 +220,7 @@ export default function MarketScreen() {
       ) : null}
 
       <Text variant="overline" color={c.text3}>
-        {league === 'All' ? 'All teams' : sportName(league)}
+        {current === 'All' ? 'All teams' : sportName(current)}
       </Text>
       <FilterChips
         options={sortLabels}
@@ -221,7 +235,9 @@ export default function MarketScreen() {
         stale={market.data !== undefined}
         empty={
           market.data && list.length === 0
-            ? `No teams match “${query}”.`
+            ? query.trim()
+              ? `No teams match “${query.trim()}”.`
+              : 'No teams are open right now.'
             : undefined
         }
       />

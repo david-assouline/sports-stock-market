@@ -13,7 +13,7 @@ import { useTheme } from '@/theme/theme'
 export function TeamHolders({ teamId }: { teamId: string }) {
   const { c } = useTheme()
   const holders = useTeamHolders(teamId)
-  const requireAccount = useRequireAccount()
+  const requireAccount = useRequireAccount('holders')
 
   return (
     <View

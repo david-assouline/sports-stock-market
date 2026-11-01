@@ -35,10 +35,18 @@ export type AppAnalytics =
       sessions: number
       firstTradeEvents: number
       referralsSent: number
+      /** First-run steps, in order, as GA4 event counts for the day. */
+      funnel: FunnelCounts
       timezone: string
       thresholded: boolean
     }
   | { available: false; reason: string }
+export interface FunnelCounts {
+  signupPrompts: number
+  authStarts: number
+  signUps: number
+  firstTrades: number
+}
 // From src/lib/services/pricing-watchdog.ts.
 export type PricingCheck =
   | {
@@ -182,6 +190,17 @@ export function renderDailyDigest(
         'First-trade events',
         number(analytics.firstTradeEvents),
         'GA4 telemetry; successful user trades only',
+      ],
+      [
+        'First-run funnel',
+        `${number(analytics.funnel.signUps)} sign-ups`,
+        [
+          `${number(analytics.firstOpens)} first opens`,
+          `${number(analytics.funnel.signupPrompts)} sign-in prompts`,
+          `${number(analytics.funnel.authStarts)} sign-ins started`,
+          `${number(analytics.funnel.signUps)} sign-ups`,
+          `${number(analytics.funnel.firstTrades)} first trades`,
+        ].join(' → '),
       ]
     )
   else

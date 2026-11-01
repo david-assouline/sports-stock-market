@@ -7,7 +7,9 @@ import {
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
-export const maxDuration = 60 // Allow up to 60 seconds for scraping + processing
+// Pricing finishes in seconds now that each sport is read in bulk; the headroom
+// keeps a slow odds API or database from cutting a run short mid-sport.
+export const maxDuration = 300
 
 export async function GET(request: NextRequest) {
   const startTime = Date.now()

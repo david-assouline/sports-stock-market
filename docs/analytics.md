@@ -27,23 +27,29 @@ Events fire only after the action succeeded on the server. Analytics failures
 never block or fail the action. Analytics has **no user ID**: events are tied to
 the Firebase app-instance ID only.
 
-| Event                      | When                                                                                                  | Parameters                                                                  |
-| -------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| `screen_view`              | Every route change (Expo Router pathname → fixed name)                                                | `screen_name`/`screen_class` from the allowlist below                       |
-| `login`                    | Successful email, Apple or Google sign-in                                                             | `method`: `email` \| `apple` \| `google`                                    |
-| `sign_up`                  | Onboarding saved: a new player now exists                                                             | `method` (from the Supabase identity provider)                              |
-| `onboarding_complete`      | Same moment as `sign_up`                                                                              | `with_team`: `yes` \| `no`                                                  |
-| `first_trade`              | Server confirms the account's first-ever completed buy or sell across devices                         | `side`: `buy` \| `sell`; `sport`                                            |
-| `my_team_set`              | Favorite team saved (onboarding or Edit profile; clearing it is not logged)                           | `ticker`, `sport`, `source`: `onboarding` \| `profile`                      |
-| `trade_buy` / `trade_sell` | Server confirmed the trade                                                                            | `ticker`, `sport` (sport name, e.g. `Hockey`), `quantity`, `amount_bucket`  |
-| `invite_shared`            | Share sheet reported "shared" (iOS; Android always reports it) or invite email accepted by the server | `method`: `share_sheet` \| `email`                                          |
-| `invite_redeemed`          | Referral code accepted                                                                                | `source`: `link` \| `code`; `status`: `completed` (bonus paid) \| `pending` |
-| `share_card_shared`        | Share sheet opened with an image card (expo-sharing cannot tell share from dismiss)                   | `card`: `sale` \| `rank` \| `position` \| `draft`                           |
-| `challenge_complete`       | Reward celebration acknowledged (once per reward)                                                     | `title`: server catalogue name of the challenge                             |
-| `badge_earned`             | Same, for badges                                                                                      | `title`: server catalogue name of the badge                                 |
-| `draft_started`            | First pick of the day's Daily Draft saved                                                             | `signed_in`: `yes` \| `no`                                                  |
-| `draft_submitted`          | Fifth pick saved (the draft is in)                                                                    | `signed_in`; `longshots`: long shots picked, 0-5                            |
-| `draft_shared`             | Share sheet opened for a draft result (text with the result link; iOS adds the card image)            | `status`: `live` \| `final`                                                 |
+| Event                      | When                                                                                                              | Parameters                                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `screen_view`              | Every route change (Expo Router pathname → fixed name)                                                            | `screen_name`/`screen_class` from the allowlist below                                                    |
+| `login`                    | Successful email, Apple or Google sign-in                                                                         | `method`: `email` \| `apple` \| `google`                                                                 |
+| `sign_up`                  | Onboarding saved: a new player now exists                                                                         | `method` (from the Supabase identity provider)                                                           |
+| `onboarding_complete`      | Same moment as `sign_up`                                                                                          | `with_team`: `yes` \| `no`                                                                               |
+| `first_trade`              | Server confirms the account's first-ever completed buy or sell across devices                                     | `side`: `buy` \| `sell`; `sport`; `since_signup`: `<5m` \| `<1h` \| `<1d` \| `<7d` \| `7d+` \| `unknown` |
+| `my_team_set`              | Favorite team saved (onboarding or Edit profile; clearing it is not logged)                                       | `ticker`, `sport`, `source`: `onboarding` \| `profile`                                                   |
+| `trade_buy` / `trade_sell` | Server confirmed the trade                                                                                        | `ticker`, `sport` (sport name, e.g. `Hockey`), `quantity`, `amount_bucket`                               |
+| `invite_shared`            | Share sheet reported "shared" (iOS; Android always reports it) or invite email accepted by the server             | `method`: `share_sheet` \| `email`                                                                       |
+| `invite_redeemed`          | Referral code accepted                                                                                            | `source`: `link` \| `code`; `status`: `completed` (bonus paid) \| `pending`                              |
+| `share_card_shared`        | Share sheet opened with an image card (expo-sharing cannot tell share from dismiss)                               | `card`: `sale` \| `rank` \| `position` \| `draft`                                                        |
+| `challenge_complete`       | Reward celebration acknowledged (once per reward)                                                                 | `title`: server catalogue name of the challenge                                                          |
+| `badge_earned`             | Same, for badges                                                                                                  | `title`: server catalogue name of the badge                                                              |
+| `draft_started`            | First pick of the day's Daily Draft saved                                                                         | `signed_in`: `yes` \| `no`                                                                               |
+| `draft_submitted`          | Fifth pick saved (the draft is in)                                                                                | `signed_in`; `longshots`: long shots picked, 0-5                                                         |
+| `draft_shared`             | Share sheet opened for a draft result (text with the result link; iOS adds the card image)                        | `status`: `live` \| `final`                                                                              |
+| `signup_prompted`          | A guest tried an account-only action and was sent to sign-in                                                      | `trigger`: `trade` \| `holders` \| `gate` \| `gift`                                                      |
+| `first_team_picked`        | A guest tapped a team in the first-team picker                                                                    | `sport`                                                                                                  |
+| `guest_gift_claimed`       | A gift drawn as a guest moved into the new account                                                                | none                                                                                                     |
+| `push_permission`          | A notification permission request answered                                                                        | `prompt`: `provisional` \| `full`; `outcome`: `granted` \| `provisional` \| `denied`                     |
+| `auth_started`             | A sign-in or account-creation button tapped                                                                       | `method`: `email` \| `apple` \| `google`; `flow`: `create` \| `sign_in`                                  |
+| `auth_result`              | That attempt finished, or an emailed confirmation link signed an email account in (`confirmed`, added 2026-11-01) | `method`; `outcome`: `success` \| `cancelled` \| `error` \| `confirmation_required` \| `confirmed`       |
 
 `amount_bucket` is the trade's Sporty Coin total in bands: `0`, `<10`,
 `10-49`, `50-99`, `100-499`, `500-999`, `1000+`. The exact total is never sent.
@@ -52,7 +58,7 @@ Screen names: `home`, `market`, `shop`, `ranks`, `profile`, `trade`,
 `activity`, `achievements`, `edit_profile`, `feedback`, `onboarding`,
 `sign_in`, `forgot_password`, `reset_password`, `account_loading`,
 `auth_callback`, `player_search`, `invite_friends`, `report_player`, `team`,
-`player_profile`, `invite_link`. Unknown paths send nothing; IDs and invite
+`player_profile`, `invite_link`, `first_team`, `market_activity`. Unknown paths send nothing; IDs and invite
 codes in paths are never sent.
 
 Never send: email, username, Supabase user ID, invite/referral codes, balances
@@ -62,7 +68,7 @@ union in `analytics-events.ts` and to this table.
 To use parameters in GA4 reports (not just DebugView), register them once in
 GA4 → Admin → Custom definitions: event-scoped dimensions `method`, `ticker`,
 `sport`, `source`, `status`, `card`, `title`, `with_team`, `amount_bucket`,
-`signed_in`, and custom metrics `quantity` and `longshots`.
+`signed_in`, `trigger`, `prompt`, `outcome`, and custom metrics `quantity` and `longshots`.
 
 `trade_complete` (side/league) was replaced by `trade_buy`/`trade_sell` on
 2026-10-04. Builds running older JavaScript still send the old event until
@@ -86,19 +92,24 @@ approximately one hour; use DebugView for immediate device verification.
 
 ## Website events
 
-The website sends GA4 custom events only from the Daily Draft (`/draft`),
-through `window.gtag`, which exists only in production
+The website sends GA4 custom events from the Daily Draft (`/draft`) and from
+every store badge, through `window.gtag`, which exists only in production
 (`src/components/google-analytics.tsx`). Same rules as the app: no IDs, no
 URLs, no free text.
 
-| Event             | When                                                    | Parameters                            |
-| ----------------- | ------------------------------------------------------- | ------------------------------------- |
-| `draft_started`   | First pick of the day's draft saved                     | `signed_in`: `no`                     |
-| `draft_submitted` | Fifth pick saved                                        | `signed_in`: `no`; `longshots`        |
-| `draft_shared`    | Share button on a result (native share sheet or copied) | `status`; `method`: `share` \| `copy` |
-| `draft_app_click` | "Play daily in the app" store badge area clicked        | `from`: `play` \| `result`            |
+| Event             | When                                                                                           | Parameters                            |
+| ----------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------- |
+| `draft_started`   | First pick of the day's draft saved                                                            | `signed_in`: `no`                     |
+| `draft_submitted` | Fifth pick saved                                                                               | `signed_in`: `no`; `longshots`        |
+| `draft_shared`    | Share button on a result (native share sheet or copied)                                        | `status`; `method`: `share` \| `copy` |
+| `draft_app_click` | "Play daily in the app" store badge area clicked                                               | `from`: `play` \| `result`            |
+| `store_click`     | Any App Store or Google Play badge clicked (added 2026-11-01); GA's page fields say which page | `store`: `ios` \| `android`           |
 
-Code: `src/app/draft/analytics.ts`.
+Code: `src/app/draft/analytics.ts`; `store_click` is a delegated listener in
+`src/components/google-analytics.tsx`, keyed on the badges' `data-store`.
+Website Play links also carry `referrer=utm_source=sportystocks.com&utm_medium=website`
+for Play Console acquisition reports. App Store campaign links need the
+account's provider token (`pt`), which isn't set up yet.
 
 ## Crash reporting
 

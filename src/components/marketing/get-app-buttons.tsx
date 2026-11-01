@@ -1,8 +1,11 @@
 import Image from 'next/image'
-import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config/app-links'
+import { APP_STORE_URL, PLAY_STORE_WEBSITE_URL } from '@/lib/config/app-links'
 import { cn } from '@/lib/utils'
 
-/** Unmodified official store artwork, with clear space around each badge. */
+/**
+ * Unmodified official store artwork, with clear space around each badge.
+ * data-store feeds the store_click event (src/components/google-analytics.tsx).
+ */
 export function GetAppButtons({
   className,
 }: {
@@ -15,6 +18,7 @@ export function GetAppButtons({
     <div className={cn('flex flex-wrap items-center gap-1 -ml-3', className)}>
       <a
         href={APP_STORE_URL}
+        data-store="ios"
         className={link}
         aria-label="Download Sporty Stocks on the App Store"
       >
@@ -27,7 +31,8 @@ export function GetAppButtons({
         />
       </a>
       <a
-        href={PLAY_STORE_URL}
+        href={PLAY_STORE_WEBSITE_URL}
+        data-store="android"
         className={link}
         aria-label="Get Sporty Stocks on Google Play"
       >

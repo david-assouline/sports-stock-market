@@ -1,33 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server'
+import { isValidCronRequest } from '@/lib/cron-utils'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60 // Allow up to 60 seconds for processing all users
-
-function isValidCronRequest(request: NextRequest): boolean {
-  const authHeader = request.headers.get('authorization')
-
-  // Vercel Cron sends: Authorization: Bearer <CRON_SECRET>
-  if (!authHeader) {
-    console.error('[CRON] No authorization header found')
-    return false
-  }
-
-  const cronSecret = process.env.CRON_SECRET
-  if (!cronSecret) {
-    console.error('[CRON] CRON_SECRET environment variable not set')
-    return false
-  }
-
-  const expectedAuth = `Bearer ${cronSecret}`
-
-  if (authHeader !== expectedAuth) {
-    console.error('[CRON] Invalid authorization token')
-    return false
-  }
-
-  return true
-}
 
 export async function GET(request: NextRequest) {
   const startTime = Date.now()
@@ -41,15 +17,13 @@ export async function GET(request: NextRequest) {
 
   try {
     // Step 1: Create portfolio snapshots
-    const { createPortfolioSnapshots } = await import(
-      '@/lib/services/portfolio-snapshot'
-    )
+    const { createPortfolioSnapshots } =
+      await import('@/lib/services/portfolio-snapshot')
     const snapshotResult = await createPortfolioSnapshots()
 
     // Step 2: Calculate rankings
-    const { calculateRankings } = await import(
-      '@/lib/services/calculate-rankings'
-    )
+    const { calculateRankings } =
+      await import('@/lib/services/calculate-rankings')
     const rankingsResult = await calculateRankings()
 
     const duration = Date.now() - startTime
@@ -76,7 +50,10 @@ export async function GET(request: NextRequest) {
       timestamp: new Date().toISOString(),
     }
 
-    return NextResponse.json(response)
+    // A partial run shows as a failed cron, not a quiet 200.
+    return NextResponse.json(response, {
+      status: allErrors.length > 0 ? 500 : 200,
+    })
   } catch (error) {
     const duration = Date.now() - startTime
     console.error('[CRON] Fatal error after', duration, 'ms:', error)

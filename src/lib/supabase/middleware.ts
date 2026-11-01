@@ -37,55 +37,17 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Define public routes that don't require authentication
-  const publicRoutes = [
-    '/',
-    '/app',
-    '/i',
-    '/delete-account',
-    '/sign-in',
-    '/auth/callback',
-    '/privacy',
-    '/terms',
-    '/contact',
-    // Signed email unsubscribe links (the token is the authorization).
-    '/unsubscribe',
-  ]
+  // Only the admin area needs a signed-in user. Everything else is the public
+  // site or an API route that checks its own credentials, and a path that
+  // matches no page gets the 404 page rather than a sign-in redirect.
+  const protectedPrefixes = ['/admin']
+  const isProtected = protectedPrefixes.some(
+    (prefix) =>
+      request.nextUrl.pathname === prefix ||
+      request.nextUrl.pathname.startsWith(`${prefix}/`)
+  )
 
-  // Public route prefixes accessible without authentication (SEO-critical pages)
-  const publicPrefixes = [
-    '/sign-in',
-    '/teams',
-    '/about',
-    '/how-to-play',
-    '/learn',
-    '/glossary',
-    '/compare',
-    // Daily Draft and its shared result pages (/draft/ID), played as a guest.
-    '/draft',
-    '/delete-account',
-    '/api/cron',
-    '/api/webhooks',
-    // Mobile app endpoints authenticate with a Bearer token themselves.
-    '/api/account',
-    '/api/feedback',
-    '/api/invite',
-    '/api/report',
-    // RFC 8058 one-click unsubscribe; checks its signed token itself.
-    '/api/unsubscribe',
-    // Invite landing pages (/i/CODE).
-    '/i/',
-    '/sitemap',
-    '/robots',
-    '/.well-known',
-  ]
-
-  const isPublicRoute =
-    publicRoutes.includes(request.nextUrl.pathname) ||
-    publicPrefixes.some((prefix) => request.nextUrl.pathname.startsWith(prefix))
-
-  if (!user && !isPublicRoute) {
-    // No user and trying to access protected route, redirect to sign-in
+  if (!user && isProtected) {
     const url = request.nextUrl.clone()
     url.pathname = '/sign-in'
     return NextResponse.redirect(url)

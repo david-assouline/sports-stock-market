@@ -229,6 +229,8 @@ export default function TeamScreen() {
                 accessibilityRole="button"
                 accessibilityState={{ selected: r.label === shown.label }}
                 onPress={() => setRange(r)}
+                // 36pt chip, 44pt touch target.
+                hitSlop={{ top: 4, bottom: 4 }}
                 style={{
                   minWidth: 56,
                   minHeight: 36,

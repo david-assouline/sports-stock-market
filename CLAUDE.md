@@ -133,8 +133,8 @@ The project is configured to fail compilation on type errors:
 
 ## Authentication Flow
 
-- **Public routes**: the marketing site (`/`, `/app`, `/teams`, `/about`, `/how-to-play`, `/learn`, `/glossary`, `/compare`, legal pages), `/sign-in`, invite links (`/i/CODE`), `/delete-account`, `/unsubscribe` (email opt-out, confirmed with a button), and the API routes the mobile app calls (`/api/account`, `/api/feedback`, `/api/invite`, `/api/report`, plus `/api/unsubscribe` for one-click mail unsubscribes), which check a Bearer token themselves. The full list is in `src/lib/supabase/middleware.ts`.
-- **Protected routes**: anything else (e.g. `/admin`) redirects to `/sign-in`.
+- **Public routes**: the marketing site (`/`, `/app`, `/teams`, `/about`, `/how-to-play`, `/learn`, `/glossary`, `/compare`, legal pages), `/sign-in`, invite links (`/i/CODE`), `/delete-account`, `/unsubscribe` (email opt-out, confirmed with a button), and the API routes the mobile app calls (`/api/account`, `/api/feedback`, `/api/invite`, `/api/report`, plus `/api/unsubscribe` for one-click mail unsubscribes), which check a Bearer token themselves. The protected list is in `src/lib/supabase/middleware.ts`.
+- **Protected routes**: only `/admin` redirects signed-out visitors to `/sign-in`. Any other path that matches no page gets the branded 404 (`src/app/not-found.tsx`), not a sign-in redirect.
 - **Logged-in play happens in the Expo app**, not on the website. The website's job is marketing and SEO, and `/app` sends people to the stores.
 - **Middleware**: Configured in `src/proxy.ts` with logic in `src/lib/supabase/middleware.ts`
 
@@ -264,7 +264,8 @@ retires positions opened for the new season, paying them nothing.
 `DELETE`. The holdings fetch is paginated for exactly this reason — a single
 unpaginated read would retire the overflow without paying or recording it.
 Any new code that reads a table then mutates the same set must paginate too;
-`users` (1100+) and `holdings` (1500+ per sport) are both over the limit.
+`holdings` (3,200+ on 2026-11-01) is over the limit, and `users` (about 200)
+will cross it as the game grows, so page both.
 **Service**: `src/lib/services/season-payout.ts`
 **Idempotency**: `season_payouts` enforces `UNIQUE(sport, season_year)`.
 A `COMPLETED` run rejects re-execution. A `FAILED` run is cleaned up and retried.

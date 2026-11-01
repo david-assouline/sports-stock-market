@@ -5,6 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { TeamTile } from '@/components/team-tile'
+import { trackEvent } from '@/lib/analytics'
 import { Text } from '@/components/text'
 import { Segmented, StateNote } from '@/components/ui'
 import { useMarket } from '@/lib/queries'
@@ -18,7 +19,21 @@ export default function FirstTeamScreen() {
   const { c } = useTheme()
   const insets = useSafeAreaInsets()
   const market = useMarket(true)
-  const [sport, setSport] = useState<Sport>('NFL')
+  const [picked, setSport] = useState<Sport>('NFL')
+  // Only sports with a team open to buy: one between seasons would show an
+  // empty grid on a guest's very first screen.
+  const sports = useMemo(
+    () =>
+      market.data
+        ? SPORTS.filter((s) =>
+            market.data?.some(
+              (t) => t.league === s && !t.isLocked && canBuyAt(t.price)
+            )
+          )
+        : SPORTS,
+    [market.data]
+  )
+  const sport = sports.includes(picked) ? picked : (sports[0] ?? picked)
   const teams = useMemo(
     () =>
       (market.data ?? [])
@@ -41,7 +56,7 @@ export default function FirstTeamScreen() {
         Who do you root for?
       </Text>
       <Segmented
-        options={SPORTS}
+        options={sports}
         value={sport}
         onChange={setSport}
         labels={SPORT_EMOJI}
@@ -63,12 +78,16 @@ export default function FirstTeamScreen() {
               key={t.id}
               accessibilityRole="button"
               accessibilityLabel={t.fullName}
-              onPress={() =>
+              onPress={() => {
+                void trackEvent({
+                  name: 'first_team_picked',
+                  sport: sportName(sport),
+                })
                 router.replace({
                   pathname: '/trade',
                   params: { id: t.id, side: 'buy' },
                 })
-              }
+              }}
               style={({ pressed }) => ({
                 width: '25%',
                 alignItems: 'center',

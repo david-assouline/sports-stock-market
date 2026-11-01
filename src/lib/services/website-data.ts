@@ -34,3 +34,35 @@ export async function getPublicLeaderboard(): Promise<PublicPlayer[] | null> {
   }
   return data ?? []
 }
+
+type Team = Database['public']['Tables']['teams']['Row']
+type TeamPrice = Database['public']['Tables']['team_prices']['Row']
+
+/** Every team, or one sport's, for the cached /teams pages. */
+export async function getPublicTeams(sport?: Team['sport']): Promise<Team[]> {
+  const supabase = createClient()
+  let query = supabase.from('teams').select('*')
+  if (sport) query = query.eq('sport', sport)
+  const { data, error } = await query
+  if (error) {
+    console.error('[WEBSITE] Teams unavailable:', error.code)
+    return []
+  }
+  return data ?? []
+}
+
+export async function getPublicTeamPrices(
+  teamIds: string[]
+): Promise<TeamPrice[]> {
+  if (teamIds.length === 0) return []
+  const supabase = createClient()
+  const { data, error } = await supabase
+    .from('team_prices')
+    .select('*')
+    .in('team_id', teamIds)
+  if (error) {
+    console.error('[WEBSITE] Team prices unavailable:', error.code)
+    return []
+  }
+  return data ?? []
+}

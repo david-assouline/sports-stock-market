@@ -25,15 +25,21 @@ export interface SportConfig {
 }
 
 /**
- * Returns the active Odds API key based on the current UTC date.
- * Days 1–15: ODDS_API_KEY, days 16–end: ODDS_API_KEY_2.
+ * Odds API keys: ODDS_API_KEY on UTC days 1–15, ODDS_API_KEY_2 on days
+ * 16–end. The active key comes first, then the other one as a fallback for
+ * when the active key is rejected (401) or out of credits (429). Unset keys
+ * are left out.
  */
-export function getActiveOddsApiKey(): string {
-  const day = new Date().getUTCDate()
-  return day <= 15
-    ? (process.env.ODDS_API_KEY ?? '')
-    : (process.env.ODDS_API_KEY_2 ?? '')
+export function getOddsApiKeys(): string[] {
+  const first = process.env.ODDS_API_KEY ?? ''
+  const second = process.env.ODDS_API_KEY_2 ?? ''
+  const ordered =
+    new Date().getUTCDate() <= 15 ? [first, second] : [second, first]
+  return ordered.filter(Boolean)
 }
+
+/** Statuses where the other key may still work. */
+export const ODDS_API_KEY_RETRY_STATUSES = new Set([401, 429])
 
 export const SPORT_CONFIGS: Record<Sport, SportConfig> = {
   NFL: {

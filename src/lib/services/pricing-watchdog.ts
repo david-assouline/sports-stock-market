@@ -9,7 +9,11 @@
  *
  * Issues, per sport switched on in sport_settings:
  * - stale: no listed team (one not retired as out of the race) has a
- *   team_prices.last_updated newer than STALE_AFTER_MS
+ *   team_prices.last_updated newer than STALE_AFTER_MS, or at least
+ *   PARTLY_STALE_TEAMS listed teams are that old while the rest are fresh (a
+ *   run that times out partway, as basketball did on 2026-10-30). One long
+ *   shot only a backup book lists can lag on its own, so a single team
+ *   doesn't count.
  * - payout_due: the futures market has gone (no book has listed it for
  *   MARKET_GONE_AFTER_RUNS runs, or every team is out of the race) and no
  *   completed season payout is recorded for that year. season_year is the
@@ -23,6 +27,7 @@ import { ELIMINATED_LOCK_REASON } from '@/lib/services/lock-reasons'
 
 export const STALE_AFTER_MS = 12 * 60 * 60 * 1000
 export const MARKET_GONE_AFTER_RUNS = 2
+export const PARTLY_STALE_TEAMS = 3
 
 export interface PricingIssue {
   sport: string
@@ -109,7 +114,20 @@ export function findPricingIssues(
 
     if (listed.length === 0) continue
     const last = latest(listed.map((t) => t.id))
-    if (last && now.getTime() - Date.parse(last) < STALE_AFTER_MS) continue
+    if (last && now.getTime() - Date.parse(last) < STALE_AFTER_MS) {
+      const behind = listed.filter((t) => {
+        const at = updatedAt.get(t.id)
+        return !at || now.getTime() - Date.parse(at) >= STALE_AFTER_MS
+      })
+      if (behind.length >= PARTLY_STALE_TEAMS)
+        issues.push({
+          sport,
+          kind: 'stale',
+          since: null,
+          detail: `${behind.length} of ${listed.length} listed teams haven't been repriced for over ${STALE_AFTER_MS / 3_600_000} hours while the rest are current. update-prices is likely timing out or failing on some writes; check its Vercel logs.`,
+        })
+      continue
+    }
     const hours = last
       ? Math.floor((now.getTime() - Date.parse(last)) / (60 * 60 * 1000))
       : null

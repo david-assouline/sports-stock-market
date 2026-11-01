@@ -143,6 +143,7 @@ export function TradeUp() {
                 accessibilityState={{ disabled: !ready || busy !== null }}
                 disabled={!ready || busy !== null}
                 onPress={() => confirm(o)}
+                hitSlop={{ top: 4, bottom: 4 }}
                 style={{
                   minHeight: 36,
                   minWidth: 44,

@@ -21,6 +21,11 @@ export function GoogleAnalytics() {
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());
           gtag('config', '${measurementId}');
+          // Install-button clicks, by store; GA adds the page they came from.
+          document.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[data-store]');
+            if (a) gtag('event', 'store_click', { store: a.dataset.store });
+          });
         `}
       </Script>
     </>

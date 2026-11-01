@@ -46,6 +46,13 @@ function staticPages(baseUrl: string): MetadataRoute.Sitemap {
       changeFrequency: 'daily',
       priority: 0.8,
     },
+    // The download page: where every store call to action points.
+    {
+      url: `${baseUrl}/app`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
     {
       url: `${baseUrl}/draft`,
       lastModified: new Date(),

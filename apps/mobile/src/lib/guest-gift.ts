@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useCallback, useEffect, useState } from 'react'
 
+import { trackEvent } from '@/lib/analytics'
 import type { DailyShare } from '@/lib/game'
 import { getInstallToken } from '@/lib/install-token'
 import { errorMessage, supabase } from '@/lib/supabase'
@@ -89,6 +90,7 @@ export async function claimGuestGift(): Promise<boolean> {
   })
   if (error) return false
   await write(null)
+  void trackEvent({ name: 'guest_gift_claimed' })
   return true
 }
 

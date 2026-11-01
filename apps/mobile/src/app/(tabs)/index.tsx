@@ -70,10 +70,20 @@ function HomeScreen() {
   useEffect(() => {
     if (streak >= 7) void askForReviewAtHighPoint(streak)
   }, [streak])
-  const up = (p?.dayChange ?? 0) >= 0
+  const dayChange = p?.dayChange ?? 0
+  // Green is for gains only: a flat day (0.00 once rounded) stays neutral.
+  const dayFlat = Math.round(dayChange * 100) === 0
+  const up = dayChange > 0
+  const dayTone = dayFlat ? c.text3 : up ? c.gain : c.loss
   const series = [...(history.data ?? []), ...(p ? [p.total] : [])]
   // The chart is colored by its own period change, not just today's.
-  const chartUp = (series[series.length - 1] ?? 0) >= (series[0] ?? 0)
+  const chartChange = (series[series.length - 1] ?? 0) - (series[0] ?? 0)
+  const chartTone =
+    Math.round(chartChange * 100) === 0
+      ? c.text3
+      : chartChange > 0
+        ? c.gain
+        : c.loss
 
   return (
     <Screen
@@ -152,16 +162,18 @@ function HomeScreen() {
             <View
               style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
             >
-              <Text variant="label" color={up ? c.gain : c.loss}>
-                {up ? '▲' : '▼'}
-              </Text>
+              {dayFlat ? null : (
+                <Text variant="label" color={dayTone}>
+                  {up ? '▲' : '▼'}
+                </Text>
+              )}
               <Coins
                 value={Math.abs(p.dayChange)}
                 variant="label"
-                color={up ? c.gain : c.loss}
+                color={dayTone}
                 decimals={2}
               />
-              <Text variant="label" color={up ? c.gain : c.loss}>
+              <Text variant="label" color={dayTone}>
                 ({Math.abs(p.dayChangePct).toFixed(2)}%) today
               </Text>
             </View>
@@ -172,7 +184,7 @@ function HomeScreen() {
               data={series}
               width={width - 44}
               height={130}
-              color={chartUp ? c.gain : c.loss}
+              color={chartTone}
             />
           ) : (
             <View
@@ -272,7 +284,7 @@ function HomeScreen() {
               <TeamRow
                 key={h.teamId}
                 team={h.team}
-                subtitle={`${h.quantity} shares`}
+                subtitle={`${h.quantity} ${h.quantity === 1 ? 'share' : 'shares'}`}
                 value={h.value}
                 cost={h.totalCost}
               />

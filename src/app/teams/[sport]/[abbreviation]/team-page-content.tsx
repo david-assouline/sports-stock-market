@@ -16,12 +16,13 @@ import {
   type SerializedTeamWithPricing,
   type PriceHistoryPoint,
 } from '@/lib/services/market-data'
-import { createClient } from '@/lib/supabase/client'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { formatOdds, returnIfChampion } from '../../sports'
 
 interface TeamPageContentProps {
   team: SerializedTeamWithPricing
+  /** 90 days of history, read on the server; ranges are slices of it. */
+  history: PriceHistoryPoint[]
   sportSlug: string
   sportLabel: string
   faqs: { question: string; answer: string }[]
@@ -29,45 +30,19 @@ interface TeamPageContentProps {
 
 export function TeamPageContent({
   team,
+  history,
   sportSlug,
   sportLabel,
   faqs,
 }: TeamPageContentProps) {
   const [timeRange, setTimeRange] = React.useState<'7d' | '30d' | '90d'>('7d')
-  const [chartData, setChartData] = React.useState<PriceHistoryPoint[]>([])
-  const [isChartLoading, setIsChartLoading] = React.useState(true)
-
-  React.useEffect(() => {
-    let cancelled = false
-    async function fetchChart() {
-      setIsChartLoading(true)
-      const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90
-      const cutoff = new Date()
-      cutoff.setDate(cutoff.getDate() - days)
-      const supabase = createClient()
-      const { data } = await supabase
-        .from('team_price_history')
-        .select('price, timestamp')
-        .eq('team_id', team.id)
-        .gte('timestamp', cutoff.toISOString())
-        .order('timestamp', { ascending: true })
-      if (cancelled) return
-      const points: PriceHistoryPoint[] = (data ?? [])
-        .map((r) => {
-          const date = r.timestamp
-            ? new Date(r.timestamp).toISOString().split('T')[0]
-            : null
-          return date ? { date, price: r.price } : null
-        })
-        .filter((p): p is PriceHistoryPoint => p !== null)
-      setChartData(points)
-      setIsChartLoading(false)
-    }
-    fetchChart()
-    return () => {
-      cancelled = true
-    }
-  }, [team.id, timeRange])
+  const chartData = React.useMemo(() => {
+    const days = timeRange === '7d' ? 7 : timeRange === '30d' ? 30 : 90
+    const cutoff = new Date()
+    cutoff.setUTCDate(cutoff.getUTCDate() - days)
+    const from = cutoff.toISOString().split('T')[0] ?? ''
+    return history.filter((p) => p.date >= from)
+  }, [history, timeRange])
 
   const { priceChange, priceChangePercent } = React.useMemo(() => {
     if (chartData.length === 0 || !chartData[0]) {
@@ -100,7 +75,13 @@ export function TeamPageContent({
   }, [chartDataWithCurrent])
 
   // Marketing chrome stays in app colors; direction carries chart color.
-  const lineColor = priceChangePercent < 0 ? 'var(--loss)' : 'var(--gain)'
+  // Green is for gains only: a flat range draws in neutral text color.
+  const flat = Math.round(priceChangePercent * 100) === 0
+  const lineColor = flat
+    ? 'var(--text-2)'
+    : priceChangePercent < 0
+      ? 'var(--loss)'
+      : 'var(--gain)'
   const chartConfig = {
     price: { label: 'Price', color: lineColor },
   } satisfies ChartConfig
@@ -108,9 +89,10 @@ export function TeamPageContent({
   const changeSign =
     priceChangePercent > 0 ? '+' : priceChangePercent < 0 ? '−' : ''
 
+  // UTC, so the server's HTML and the browser's render agree.
   const lastUpdatedFormatted = new Date(team.lastUpdated).toLocaleDateString(
     'en-US',
-    { month: 'short', day: 'numeric' }
+    { month: 'short', day: 'numeric', timeZone: 'UTC' }
   )
 
   const priceStr = formatCoinsText(team.currentPrice, { decimals: 2 })
@@ -176,9 +158,7 @@ export function TeamPageContent({
       <div className="mx-auto w-full max-w-2xl space-y-10 px-6 py-8">
         {/* Chart */}
         <section aria-label="Price chart">
-          {isChartLoading ? (
-            <div className="h-[280px] w-full animate-pulse rounded-xl bg-surface" />
-          ) : chartData.length === 0 ? (
+          {chartData.length === 0 ? (
             <div className="flex h-[280px] items-center justify-center rounded-xl bg-surface text-sm text-text-2">
               No price history yet
             </div>

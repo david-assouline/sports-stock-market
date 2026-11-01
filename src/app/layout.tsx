@@ -3,8 +3,6 @@ import { Onest } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { Suspense } from 'react'
-import { Toaster } from '@/components/ui/sonner'
-import { LoadingSpinner } from '@/components/loading-spinner'
 import { GoogleAnalytics } from '@/components/google-analytics'
 import { APP_STORE_ID } from '@/lib/config/app-links'
 
@@ -112,11 +110,12 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className={`font-sans antialiased ${onest.variable}`}>
         <GoogleAnalytics />
-        <Suspense fallback={<LoadingSpinner />}>
-          {children}
+        {/* Pages render outside any root Suspense boundary: one here would
+            stream a 200 before a page could call notFound() or redirect(). */}
+        {children}
+        <Suspense fallback={null}>
           <Analytics />
         </Suspense>
-        <Toaster />
       </body>
     </html>
   )

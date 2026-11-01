@@ -21,7 +21,9 @@ export async function GET(request: NextRequest) {
     )
     if (result.errors.length)
       console.error('[CRON] House trade errors:', result.errors)
-    return NextResponse.json({ success: true, ...result })
+    // A rejected house trade (a lock or balance race) is routine, so the run
+    // stays a 200; the flag still says whether every trade went through.
+    return NextResponse.json({ success: result.errors.length === 0, ...result })
   } catch (error) {
     return createErrorResponse(error, startTime)
   }

@@ -25,6 +25,23 @@ export const metadata: Metadata = {
     description:
       'Step-by-step guide to trading team shares across all major sports. Start with 1,000 Sporty Coins (SC).',
     url: 'https://sportystocks.com/how-to-play',
+    images: [
+      {
+        url: '/assets/meta-img.png',
+        width: 1200,
+        height: 630,
+        alt: 'How to play Sporty Stocks',
+      },
+    ],
+  },
+  // A page's own openGraph replaces the root's entirely, so the image and the
+  // Twitter card are restated here.
+  twitter: {
+    card: 'summary_large_image',
+    title: 'How to Play Sporty Stocks | Beginner Guide',
+    description:
+      'Step-by-step guide to trading team shares across all major sports. Start with 1,000 Sporty Coins (SC).',
+    images: ['/assets/meta-img.png'],
   },
 }
 

@@ -1,4 +1,4 @@
-import { formatPercent, sportEmoji } from '@sporty/brand'
+import { coinsLabel, formatPercent, sportEmoji } from '@sporty/brand'
 import { Link } from 'expo-router'
 import { Pressable, View } from 'react-native'
 
@@ -36,7 +36,12 @@ export function TeamRow({
     <Link href={{ pathname: '/team/[id]', params: { id: team.id } }} asChild>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${team.fullName}${sellOnly ? ', sell only' : ''}, open team`}
+        // Read the row the way it looks: price and move, not just the name.
+        accessibilityLabel={`${team.fullName}${sellOnly ? ', sell only' : ''}, ${coinsLabel(team.price)}, ${
+          flat
+            ? 'unchanged'
+            : `${team.changePct > 0 ? 'up' : 'down'} ${formatPercent(Math.abs(team.changePct), { signed: false })}`
+        }, open team`}
         style={{
           flexDirection: 'row',
           alignItems: 'center',

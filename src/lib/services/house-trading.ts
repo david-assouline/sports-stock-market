@@ -54,12 +54,26 @@ export async function runHouseTrades(
   const ids = (house ?? []).map((h: { user_id: string }) => h.user_id)
   if (!ids.length) return { ...result, skipped: 'no house accounts' }
 
+  // House holdings already pass 600 rows, so page past PostgREST's 1000-row
+  // cap rather than plan trades against a truncated book.
+  const loadHoldings = async () => {
+    const rows: { user_id: string; team_id: string; quantity: number }[] = []
+    for (let offset = 0; ; offset += 1000) {
+      const { data, error } = await supabase
+        .from('holdings')
+        .select('user_id,team_id,quantity')
+        .in('user_id', ids)
+        .order('id', { ascending: true })
+        .range(offset, offset + 999)
+      if (error) return { data: null, error }
+      rows.push(...(data ?? []))
+      if (!data || data.length < 1000) return { data: rows, error: null }
+    }
+  }
+
   const [users, holdings, prices, settings, payouts] = await Promise.all([
     supabase.from('users').select('id,balance').in('id', ids),
-    supabase
-      .from('holdings')
-      .select('user_id,team_id,quantity')
-      .in('user_id', ids),
+    loadHoldings(),
     supabase
       .from('team_prices')
       .select('team_id,current_price,teams!inner(sport,is_locked)'),
@@ -97,13 +111,7 @@ export async function runHouseTrades(
   ).map((u) => ({
     id: u.id,
     balanceCents: cents(u.balance),
-    holdings: (
-      (holdings.data ?? []) as {
-        user_id: string
-        team_id: string
-        quantity: number
-      }[]
-    )
+    holdings: (holdings.data ?? [])
       .filter((h) => h.user_id === u.id)
       .map((h) => ({ teamId: h.team_id, quantity: h.quantity })),
   }))

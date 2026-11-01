@@ -25,8 +25,19 @@ export function FavoriteTeamPicker({
   disabled?: boolean
 }) {
   const { c, mode } = useTheme()
-  const [sport, setSport] = useState<(typeof SPORTS)[number]>('All')
+  const [picked, setSport] = useState<(typeof SPORTS)[number]>('All')
   const [query, setQuery] = useState('')
+  // Sports between seasons have no listed teams, so no chip.
+  const sports = useMemo(
+    () =>
+      market.data
+        ? SPORTS.filter(
+            (s) => s === 'All' || market.data?.some((t) => t.league === s)
+          )
+        : SPORTS,
+    [market.data]
+  )
+  const sport = sports.includes(picked) ? picked : 'All'
   const list = useMemo(() => {
     const q = query.trim().toLowerCase()
     return (market.data ?? [])
@@ -70,7 +81,7 @@ export function FavoriteTeamPicker({
         />
       </View>
       <Segmented
-        options={SPORTS}
+        options={sports}
         value={sport}
         onChange={setSport}
         labels={SPORT_EMOJI}

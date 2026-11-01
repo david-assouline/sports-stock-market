@@ -1,4 +1,6 @@
-'use server'
+// Server-side reads only. ('use server' would expose every export as a public
+// server action endpoint taking unvalidated arguments.)
+import 'server-only'
 
 import { unstable_rethrow } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'

@@ -8,6 +8,15 @@ const listed = (...names) => [
   { markets: [{ outcomes: names.map((name) => ({ name, price: 2 })) }] },
 ]
 
+// Teams are priced concurrently, so find a team's price write by team rather
+// than by write order.
+const priceWrite = (h, id) =>
+  h.writes.find(
+    (w) =>
+      w.table === 'team_prices' &&
+      (w.record.team_id === id || w.filters?.team_id === id)
+  )
+
 function harness({
   payload,
   status = 200,
@@ -18,6 +27,7 @@ function harness({
   failRead,
   teams,
   prices,
+  keys,
 } = {}) {
   const writes = []
   const requests = []
@@ -88,6 +98,11 @@ function harness({
           return this
         },
         then(resolve, reject) {
+          if (action === 'read' && table === failRead)
+            return Promise.resolve({
+              data: null,
+              error: { code: '42501', message: 'Read denied' },
+            }).then(resolve, reject)
           if (action === 'read')
             return Promise.resolve({
               data:
@@ -122,7 +137,8 @@ function harness({
               oddsApiUrl: 'https://fixture.invalid/__KEY__',
             },
           ],
-        getActiveOddsApiKey: () => 'fixture-key',
+        getOddsApiKeys: () => keys ?? ['fixture-key'],
+        ODDS_API_KEY_RETRY_STATUSES: new Set([401, 429]),
       },
       '@/lib/config/team-name-mapping': { normalizeTeamName: (name) => name },
       '@/lib/services/lock-reasons': lockReasons,
@@ -136,9 +152,10 @@ function harness({
       },
       fetch: async (url) => {
         requests.push(url)
+        const code = typeof status === 'function' ? status(url) : status
         return {
-          ok: status === 200,
-          status,
+          ok: code === 200,
+          status: code,
           json: async () =>
             (typeof payload === 'function' ? payload(url) : payload) ?? [
               {
@@ -169,7 +186,7 @@ test('pricing removes bookmaker margin and applies payout/edge with cent roundin
   assert.equal(result.updated, 2)
   assert.equal(result.success, true)
   assert.equal(result.errors.length, 0)
-  const prices = h.writes.filter((w) => w.table === 'team_prices')
+  const prices = [priceWrite(h, 'Favourite'), priceWrite(h, 'Underdog')]
   assert.equal(prices[0].record.current_price, 63.33)
   assert.equal(prices[1].record.current_price, 31.67)
   assert.ok(
@@ -201,6 +218,32 @@ test('unconfigured pricing never calls the odds service or writes prices', async
   assert.equal(h.writes.length, 0)
 })
 
+test('odds at or below 1.0 are rejected without skewing the other teams', async () => {
+  const h = harness({
+    payload: [
+      {
+        bookmakers: [
+          {
+            markets: [
+              {
+                outcomes: [
+                  { name: 'Favourite', price: 2 },
+                  { name: 'Underdog', price: 1 },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  })
+  const result = await h.updateTeamPricingCron()
+  assert.equal(result.success, false)
+  assert.match(result.errors[0], /Underdog: invalid odds 1/)
+  assert.equal(priceWrite(h, 'Underdog'), undefined)
+  assert.equal(priceWrite(h, 'Favourite').record.current_price, 95)
+})
+
 test('failed odds responses leave existing prices untouched and report the sport as failed', async () => {
   for (const fixture of [{ status: 503 }, { payload: { message: 'quota' } }]) {
     const h = harness(fixture)
@@ -214,6 +257,34 @@ test('failed odds responses leave existing prices untouched and report the sport
     assert.equal(result.sports[0].status, 'failed')
     assert.equal(result.sports[0].detail, result.errors[0])
   }
+})
+
+test('a spent or rejected key falls back to the other key', async () => {
+  const h = harness({
+    keys: ['spent', 'fresh'],
+    status: (url) => (url.endsWith('/spent') ? 429 : 200),
+  })
+  const result = await h.updateTeamPricingCron()
+  assert.deepEqual(h.requests, [
+    'https://fixture.invalid/spent',
+    'https://fixture.invalid/fresh',
+  ])
+  assert.equal(result.updated, 2)
+  assert.equal(result.success, true)
+})
+
+test('when both keys are spent the sport fails without writes', async () => {
+  const h = harness({ keys: ['a', 'b'], status: 401 })
+  const result = await h.updateTeamPricingCron()
+  assert.equal(h.requests.length, 2)
+  assert.equal(result.sports[0].status, 'failed')
+  assert.equal(h.writes.length, 0)
+})
+
+test('a server error does not burn the other key', async () => {
+  const h = harness({ keys: ['a', 'b'], status: 503 })
+  await h.updateTeamPricingCron()
+  assert.equal(h.requests.length, 1)
 })
 
 test('a fully closed futures market keeps prices, retires nobody and is flagged, not thrown', async () => {
@@ -302,7 +373,8 @@ test('team and price read failures do not cause accidental inserts or success co
     const result = await h.updateTeamPricingCron()
     assert.equal(result.success, false)
     assert.equal(result.updated, 0)
-    assert.equal(result.errors.length, 2)
+    // The sport's teams and prices are read once, so one failure stops it.
+    assert.equal(result.errors.length, 1)
     assert.ok(result.errors.every((error) => error.includes('Read denied')))
     assert.equal(h.writes.length, 0)
   }
@@ -339,9 +411,10 @@ test('a book that pulls the market hands pricing to the next book in preference 
   })
   const result = await h.updateTeamPricingCron()
   assert.equal(result.success, true)
-  const prices = h.writes.filter((w) => w.table === 'team_prices')
   assert.deepEqual(
-    prices.map((w) => w.record.current_price),
+    ['Favourite', 'Underdog'].map(
+      (id) => priceWrite(h, id).record.current_price
+    ),
     [76, 19]
   )
 })
@@ -368,8 +441,26 @@ test('FanDuel keeps pricing whenever it lists the market', async () => {
     ],
   })
   await h.updateTeamPricingCron()
-  const prices = h.writes.filter((w) => w.table === 'team_prices')
-  assert.equal(prices[0].record.current_price, 76)
+  assert.equal(priceWrite(h, 'Favourite').record.current_price, 76)
+})
+
+test('a preferred book listing only part of the field does not price it', async () => {
+  // FanDuel alone would put the favourite at the full 95: its short list
+  // normalizes to one team.
+  const h = harness({
+    payload: [
+      {
+        bookmakers: [
+          { key: 'fanduel', ...listed('Favourite')[0] },
+          { key: 'betmgm', ...listed('Favourite', 'Underdog')[0] },
+        ],
+      },
+    ],
+  })
+  await h.updateTeamPricingCron()
+  // BetMGM lists both at even odds, so they split the 95.
+  assert.equal(priceWrite(h, 'Favourite').record.current_price, 47.5)
+  assert.equal(priceWrite(h, 'Underdog').record.current_price, 47.5)
 })
 
 test('a team no book lists is priced at 0 and locked, keeping its last price in history', async () => {

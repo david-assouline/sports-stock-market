@@ -17,6 +17,9 @@ const SeasonPayoutSchema = z.object({
   championTeamId: z.string().uuid(),
   seasonYear: z.number().int().min(2020).max(2030),
   payoutPerShare: z.number().positive().optional().default(100),
+  // When the title was decided. A late payout needs it so positions opened
+  // for the next season aren't retired for nothing.
+  purchasedBefore: z.string().datetime().optional(),
 })
 
 export async function triggerSeasonPayout(

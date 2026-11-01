@@ -291,3 +291,37 @@ test('the cron answers 500 when alerting itself is broken', async () => {
   assert.equal(res.status, 500)
   assert.match(res.body.errors[0], /relation does not exist/)
 })
+
+test('switching a sport back on does not alert on its first failing run', () => {
+  const { planPricingHealth } = healthService()
+  // Baseball's last run, weeks ago, left a three-run streak behind.
+  const stale = {
+    sport: 'MLB',
+    status: 'market_closed',
+    consecutive_failures: 3,
+    first_failed_at: hours(0).toISOString(),
+    last_detail: 'closed',
+    last_alerted_at: hours(4).toISOString(),
+    updated_at: hours(8).toISOString(),
+  }
+  const plan = planPricingHealth([stale], [failed()], hours(24 * 21))
+  assert.equal(plan.alerts.length, 0)
+  assert.equal(plan.rows[0].consecutive_failures, 1)
+  assert.equal(plan.rows[0].first_failed_at, hours(24 * 21).toISOString())
+})
+
+test('a streak from the run four hours ago still counts', () => {
+  const { planPricingHealth } = healthService()
+  const recent = {
+    sport: 'MLB',
+    status: 'failed',
+    consecutive_failures: 1,
+    first_failed_at: hours(0).toISOString(),
+    last_detail: 'x',
+    last_alerted_at: null,
+    updated_at: hours(0).toISOString(),
+  }
+  const plan = planPricingHealth([recent], [failed()], hours(4))
+  assert.equal(plan.rows[0].consecutive_failures, 2)
+  assert.equal(plan.alerts.length, 1)
+})

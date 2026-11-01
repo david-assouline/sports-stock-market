@@ -1,15 +1,8 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { TeamPageContent } from './team-page-content'
-import type {
-  Database,
-  Sport,
-  Team,
-  TeamPrice,
-  TeamPriceHistory,
-} from '@/lib/supabase/types'
-import type { SerializedTeamWithPricing } from '@/lib/services/market-data'
+import { createStaticClient, fetchTeamData } from './team-data'
+import type { PriceHistoryPoint } from '@/lib/services/market-data'
 import { formatCoinsText } from '@sporty/brand'
 import {
   formatOdds,
@@ -18,14 +11,6 @@ import {
   sportTag,
 } from '../../sports'
 
-// Static anon client — no cookies, safe for generateStaticParams, generateMetadata, and SSG
-function createStaticClient() {
-  return createSupabaseClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  )
-}
-
 // Prices move a few times a day; refresh the cached page at most every 15 min.
 export const revalidate = 900
 
@@ -33,76 +18,33 @@ interface TeamPageProps {
   params: Promise<{ sport: string; abbreviation: string }>
 }
 
-async function fetchTeamData(abbreviation: string, sport: Sport) {
-  const supabase = createStaticClient()
-
-  const { data: teamData } = await supabase
-    .from('teams')
-    .select('*')
-    .eq('sport', sport)
-    .ilike('team_abbreviation', abbreviation)
-    .single()
-
-  if (!teamData) return null
-
-  const team = teamData as Team
-
-  const { data: pricingData } = await supabase
-    .from('team_prices')
-    .select('*')
-    .eq('team_id', team.id)
-    .single()
-
-  const pricing = pricingData as TeamPrice | null
-
-  if (!pricing) return null
-
-  const oneDayAgo = new Date()
-  oneDayAgo.setDate(oneDayAgo.getDate() - 1)
-
-  const { data: previousPriceData } = await supabase
+/**
+ * Every chart range (90 days, about 600 rows), read here so the page's HTML
+ * (what search engines index) shows the real 7-day change and the range
+ * buttons switch without a request or a Supabase client in the browser.
+ * Newest first, then reversed: if a team ever passes PostgREST's 1000-row
+ * cap, the oldest points drop, not today's.
+ */
+async function fetchHistory(teamId: string): Promise<PriceHistoryPoint[]> {
+  const cutoff = new Date()
+  cutoff.setDate(cutoff.getDate() - 90)
+  const { data } = await createStaticClient()
     .from('team_price_history')
-    .select('price')
-    .eq('team_id', team.id)
-    .lte('timestamp', oneDayAgo.toISOString())
+    .select('price, timestamp')
+    .eq('team_id', teamId)
+    .gte('timestamp', cutoff.toISOString())
     .order('timestamp', { ascending: false })
-    .limit(1)
-    .single()
-
-  const previousPrice = previousPriceData as Pick<
-    TeamPriceHistory,
-    'price'
-  > | null
-  const priceChange = previousPrice
-    ? pricing.current_price - previousPrice.price
-    : 0
-  const priceChangePercent =
-    previousPrice && previousPrice.price > 0
-      ? (priceChange / previousPrice.price) * 100
-      : 0
-
-  const serialized: SerializedTeamWithPricing = {
-    id: team.id,
-    fullName: team.full_name,
-    city: team.city,
-    teamName: team.team_name,
-    abbreviation: team.team_abbreviation,
-    sport: team.sport,
-    color: team.color,
-    secondaryColor: team.secondary_color,
-    currentPrice: pricing.current_price,
-    priceChange,
-    priceChangePercent,
-    championshipProbability: pricing.championship_win_probability,
-    lastUpdated: new Date(pricing.last_updated).toISOString(),
-    isLocked: team.is_locked || false,
-    lockReason: team.lock_reason || undefined,
-    lockedUntil: team.locked_until
-      ? new Date(team.locked_until).toISOString()
-      : undefined,
-  }
-
-  return serialized
+    .limit(1000)
+  return (data ?? []).reverse().flatMap((r) =>
+    r.timestamp
+      ? [
+          {
+            date: new Date(r.timestamp).toISOString().split('T')[0] ?? '',
+            price: r.price,
+          },
+        ]
+      : []
+  )
 }
 
 export async function generateStaticParams() {
@@ -157,20 +99,12 @@ export async function generateMetadata({
       title: `${team.fullName} Stock: ${priceStr} | Sporty Stocks`,
       description,
       url,
-      images: [
-        {
-          url: '/assets/meta-img.png',
-          width: 1200,
-          height: 630,
-          alt: `${team.fullName} on Sporty Stocks`,
-        },
-      ],
+      // The image is opengraph-image.tsx: the team's live price card.
     },
     twitter: {
       card: 'summary_large_image',
       title: `${team.fullName} Stock: ${priceStr} | Sporty Stocks`,
       description,
-      images: ['/assets/meta-img.png'],
     },
   }
 }
@@ -261,6 +195,7 @@ export default async function TeamPage({ params }: TeamPageProps) {
       />
       <TeamPageContent
         team={team}
+        history={await fetchHistory(team.id)}
         sportSlug={page.slug}
         sportLabel={sportTag(page)}
         faqs={faqs}

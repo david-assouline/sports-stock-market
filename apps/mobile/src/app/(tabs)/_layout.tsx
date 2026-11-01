@@ -15,9 +15,11 @@ export default function TabsLayout() {
   // Bring a guest back to where sign-in interrupted them.
   useEffect(() => {
     if (!ready || finishingLink) return
-    void takePendingReturn().then((href) => {
-      if (href) router.push(href as Href)
-    })
+    void takePendingReturn()
+      .then((href) => {
+        if (href) router.push(href as Href)
+      })
+      .catch(() => {})
   }, [ready, finishingLink])
 
   return (

@@ -73,7 +73,8 @@ export async function GET(request: NextRequest) {
       timestamp: new Date().toISOString(),
     }
 
-    return NextResponse.json(response)
+    // A partial run shows as a failed cron, not a quiet 200.
+    return NextResponse.json(response, { status: hasErrors ? 500 : 200 })
   } catch (error) {
     return createErrorResponse(error, startTime)
   }

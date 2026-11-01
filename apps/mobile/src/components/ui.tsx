@@ -177,6 +177,8 @@ export function Segmented<T extends string>({
             accessibilityLabel={accessibilityLabel?.(o) ?? o}
             accessibilityState={{ selected: active }}
             onPress={() => onChange(o)}
+            // 40pt segment, 44pt touch target.
+            hitSlop={{ top: 2, bottom: 2 }}
             style={{
               flex: 1,
               minHeight: 40,
@@ -224,6 +226,7 @@ export function FilterChips<T extends string>({
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(o)}
+            hitSlop={{ top: 2, bottom: 2 }}
             style={{
               minHeight: 40,
               paddingHorizontal: 16,
@@ -255,7 +258,9 @@ export function ChangeChip({
   onColor?: boolean
 }) {
   const { c } = useTheme()
-  const up = pct >= 0
+  // Green is for gains only: a flat move (0.00% once rounded) stays neutral.
+  const flat = Math.round(pct * 100) === 0
+  const up = pct > 0
   return (
     <View
       style={{
@@ -263,14 +268,32 @@ export function ChangeChip({
         paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: radius.chip,
-        backgroundColor: onColor ? '#FFFFFF' : up ? c.gainSoft : c.lossSoft,
+        backgroundColor: onColor
+          ? '#FFFFFF'
+          : flat
+            ? c.surface
+            : up
+              ? c.gainSoft
+              : c.lossSoft,
       }}
     >
       <Text
         variant="mono"
-        color={onColor ? (up ? '#146A2C' : '#A1330A') : up ? c.gain : c.loss}
+        color={
+          flat
+            ? onColor
+              ? '#5D6270'
+              : c.text3
+            : onColor
+              ? up
+                ? '#146A2C'
+                : '#A1330A'
+              : up
+                ? c.gain
+                : c.loss
+        }
       >
-        {up ? '▲ ' : '▼ '}
+        {flat ? '' : up ? '▲ ' : '▼ '}
         {formatPercent(pct)}
       </Text>
     </View>

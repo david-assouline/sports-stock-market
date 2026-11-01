@@ -78,7 +78,9 @@ export interface PushStore {
   recordReceipts(
     id: string,
     receiptStatus: 'ok' | 'partial' | 'error' | null,
-    checkedAt: Date
+    checkedAt: Date,
+    /** Expo receipt error codes, e.g. "DeveloperError". Kept off the row when none. */
+    receiptErrors?: string[]
   ): Promise<void>
 }
 
@@ -110,6 +112,9 @@ export interface PushRunSummary {
   byKind: Partial<Record<PushDecision['kind'], number>>
   tokensRemoved: number
   receiptsChecked: number
+  /** Failed receipts by Expo error code. Anything but DeviceNotRegistered
+   * means delivery is broken (e.g. DeveloperError: FCM credentials). */
+  receiptErrors: Partial<Record<string, number>>
   invalidCandidates: number
   pushes?: PlannedPush[]
 }
@@ -179,12 +184,15 @@ export function supabasePushStore(db: SupabaseClient): PushStore {
         throw new Error(`Could not load push receipts: ${error.message}`)
       return z.array(awaitingSchema).parse(data ?? [])
     },
-    async recordReceipts(id, receiptStatus, checkedAt) {
+    async recordReceipts(id, receiptStatus, checkedAt, receiptErrors) {
       const { error } = await db
         .from('push_log')
         .update({
           receipt_status: receiptStatus,
           receipts_checked_at: checkedAt.toISOString(),
+          ...(receiptErrors?.length
+            ? { error: `Receipts: ${receiptErrors.join(', ')}` }
+            : {}),
         })
         .eq('id', id)
       if (error)
@@ -265,6 +273,7 @@ export async function runPushNotifications(
     byKind: {},
     tokensRemoved: 0,
     receiptsChecked: 0,
+    receiptErrors: {},
     invalidCandidates: 0,
     ...(dryRun ? { pushes: [] } : {}),
   }
@@ -385,12 +394,19 @@ export async function runPushNotifications(
     })
     // Receipts not ready yet: try again next run.
     if (withIds.length && known.length < withIds.length) continue
-    for (const { token, receipt } of known)
+    const codes = new Set<string>()
+    for (const { token, receipt } of known) {
       if (isDeviceNotRegistered(receipt)) goneTokens.add(token)
+      if (receipt.status !== 'error') continue
+      const code = receipt.error ?? 'Error'
+      codes.add(code)
+      summary.receiptErrors[code] = (summary.receiptErrors[code] ?? 0) + 1
+    }
     await store.recordReceipts(
       row.id,
       known.length ? rollUp(known.map((k) => k.receipt.status)) : null,
-      now
+      now,
+      [...codes]
     )
     summary.receiptsChecked++
   }

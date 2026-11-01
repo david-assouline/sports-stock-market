@@ -31,24 +31,27 @@ const INSERT_CHUNK = 500
  *
  * Anything that reads a table which can exceed that (users, holdings,
  * portfolio_history) must page, or it silently processes only the first 1000
+ * rows. Pages are keyed on id rather than offset: trades delete and insert
+ * holdings while the job runs, and an offset page would then skip or repeat
  * rows.
  */
-async function fetchAll<T>(
+async function fetchAll<T extends { id: string }>(
   page: (
-    from: number,
-    to: number
+    after: string | null
   ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>
 ): Promise<T[]> {
   const rows: T[] = []
 
-  for (let offset = 0; ; offset += PAGE_SIZE) {
-    const { data, error } = await page(offset, offset + PAGE_SIZE - 1)
+  for (let after: string | null = null; ;) {
+    const { data, error } = await page(after)
 
     if (error) throw new Error(error.message)
 
     rows.push(...(data ?? []))
 
-    if (!data || data.length < PAGE_SIZE) break
+    const last = data?.at(-1)
+    if (!data || data.length < PAGE_SIZE || !last) break
+    after = last.id
   }
 
   return rows
@@ -84,12 +87,14 @@ export async function createPortfolioSnapshots(): Promise<SnapshotResult> {
 
   try {
     const users = await fetchAll<Pick<User, 'id' | 'balance' | 'deposits'>>(
-      (from, to) =>
-        supabase
+      (after) => {
+        const query = supabase
           .from('users')
           .select('id, balance, deposits')
           .order('id', { ascending: true })
-          .range(from, to)
+          .limit(PAGE_SIZE)
+        return after ? query.gt('id', after) : query
+      }
     )
 
     result.totalUsers = users.length
@@ -115,13 +120,14 @@ export async function createPortfolioSnapshots(): Promise<SnapshotResult> {
 
     // Every holding in one paged read, grouped in memory — rather than a query
     // per user.
-    const allHoldings = await fetchAll<Holding>((from, to) =>
-      supabase
+    const allHoldings = await fetchAll<Holding>((after) => {
+      const query = supabase
         .from('holdings')
         .select('*')
         .order('id', { ascending: true })
-        .range(from, to)
-    )
+        .limit(PAGE_SIZE)
+      return after ? query.gt('id', after) : query
+    })
 
     const holdingsByUser = new Map<string, Holding[]>()
     for (const holding of allHoldings) {

@@ -110,6 +110,34 @@ test('one listed team updated recently keeps the sport fresh', () => {
   assert.deepEqual(findPricingIssues(snapshot, NOW), [])
 })
 
+test('a run that stops partway flags the teams it left behind', () => {
+  const { findPricingIssues } = watchdog()
+  const ids = Array.from({ length: 30 }, (_, i) => `nba${i}`)
+  const snapshot = {
+    activeSports: ['NBA'],
+    teams: ids.map((id) => team(id, 'NBA')),
+    prices: ids.map((id, i) => price(id, i < 7 ? 14 : 1)),
+    health: [],
+    payouts: [],
+  }
+  const issues = findPricingIssues(snapshot, NOW)
+  assert.deepEqual(kinds(issues), ['NBA:stale'])
+  assert.match(issues[0].detail, /^7 of 30 listed teams/)
+})
+
+test('one or two lagging long shots are not flagged', () => {
+  const { findPricingIssues } = watchdog()
+  const ids = Array.from({ length: 30 }, (_, i) => `nba${i}`)
+  const snapshot = {
+    activeSports: ['NBA'],
+    teams: ids.map((id) => team(id, 'NBA')),
+    prices: ids.map((id, i) => price(id, i < 2 ? 40 : 1)),
+    health: [],
+    payouts: [],
+  }
+  assert.deepEqual(findPricingIssues(snapshot, NOW), [])
+})
+
 test('a listed team with no price at all counts as stale', () => {
   const { findPricingIssues } = watchdog()
   const issues = findPricingIssues(baseball({ prices: [price('lad', 1)] }), NOW)

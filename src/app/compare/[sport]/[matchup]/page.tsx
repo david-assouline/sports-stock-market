@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { notFound, redirect } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import type { Metadata } from 'next'
 import { createClient } from '@supabase/supabase-js'
@@ -68,16 +68,19 @@ export async function generateMetadata({
   const title = `${team1.full_name} vs ${team2.full_name} Stock Comparison`
   const description = `Compare ${team1.full_name} and ${team2.full_name} share prices and championship odds on the sports stock market. Which team are you backing?`
 
+  // Both orders of a pair render this page, so both name the same canonical.
+  const canonical = normalizeMatchupSlug(parsed.team1, parsed.team2)
+
   return {
     title,
     description,
     alternates: {
-      canonical: `https://sportystocks.com/compare/${page.slug}/${matchup}`,
+      canonical: `https://sportystocks.com/compare/${page.slug}/${canonical}`,
     },
     openGraph: {
       title: `${team1.full_name} vs ${team2.full_name} | Sporty Stocks`,
       description,
-      url: `https://sportystocks.com/compare/${page.slug}/${matchup}`,
+      url: `https://sportystocks.com/compare/${page.slug}/${canonical}`,
       images: [
         {
           url: '/assets/meta-img.png',
@@ -173,7 +176,7 @@ export default async function MatchupPage({ params }: MatchupPageProps) {
   // Redirect non-canonical URLs
   const canonical = normalizeMatchupSlug(parsed.team1, parsed.team2)
   if (matchup !== canonical) {
-    redirect(`/compare/${page.slug}/${canonical}`)
+    permanentRedirect(`/compare/${page.slug}/${canonical}`)
   }
 
   const supabase = createStaticClient()

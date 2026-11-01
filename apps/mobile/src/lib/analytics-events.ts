@@ -12,7 +12,13 @@ export type AnalyticsEvent =
   | {
       name: 'auth_result'
       method: AuthMethod
-      outcome: 'success' | 'cancelled' | 'error' | 'confirmation_required'
+      outcome:
+        | 'success'
+        | 'cancelled'
+        | 'error'
+        | 'confirmation_required'
+        /** The emailed confirmation link was opened and signed the player in. */
+        | 'confirmed'
     }
   | { name: 'onboarding_save'; outcome: 'started' | 'error' }
   | { name: 'trade_attempt'; side: 'buy' | 'sell' }
@@ -22,7 +28,13 @@ export type AnalyticsEvent =
   | { name: 'sign_up'; method: AuthMethod }
   | { name: 'onboarding_complete'; withTeam: boolean }
   /** Server confirmed this account's first completed buy or sell. */
-  | { name: 'first_trade'; side: 'buy' | 'sell'; sport: string }
+  | {
+      name: 'first_trade'
+      side: 'buy' | 'sell'
+      sport: string
+      /** The auth account's created_at; only its age band is sent. */
+      accountCreatedAt?: string
+    }
   | {
       name: 'my_team_set'
       ticker: string
@@ -57,6 +69,21 @@ export type AnalyticsEvent =
   /** Fifth pick saved; `longshots` is how many long shots were picked (0-5). */
   | { name: 'draft_submitted'; signedIn: boolean; longshots: number }
   | { name: 'draft_shared'; status: 'live' | 'final' }
+  /** A guest hit an account-only action and was sent to sign-in. */
+  | { name: 'signup_prompted'; trigger: SignupTrigger }
+  /** A guest tapped a team in the first-team picker. */
+  | { name: 'first_team_picked'; sport: string }
+  /** A gift drawn as a guest moved into the new account. */
+  | { name: 'guest_gift_claimed' }
+  /** Result of a notification permission request. */
+  | {
+      name: 'push_permission'
+      prompt: 'provisional' | 'full'
+      outcome: 'granted' | 'provisional' | 'denied'
+    }
+
+/** What sent a guest to sign-in. */
+export type SignupTrigger = 'trade' | 'holders' | 'gate' | 'gift'
 
 export type ShareCardKind = 'sale' | 'rank' | 'position' | 'draft'
 
@@ -71,6 +98,18 @@ export function amountBucket(amount: number): string {
   if (amount < 500) return '100-499'
   if (amount < 1000) return '500-999'
   return '1000+'
+}
+
+/** How long after sign-up something happened, in coarse bands. */
+export function signupAgeBucket(createdAt: string | undefined, now: number) {
+  const ms = createdAt ? now - Date.parse(createdAt) : NaN
+  if (!Number.isFinite(ms) || ms < 0) return 'unknown'
+  const minutes = ms / 60_000
+  if (minutes < 5) return '<5m'
+  if (minutes < 60) return '<1h'
+  if (minutes < 1440) return '<1d'
+  if (minutes < 10_080) return '<7d'
+  return '7d+'
 }
 
 /** GA4 caps parameter values at 100 characters. */
@@ -98,7 +137,11 @@ export function eventParams(event: AnalyticsEvent): Params {
     case 'onboarding_complete':
       return { with_team: event.withTeam ? 'yes' : 'no' }
     case 'first_trade':
-      return { side: event.side, sport: short(event.sport) }
+      return {
+        side: event.side,
+        sport: short(event.sport),
+        since_signup: signupAgeBucket(event.accountCreatedAt, Date.now()),
+      }
     case 'daily_share_revealed':
       return { sport: short(event.sport), source: event.source }
     case 'my_team_set':
@@ -133,6 +176,14 @@ export function eventParams(event: AnalyticsEvent): Params {
       }
     case 'draft_shared':
       return { status: event.status }
+    case 'signup_prompted':
+      return { trigger: event.trigger }
+    case 'first_team_picked':
+      return { sport: short(event.sport) }
+    case 'guest_gift_claimed':
+      return {}
+    case 'push_permission':
+      return { prompt: event.prompt, outcome: event.outcome }
   }
 }
 

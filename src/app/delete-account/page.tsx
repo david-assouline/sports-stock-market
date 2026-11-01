@@ -24,8 +24,8 @@ export default function DeleteAccountPage() {
         </h1>
         <p className="mt-4 text-lg text-text-2">
           You can delete your Sporty Stocks account and its data at any time.
-          Deletion is permanent and can&apos;t be undone. Sporty Coins are play
-          money with no cash value, so nothing is refunded.
+          Deletion is permanent and can&apos;t be undone. Sporty Coins have no
+          cash value, so nothing is refunded.
         </p>
 
         <section className="mt-10 space-y-3">

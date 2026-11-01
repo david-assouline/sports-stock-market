@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { getAllTeams } from '@/lib/supabase/repositories/team'
+import { getPublicTeams } from '@/lib/services/website-data'
 import { TeamAvatar } from '@/components/team-avatar'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { SPORT_PAGES, sportTag } from './sports'
@@ -29,8 +29,11 @@ export const metadata: Metadata = {
   },
 }
 
+// Cached and refreshed every 15 minutes, like the team pages.
+export const revalidate = 900
+
 export default async function TeamsPage() {
-  const teams = await getAllTeams()
+  const teams = await getPublicTeams()
 
   const bySport = SPORT_PAGES.map((page) => ({
     ...page,

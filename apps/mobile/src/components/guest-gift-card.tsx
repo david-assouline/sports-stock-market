@@ -18,7 +18,7 @@ import { useTheme } from '@/theme/theme'
 export function GuestGiftCard() {
   const { c } = useTheme()
   const { gift, busy, error, draw, reveal } = useGuestGift(true)
-  const requireAccount = useRequireAccount()
+  const requireAccount = useRequireAccount('gift')
   const [opening, setOpening] = useState(false)
   const share = gift?.share
   const signUp = () => requireAccount('/', 'create')

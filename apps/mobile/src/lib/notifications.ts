@@ -6,6 +6,7 @@ import { router, type Href } from 'expo-router'
 import { useEffect } from 'react'
 import { AppState, Platform } from 'react-native'
 
+import { trackEvent } from '@/lib/analytics'
 import { supabase } from '@/lib/supabase'
 
 // Pushes that arrive while the app is open show as a banner, quietly.
@@ -65,6 +66,14 @@ function granted(settings: Notifications.NotificationPermissionsStatus) {
  * every launch and return to the app. The token's last-seen time is the
  * server's "app opened" signal. Taps open the screen the push points at.
  */
+function permissionOutcome(
+  settings: Notifications.NotificationPermissionsStatus
+): 'granted' | 'provisional' | 'denied' {
+  if (settings.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL)
+    return 'provisional'
+  return granted(settings) ? 'granted' : 'denied'
+}
+
 export function usePushNotifications(signedIn: boolean) {
   useEffect(() => {
     if (!signedIn) return
@@ -78,7 +87,7 @@ export function usePushNotifications(signedIn: boolean) {
           Platform.OS === 'ios' &&
           settings.ios?.status ===
             Notifications.IosAuthorizationStatus.NOT_DETERMINED
-        )
+        ) {
           settings = await Notifications.requestPermissionsAsync({
             ios: {
               allowAlert: true,
@@ -87,6 +96,12 @@ export function usePushNotifications(signedIn: boolean) {
               allowProvisional: true,
             },
           })
+          void trackEvent({
+            name: 'push_permission',
+            prompt: 'provisional',
+            outcome: permissionOutcome(settings),
+          })
+        }
         if (active && granted(settings)) await registerToken()
       } catch {
         /* Push is a bonus; never block the app on it. */
@@ -96,20 +111,26 @@ export function usePushNotifications(signedIn: boolean) {
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') void sync()
     })
-    const taps = Notifications.addNotificationResponseReceivedListener(
-      (response) => {
-        if (
-          response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER
-        )
-          return
-        const data = response.notification.request.content.data as
-          Record<string, unknown> | undefined
-        if (typeof data?.pushId === 'string')
-          void supabase.rpc('mark_push_opened', { p_push_id: data.pushId })
-        const path = safePath(data?.path)
-        if (path) router.push(path)
-      }
-    )
+    const open = (response: Notifications.NotificationResponse) => {
+      // Cleared so a later re-run of this effect can't replay the same tap.
+      Notifications.clearLastNotificationResponse()
+      if (response.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER)
+        return
+      const data = response.notification.request.content.data as
+        Record<string, unknown> | undefined
+      // The builder only sends when awaited or then'd.
+      if (typeof data?.pushId === 'string')
+        void Promise.resolve(
+          supabase.rpc('mark_push_opened', { p_push_id: data.pushId })
+        ).catch(() => {})
+      const path = safePath(data?.path)
+      if (path) router.push(path)
+    }
+    const taps = Notifications.addNotificationResponseReceivedListener(open)
+    // A tap that launched the app arrived before this listener existed (the
+    // session was still restoring), so pick it up here.
+    const launchTap = Notifications.getLastNotificationResponse()
+    if (launchTap) open(launchTap)
     return () => {
       active = false
       appState.remove()
@@ -142,6 +163,11 @@ export async function askForPushPermission() {
     await ensureAndroidChannel()
     const next = await Notifications.requestPermissionsAsync({
       ios: { allowAlert: true, allowBadge: true, allowSound: true },
+    })
+    void trackEvent({
+      name: 'push_permission',
+      prompt: 'full',
+      outcome: permissionOutcome(next),
     })
     if (granted(next)) await registerToken()
   } catch {
