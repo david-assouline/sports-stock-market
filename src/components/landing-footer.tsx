@@ -24,10 +24,10 @@ const LINK_GROUPS = [
   {
     title: 'Sports',
     links: [
-      { href: '/teams/nfl', label: 'Football' },
-      { href: '/teams/nba', label: 'Basketball' },
-      { href: '/teams/nhl', label: 'Hockey' },
-      { href: '/teams/mlb', label: 'Baseball' },
+      { href: '/teams/football', label: 'Football' },
+      { href: '/teams/basketball', label: 'Basketball' },
+      { href: '/teams/hockey', label: 'Hockey' },
+      { href: '/teams/baseball', label: 'Baseball' },
     ],
   },
   {

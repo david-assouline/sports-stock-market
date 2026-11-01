@@ -26,6 +26,10 @@ website `src/components/google-analytics.tsx` and `src/app/layout.tsx`.
 Events fire only after the action succeeded on the server. Analytics failures
 never block or fail the action. Analytics has **no user ID**: events are tied to
 the Firebase app-instance ID only.
+One coarse user property, `signup_week` (the account's ISO sign-up week, such
+as `2026-W44`; cleared when signed out), lets reports split by cohort without
+identifying anyone (`setSignupWeek` in `analytics.ts`, added 2026-11-01). It
+must be registered as a user-scoped custom dimension in GA4 to show in reports.
 
 | Event                      | When                                                                                                              | Parameters                                                                                                                                         |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -14,8 +14,11 @@ import { getActiveSportConfigs } from '@/lib/config/sports'
 
 /** update-prices runs 6 times a day at 1 credit per sport. */
 const PRICE_RUNS_PER_DAY = 6
-/** sync-games runs once a day; scores with daysFrom cost 2 credits per sport. */
-const SCORE_CREDITS_PER_DAY = 2
+/**
+ * sync-games runs twice a day (06:05 and 22:05 UTC, so evening finals land the
+ * same night); scores with daysFrom cost 2 credits per sport per run.
+ */
+const SCORE_CREDITS_PER_DAY = 4
 
 export interface OddsKeyQuota {
   name: 'ODDS_API_KEY' | 'ODDS_API_KEY_2'

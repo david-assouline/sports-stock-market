@@ -8,6 +8,7 @@ import {
   formatOdds,
   getSportPage,
   returnIfChampion,
+  sportSlug,
   sportTag,
 } from '../../sports'
 
@@ -55,7 +56,7 @@ export async function generateStaticParams() {
 
   return (
     teams?.map((team) => ({
-      sport: team.sport.toLowerCase(),
+      sport: sportSlug(team.sport),
       abbreviation: team.team_abbreviation.toLowerCase(),
     })) || []
   )

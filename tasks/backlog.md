@@ -52,7 +52,7 @@ settled, gift transfers record their basis (`transactions.transferred_cost`), la
 during a payout, and buying a frozen-price champion after a final (trading now
 closes from the final until the payout).
 
-## Security (each needs a check first)
+## Security
 
 - [ ] **Guest gift rerolls** (owner deferred 2026-11-01; revisit if guest gift
       counts spike). `draw_guest_gift` and `start_draft` throttle on the
@@ -60,26 +60,22 @@ closes from the final until the payout).
       rerolls, and a few hundred calls trip the global caps for real guests. Test
       which client-IP header Supabase's edge sets, then key on it, or rate-limit
       at the Vercel firewall.
-- [ ] **Content security policy.** None is sent (HSTS comes from Vercel). Start
-      with `Content-Security-Policy-Report-Only` and a reporting endpoint, allowing
-      GA and Vercel Analytics, then enforce.
+- [ ] **Enforce the content security policy** around 2026-11-08. It runs
+      report-only since 2026-11-01 (`next.config.ts`). Search Vercel logs for
+      `[CSP]`; add any real host to the policy, then rename the header to
+      `Content-Security-Policy`.
 
 ## Product and site decisions
 
-- [ ] **Game sync frequency.** `sync-games` runs once a day (06:05Z), so scores
-      and finals can be 24h old. More runs cost 2 Odds API credits per sport each.
-- [ ] **Matchup pages.** About 1,430 template pages are in the sitemap and risk a
-      thin-content judgement. Keep only rivalry and division pairs, and give each
-      its own copy.
-- [ ] **Sport-name URLs** (`/teams/hockey/tor`) with 301s from the league codes,
-      so search breadcrumbs follow the brand rule.
-- [ ] **Home page copy.** Keep or drop "Free to play. No cash value."
-- [ ] **Unused repository layer.** 9 of 10 files in `src/lib/supabase/repositories/`
-      are imported by nothing (`game.ts` is used by `/draft`). Delete them and
-      update CLAUDE.md, which still tells agents to use that layer.
-- [ ] **Link GA4 to accounts.** Either a coarse `signup_week` user property (fits
-      the no-ID policy) or the opaque Supabase UUID as the GA user ID (Crashlytics
-      already gets it).
+Decided and shipped 2026-11-01: game results sync twice a day (06:05 and
+22:05 UTC); only division matchups are indexed and in the sitemap (others
+render `noindex`); sport pages use sport names (`/teams/hockey/tor`, with 308s
+from the league codes); "Free to play. No cash value." stays on the home page;
+the unused repository layer is deleted; the app sets a `signup_week` GA4 user
+property.
+
+- [ ] **Register `signup_week` in GA4** (Admin → Custom definitions → user
+      scope) so it shows in reports. Needs the owner's GA admin access.
 
 ## Website and SEO
 

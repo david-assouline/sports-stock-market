@@ -375,6 +375,30 @@ export type Database = {
         }
         Relationships: []
       }
+      team_divisions: {
+        Row: {
+          team_id: string
+          sport: Sport
+          division: string
+          position: number
+          created_at: string
+        }
+        Insert: {
+          team_id: string
+          sport: Sport
+          division: string
+          position: number
+          created_at?: string
+        }
+        Update: {
+          team_id?: string
+          sport?: Sport
+          division?: string
+          position?: number
+          created_at?: string
+        }
+        Relationships: []
+      }
       team_prices: {
         Row: {
           id: string

@@ -298,7 +298,7 @@ Repeat this process for each sport at season end: NFL (Super Bowl), NBA (Finals)
 - Always validate user input with Zod before database operations
 - Use Server Actions for data mutations instead of API routes
 - Leverage TypeScript strict mode - handle null/undefined cases explicitly
-- Use the Supabase repositories in `src/lib/supabase/repositories/` for data access
+- Data access goes through Supabase clients directly: database functions (RPCs) for anything that changes money or holdings, `src/lib/services/` for jobs and business logic, and `src/lib/services/website-data.ts` for public website reads. There is no repository layer
 - All database operations use the Supabase client (not raw SQL)
 - Cron jobs and background services must use the service role key, not the anon key
 

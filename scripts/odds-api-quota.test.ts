@@ -13,36 +13,36 @@ const key = (
   remaining: number | null
 ): OddsKeyQuota => ({ name, active, remaining, used: null })
 
-test('three sports burn 24 credits a day', () => {
-  assert.equal(dailyOddsCredits(3), 24)
+test('three sports burn 30 credits a day', () => {
+  assert.equal(dailyOddsCredits(3), 30)
   assert.equal(dailyOddsCredits(0), 0)
 })
 
 test('the serving key is flagged when it cannot last until the switch', () => {
-  // Nov 10: the first key serves days 10-15, six days at 24 a day = 144.
+  // Nov 10: the first key serves days 10-15, six days at 30 a day = 180.
   const now = new Date('2026-11-10T12:00:00Z')
   assert.deepEqual(
     findOddsQuotaIssues(
-      [key('ODDS_API_KEY', true, 144), key('ODDS_API_KEY_2', false, 400)],
+      [key('ODDS_API_KEY', true, 180), key('ODDS_API_KEY_2', false, 400)],
       3,
       now
     ),
     []
   )
   const low = findOddsQuotaIssues(
-    [key('ODDS_API_KEY', true, 143), key('ODDS_API_KEY_2', false, 400)],
+    [key('ODDS_API_KEY', true, 179), key('ODDS_API_KEY_2', false, 400)],
     3,
     now
   )
   assert.equal(low.length, 1)
   assert.equal(low[0]?.key, 'ODDS_API_KEY')
-  assert.match(low[0]?.detail ?? '', /143 credits left; about 144 needed/)
+  assert.match(low[0]?.detail ?? '', /179 credits left; about 180 needed/)
 })
 
 test('the second key serves to the end of the month', () => {
-  // Nov 30 is the last day: one day left at 24 a day.
+  // Nov 30 is the last day: one day left at 30 a day.
   const issues = findOddsQuotaIssues(
-    [key('ODDS_API_KEY', false, 500), key('ODDS_API_KEY_2', true, 23)],
+    [key('ODDS_API_KEY', false, 500), key('ODDS_API_KEY_2', true, 29)],
     3,
     new Date('2026-11-30T01:00:00Z')
   )
@@ -55,7 +55,7 @@ test('the second key serves to the end of the month', () => {
 test('the standby key needs a day of credits and a rejected key is raised', () => {
   const issues = findOddsQuotaIssues(
     [
-      key('ODDS_API_KEY', true, 400),
+      key('ODDS_API_KEY', true, 450),
       { ...key('ODDS_API_KEY_2', false, null), error: 'HTTP 401' },
     ],
     3,
@@ -65,7 +65,7 @@ test('the standby key needs a day of credits and a rejected key is raised', () =
   assert.match(issues[0]?.detail ?? '', /HTTP 401/)
   assert.equal(
     findOddsQuotaIssues(
-      [key('ODDS_API_KEY', true, 400), key('ODDS_API_KEY_2', false, 10)],
+      [key('ODDS_API_KEY', true, 450), key('ODDS_API_KEY_2', false, 10)],
       3,
       new Date('2026-11-02T00:00:00Z')
     ).length,

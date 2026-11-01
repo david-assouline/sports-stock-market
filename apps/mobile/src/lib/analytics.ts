@@ -1,6 +1,10 @@
 import { Platform } from 'react-native'
 
-import { eventParams, type AnalyticsEvent } from '@/lib/analytics-events'
+import {
+  eventParams,
+  signupWeek,
+  type AnalyticsEvent,
+} from '@/lib/analytics-events'
 import { trackTikTok } from '@/lib/tiktok'
 
 export type { AnalyticsEvent } from '@/lib/analytics-events'
@@ -47,6 +51,21 @@ export async function trackEvent(event: AnalyticsEvent) {
     }
   } catch {
     if (__DEV__) console.warn('Analytics event was not recorded.')
+  }
+}
+
+/**
+ * Tags this install with the signed-in account's sign-up week (GA4 user
+ * property `signup_week`), or clears it when signed out.
+ */
+export async function setSignupWeek(createdAt: string | undefined) {
+  if (__DEV__) return
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') return
+  try {
+    const { getAnalytics, setUserProperty } = await sdk()
+    await setUserProperty(getAnalytics(), 'signup_week', signupWeek(createdAt))
+  } catch {
+    /* Analytics never blocks sign-in. */
   }
 }
 

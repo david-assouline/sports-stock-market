@@ -1,7 +1,8 @@
 import type { Sport } from '@/lib/supabase/types'
 
-// Public copy names sports, not leagues. Route slugs and data identifiers keep
-// the league codes.
+// Public copy and URLs name sports, not leagues (/teams/hockey/tor). Data
+// identifiers keep the league codes; next.config.ts redirects the old
+// /teams/nhl-style URLs (used until 2026-11-01).
 export interface SportPage {
   sport: Sport
   slug: string
@@ -13,28 +14,28 @@ export interface SportPage {
 export const SPORT_PAGES: SportPage[] = [
   {
     sport: 'NFL',
-    slug: 'nfl',
+    slug: 'football',
     label: 'Football',
     noun: 'football',
     schemaSport: 'American Football',
   },
   {
     sport: 'NHL',
-    slug: 'nhl',
+    slug: 'hockey',
     label: 'Hockey',
     noun: 'hockey',
     schemaSport: 'Ice Hockey',
   },
   {
     sport: 'NBA',
-    slug: 'nba',
+    slug: 'basketball',
     label: 'Basketball',
     noun: 'basketball',
     schemaSport: 'Basketball',
   },
   {
     sport: 'MLB',
-    slug: 'mlb',
+    slug: 'baseball',
     label: 'Baseball',
     noun: 'baseball',
     schemaSport: 'Baseball',
@@ -48,6 +49,11 @@ export function sportTag(page: SportPage): string {
 
 export function getSportPage(slug: string): SportPage | undefined {
   return SPORT_PAGES.find((s) => s.slug === slug.toLowerCase())
+}
+
+/** URL slug for a league code: 'NHL' → 'hockey'. */
+export function sportSlug(sport: Sport): string {
+  return SPORT_PAGES.find((s) => s.sport === sport)?.slug ?? sport.toLowerCase()
 }
 
 // A championship pays this many SC per share.

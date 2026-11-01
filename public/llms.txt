@@ -24,8 +24,9 @@
 - [How to play](https://sportystocks.com/how-to-play): Step-by-step beginner guide.
 - [Learn](https://sportystocks.com/learn): Learning how stock markets work through sports, for students and teachers.
 - [All teams](https://sportystocks.com/teams): Every team with its current share price.
-- [Football teams](https://sportystocks.com/teams/nfl), [Basketball teams](https://sportystocks.com/teams/nba), [Hockey teams](https://sportystocks.com/teams/nhl), [Baseball teams](https://sportystocks.com/teams/mlb): Teams by sport.
-- Team pages at https://sportystocks.com/teams/{sport}/{ticker} (for example [/teams/nhl/mtl](https://sportystocks.com/teams/nhl/mtl)) show the current price, championship odds, price chart and an FAQ.
+- [Football teams](https://sportystocks.com/teams/football), [Basketball teams](https://sportystocks.com/teams/basketball), [Hockey teams](https://sportystocks.com/teams/hockey), [Baseball teams](https://sportystocks.com/teams/baseball): Teams by sport.
+- Team pages at https://sportystocks.com/teams/{sport}/{ticker} (for example [/teams/hockey/mtl](https://sportystocks.com/teams/hockey/mtl)) show the current price, championship odds, price chart and an FAQ.
+- Championship odds by sport, ranked, with the week's risers and fallers: [football](https://sportystocks.com/odds/football), [basketball](https://sportystocks.com/odds/basketball), [hockey](https://sportystocks.com/odds/hockey).
 - [Compare teams](https://sportystocks.com/compare): Any two teams in the same sport side by side (football, basketball and hockey), with prices, odds and the potential return if either wins.
 - [Glossary](https://sportystocks.com/glossary): Trading terms explained for sports fans (championship probability, diversification, momentum trading, value investing and more).
 - [About](https://sportystocks.com/about): Who makes Sporty Stocks and why.

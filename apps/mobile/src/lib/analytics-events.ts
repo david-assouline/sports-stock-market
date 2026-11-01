@@ -102,6 +102,29 @@ export function amountBucket(amount: number): string {
   return '1000+'
 }
 
+/**
+ * The ISO week an account was created ("2026-W44"), as a GA4 user property so
+ * reports can split by sign-up cohort. Coarse on purpose: analytics carries no
+ * user ID. Null without a valid date.
+ */
+export function signupWeek(createdAt: string | undefined): string | null {
+  const created = createdAt ? new Date(createdAt) : null
+  if (!created || !Number.isFinite(created.getTime())) return null
+  // ISO 8601: weeks start Monday; week 1 holds the year's first Thursday.
+  const day = new Date(
+    Date.UTC(
+      created.getUTCFullYear(),
+      created.getUTCMonth(),
+      created.getUTCDate()
+    )
+  )
+  const weekday = day.getUTCDay() || 7
+  day.setUTCDate(day.getUTCDate() + 4 - weekday)
+  const yearStart = Date.UTC(day.getUTCFullYear(), 0, 1)
+  const week = Math.ceil(((day.getTime() - yearStart) / 86_400_000 + 1) / 7)
+  return `${day.getUTCFullYear()}-W${String(week).padStart(2, '0')}`
+}
+
 export type AccountOrigin = 'guest' | 'direct' | 'unknown'
 
 /** `guest` when the install was used signed out before the account existed. */

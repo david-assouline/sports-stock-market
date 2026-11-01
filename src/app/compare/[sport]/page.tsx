@@ -7,7 +7,7 @@ import { SiteHeader } from '@/components/marketing/site-header'
 import type { Metadata } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import { TeamAvatar } from '@/components/team-avatar'
-import { normalizeMatchupSlug } from '@/lib/utils/comparison'
+import { getDivisionPairs } from '@/lib/services/website-data'
 import type { Database } from '@/lib/supabase/types'
 import { COMPARE_SPORTS, getCompareSport } from '../sports'
 
@@ -86,19 +86,28 @@ export default async function SportComparePage({
     notFound()
   }
 
-  // A starter set of matchups: pairs among the first six teams alphabetically
-  const featuredMatchups = []
-  for (let i = 0; i < Math.min(teams.length, 6); i++) {
-    for (let j = i + 1; j < Math.min(teams.length, 6); j++) {
-      if (featuredMatchups.length >= 12) break
-      const t1 = teams[i]!
-      const t2 = teams[j]!
-      featuredMatchups.push({
-        team1: t1,
-        team2: t2,
-        slug: normalizeMatchupSlug(t1.team_abbreviation, t2.team_abbreviation),
-      })
-    }
+  // Division rivalries, grouped by division: the matchups that are indexed.
+  const divisionPairs = await getDivisionPairs(page.sport)
+  const byAbbr = new Map(
+    teams.map((t) => [t.team_abbreviation.toLowerCase(), t])
+  )
+  const divisions = new Map<
+    string,
+    {
+      team1: (typeof teams)[number]
+      team2: (typeof teams)[number]
+      slug: string
+    }[]
+  >()
+  for (const [slug, division] of [...divisionPairs].sort()) {
+    const [a, b] = slug.split('-vs-')
+    const team1 = a ? byAbbr.get(a) : undefined
+    const team2 = b ? byAbbr.get(b) : undefined
+    if (!team1 || !team2) continue
+    divisions.set(division, [
+      ...(divisions.get(division) ?? []),
+      { team1, team2, slug },
+    ])
   }
 
   const jsonLd = {
@@ -161,47 +170,49 @@ export default async function SportComparePage({
           championship odds side by side.
         </p>
 
-        <section className="mb-12">
-          <h2 className="mb-4 text-xl font-extrabold tracking-[-0.045em]">
-            Matchups
-          </h2>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredMatchups.map((matchup) => (
-              <li key={matchup.slug}>
-                <Link
-                  href={`/compare/${page.slug}/${matchup.slug}`}
-                  className="flex min-h-14 items-center justify-between rounded-lg bg-surface px-4 transition-colors hover:bg-border"
-                >
-                  <span className="flex items-center gap-2">
-                    <TeamAvatar
-                      ticker={matchup.team1.team_abbreviation}
-                      color={matchup.team1.color}
-                      secondary={matchup.team1.secondary_color}
-                      size="sm"
-                      alt={matchup.team1.full_name}
-                    />
-                    <span className="font-mono text-sm font-semibold">
-                      {matchup.team1.team_abbreviation}
+        {[...divisions].map(([division, matchups]) => (
+          <section key={division} className="mb-10">
+            <h2 className="mb-4 text-xl font-extrabold tracking-[-0.045em]">
+              {division}
+            </h2>
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {matchups.map((matchup) => (
+                <li key={matchup.slug}>
+                  <Link
+                    href={`/compare/${page.slug}/${matchup.slug}`}
+                    className="flex min-h-14 items-center justify-between rounded-lg bg-surface px-4 transition-colors hover:bg-border"
+                  >
+                    <span className="flex items-center gap-2">
+                      <TeamAvatar
+                        ticker={matchup.team1.team_abbreviation}
+                        color={matchup.team1.color}
+                        secondary={matchup.team1.secondary_color}
+                        size="sm"
+                        alt={matchup.team1.full_name}
+                      />
+                      <span className="font-mono text-sm font-semibold">
+                        {matchup.team1.team_abbreviation}
+                      </span>
                     </span>
-                  </span>
-                  <span className="text-xs text-text-3">vs</span>
-                  <span className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-semibold">
-                      {matchup.team2.team_abbreviation}
+                    <span className="text-xs text-text-3">vs</span>
+                    <span className="flex items-center gap-2">
+                      <span className="font-mono text-sm font-semibold">
+                        {matchup.team2.team_abbreviation}
+                      </span>
+                      <TeamAvatar
+                        ticker={matchup.team2.team_abbreviation}
+                        color={matchup.team2.color}
+                        secondary={matchup.team2.secondary_color}
+                        size="sm"
+                        alt={matchup.team2.full_name}
+                      />
                     </span>
-                    <TeamAvatar
-                      ticker={matchup.team2.team_abbreviation}
-                      color={matchup.team2.color}
-                      secondary={matchup.team2.secondary_color}
-                      size="sm"
-                      alt={matchup.team2.full_name}
-                    />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
 
         <section className="mb-12">
           <h2 className="mb-4 text-xl font-extrabold tracking-[-0.045em]">

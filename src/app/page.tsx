@@ -16,6 +16,7 @@ import {
 } from '@/lib/services/website-data'
 import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/config/app-links'
 import { dailyChangePct, topMovers } from '@/lib/market-movers'
+import { sportSlug } from './teams/sports'
 
 // Prices move a few times a day; refresh the cached page at most every 15 min.
 export const revalidate = 900
@@ -57,10 +58,10 @@ const sectionHeading =
   'text-3xl font-extrabold leading-none tracking-[-0.045em] sm:text-4xl'
 
 const SPORTS = [
-  { href: '/teams/nfl', label: 'Football', teams: 32 },
-  { href: '/teams/nba', label: 'Basketball', teams: 30 },
-  { href: '/teams/nhl', label: 'Hockey', teams: 32 },
-  { href: '/teams/mlb', label: 'Baseball', teams: 30 },
+  { href: '/teams/football', label: 'Football', teams: 32 },
+  { href: '/teams/basketball', label: 'Basketball', teams: 30 },
+  { href: '/teams/hockey', label: 'Hockey', teams: 32 },
+  { href: '/teams/baseball', label: 'Baseball', teams: 30 },
 ]
 
 const STEPS = [
@@ -424,7 +425,7 @@ export default async function HomePage() {
                 return (
                   <li key={team.id}>
                     <Link
-                      href={`/teams/${team.sport.toLowerCase()}/${team.abbreviation.toLowerCase()}`}
+                      href={`/teams/${sportSlug(team.sport)}/${team.abbreviation.toLowerCase()}`}
                       className="flex min-h-20 items-center gap-3 py-4 hover:opacity-80"
                     >
                       <TeamAvatar

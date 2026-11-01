@@ -8,6 +8,7 @@ import { Coins } from '@/components/coin'
 import { LandingFooter } from '@/components/landing-footer'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { SiteHeader } from '@/components/marketing/site-header'
+import { getDivisionPairs } from '@/lib/services/website-data'
 import { parseMatchupSlug, normalizeMatchupSlug } from '@/lib/utils/comparison'
 import type { Database, Team, TeamPrice } from '@/lib/supabase/types'
 import { formatOdds, returnIfChampion, sportTag } from '../../../teams/sports'
@@ -70,10 +71,13 @@ export async function generateMetadata({
 
   // Both orders of a pair render this page, so both name the same canonical.
   const canonical = normalizeMatchupSlug(parsed.team1, parsed.team2)
+  // Only division rivals are indexed; other pairs stay reachable.
+  const division = (await getDivisionPairs(page.sport)).get(canonical)
 
   return {
     title,
     description,
+    ...(division ? {} : { robots: { index: false, follow: true } }),
     alternates: {
       canonical: `https://sportystocks.com/compare/${page.slug}/${canonical}`,
     },
@@ -264,15 +268,22 @@ export default async function MatchupPage({ params }: MatchupPageProps) {
       t.team_abbreviation !== team2.team_abbreviation
   )
 
-  const relatedMatchups1 = otherTeams.slice(0, 3).map((t) => ({
-    fullName: `${team1.full_name} vs ${t.full_name}`,
-    slug: normalizeMatchupSlug(team1.team_abbreviation, t.team_abbreviation),
-  }))
-
-  const relatedMatchups2 = otherTeams.slice(3, 6).map((t) => ({
-    fullName: `${team2.full_name} vs ${t.full_name}`,
-    slug: normalizeMatchupSlug(team2.team_abbreviation, t.team_abbreviation),
-  }))
+  // Related matchups are each team's division rivals: the indexed pages.
+  const divisionPairs = await getDivisionPairs(page.sport)
+  const division = divisionPairs.get(canonical) ?? null
+  const rivals = (team: Team) =>
+    otherTeams
+      .filter((t) =>
+        divisionPairs.has(
+          normalizeMatchupSlug(team.team_abbreviation, t.team_abbreviation)
+        )
+      )
+      .map((t) => ({
+        fullName: `${team.full_name} vs ${t.full_name}`,
+        slug: normalizeMatchupSlug(team.team_abbreviation, t.team_abbreviation),
+      }))
+  const relatedMatchups1 = rivals(team1).slice(0, 4)
+  const relatedMatchups2 = rivals(team2).slice(0, 4)
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -346,9 +357,17 @@ export default async function MatchupPage({ params }: MatchupPageProps) {
           {sportTag(page)} matchups
         </Link>
 
-        <h1 className="mb-8 text-3xl font-extrabold tracking-[-0.045em] md:text-4xl">
+        <h1
+          className={`${division ? 'mb-2' : 'mb-8'} text-3xl font-extrabold tracking-[-0.045em] md:text-4xl`}
+        >
           {team1.full_name} vs {team2.full_name}
         </h1>
+        {division ? (
+          <p className="mb-8 text-text-2">
+            Division rivals in the {division} division. They play each other
+            more than anyone, so every head-to-head game moves both stocks.
+          </p>
+        ) : null}
 
         {/* Side-by-side stats */}
         <div className="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -403,23 +422,25 @@ export default async function MatchupPage({ params }: MatchupPageProps) {
         </section>
 
         {/* Related matchups */}
-        <section className="mb-12">
-          <h2 className="mb-4 text-xl font-extrabold tracking-[-0.045em]">
-            More matchups
-          </h2>
-          <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
-            {[...relatedMatchups1, ...relatedMatchups2].map((m) => (
-              <li key={m.slug} className="border-b border-border">
-                <Link
-                  href={`/compare/${page.slug}/${m.slug}`}
-                  className="flex min-h-12 items-center text-sm font-semibold hover:text-text-2"
-                >
-                  {m.fullName}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {relatedMatchups1.length + relatedMatchups2.length > 0 ? (
+          <section className="mb-12">
+            <h2 className="mb-4 text-xl font-extrabold tracking-[-0.045em]">
+              Division rivals
+            </h2>
+            <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+              {[...relatedMatchups1, ...relatedMatchups2].map((m) => (
+                <li key={m.slug} className="border-b border-border">
+                  <Link
+                    href={`/compare/${page.slug}/${m.slug}`}
+                    className="flex min-h-12 items-center text-sm font-semibold hover:text-text-2"
+                  >
+                    {m.fullName}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <section className="border-t border-border pt-10 text-center">
           <h2 className="mb-3 text-3xl font-extrabold tracking-[-0.045em]">

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   accountOrigin,
   amountBucket,
+  signupWeek,
   authMethod,
   eventParams,
   signupAgeBucket,
@@ -136,4 +137,14 @@ test('first_trade says whether the player looked around as a guest first', () =>
     }).from,
     'guest'
   )
+})
+
+test('signup_week is the ISO week of the account, never anything finer', () => {
+  assert.equal(signupWeek('2026-11-01T12:00:00Z'), '2026-W44') // a Sunday
+  assert.equal(signupWeek('2026-11-02T00:30:00Z'), '2026-W45') // Monday
+  assert.equal(signupWeek('2027-01-01T10:00:00Z'), '2026-W53') // Friday
+  assert.equal(signupWeek('2026-12-29T10:00:00Z'), '2026-W53')
+  assert.equal(signupWeek('2025-12-29T10:00:00Z'), '2026-W01')
+  assert.equal(signupWeek(undefined), null)
+  assert.equal(signupWeek('not a date'), null)
 })

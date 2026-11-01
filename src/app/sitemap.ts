@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import { glossaryTerms } from '@/lib/data/glossary-terms'
-import { generateAllPairs } from '@/lib/utils/comparison'
+import { getDivisionPairs } from '@/lib/services/website-data'
 import type { Database, Sport } from '@/lib/supabase/types'
-import { SPORT_PAGES } from './teams/sports'
+import { SPORT_PAGES, sportSlug } from './teams/sports'
 import { COMPARE_SPORTS } from './compare/sports'
 import { ODDS_SPORTS } from './odds/sports'
 
@@ -140,7 +140,7 @@ async function teamPages(baseUrl: string): Promise<MetadataRoute.Sitemap> {
 
   const teamEntries: MetadataRoute.Sitemap =
     teams?.map((team) => ({
-      url: `${baseUrl}/teams/${team.sport.toLowerCase()}/${team.team_abbreviation.toLowerCase()}`,
+      url: `${baseUrl}/teams/${sportSlug(team.sport)}/${team.team_abbreviation.toLowerCase()}`,
       lastModified: new Date(),
       changeFrequency: 'daily' as const,
       priority: 0.6,
@@ -158,28 +158,19 @@ function glossaryPages(baseUrl: string): MetadataRoute.Sitemap {
   }))
 }
 
+// Only division matchups go in the sitemap: they're the comparisons people
+// search for, and ~1,400 near-identical pairs risked a thin-content judgement.
+// The rest still render, marked noindex.
 async function comparePages(
   baseUrl: string,
   sport: Sport,
   slug: string
 ): Promise<MetadataRoute.Sitemap> {
-  const supabase = createStaticClient()
-
-  const { data: teams } = await supabase
-    .from('teams')
-    .select('team_abbreviation')
-    .eq('sport', sport)
-    .order('team_abbreviation')
-
-  if (!teams) return []
-
-  const abbreviations = teams.map((t) => t.team_abbreviation)
-  const pairs = generateAllPairs(abbreviations)
-
-  return pairs.map((pair) => ({
-    url: `${baseUrl}/compare/${slug}/${pair.slug}`,
+  const pairs = await getDivisionPairs(sport)
+  return [...pairs.keys()].sort().map((pair) => ({
+    url: `${baseUrl}/compare/${slug}/${pair}`,
     lastModified: new Date(),
     changeFrequency: 'daily' as const,
-    priority: 0.4,
+    priority: 0.5,
   }))
 }

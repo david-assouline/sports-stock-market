@@ -106,3 +106,48 @@ export async function getPublicPricesAt(
       })
   return latest
 }
+
+/**
+ * Matchup slugs ("bos-vs-tor", canonical order) for teams in the same
+ * division. These are the comparisons people search for; the other pairs stay
+ * reachable but out of the index (see /compare/[sport]/[matchup]).
+ */
+export async function getDivisionPairs(
+  sport: Team['sport']
+): Promise<Map<string, string>> {
+  const pairs = new Map<string, string>()
+  const supabase = createClient()
+  const [teams, divisions] = await Promise.all([
+    supabase.from('teams').select('id, team_abbreviation').eq('sport', sport),
+    supabase
+      .from('team_divisions')
+      .select('team_id, division')
+      .eq('sport', sport),
+  ])
+  if (teams.error || divisions.error) {
+    console.error(
+      '[WEBSITE] Divisions unavailable:',
+      teams.error?.code ?? divisions.error?.code
+    )
+    return pairs
+  }
+  const abbreviation = new Map(
+    (teams.data ?? []).map((t) => [t.id, t.team_abbreviation.toLowerCase()])
+  )
+  const byDivision = new Map<string, string[]>()
+  for (const row of divisions.data ?? []) {
+    const abbr = abbreviation.get(row.team_id)
+    if (!abbr) continue
+    byDivision.set(row.division, [
+      ...(byDivision.get(row.division) ?? []),
+      abbr,
+    ])
+  }
+  for (const [division, members] of byDivision) {
+    const sorted = [...members].sort()
+    for (let i = 0; i < sorted.length; i++)
+      for (let j = i + 1; j < sorted.length; j++)
+        pairs.set(`${sorted[i]}-vs-${sorted[j]}`, division)
+  }
+  return pairs
+}
