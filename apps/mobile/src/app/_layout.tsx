@@ -26,7 +26,8 @@ import {
   setCrashScreen,
   setCrashUser,
 } from '@/lib/crash-reporting'
-import { parseInviteLink } from '@/lib/invite-links'
+import { parseGroupLink, parseInviteLink } from '@/lib/invite-links'
+import { setPendingGroup, useJoinPendingGroup } from '@/lib/groups'
 import {
   redeemReferralCode,
   setPendingInvite,
@@ -73,6 +74,8 @@ function Root() {
     if (!url) return
     const code = parseInviteLink(url)
     if (code) setPendingInvite(code)
+    const group = parseGroupLink(url)
+    if (group) setPendingGroup(group)
   }, [url])
 
   useEffect(() => {
@@ -104,6 +107,7 @@ function Root() {
 
   const onboarded = !!profile?.onboarded_at
   usePushNotifications(!!session && !recovering && onboarded)
+  useJoinPendingGroup(userId, !recovering && onboarded, pathname)
   useEffect(() => {
     if (userId && onboarded) void reportInstallReferrer(userId)
   }, [userId, onboarded])
@@ -162,6 +166,17 @@ function Root() {
           <Stack.Screen name="activity" />
           <Stack.Screen name="market-activity" />
           <Stack.Screen name="recap" />
+          <Stack.Screen name="groups/[id]" />
+          <Stack.Screen
+            name="groups/new"
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.8],
+              sheetCornerRadius: 28,
+              sheetGrabberVisible: true,
+              contentStyle: { backgroundColor: c.bg },
+            }}
+          />
           <Stack.Screen name="achievements" />
           <Stack.Screen name="album" />
           <Stack.Screen name="edit-profile" />

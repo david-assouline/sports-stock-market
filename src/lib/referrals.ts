@@ -13,6 +13,13 @@ export const inviteCodeSchema = z
   .toUpperCase()
   .regex(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/)
 
+/** Private group codes share the /i/CODE links but have 8 characters. */
+export const groupCodeSchema = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$/)
+
 /** Public site origin used in invite links. */
 export function siteUrl(): string {
   return (

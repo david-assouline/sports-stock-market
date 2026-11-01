@@ -56,6 +56,9 @@ is registered as a user-scoped custom dimension in GA4 (2026-11-01).
 | `team_unwatched`           | A team unstarred                                                                                                  | none                                                                                                                                               |
 | `price_alert_set`          | An alert price saved on a watched team                                                                            | none                                                                                                                                               |
 | `recap_viewed`             | The weekly recap screen opened                                                                                    | none                                                                                                                                               |
+| `group_created`            | A private group created                                                                                           | none                                                                                                                                               |
+| `group_shared`             | A group's invite shared                                                                                           | none                                                                                                                                               |
+| `group_joined`             | A private group joined                                                                                            | `source`: `link` \| `code`                                                                                                                         |
 | `auth_started`             | A sign-in or account-creation button tapped                                                                       | `method`: `email` \| `apple` \| `google`; `flow`: `create` \| `sign_in`                                                                            |
 | `auth_result`              | That attempt finished, or an emailed confirmation link signed an email account in (`confirmed`, added 2026-11-01) | `method`; `outcome`: `success` \| `cancelled` \| `error` \| `confirmation_required` \| `confirmed`                                                 |
 
@@ -66,7 +69,7 @@ Screen names: `home`, `market`, `shop`, `ranks`, `profile`, `trade`,
 `activity`, `achievements`, `edit_profile`, `feedback`, `onboarding`,
 `sign_in`, `forgot_password`, `reset_password`, `account_loading`,
 `auth_callback`, `player_search`, `invite_friends`, `report_player`, `team`,
-`player_profile`, `invite_link`, `first_team`, `market_activity`, `weekly_recap`. Unknown paths send nothing; IDs and invite
+`player_profile`, `invite_link`, `first_team`, `market_activity`, `weekly_recap`, `new_group`, `group`. Unknown paths send nothing; IDs and invite
 codes in paths are never sent.
 
 Never send: email, username, Supabase user ID, invite/referral codes, balances

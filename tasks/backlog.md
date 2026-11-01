@@ -106,8 +106,10 @@ owner's reaction before more are built.
 4. [x] **Weekly recap and share card (M).** Built 2026-11-01, not shipped:
        `get_weekly_recap`, the `/recap` screen and share card, a Home card from
        Monday to Wednesday, and a Monday/Tuesday `recap` push when the week moved.
-5. [ ] **Private groups (L).** A group code reusing the `/i/CODE` plumbing,
-       scored by % return since joining. Call them "Groups", never "leagues".
+5. [x] **Private groups (L).** Built 2026-11-01, not shipped: `groups` and
+       `group_members` (50 members, 10 groups a player), 8-character codes at
+       `/i/CODE`, standings "Since joining" and "This week", Ranks row, create
+       and join-by-code sheet, website group invite page. No feed or chat yet.
 
 **Also proposed:**
 

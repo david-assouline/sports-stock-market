@@ -25,9 +25,11 @@ export function analyticsScreen(pathname: string): string | null {
     '/first-team': 'first_team',
     '/market-activity': 'market_activity',
     '/recap': 'weekly_recap',
+    '/groups/new': 'new_group',
   }
   if (Object.hasOwn(screens, pathname)) return screens[pathname] ?? null
   if (/^\/team\/[^/]+$/.test(pathname)) return 'team'
+  if (/^\/groups\/[^/]+$/.test(pathname)) return 'group'
   if (/^\/players\/[^/]+$/.test(pathname)) return 'player_profile'
   if (/^\/i\/[^/]+$/.test(pathname)) return 'invite_link'
   return null

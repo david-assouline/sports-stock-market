@@ -603,6 +603,10 @@ export type Database = {
           total_traders: number
         }
       }
+      get_group_invite: {
+        Args: { p_code: string }
+        Returns: { name: string; members: number } | null
+      }
       get_public_leaderboard: {
         Args: Record<string, never>
         Returns: {

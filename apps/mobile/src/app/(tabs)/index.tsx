@@ -206,6 +206,25 @@ function HomeScreen() {
         </>
       )}
 
+      {/* What you own sits right under the total it adds up to. */}
+      {p && p.holdings.length > 0 ? (
+        <View style={{ gap: 14 }}>
+          <Text variant="headline">Your teams</Text>
+          {p.holdings.map((h) =>
+            h.team ? (
+              <TeamRow
+                key={h.teamId}
+                team={h.team}
+                subtitle={`${h.quantity} ${h.quantity === 1 ? 'share' : 'shares'}`}
+                value={h.value}
+                cost={h.totalCost}
+                showLock
+              />
+            ) : null
+          )}
+        </View>
+      ) : null}
+
       {p ? (
         <StarterPortfolioCard
           balance={p.balance}
@@ -258,9 +277,9 @@ function HomeScreen() {
         <ActivityFilters scope={activityScope} onChange={setActivityScope} />
         <MarketActivityList query={activity} scope={activityScope} />
       </View>
-      <Text variant="headline">Your teams</Text>
       {p && p.holdings.length === 0 ? (
         <View style={{ gap: 12 }}>
+          <Text variant="headline">Your teams</Text>
           <StateNote empty="You don't own any teams yet. Pick one to start." />
           <Link href="/market" asChild>
             <Pressable
@@ -279,22 +298,7 @@ function HomeScreen() {
             </Pressable>
           </Link>
         </View>
-      ) : (
-        <View style={{ gap: 14 }}>
-          {p?.holdings.map((h) =>
-            h.team ? (
-              <TeamRow
-                key={h.teamId}
-                team={h.team}
-                subtitle={`${h.quantity} ${h.quantity === 1 ? 'share' : 'shares'}`}
-                value={h.value}
-                cost={h.totalCost}
-                showLock
-              />
-            ) : null
-          )}
-        </View>
-      )}
+      ) : null}
       {p ? (
         <PerformanceCard
           balance={p.balance}

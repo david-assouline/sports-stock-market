@@ -37,6 +37,7 @@ import { PortfolioOrderSheet } from '@/components/portfolio-order-sheet'
 import { useCanCopyPortfolio } from '@/lib/portfolio-order-rpc'
 import { useTheme } from '@/theme/theme'
 import { GuestGate } from '@/components/guest-gate'
+import { GroupsRow } from '@/components/groups-row'
 import { TeamTile } from '@/components/team-tile'
 import { useAuth } from '@/lib/auth'
 
@@ -183,6 +184,8 @@ function RanksScreen() {
             />
           </View>
         </View>
+
+        <GroupsRow />
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flex: 1 }}>

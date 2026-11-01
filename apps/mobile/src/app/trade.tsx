@@ -22,6 +22,7 @@ import { useAuth } from '@/lib/auth'
 import { useRequireAccount } from '@/lib/return-to'
 import { tradeQuantity } from '@/lib/pending-destination'
 import { Coins } from '@/components/coin'
+import { BuyReceipt } from '@/components/buy-receipt'
 import { TradeLockNote } from '@/components/lock-chip'
 import { TeamTile } from '@/components/team-tile'
 import { CardHeadline, ShareCard, useShareCard } from '@/components/share-card'
@@ -57,6 +58,10 @@ export default function TradeSheet() {
   const portfolio = usePortfolio()
   const source = guest ? market : portfolio
   const [firstBuy, setFirstBuy] = useState(false)
+  // A regular buy's receipt: what was bought and what it pays.
+  const [bought, setBought] = useState<{ qty: number; cost: number } | null>(
+    null
+  )
   useEffect(() => {
     if (guest && isBuy) void trackEvent({ name: 'trade_preview' })
   }, [guest, isBuy, id])
@@ -201,6 +206,9 @@ export default function TradeSheet() {
       if (Number(result.realized_gain) > 0)
         void askForReviewAtHighPoint(game.data?.best_streak ?? 0)
       setBusy(false)
+    } else if (isBuy) {
+      setBought({ qty, cost: total })
+      setBusy(false)
     } else router.back()
   }
 
@@ -232,6 +240,17 @@ export default function TradeSheet() {
         </Text>
         <Button label="View my portfolio" onPress={() => router.replace('/')} />
       </View>
+    )
+
+  if (bought)
+    return (
+      <BuyReceipt
+        team={team}
+        qty={bought.qty}
+        cost={bought.cost}
+        owned={(holding?.quantity ?? 0) + bought.qty}
+        onDone={() => router.back()}
+      />
     )
 
   if (sale) {

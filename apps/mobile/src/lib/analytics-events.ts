@@ -12,6 +12,9 @@ export type AnalyticsEvent =
   | { name: 'team_watched' | 'team_unwatched' | 'price_alert_set' }
   /** The weekly recap screen was opened. */
   | { name: 'recap_viewed' }
+  /** Private groups: one created, its invite shared, or one joined. */
+  | { name: 'group_created' | 'group_shared' }
+  | { name: 'group_joined'; source: 'link' | 'code' }
   | { name: 'auth_started'; method: AuthMethod; flow: 'create' | 'sign_in' }
   | {
       name: 'auth_result'
@@ -166,6 +169,8 @@ export function eventParams(event: AnalyticsEvent): Params {
     case 'team_unwatched':
     case 'price_alert_set':
     case 'recap_viewed':
+    case 'group_created':
+    case 'group_shared':
       return {}
     case 'auth_started':
       return { method: event.method, flow: event.flow }
@@ -231,6 +236,8 @@ export function eventParams(event: AnalyticsEvent): Params {
       return {}
     case 'push_permission':
       return { prompt: event.prompt, outcome: event.outcome }
+    case 'group_joined':
+      return { source: event.source }
   }
 }
 

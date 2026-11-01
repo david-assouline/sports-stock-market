@@ -8,7 +8,7 @@ import { APP_STORE_ID } from '@/lib/config/app-links'
 import { INVITE_GIFT_SHARES } from '@/lib/referrals'
 
 import { CopyCodeButton } from './copy-code-button'
-import { findInviter } from './invite-data'
+import { findGroup, findInviter } from './invite-data'
 
 interface InvitePageProps {
   params: Promise<{ code: string }>
@@ -37,13 +37,50 @@ export async function generateMetadata({
 
 export default async function InvitePage({ params }: InvitePageProps) {
   const { code } = await params
-  const invite = await findInviter(code)
+  const [invite, group] = await Promise.all([
+    findInviter(code),
+    findGroup(code),
+  ])
 
   return (
     <>
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-2xl flex-col items-start gap-6 px-6 py-20 md:py-32">
-        {invite ? (
+        {group ? (
+          <>
+            <h1 className="text-4xl font-extrabold leading-tight tracking-[-0.045em] md:text-6xl">
+              Join {group.name} on Sporty Stocks
+            </h1>
+            <p className="text-lg text-text-2">
+              A private group of {group.members}{' '}
+              {group.members === 1 ? 'player' : 'players'}, ranked by how much
+              each portfolio of team stocks grows after joining. Everyone starts
+              with <Coins value={1000} />.
+            </p>
+
+            <div className="flex w-full flex-wrap items-center gap-4 rounded-xl border border-border bg-surface p-5">
+              <span
+                className="font-mono text-4xl font-bold tracking-[0.2em] md:text-5xl"
+                aria-label={`Group code ${group.code.split('').join(' ')}`}
+              >
+                {group.code}
+              </span>
+              <CopyCodeButton code={group.code} />
+            </div>
+
+            <p className="text-text-2">
+              Install the app and create your account, then open this link again
+              on your phone, or enter the code under Ranks, New group.
+            </p>
+            <GetAppButtons />
+            <a
+              href={`sportystocks://i/${group.code}`}
+              className="text-sm font-semibold text-foreground underline underline-offset-4 hover:opacity-80"
+            >
+              Already have the app? Open in the app
+            </a>
+          </>
+        ) : invite ? (
           <>
             <h1 className="text-4xl font-extrabold leading-tight tracking-[-0.045em] md:text-6xl">
               {invite.username} invited you to Sporty Stocks

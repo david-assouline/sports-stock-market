@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 import { INVITE_GIFT_SHARES } from '@/lib/referrals'
 
-import { findInviter } from './invite-data'
+import { findGroup, findInviter } from './invite-data'
 
 export const alt = 'An invite to Sporty Stocks'
 export const size = { width: 1200, height: 630 }
@@ -31,10 +31,21 @@ export default async function Image({
   params: Promise<{ code: string }>
 }) {
   const { code } = await params
-  const [[extraBold, medium, logo], invite] = await Promise.all([
+  const [[extraBold, medium, logo], invite, group] = await Promise.all([
     assets,
     findInviter(code),
+    findGroup(code),
   ])
+  const headline = group
+    ? `Join ${group.name} on Sporty Stocks`
+    : invite
+      ? `${invite.username} invited you to Sporty Stocks`
+      : 'You’re invited to Sporty Stocks'
+  const subline = group
+    ? 'A private group, ranked by how everyone’s team stocks do.'
+    : invite
+      ? `You each get ${INVITE_GIFT_SHARES} shares of a random team after your first trade.`
+      : 'Buy and sell your teams as their championship odds move.'
 
   return new ImageResponse(
     <div
@@ -64,14 +75,10 @@ export default async function Image({
             maxWidth: 1000,
           }}
         >
-          {invite
-            ? `${invite.username} invited you to Sporty Stocks`
-            : 'You’re invited to Sporty Stocks'}
+          {headline}
         </div>
         <div style={{ fontSize: 36, fontWeight: 500, color: MUTED }}>
-          {invite
-            ? `You each get ${INVITE_GIFT_SHARES} shares of a random team after your first trade.`
-            : 'Buy and sell your teams as their championship odds move.'}
+          {subline}
         </div>
       </div>
       <div
