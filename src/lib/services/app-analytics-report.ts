@@ -98,7 +98,13 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
       .parse(await tokenResponse.json())
     const property = process.env.GA4_PROPERTY_ID ?? '557174592'
     if (!/^\d+$/.test(property)) throw new Error('Invalid GA4 property.')
-    const request = async (body: object) => {
+    const nativePlatforms = {
+      filter: {
+        fieldName: 'platform',
+        inListFilter: { values: ['Android', 'iOS'] },
+      },
+    }
+    const request = async (body: object, filters: object[] = []) => {
       const response = await fetch(
         `https://analyticsdata.googleapis.com/v1beta/properties/${property}:runReport`,
         {
@@ -109,12 +115,9 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
           },
           body: JSON.stringify({
             dateRanges: [{ startDate: day, endDate: day }],
-            dimensionFilter: {
-              filter: {
-                fieldName: 'platform',
-                inListFilter: { values: ['Android', 'iOS'] },
-              },
-            },
+            dimensionFilter: filters.length
+              ? { andGroup: { expressions: [nativePlatforms, ...filters] } }
+              : nativePlatforms,
             ...body,
           }),
           signal: AbortSignal.timeout(12000),
@@ -127,13 +130,29 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
         )
       return reportSchema.parse(await response.json())
     }
-    const [events, activity] = await Promise.all([
+    const [events, activity, authOutcomes] = await Promise.all([
       request({
         dimensions: [{ name: 'eventName' }, { name: 'platform' }],
         metrics: [{ name: 'eventCount' }],
         limit: 10000,
       }),
       request({ metrics: [{ name: 'activeUsers' }, { name: 'sessions' }] }),
+      // `outcome` is a custom dimension (registered 2026-10-31). If GA4 can't
+      // serve it, the rest of the report still goes out without these counts.
+      request(
+        {
+          dimensions: [{ name: 'customEvent:outcome' }],
+          metrics: [{ name: 'eventCount' }],
+        },
+        [
+          {
+            filter: {
+              fieldName: 'eventName',
+              stringFilter: { value: 'auth_result' },
+            },
+          },
+        ]
+      ).catch(() => null),
     ])
     const metric = (value?: string) => {
       const n = Number(value ?? 0)
@@ -160,6 +179,12 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
       if (event?.value === 'auth_started') authStarts += value
       if (event?.value === 'sign_up') signUps += value
     }
+    const outcomeCount = (outcome: string) =>
+      authOutcomes
+        ? (authOutcomes.rows ?? [])
+            .filter((row) => row.dimensionValues?.[0]?.value === outcome)
+            .reduce((sum, row) => sum + metric(row.metricValues[0]?.value), 0)
+        : null
     return {
       available: true,
       firstOpens: androidFirstOpens + iosFirstOpens,
@@ -170,6 +195,8 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
       funnel: {
         signupPrompts,
         authStarts,
+        confirmationsRequired: outcomeCount('confirmation_required'),
+        emailConfirmations: outcomeCount('confirmed'),
         signUps,
         firstTrades: firstTradeEvents,
       },

@@ -29,7 +29,9 @@ function harness({ users, holdings, betweenPages = () => {} }) {
           state.after = value
           return query
         },
-        insert: async (rows) => {
+        // One row per user per day: the job must upsert on that key.
+        upsert: async (rows, options) => {
+          assert.equal(options?.onConflict, 'user_id,snapshot_day')
           inserted.push(...rows)
           return { error: null }
         },

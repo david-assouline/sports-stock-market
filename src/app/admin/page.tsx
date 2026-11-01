@@ -1,9 +1,15 @@
 import { redirect } from 'next/navigation'
 import { Lock } from 'lucide-react'
+import { z } from 'zod'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { Coins } from '@/components/coin'
 import { createClient } from '@/lib/supabase/server'
 import { getSupportedSports } from '@/lib/config/sports'
+import {
+  ActivationCohorts,
+  cohortSchema,
+  type Cohort,
+} from './activation-cohorts'
 import { SeasonPayoutForm } from './season-payout-form'
 import {
   SportTradingControls,
@@ -68,6 +74,7 @@ export default async function AdminPage() {
     { data: payouts },
     sportCounts,
     { data: sportSettings },
+    cohortResult,
   ] = await Promise.all([
     service
       .from('teams')
@@ -92,7 +99,15 @@ export default async function AdminPage() {
       .from('sport_settings')
       .select('sport, is_active, trading_closed_at, trading_closed_reason')
       .order('sport'),
+    service.rpc('get_activation_funnel', { p_weeks: 8 }),
   ])
+
+  let cohorts: Cohort[] = []
+  let cohortError: string | undefined
+  const parsedCohorts = z.array(cohortSchema).safeParse(cohortResult.data)
+  if (cohortResult.error || !parsedCohorts.success)
+    cohortError = `Couldn't load cohorts: ${cohortResult.error?.message ?? 'unexpected shape'}`
+  else cohorts = parsedCohorts.data
 
   // Holdings count per sport
   const holdingCounts: Record<string, number> = Object.fromEntries(sportCounts)
@@ -142,6 +157,8 @@ export default async function AdminPage() {
             ))}
           </div>
         </section>
+
+        <ActivationCohorts cohorts={cohorts} error={cohortError} />
 
         <SportTradingControls
           sports={(sportSettings ?? []) as SportTradingState[]}

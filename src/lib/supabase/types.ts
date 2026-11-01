@@ -430,6 +430,8 @@ export type Database = {
           unrealized_gain_loss_percent: number
           breakdown: PortfolioBreakdownItem[]
           snapshot_at: string
+          // Generated from snapshot_at (UTC date); unique per user.
+          snapshot_day: string
         }
         Insert: {
           id?: string

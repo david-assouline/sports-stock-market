@@ -23,12 +23,13 @@ export interface RankingsResult {
  */
 export async function calculateRankings(): Promise<RankingsResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  // Service key only: under the anon key RLS hides other users' rows.
+  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!supabaseUrl || !supabaseKey) {
-    throw new Error('Supabase configuration not found')
+    throw new Error(
+      'Supabase configuration not found (NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)'
+    )
   }
 
   const supabase = createClient(supabaseUrl, supabaseKey)

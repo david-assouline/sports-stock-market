@@ -81,20 +81,12 @@ export async function generateMetadata({
       title: `${team1.full_name} vs ${team2.full_name} | Sporty Stocks`,
       description,
       url: `https://sportystocks.com/compare/${page.slug}/${canonical}`,
-      images: [
-        {
-          url: '/assets/meta-img.png',
-          width: 1200,
-          height: 630,
-          alt: `${team1.full_name} vs ${team2.full_name} Stock Comparison`,
-        },
-      ],
+      // The image comes from opengraph-image.tsx: both crests and prices.
     },
     twitter: {
       card: 'summary_large_image',
       title: `${team1.full_name} vs ${team2.full_name} | Sporty Stocks`,
       description,
-      images: ['/assets/meta-img.png'],
     },
   }
 }

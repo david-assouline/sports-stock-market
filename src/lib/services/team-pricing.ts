@@ -217,15 +217,17 @@ export async function updateTeamPricingCron(): Promise<{
   let updated = 0
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseServiceKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  // Service key only: the anon key can't write prices under RLS, so the job
+  // would run and change nothing.
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!supabaseUrl || !supabaseServiceKey) {
     return {
       success: false,
       updated: 0,
-      errors: ['Supabase not configured'],
+      errors: [
+        'Supabase not configured (NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)',
+      ],
       sports,
     }
   }

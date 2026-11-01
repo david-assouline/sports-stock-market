@@ -30,6 +30,7 @@ import { trade, useMarket, usePortfolio } from '@/lib/queries'
 import { useGame } from '@/lib/game'
 import { askForReviewAtHighPoint } from '@/lib/review-prompt'
 import { trackEvent } from '@/lib/analytics'
+import { getAccountOrigin } from '@/lib/guest-origin'
 import { TradeFailure, TradeSubmission } from '@/lib/trade-state'
 import { useTheme } from '@/theme/theme'
 
@@ -170,13 +171,18 @@ export default function TradeSheet() {
       quantity: qty,
       amount: total,
     })
-    if (result.is_first_trade === true)
-      void trackEvent({
-        name: 'first_trade',
-        side: isBuy ? 'buy' : 'sell',
-        sport: sportName(team.league),
-        accountCreatedAt: session?.user.created_at,
-      })
+    if (result.is_first_trade === true) {
+      const createdAt = session?.user.created_at
+      void getAccountOrigin(createdAt).then((origin) =>
+        trackEvent({
+          name: 'first_trade',
+          side: isBuy ? 'buy' : 'sell',
+          sport: sportName(team.league),
+          accountCreatedAt: createdAt,
+          origin,
+        })
+      )
+    }
     void game.refresh().catch(() => {})
     void Haptics.notificationAsync(
       Haptics.NotificationFeedbackType.Success

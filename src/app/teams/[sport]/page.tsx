@@ -9,6 +9,7 @@ import {
   getPublicTeamPrices,
   getPublicTeams,
 } from '@/lib/services/website-data'
+import { getOddsSport } from '../../odds/sports'
 import { SPORT_PAGES, formatOdds, getSportPage, sportTag } from '../sports'
 
 interface SportPageProps {
@@ -139,6 +140,18 @@ export default async function SportPage({ params }: SportPageProps) {
         <p className="mb-8 text-text-2">
           All {teams.length} {page.noun} teams. Prices follow each team&apos;s
           championship odds.
+          {getOddsSport(page.noun) ? (
+            <>
+              {' '}
+              <Link
+                href={`/odds/${page.noun}`}
+                className="font-semibold text-foreground underline"
+              >
+                See them ranked by odds
+              </Link>
+              .
+            </>
+          ) : null}
         </p>
 
         <ul className="mb-12 divide-y divide-border border-y border-border">

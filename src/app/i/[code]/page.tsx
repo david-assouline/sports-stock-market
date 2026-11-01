@@ -5,14 +5,10 @@ import { LandingFooter } from '@/components/landing-footer'
 import { GetAppButtons } from '@/components/marketing/get-app-buttons'
 import { SiteHeader } from '@/components/marketing/site-header'
 import { APP_STORE_ID } from '@/lib/config/app-links'
-import {
-  INVITE_GIFT_SHARES,
-  inviteCodeSchema,
-  publicUsername,
-} from '@/lib/referrals'
-import { createAdminClient } from '@/lib/supabase/admin'
+import { INVITE_GIFT_SHARES } from '@/lib/referrals'
 
 import { CopyCodeButton } from './copy-code-button'
+import { findInviter } from './invite-data'
 
 interface InvitePageProps {
   params: Promise<{ code: string }>
@@ -26,35 +22,17 @@ export async function generateMetadata({
     title: 'You are invited',
     description: 'Join a friend on Sporty Stocks.',
     robots: { index: false, follow: false },
+    // Its own block so X uses opengraph-image.tsx, not the site default.
+    twitter: {
+      card: 'summary_large_image',
+      title: 'You are invited',
+      description: 'Join a friend on Sporty Stocks.',
+    },
     // Safari's banner opens the app straight onto this invite.
     other: {
       'apple-itunes-app': `app-id=${APP_STORE_ID}, app-argument=https://sportystocks.com/i/${encodeURIComponent(code)}`,
     },
   }
-}
-
-/** Resolves an invite code to the inviter's public username, or null. */
-async function findInviter(
-  rawCode: string
-): Promise<{ code: string; username: string } | null> {
-  const parsed = inviteCodeSchema.safeParse(rawCode)
-  if (!parsed.success) return null
-
-  const admin = createAdminClient()
-  if (!admin) return null
-
-  const { data, error } = await admin
-    .from('users')
-    .select('username, referral_code')
-    .eq('referral_code', parsed.data)
-    .maybeSingle()
-  if (error) {
-    console.error('[INVITE_PAGE] Lookup failed:', error.message)
-    return null
-  }
-  if (!data) return null
-
-  return { code: data.referral_code, username: publicUsername(data.username) }
 }
 
 export default async function InvitePage({ params }: InvitePageProps) {

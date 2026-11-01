@@ -34,6 +34,8 @@ export type AnalyticsEvent =
       sport: string
       /** The auth account's created_at; only its age band is sent. */
       accountCreatedAt?: string
+      /** Whether this install was used as a guest before the account existed. */
+      origin: AccountOrigin
     }
   | {
       name: 'my_team_set'
@@ -100,6 +102,19 @@ export function amountBucket(amount: number): string {
   return '1000+'
 }
 
+export type AccountOrigin = 'guest' | 'direct' | 'unknown'
+
+/** `guest` when the install was used signed out before the account existed. */
+export function accountOrigin(
+  guestSeenAt: string | null,
+  accountCreatedAt: string | undefined
+): AccountOrigin {
+  const created = accountCreatedAt ? Date.parse(accountCreatedAt) : NaN
+  if (!Number.isFinite(created)) return 'unknown'
+  const seen = guestSeenAt ? Date.parse(guestSeenAt) : NaN
+  return Number.isFinite(seen) && seen <= created ? 'guest' : 'direct'
+}
+
 /** How long after sign-up something happened, in coarse bands. */
 export function signupAgeBucket(createdAt: string | undefined, now: number) {
   const ms = createdAt ? now - Date.parse(createdAt) : NaN
@@ -141,6 +156,7 @@ export function eventParams(event: AnalyticsEvent): Params {
         side: event.side,
         sport: short(event.sport),
         since_signup: signupAgeBucket(event.accountCreatedAt, Date.now()),
+        from: event.origin,
       }
     case 'daily_share_revealed':
       return { sport: short(event.sport), source: event.source }

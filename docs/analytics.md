@@ -27,29 +27,29 @@ Events fire only after the action succeeded on the server. Analytics failures
 never block or fail the action. Analytics has **no user ID**: events are tied to
 the Firebase app-instance ID only.
 
-| Event                      | When                                                                                                              | Parameters                                                                                               |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `screen_view`              | Every route change (Expo Router pathname → fixed name)                                                            | `screen_name`/`screen_class` from the allowlist below                                                    |
-| `login`                    | Successful email, Apple or Google sign-in                                                                         | `method`: `email` \| `apple` \| `google`                                                                 |
-| `sign_up`                  | Onboarding saved: a new player now exists                                                                         | `method` (from the Supabase identity provider)                                                           |
-| `onboarding_complete`      | Same moment as `sign_up`                                                                                          | `with_team`: `yes` \| `no`                                                                               |
-| `first_trade`              | Server confirms the account's first-ever completed buy or sell across devices                                     | `side`: `buy` \| `sell`; `sport`; `since_signup`: `<5m` \| `<1h` \| `<1d` \| `<7d` \| `7d+` \| `unknown` |
-| `my_team_set`              | Favorite team saved (onboarding or Edit profile; clearing it is not logged)                                       | `ticker`, `sport`, `source`: `onboarding` \| `profile`                                                   |
-| `trade_buy` / `trade_sell` | Server confirmed the trade                                                                                        | `ticker`, `sport` (sport name, e.g. `Hockey`), `quantity`, `amount_bucket`                               |
-| `invite_shared`            | Share sheet reported "shared" (iOS; Android always reports it) or invite email accepted by the server             | `method`: `share_sheet` \| `email`                                                                       |
-| `invite_redeemed`          | Referral code accepted                                                                                            | `source`: `link` \| `code`; `status`: `completed` (bonus paid) \| `pending`                              |
-| `share_card_shared`        | Share sheet opened with an image card (expo-sharing cannot tell share from dismiss)                               | `card`: `sale` \| `rank` \| `position` \| `draft`                                                        |
-| `challenge_complete`       | Reward celebration acknowledged (once per reward)                                                                 | `title`: server catalogue name of the challenge                                                          |
-| `badge_earned`             | Same, for badges                                                                                                  | `title`: server catalogue name of the badge                                                              |
-| `draft_started`            | First pick of the day's Daily Draft saved                                                                         | `signed_in`: `yes` \| `no`                                                                               |
-| `draft_submitted`          | Fifth pick saved (the draft is in)                                                                                | `signed_in`; `longshots`: long shots picked, 0-5                                                         |
-| `draft_shared`             | Share sheet opened for a draft result (text with the result link; iOS adds the card image)                        | `status`: `live` \| `final`                                                                              |
-| `signup_prompted`          | A guest tried an account-only action and was sent to sign-in                                                      | `trigger`: `trade` \| `holders` \| `gate` \| `gift`                                                      |
-| `first_team_picked`        | A guest tapped a team in the first-team picker                                                                    | `sport`                                                                                                  |
-| `guest_gift_claimed`       | A gift drawn as a guest moved into the new account                                                                | none                                                                                                     |
-| `push_permission`          | A notification permission request answered                                                                        | `prompt`: `provisional` \| `full`; `outcome`: `granted` \| `provisional` \| `denied`                     |
-| `auth_started`             | A sign-in or account-creation button tapped                                                                       | `method`: `email` \| `apple` \| `google`; `flow`: `create` \| `sign_in`                                  |
-| `auth_result`              | That attempt finished, or an emailed confirmation link signed an email account in (`confirmed`, added 2026-11-01) | `method`; `outcome`: `success` \| `cancelled` \| `error` \| `confirmation_required` \| `confirmed`       |
+| Event                      | When                                                                                                              | Parameters                                                                                                                                         |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `screen_view`              | Every route change (Expo Router pathname → fixed name)                                                            | `screen_name`/`screen_class` from the allowlist below                                                                                              |
+| `login`                    | Successful email, Apple or Google sign-in                                                                         | `method`: `email` \| `apple` \| `google`                                                                                                           |
+| `sign_up`                  | Onboarding saved: a new player now exists                                                                         | `method` (from the Supabase identity provider)                                                                                                     |
+| `onboarding_complete`      | Same moment as `sign_up`                                                                                          | `with_team`: `yes` \| `no`                                                                                                                         |
+| `first_trade`              | Server confirms the account's first-ever completed buy or sell across devices                                     | `side`: `buy` \| `sell`; `sport`; `since_signup`: `<5m` \| `<1h` \| `<1d` \| `<7d` \| `7d+` \| `unknown`; `from`: `guest` \| `direct` \| `unknown` |
+| `my_team_set`              | Favorite team saved (onboarding or Edit profile; clearing it is not logged)                                       | `ticker`, `sport`, `source`: `onboarding` \| `profile`                                                                                             |
+| `trade_buy` / `trade_sell` | Server confirmed the trade                                                                                        | `ticker`, `sport` (sport name, e.g. `Hockey`), `quantity`, `amount_bucket`                                                                         |
+| `invite_shared`            | Share sheet reported "shared" (iOS; Android always reports it) or invite email accepted by the server             | `method`: `share_sheet` \| `email`                                                                                                                 |
+| `invite_redeemed`          | Referral code accepted                                                                                            | `source`: `link` \| `code`; `status`: `completed` (bonus paid) \| `pending`                                                                        |
+| `share_card_shared`        | Share sheet opened with an image card (expo-sharing cannot tell share from dismiss)                               | `card`: `sale` \| `rank` \| `position` \| `draft`                                                                                                  |
+| `challenge_complete`       | Reward celebration acknowledged (once per reward)                                                                 | `title`: server catalogue name of the challenge                                                                                                    |
+| `badge_earned`             | Same, for badges                                                                                                  | `title`: server catalogue name of the badge                                                                                                        |
+| `draft_started`            | First pick of the day's Daily Draft saved                                                                         | `signed_in`: `yes` \| `no`                                                                                                                         |
+| `draft_submitted`          | Fifth pick saved (the draft is in)                                                                                | `signed_in`; `longshots`: long shots picked, 0-5                                                                                                   |
+| `draft_shared`             | Share sheet opened for a draft result (text with the result link; iOS adds the card image)                        | `status`: `live` \| `final`                                                                                                                        |
+| `signup_prompted`          | A guest tried an account-only action and was sent to sign-in                                                      | `trigger`: `trade` \| `holders` \| `gate` \| `gift`                                                                                                |
+| `first_team_picked`        | A guest tapped a team in the first-team picker                                                                    | `sport`                                                                                                                                            |
+| `guest_gift_claimed`       | A gift drawn as a guest moved into the new account                                                                | none                                                                                                                                               |
+| `push_permission`          | A notification permission request answered                                                                        | `prompt`: `provisional` \| `full`; `outcome`: `granted` \| `provisional` \| `denied`                                                               |
+| `auth_started`             | A sign-in or account-creation button tapped                                                                       | `method`: `email` \| `apple` \| `google`; `flow`: `create` \| `sign_in`                                                                            |
+| `auth_result`              | That attempt finished, or an emailed confirmation link signed an email account in (`confirmed`, added 2026-11-01) | `method`; `outcome`: `success` \| `cancelled` \| `error` \| `confirmation_required` \| `confirmed`                                                 |
 
 `amount_bucket` is the trade's Sporty Coin total in bands: `0`, `<10`,
 `10-49`, `50-99`, `100-499`, `500-999`, `1000+`. The exact total is never sent.
@@ -94,6 +94,11 @@ JavaScript was published for Android production on 2026-10-06 (update group
 Live delivery remains unverified. Normal Firebase event uploads may batch for
 approximately one hour; use DebugView for immediate device verification.
 
+`first_trade` `from` (added 2026-11-01): `guest` when this install was used
+signed out, past the sign-in screens, before the account's `created_at`
+(`apps/mobile/src/lib/guest-origin.ts`); `direct` otherwise; `unknown` without a
+creation time. It reuses the registered `from` dimension, so no new GA4 setup.
+
 ## Website events
 
 The website sends GA4 custom events from the Daily Draft (`/draft`) and from
@@ -115,6 +120,13 @@ Website Play links also carry `referrer=utm_source=sportystocks.com&utm_medium=w
 for Play Console acquisition reports. App Store links carry
 `pt=129303591&ct=website&mt=8`, so App Store Connect → Analytics → Campaigns
 shows website installs (once at least 5 accounts install through it).
+
+Since 2026-11-01 the Android app also stores the Play install referrer on the
+account once onboarding is done (`apps/mobile/src/lib/install-referrer.ts`,
+RPC `record_install_referrer`). It lands in `install_attributions` (service
+role only, never in `users`), with `utm_source` parsed out, so sign-ups and
+first trades can be split by source in SQL. The first device to report wins.
+iOS has no install referrer.
 
 ## Crash reporting
 

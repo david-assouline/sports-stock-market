@@ -5,6 +5,7 @@ import { generateAllPairs } from '@/lib/utils/comparison'
 import type { Database, Sport } from '@/lib/supabase/types'
 import { SPORT_PAGES } from './teams/sports'
 import { COMPARE_SPORTS } from './compare/sports'
+import { ODDS_SPORTS } from './odds/sports'
 
 function createStaticClient() {
   return createClient<Database>(
@@ -46,6 +47,12 @@ function staticPages(baseUrl: string): MetadataRoute.Sitemap {
       changeFrequency: 'daily',
       priority: 0.8,
     },
+    ...ODDS_SPORTS.map((s) => ({
+      url: `${baseUrl}/odds/${s.noun}`,
+      lastModified: new Date(),
+      changeFrequency: 'daily' as const,
+      priority: 0.8,
+    })),
     // The download page: where every store call to action points.
     {
       url: `${baseUrl}/app`,

@@ -16,6 +16,7 @@ import { Button } from '@/components/form'
 import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import { trackEvent } from '@/lib/analytics'
+import { getAccountOrigin } from '@/lib/guest-origin'
 import { useAuth } from '@/lib/auth'
 import { useGame } from '@/lib/game'
 import {
@@ -187,13 +188,18 @@ function SheetBody({
         amount: leg.cost,
       })
     const first = result.legs[0]
-    if (result.isFirstTrade && first)
-      void trackEvent({
-        name: 'first_trade',
-        side: 'buy',
-        sport: sportName(first.league),
-        accountCreatedAt: session?.user.created_at,
-      })
+    if (result.isFirstTrade && first) {
+      const createdAt = session?.user.created_at
+      void getAccountOrigin(createdAt).then((origin) =>
+        trackEvent({
+          name: 'first_trade',
+          side: 'buy',
+          sport: sportName(first.league),
+          accountCreatedAt: createdAt,
+          origin,
+        })
+      )
+    }
     void game.refresh().catch(() => {})
     void Haptics.notificationAsync(
       Haptics.NotificationFeedbackType.Success

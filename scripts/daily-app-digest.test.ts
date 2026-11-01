@@ -75,7 +75,14 @@ test('digest includes referral sends and omits the requested footer in HTML and 
       sessions: 25,
       firstTradeEvents: 4,
       referralsSent: 6,
-      funnel: { signupPrompts: 5, authStarts: 4, signUps: 3, firstTrades: 4 },
+      funnel: {
+        signupPrompts: 5,
+        authStarts: 4,
+        confirmationsRequired: 2,
+        emailConfirmations: 1,
+        signUps: 3,
+        firstTrades: 4,
+      },
       timezone: 'America/Toronto',
       thresholded: true,
     },
@@ -83,6 +90,10 @@ test('digest includes referral sends and omits the requested footer in HTML and 
   )
   assert.match(content.text, /10 Android · 2 iOS/)
   assert.match(content.text, /Referrals sent: 6/)
+  assert.match(
+    content.text,
+    /4 sign-ins started → 2 confirmation emails → 1 confirmed → 3 sign-ups/
+  )
   for (const body of [content.text, content.html]) {
     assert.doesNotMatch(
       body,
@@ -166,5 +177,36 @@ test('a pricing check that could not run is flagged, not hidden', () => {
   assert.match(
     content.text,
     /NEEDS ATTENTION\nPricing check could not run\nteams read failed: boom/
+  )
+})
+test('the digest lists credits and leads with a low key without hiding prices', () => {
+  const content = renderDailyDigest(
+    '2026-11-03',
+    metrics,
+    metrics,
+    { available: false, reason: 'not configured' },
+    {
+      available: true,
+      issues: [
+        {
+          sport: 'ODDS_API_KEY',
+          kind: 'odds_credits',
+          detail: '20 credits left.',
+        },
+      ],
+      oddsCredits: [
+        { name: 'ODDS_API_KEY', active: true, remaining: 20 },
+        { name: 'ODDS_API_KEY_2', active: false, remaining: 480 },
+      ],
+    }
+  )
+  assert.match(
+    content.text,
+    /NEEDS ATTENTION\nODDS_API_KEY: Odds API credits low/
+  )
+  assert.match(content.text, /Prices: Up to date/)
+  assert.match(
+    content.text,
+    /Odds API credits: 20 · 480 \(ODDS_API_KEY \(serving\) · ODDS_API_KEY_2\)/
   )
 })

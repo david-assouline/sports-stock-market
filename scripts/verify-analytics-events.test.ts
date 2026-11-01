@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  accountOrigin,
   amountBucket,
   authMethod,
   eventParams,
@@ -44,8 +45,13 @@ test('auth providers map to fixed labels', () => {
 
 test('first trade sends its side, sport and a sign-up age band, without account or transaction IDs', () => {
   assert.deepEqual(
-    eventParams({ name: 'first_trade', side: 'buy', sport: 'Hockey' }),
-    { side: 'buy', sport: 'Hockey', since_signup: 'unknown' }
+    eventParams({
+      name: 'first_trade',
+      side: 'buy',
+      sport: 'Hockey',
+      origin: 'unknown',
+    }),
+    { side: 'buy', sport: 'Hockey', since_signup: 'unknown', from: 'unknown' }
   )
   const createdAt = new Date(Date.now() - 2 * 60_000).toISOString()
   assert.deepEqual(
@@ -54,8 +60,9 @@ test('first trade sends its side, sport and a sign-up age band, without account 
       side: 'sell',
       sport: 'Football',
       accountCreatedAt: createdAt,
+      origin: 'direct',
     }),
-    { side: 'sell', sport: 'Football', since_signup: '<5m' }
+    { side: 'sell', sport: 'Football', since_signup: '<5m', from: 'direct' }
   )
 })
 
@@ -110,5 +117,23 @@ test('first-run funnel events send only fixed categories', () => {
       outcome: 'denied',
     }),
     { prompt: 'full', outcome: 'denied' }
+  )
+})
+
+test('first_trade says whether the player looked around as a guest first', () => {
+  const created = '2026-11-01T12:00:00Z'
+  assert.equal(accountOrigin('2026-11-01T11:00:00Z', created), 'guest')
+  assert.equal(accountOrigin('2026-11-02T09:00:00Z', created), 'direct')
+  assert.equal(accountOrigin(null, created), 'direct')
+  assert.equal(accountOrigin('2026-11-01T11:00:00Z', undefined), 'unknown')
+  assert.equal(accountOrigin('not a date', created), 'direct')
+  assert.equal(
+    eventParams({
+      name: 'first_trade',
+      side: 'buy',
+      sport: 'Hockey',
+      origin: 'guest',
+    }).from,
+    'guest'
   )
 })

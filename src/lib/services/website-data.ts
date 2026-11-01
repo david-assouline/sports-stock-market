@@ -66,3 +66,43 @@ export async function getPublicTeamPrices(
   }
   return data ?? []
 }
+
+type TeamPriceHistory =
+  Database['public']['Tables']['team_price_history']['Row']
+
+/**
+ * Each team's last recorded price at or before `at`, looking back one day.
+ * Prices are recorded about six times a day, so a day's window per sport stays
+ * far under the 1000-row response cap.
+ */
+export async function getPublicPricesAt(
+  teamIds: string[],
+  at: Date
+): Promise<
+  Map<string, Pick<TeamPriceHistory, 'price' | 'championship_win_probability'>>
+> {
+  const latest = new Map<
+    string,
+    Pick<TeamPriceHistory, 'price' | 'championship_win_probability'>
+  >()
+  if (teamIds.length === 0) return latest
+  const supabase = createClient()
+  const { data, error } = await supabase
+    .from('team_price_history')
+    .select('team_id, price, championship_win_probability, timestamp')
+    .in('team_id', teamIds)
+    .lte('timestamp', at.toISOString())
+    .gte('timestamp', new Date(at.getTime() - 86_400_000).toISOString())
+    .order('timestamp', { ascending: false })
+  if (error) {
+    console.error('[WEBSITE] Price history unavailable:', error.code)
+    return latest
+  }
+  for (const row of data ?? [])
+    if (!latest.has(row.team_id))
+      latest.set(row.team_id, {
+        price: row.price,
+        championship_win_probability: row.championship_win_probability,
+      })
+  return latest
+}

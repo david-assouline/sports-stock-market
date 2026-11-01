@@ -3,6 +3,7 @@ import { Resend } from 'resend'
 import { z } from 'zod'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getAppAnalytics } from './app-analytics-report'
+import { getOddsApiQuota } from './odds-api-quota'
 import { getPricingIssues } from './pricing-watchdog'
 import {
   DIGEST_RECIPIENT,
@@ -82,8 +83,23 @@ export async function sendDailyAppDigest(now = new Date()) {
         }),
         getAppAnalytics(window.day),
         // A broken pricing check is reported in the email, never blocks it.
-        getPricingIssues(now).then(
-          (issues): PricingCheck => ({ available: true, issues }),
+        Promise.all([getPricingIssues(now), getOddsApiQuota(now)]).then(
+          ([issues, odds]): PricingCheck => ({
+            available: true,
+            issues: [
+              ...issues,
+              ...odds.issues.map((issue) => ({
+                sport: issue.key,
+                kind: 'odds_credits' as const,
+                detail: issue.detail,
+              })),
+            ],
+            oddsCredits: odds.quotas.map(({ name, active, remaining }) => ({
+              name,
+              active,
+              remaining,
+            })),
+          }),
           (error: unknown): PricingCheck => ({
             available: false,
             reason: error instanceof Error ? error.message : 'unknown error',

@@ -13,6 +13,8 @@ import { AuthProvider, useAuth } from '@/lib/auth'
 import { GameProvider, useGame } from '@/lib/game'
 import { usePushNotifications } from '@/lib/notifications'
 import { initializeAnalytics, trackEvent, trackScreen } from '@/lib/analytics'
+import { markGuestSeen } from '@/lib/guest-origin'
+import { reportInstallReferrer } from '@/lib/install-referrer'
 import { analyticsScreen } from '@/lib/analytics-screen'
 import {
   initializeCrashReporting,
@@ -32,6 +34,9 @@ export { CrashRecovery as ErrorBoundary } from '@/components/crash-recovery'
 
 SplashScreen.preventAutoHideAsync()
 
+// Screens a signed-out player passes through on the way to an account.
+const GUEST_EXEMPT = /^\/(sign-in|forgot-password|reset-password|auth|i\/)/
+
 function Root() {
   const { c, mode } = useTheme()
   const pathname = usePathname()
@@ -44,6 +49,11 @@ function Root() {
     if (screen) void trackScreen(screen)
     void setCrashScreen(pathname)
   }, [screen, pathname])
+  // Looking around signed out (past the sign-in screens) marks this install as
+  // a guest, so first_trade can tell those players from straight sign-ups.
+  useEffect(() => {
+    if (screen && !session && !GUEST_EXEMPT.test(pathname)) void markGuestSeen()
+  }, [screen, session, pathname])
   const url = Linking.useLinkingURL()
   const pendingInvite = usePendingInvite()
   const attemptedInvite = useRef<string | null>(null)
@@ -89,6 +99,9 @@ function Root() {
 
   const onboarded = !!profile?.onboarded_at
   usePushNotifications(!!session && !recovering && onboarded)
+  useEffect(() => {
+    if (userId && onboarded) void reportInstallReferrer(userId)
+  }, [userId, onboarded])
   useEffect(() => {
     // Meta ads attribution on iOS: ask for tracking only once the player has
     // finished onboarding (new or existing), never on a cold first launch.

@@ -67,15 +67,16 @@ async function fetchAll<T extends { id: string }>(
  */
 export async function createPortfolioSnapshots(): Promise<SnapshotResult> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseServiceKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  // Service key only: with the anon key RLS hides every user, so the job
+  // would "succeed" with nothing written.
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!supabaseUrl || !supabaseServiceKey) {
-    throw new Error('Supabase configuration not found')
+    throw new Error(
+      'Supabase configuration not found (NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY)'
+    )
   }
 
-  // Use service role key to bypass RLS for cron job access to all users
   const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
   const result: SnapshotResult = {
@@ -181,14 +182,16 @@ export async function createPortfolioSnapshots(): Promise<SnapshotResult> {
       })
     }
 
-    // Batched inserts. A failed chunk is reported and the run continues, so one
-    // bad row cannot cost every remaining user their snapshot.
+    // Batched upserts, one row per user per UTC day: a rerun replaces the
+    // day's snapshot instead of adding a second one. A failed chunk is reported
+    // and the run continues, so one bad row cannot cost every remaining user
+    // their snapshot.
     for (let i = 0; i < snapshots.length; i += INSERT_CHUNK) {
       const chunk = snapshots.slice(i, i + INSERT_CHUNK)
 
       const { error: insertError } = await supabase
         .from('portfolio_history')
-        .insert(chunk)
+        .upsert(chunk, { onConflict: 'user_id,snapshot_day' })
 
       if (insertError) {
         result.errors.push(

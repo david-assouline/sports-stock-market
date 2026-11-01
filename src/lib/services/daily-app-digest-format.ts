@@ -44,14 +44,31 @@ export type AppAnalytics =
 export interface FunnelCounts {
   signupPrompts: number
   authStarts: number
+  /**
+   * Email sign-ups told to confirm, and confirmation links that signed in
+   * (`auth_result` outcomes). Null when GA4 couldn't break the event down.
+   */
+  confirmationsRequired: number | null
+  emailConfirmations: number | null
   signUps: number
   firstTrades: number
 }
-// From src/lib/services/pricing-watchdog.ts.
+// From src/lib/services/pricing-watchdog.ts and odds-api-quota.ts. An
+// `odds_credits` issue carries the key's env name in `sport`.
 export type PricingCheck =
   | {
       available: true
-      issues: { sport: string; kind: 'stale' | 'payout_due'; detail: string }[]
+      issues: {
+        sport: string
+        kind: 'stale' | 'payout_due' | 'odds_credits'
+        detail: string
+      }[]
+      /** Credits left per Odds API key; absent when no key is configured. */
+      oddsCredits?: {
+        name: string
+        active: boolean
+        remaining: number | null
+      }[]
     }
   | { available: false; reason: string }
 
@@ -198,6 +215,13 @@ export function renderDailyDigest(
           `${number(analytics.firstOpens)} first opens`,
           `${number(analytics.funnel.signupPrompts)} sign-in prompts`,
           `${number(analytics.funnel.authStarts)} sign-ins started`,
+          ...(analytics.funnel.confirmationsRequired === null ||
+          analytics.funnel.emailConfirmations === null
+            ? []
+            : [
+                `${number(analytics.funnel.confirmationsRequired)} confirmation emails`,
+                `${number(analytics.funnel.emailConfirmations)} confirmed`,
+              ]),
           `${number(analytics.funnel.signUps)} sign-ups`,
           `${number(analytics.funnel.firstTrades)} first trades`,
         ].join(' → '),
@@ -212,17 +236,32 @@ export function renderDailyDigest(
   // Pricing problems lead the email and its subject so they can't be missed.
   const attention: [string, string][] = pricing.available
     ? pricing.issues.map((issue) => [
-        issue.kind === 'payout_due'
-          ? `${sportName(issue.sport)}: run the season payout`
-          : `${sportName(issue.sport)}: prices stale`,
+        issue.kind === 'odds_credits'
+          ? `${issue.sport}: Odds API credits low`
+          : issue.kind === 'payout_due'
+            ? `${sportName(issue.sport)}: run the season payout`
+            : `${sportName(issue.sport)}: prices stale`,
         issue.detail,
       ])
     : [['Pricing check could not run', pricing.reason]]
-  if (attention.length === 0)
+  const priceProblems = pricing.available
+    ? pricing.issues.some((issue) => issue.kind !== 'odds_credits')
+    : true
+  if (!priceProblems)
     rows.unshift([
       'Prices',
       'Up to date',
       'Every active sport repriced in the last 12 hours; no season payout waiting',
+    ])
+  if (pricing.available && pricing.oddsCredits?.length)
+    rows.push([
+      'Odds API credits',
+      pricing.oddsCredits
+        .map((key) => (key.remaining === null ? '?' : number(key.remaining)))
+        .join(' · '),
+      pricing.oddsCredits
+        .map((key) => `${key.name}${key.active ? ' (serving)' : ''}`)
+        .join(' · '),
     ])
   const text = [
     `Sporty Stocks daily summary — ${day}`,
