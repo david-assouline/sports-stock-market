@@ -1,5 +1,6 @@
 'use server'
 
+import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { runSeasonPayout } from '@/lib/services/season-payout'
@@ -47,4 +48,44 @@ export async function triggerSeasonPayout(
     })
   )
   return { ...result, emails }
+}
+
+const SportTradingSchema = z.object({
+  sport: z.enum(['NFL', 'NBA', 'NHL', 'MLB']),
+  open: z.boolean(),
+})
+
+/**
+ * Close a sport's trading the moment its title is decided, or reopen it
+ * (books pulled the futures market mid-playoffs and the price job closed it).
+ * A completed season payout reopens trading by itself.
+ */
+export async function setSportTrading(
+  input: z.infer<typeof SportTradingSchema>
+) {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user || !isAdmin(user.id)) throw new Error('Unauthorized')
+
+  const { sport, open } = SportTradingSchema.parse(input)
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !key) throw new Error('Supabase configuration not found')
+  const service = createServiceClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+  const { error } = await service
+    .from('sport_settings')
+    .update(
+      open
+        ? { trading_closed_at: null, trading_closed_reason: null }
+        : {
+            trading_closed_at: new Date().toISOString(),
+            trading_closed_reason: 'Closed from /admin.',
+          }
+    )
+    .eq('sport', sport)
+  if (error) throw new Error(error.message)
 }

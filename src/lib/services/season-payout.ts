@@ -105,6 +105,19 @@ export async function runSeasonPayout(
   const payoutId: string = row.id
   const errors: string[] = []
   try {
+    // No trading while positions are settled, or a buy mid-run could be
+    // paid (or a sell dodge a retirement). Keeps the time and reason of an
+    // earlier close, from the price job or /admin.
+    const { error: closeError } = await supabase
+      .from('sport_settings')
+      .update({
+        trading_closed_at: new Date().toISOString(),
+        trading_closed_reason: 'Season payout running.',
+      })
+      .eq('sport', sport)
+      .is('trading_closed_at', null)
+    if (closeError)
+      throw new Error(`Could not close trading: ${closeError.message}`)
     // Gather all player IDs before settlement starts deleting positions.
     const playerIds = new Set<string>()
     for (let offset = 0; ; offset += 1000) {
@@ -161,6 +174,18 @@ export async function runSeasonPayout(
       })
       .eq('id', payoutId)
     if (finishError) throw new Error(finishError.message)
+    // The season is settled, so trading reopens for the next one. A failed
+    // run stays closed until its retry completes.
+    if (status === 'COMPLETED') {
+      const { error: reopenError } = await supabase
+        .from('sport_settings')
+        .update({ trading_closed_at: null, trading_closed_reason: null })
+        .eq('sport', sport)
+      if (reopenError)
+        errors.push(
+          `Payout completed, but trading did not reopen: ${reopenError.message}. Reopen it in /admin.`
+        )
+    }
     return {
       payoutId,
       sport,

@@ -11,7 +11,9 @@ function harness({
   holdings = [],
   readFailure,
   failTracking = false,
+  rpcError,
 } = {}) {
+  const log = []
   const writes = []
   const rpc = []
   const queries = []
@@ -31,6 +33,10 @@ function harness({
           query.filters[key] = value
           return this
         },
+        is(key, value) {
+          query.filters[key] = value
+          return this
+        },
         order() {
           return this
         },
@@ -43,12 +49,14 @@ function harness({
           query.action = 'insert'
           query.record = record
           writes.push(query)
+          log.push(`${table}:insert`)
           return this
         },
         update(record) {
           query.action = 'update'
           query.record = record
           writes.push(query)
+          log.push(`${table}:update`)
           return this
         },
         async maybeSingle() {
@@ -75,7 +83,8 @@ function harness({
     },
     async rpc(name, args) {
       rpc.push({ name, args: structuredClone(args) })
-      return { error: null }
+      log.push('rpc')
+      return { error: rpcError ? { message: rpcError } : null }
     },
   }
   const service = loadService(
@@ -93,7 +102,7 @@ function harness({
       },
     }
   )
-  return { ...service, writes, rpc, queries }
+  return { ...service, writes, rpc, queries, log }
 }
 
 test('payout refuses missing service credentials, wrong champion and malformed cutoff before claiming a run', async () => {
@@ -196,4 +205,48 @@ test('failure to persist interruption status requires manual inspection instead 
     /Inspect the pending run before retrying/
   )
   assert.equal(h.rpc.length, 0)
+})
+
+const tradingWrites = (h) =>
+  h.writes
+    .filter((w) => w.table === 'sport_settings')
+    .map((w) => ({
+      closing: w.record.trading_closed_at !== null,
+      sport: w.filters.sport,
+      onlyIfOpen: 'trading_closed_at' in w.filters,
+    }))
+
+test('a payout closes trading before settling anyone, then reopens it when complete', async () => {
+  const h = harness({ holdings: [{ id: 'one', user_id: 'player' }] })
+  const result = await h.runSeasonPayout(options)
+  assert.equal(result.status, 'COMPLETED')
+  assert.deepEqual(tradingWrites(h), [
+    { closing: true, sport: 'NFL', onlyIfOpen: true },
+    { closing: false, sport: 'NFL', onlyIfOpen: false },
+  ])
+  // Closed before the first settlement, reopened after the run is recorded.
+  assert.ok(h.log.indexOf('sport_settings:update') < h.log.indexOf('rpc'))
+  assert.equal(h.log.at(-1), 'sport_settings:update')
+})
+
+test('a failed payout leaves trading closed for the retry', async () => {
+  const h = harness({
+    holdings: [{ id: 'one', user_id: 'player' }],
+    rpcError: 'boom',
+  })
+  const result = await h.runSeasonPayout(options)
+  assert.equal(result.status, 'FAILED')
+  assert.deepEqual(tradingWrites(h), [
+    { closing: true, sport: 'NFL', onlyIfOpen: true },
+  ])
+})
+
+test('a payout that cannot close trading settles nobody', async () => {
+  const h = harness({
+    holdings: [{ id: 'one', user_id: 'player' }],
+    readFailure: 'sport_settings',
+  })
+  await assert.rejects(h.runSeasonPayout(options), /Could not close trading/)
+  assert.equal(h.rpc.length, 0)
+  assert.equal(h.writes.at(-1).record.status, 'FAILED')
 })

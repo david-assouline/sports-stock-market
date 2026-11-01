@@ -256,9 +256,26 @@ When a sports season ends, the season payout process:
 **Run the payout as soon as the championship is decided.** Until it runs, that
 season's positions stay live and get repriced against the _next_ season's odds.
 
+**Trading is closed from the final until the payout** (`sport_settings.trading_closed_at`).
+While it's set, buys, sells, gift draws, friend picks and portfolio seeding in that
+sport are refused, so nobody trades against a known result. A buy merges into the
+existing holding row, so settlement can't tell shares bought after the title from
+earlier ones; closing trading is what stops those from being paid.
+
+- The update-prices cron closes it once no book has listed the championship market
+  for 2 runs in a row (`CLOSE_TRADING_AFTER_RUNS`), and says so in the pricing alert.
+- `runSeasonPayout` closes it before settling anyone. A `COMPLETED` payout reopens it;
+  a `FAILED` one leaves it closed for the retry.
+- `/admin` → Trading closes it the moment a title is decided, or reopens it if books
+  only pulled the market for a while mid-playoffs.
+
 **Late payouts**: pass `purchasedBefore` (ISO timestamp of the title) so only
 positions held during that season are settled. Without it the payout also
-retires positions opened for the new season, paying them nothing.
+retires positions opened for the new season, paying them nothing. It filters
+by a holding's _first_ purchase, so it can't exclude shares added to an
+existing position after the title; only closed trading prevents those. If
+trading was reopened by hand before a late payout, check for buys after the
+title before running it.
 
 **Row limits**: PostgREST caps a response at 1000 rows but places no cap on
 `DELETE`. The holdings fetch is paginated for exactly this reason — a single

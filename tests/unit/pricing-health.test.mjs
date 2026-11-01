@@ -16,12 +16,48 @@ const closed = (sport = 'MLB') => ({
 })
 const ok = (sport = 'MLB') => ({ sport, status: 'ok', detail: null })
 
-function healthService({ rows = [], sendResult, env, readError } = {}) {
+function healthService({
+  rows = [],
+  sendResult,
+  env,
+  readError,
+  openSports,
+} = {}) {
   const sent = []
   const upserts = []
+  const closes = []
   let clients = 0
   const client = {
     from(table) {
+      if (table === 'sport_settings') {
+        // update(...).in('sport', list).is('trading_closed_at', null).select()
+        const call = {}
+        const chain = {
+          update(record) {
+            call.record = JSON.parse(JSON.stringify(record))
+            return chain
+          },
+          in(_key, sports) {
+            call.sports = [...sports]
+            return chain
+          },
+          is(key, value) {
+            call.onlyIf = [key, value]
+            return chain
+          },
+          async select() {
+            closes.push(call)
+            const open = openSports ?? call.sports
+            return {
+              data: call.sports
+                .filter((s) => open.includes(s))
+                .map((sport) => ({ sport })),
+              error: null,
+            }
+          },
+        }
+        return chain
+      }
       assert.equal(table, 'pricing_sport_health')
       return {
         select() {
@@ -66,7 +102,7 @@ function healthService({ rows = [], sendResult, env, readError } = {}) {
       },
     }
   )
-  return { ...service, sent, upserts, clients: () => clients }
+  return { ...service, sent, upserts, closes, clients: () => clients }
 }
 
 // Run the plan the way the cron does: each run starts from the last rows.
@@ -236,7 +272,7 @@ function route({ pricing, health }) {
     '@/lib/services/pricing-health': {
       recordPricingHealth: async (sports) => {
         recorded.push(sports)
-        return health ?? { alerted: [], recovered: [], errors: [] }
+        return health ?? { alerted: [], recovered: [], closed: [], errors: [] }
       },
     },
   })
@@ -269,7 +305,7 @@ test('a closed market is reported without failing the run', async () => {
       errors: [],
       sports: [closed('MLB'), ok('NFL')],
     },
-    health: { alerted: ['MLB'], recovered: [], errors: [] },
+    health: { alerted: ['MLB'], recovered: [], closed: [], errors: [] },
   })
   const res = await r.GET({})
   assert.equal(res.status, 200)
@@ -284,6 +320,7 @@ test('the cron answers 500 when alerting itself is broken', async () => {
     health: {
       alerted: [],
       recovered: [],
+      closed: [],
       errors: ['Pricing health read failed: relation does not exist'],
     },
   })
@@ -324,4 +361,44 @@ test('a streak from the run four hours ago still counts', () => {
   const plan = planPricingHealth([recent], [failed()], hours(4))
   assert.equal(plan.rows[0].consecutive_failures, 2)
   assert.equal(plan.alerts.length, 1)
+})
+
+test('a market gone for two runs closes trading; one run or a plain failure does not', () => {
+  const { planPricingHealth } = healthService()
+  const once = planPricingHealth([], [closed()], hours(0))
+  assert.deepEqual([...once.closeTrading], [])
+  const twice = planPricingHealth(once.rows, [closed()], hours(4))
+  assert.deepEqual([...twice.closeTrading], ['MLB'])
+  assert.match(twice.alerts[0].detail, /Trading in this sport is closed/)
+  // An API error says nothing about the season, so it never closes trading.
+  const failing = planPricingHealth(
+    planPricingHealth([], [failed()], hours(0)).rows,
+    [failed()],
+    hours(4)
+  )
+  assert.deepEqual([...failing.closeTrading], [])
+})
+
+test('recording closes only sports that are still open and reports them', async () => {
+  const row = {
+    sport: 'MLB',
+    status: 'market_closed',
+    consecutive_failures: 1,
+    first_failed_at: hours(0).toISOString(),
+    last_detail: 'closed',
+    last_alerted_at: null,
+    updated_at: hours(0).toISOString(),
+  }
+  const h = healthService({ rows: [row] })
+  const result = await h.recordPricingHealth([closed()], hours(4))
+  assert.deepEqual([...result.closed], ['MLB'])
+  assert.equal(h.closes.length, 1)
+  assert.deepEqual(h.closes[0].sports, ['MLB'])
+  assert.deepEqual(h.closes[0].onlyIf, ['trading_closed_at', null])
+  assert.equal(h.closes[0].record.trading_closed_at, hours(4).toISOString())
+
+  // Already closed (say from /admin): nothing changes, nothing reported.
+  const again = healthService({ rows: [row], openSports: [] })
+  const second = await again.recordPricingHealth([closed()], hours(4))
+  assert.deepEqual([...second.closed], [])
 })

@@ -13,6 +13,12 @@
  * - a streak whose last run is older than STREAK_EXPIRES_MS (the sport was
  *   switched off) starts over, so switching a sport back on doesn't alert on
  *   its first run
+ *
+ * A market closed for CLOSE_TRADING_AFTER_RUNS runs in a row also closes the
+ * sport's trading (sport_settings.trading_closed_at). Books pull the futures
+ * market once the championship is decided, and prices then freeze, so a buy
+ * or sell would trade against a known result. It stays closed until the
+ * season payout completes or the owner reopens it in /admin.
  */
 
 import { createClient } from '@supabase/supabase-js'
@@ -29,6 +35,7 @@ export const ALERT_AFTER_RUNS = 2
 export const REALERT_AFTER_MS = 24 * 60 * 60 * 1000
 // Runs are 4-hourly; a day without one means the sport was off.
 export const STREAK_EXPIRES_MS = 24 * 60 * 60 * 1000
+export const CLOSE_TRADING_AFTER_RUNS = 2
 
 export interface PricingHealthRow {
   sport: string
@@ -45,6 +52,8 @@ export interface PricingHealthPlan {
   rows: PricingHealthRow[]
   alerts: PricingAlertSport[]
   recovered: string[]
+  /** Sports whose trading should close: the market has been gone too long. */
+  closeTrading: string[]
 }
 
 export function planPricingHealth(
@@ -53,7 +62,12 @@ export function planPricingHealth(
   now: Date
 ): PricingHealthPlan {
   const bySport = new Map(previous.map((row) => [row.sport, row]))
-  const plan: PricingHealthPlan = { rows: [], alerts: [], recovered: [] }
+  const plan: PricingHealthPlan = {
+    rows: [],
+    alerts: [],
+    recovered: [],
+    closeTrading: [],
+  }
   const nowIso = now.toISOString()
 
   for (const result of results) {
@@ -84,13 +98,19 @@ export function planPricingHealth(
       (!lastAlertedAt ||
         now.getTime() - new Date(lastAlertedAt).getTime() >= REALERT_AFTER_MS)
 
+    const closing =
+      result.status === 'market_closed' && runs >= CLOSE_TRADING_AFTER_RUNS
+    if (closing) plan.closeTrading.push(result.sport)
+
     if (due)
       plan.alerts.push({
         sport: result.sport,
         status: result.status,
         consecutiveRuns: runs,
         since,
-        detail: result.detail,
+        detail: closing
+          ? `${result.detail ?? ''} Trading in this sport is closed until the season payout completes, or until you reopen it in /admin.`.trim()
+          : result.detail,
       })
     plan.rows.push({
       sport: result.sport,
@@ -112,10 +132,16 @@ export function planPricingHealth(
 export async function recordPricingHealth(
   results: SportPricingResult[],
   now = new Date()
-): Promise<{ alerted: string[]; recovered: string[]; errors: string[] }> {
+): Promise<{
+  alerted: string[]
+  recovered: string[]
+  closed: string[]
+  errors: string[]
+}> {
   const outcome = {
     alerted: [] as string[],
     recovered: [] as string[],
+    closed: [] as string[],
     errors: [] as string[],
   }
   if (results.length === 0) return outcome
@@ -145,6 +171,24 @@ export async function recordPricingHealth(
     const previous = (data ?? []) as PricingHealthRow[]
 
     const plan = planPricingHealth(previous, results, now)
+
+    // Only a sport that is still open is closed, so the time and reason of an
+    // earlier close (automatic or from /admin) are kept.
+    if (plan.closeTrading.length > 0) {
+      const { data: closed, error: closeError } = await supabase
+        .from('sport_settings')
+        .update({
+          trading_closed_at: now.toISOString(),
+          trading_closed_reason: `No book has listed the championship market for ${CLOSE_TRADING_AFTER_RUNS} runs in a row.`,
+        })
+        .in('sport', plan.closeTrading)
+        .is('trading_closed_at', null)
+        .select('sport')
+      if (closeError)
+        outcome.errors.push(`Trading not closed: ${closeError.message}`)
+      else
+        outcome.closed = (closed ?? []).map((r: { sport: string }) => r.sport)
+    }
 
     if (plan.alerts.length > 0 || plan.recovered.length > 0) {
       const sent = await sendPricingAlertEmail({

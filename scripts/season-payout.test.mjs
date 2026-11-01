@@ -43,6 +43,9 @@ function harness(count, failedPlayer = null) {
     lte() {
       return this
     }
+    is() {
+      return this
+    }
     order() {
       return this
     }

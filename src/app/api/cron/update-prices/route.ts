@@ -64,6 +64,9 @@ export async function GET(request: NextRequest) {
     if (health.errors.length > 0) {
       console.error('[CRON] Pricing health errors:', health.errors)
     }
+    if (health.closed.length > 0) {
+      console.warn('[CRON] Trading closed (market gone):', health.closed)
+    }
 
     const allErrors = [
       ...pricingResult.errors,
@@ -90,6 +93,7 @@ export async function GET(request: NextRequest) {
       alerts: {
         sent: health.alerted.length > 0 ? health.alerted : undefined,
         recovered: health.recovered.length > 0 ? health.recovered : undefined,
+        tradingClosed: health.closed.length > 0 ? health.closed : undefined,
       },
       teamLocks: {
         locked: lockResult.teamsLocked,

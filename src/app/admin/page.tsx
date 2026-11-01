@@ -5,6 +5,10 @@ import { Coins } from '@/components/coin'
 import { createClient } from '@/lib/supabase/server'
 import { getSupportedSports } from '@/lib/config/sports'
 import { SeasonPayoutForm } from './season-payout-form'
+import {
+  SportTradingControls,
+  type SportTradingState,
+} from './sport-trading-controls'
 import type { Sport, SeasonPayoutStatus } from '@/lib/supabase/types'
 
 export const metadata = {
@@ -59,7 +63,12 @@ export default async function AdminPage() {
   // Counted per sport in the database rather than by reading every holding and
   // tallying here: PostgREST caps a response at 1000 rows, so the tally
   // undercounted as soon as a sport pushed the table past that.
-  const [{ data: teams }, { data: payouts }, sportCounts] = await Promise.all([
+  const [
+    { data: teams },
+    { data: payouts },
+    sportCounts,
+    { data: sportSettings },
+  ] = await Promise.all([
     service
       .from('teams')
       .select('id, full_name, team_abbreviation, sport')
@@ -79,6 +88,10 @@ export default async function AdminPage() {
         return [sport, count ?? 0] as const
       })
     ),
+    service
+      .from('sport_settings')
+      .select('sport, is_active, trading_closed_at, trading_closed_reason')
+      .order('sport'),
   ])
 
   // Holdings count per sport
@@ -129,6 +142,10 @@ export default async function AdminPage() {
             ))}
           </div>
         </section>
+
+        <SportTradingControls
+          sports={(sportSettings ?? []) as SportTradingState[]}
+        />
 
         {/* Season payout form */}
         <SeasonPayoutForm teams={teams ?? []} />

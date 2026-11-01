@@ -101,7 +101,7 @@ export function findPricingIssues(
           ? `The ${seasonYear} season payout is stuck PENDING (a crashed run). Clean it up, then run it again from /admin.`
           : payouts.some((p) => p.status === 'FAILED')
             ? `The ${seasonYear} season payout FAILED. Run it again from /admin.`
-            : `No ${seasonYear} season payout is recorded. Once the championship is decided, run it from /admin (pass purchasedBefore, the time of the title, if it is late). Until then, positions stay live and get repriced against next season's odds as soon as a book lists them.`
+            : `No ${seasonYear} season payout is recorded. Once the championship is decided, run it from /admin (pass purchasedBefore, the time of the title, if it is late). Trading in this sport closes on its own after two runs with no market and stays closed until the payout completes; positions get repriced against next season's odds as soon as a book lists them.`
         issues.push({
           sport,
           kind: 'payout_due',
