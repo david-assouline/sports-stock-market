@@ -4,6 +4,7 @@ import { LandingFooter } from '@/components/landing-footer'
 import { SiteHeader } from '@/components/marketing/site-header'
 import {
   unsubscribeSecret,
+  verifiedInviteOptOut,
   verifiedUnsubscribeUser,
 } from '@/lib/email/unsubscribe-token'
 
@@ -30,11 +31,18 @@ export default async function UnsubscribePage({
 }) {
   const params = await searchParams
   const u = first(params.u)
+  const i = first(params.i)
   const t = first(params.t)
   const status = first(params.status)
-  const done = first(params.done) === '1'
+  const doneParam = first(params.done)
+  const done = doneParam === '1' || doneParam === 'invite'
+  // ?i= comes from an invite email sent to someone who isn't a player yet.
+  const invite = i !== undefined || doneParam === 'invite'
   const valid =
-    !done && !!verifiedUnsubscribeUser({ u, t }, unsubscribeSecret())
+    !done &&
+    !!(invite
+      ? verifiedInviteOptOut({ i, t }, unsubscribeSecret())
+      : verifiedUnsubscribeUser({ u, t }, unsubscribeSecret()))
 
   return (
     <>
@@ -46,18 +54,22 @@ export default async function UnsubscribePage({
               You&apos;re unsubscribed
             </h1>
             <p className="mt-4 text-lg text-text-2">
-              We won&apos;t send you Sporty Stocks emails anymore. Your account
-              and portfolio are unchanged.
+              {invite
+                ? 'Nobody can send you a Sporty Stocks invite email again.'
+                : 'We won’t send you Sporty Stocks emails anymore. Your account and portfolio are unchanged.'}
             </p>
           </>
         ) : valid ? (
           <>
             <h1 className="text-4xl font-extrabold tracking-[-0.045em]">
-              Unsubscribe from Sporty Stocks emails?
+              {invite
+                ? 'Stop Sporty Stocks invite emails?'
+                : 'Unsubscribe from Sporty Stocks emails?'}
             </h1>
             <p className="mt-4 text-lg text-text-2">
-              You&apos;ll stop getting emails from us. Your account and
-              portfolio stay as they are.
+              {invite
+                ? 'Players won’t be able to email you an invite again.'
+                : 'You’ll stop getting emails from us. Your account and portfolio stay as they are.'}
             </p>
             {status === 'error' && (
               <p className="mt-4 text-text-2" role="alert">
@@ -65,7 +77,11 @@ export default async function UnsubscribePage({
               </p>
             )}
             <form action={confirmUnsubscribe} className="mt-8">
-              <input type="hidden" name="u" value={u} />
+              {invite ? (
+                <input type="hidden" name="i" value={i} />
+              ) : (
+                <input type="hidden" name="u" value={u} />
+              )}
               <input type="hidden" name="t" value={t} />
               <button
                 type="submit"

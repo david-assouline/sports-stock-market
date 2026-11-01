@@ -42,22 +42,13 @@ export function createAuthLinkCompleter(
         recovery: 'redirectType' in data && data.redirectType === 'recovery',
       }
     }
-    const { data, error } =
-      link.kind === 'otp'
-        ? await auth.verifyOtp({
-            token_hash: link.tokenHash,
-            type: link.type,
-          })
-        : await auth.setSession({
-            access_token: link.accessToken,
-            refresh_token: link.refreshToken,
-          })
+    const { data, error } = await auth.verifyOtp({
+      token_hash: link.tokenHash,
+      type: link.type,
+    })
     if (error || !data.session)
       throw new Error('This link expired. Request a new link from this app.')
-    return {
-      session: data.session,
-      recovery: link.kind === 'otp' ? link.type === 'recovery' : link.recovery,
-    }
+    return { session: data.session, recovery: link.type === 'recovery' }
   }
 
   return {

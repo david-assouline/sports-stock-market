@@ -648,6 +648,11 @@ export type Database = {
         Args: { p_inviter: string; p_email: string }
         Returns: string
       }
+      // Opt an invite recipient out of invite emails (service role only).
+      suppress_invite_email: {
+        Args: { p_attempt: string }
+        Returns: boolean
+      }
       // supabase/migrations/20260914214243_latest_portfolio_snapshot_functions.sql
       get_latest_snapshots: {
         Args: { p_user_ids: string[] }

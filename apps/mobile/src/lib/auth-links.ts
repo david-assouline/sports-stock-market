@@ -1,12 +1,6 @@
 export type AuthLink =
   | { kind: 'code'; code: string; flowId?: string }
   | { kind: 'otp'; tokenHash: string; type: 'email' | 'signup' | 'recovery' }
-  | {
-      kind: 'tokens'
-      accessToken: string
-      refreshToken: string
-      recovery: boolean
-    }
 
 /** Parse only our auth callback. Never log this URL: it can contain credentials. */
 export function parseAuthLink(raw: string): AuthLink {
@@ -51,14 +45,8 @@ export function parseAuthLink(raw: string): AuthLink {
     (type === 'email' || type === 'signup' || type === 'recovery')
   )
     return { kind: 'otp', tokenHash, type }
-  const accessToken = params.get('access_token')
-  const refreshToken = params.get('refresh_token')
-  if (accessToken && refreshToken)
-    return {
-      kind: 'tokens',
-      accessToken,
-      refreshToken,
-      recovery: type === 'recovery',
-    }
+  // Raw access/refresh tokens are refused on purpose: every email template
+  // sends a one-time code (PKCE) or token hash, so a link carrying tokens can
+  // only be someone signing you into their account.
   throw new Error('This link is incomplete. Request a new one.')
 }

@@ -107,16 +107,16 @@ test('confirmation and recovery payloads are distinguished', () => {
     { kind: 'otp', tokenHash: 'hash', type: 'signup' }
   )
   assert.deepEqual(
-    parseAuthLink(
-      'sportystocks://auth/callback#access_token=access&refresh_token=refresh&type=recovery'
-    ),
-    {
-      kind: 'tokens',
-      accessToken: 'access',
-      refreshToken: 'refresh',
-      recovery: true,
-    }
+    parseAuthLink('sportystocks://auth/callback?token_hash=hash&type=recovery'),
+    { kind: 'otp', tokenHash: 'hash', type: 'recovery' }
   )
+})
+test('links carrying raw session tokens are refused (login CSRF)', () => {
+  for (const url of [
+    'sportystocks://auth/callback#access_token=access&refresh_token=refresh&type=recovery',
+    'sportystocks://auth/callback?access_token=access&refresh_token=refresh',
+  ])
+    assert.throws(() => parseAuthLink(url), /incomplete/)
 })
 test('untrusted, incomplete and expired links do not authenticate', () => {
   for (const url of [
@@ -177,16 +177,17 @@ test('duplicate callback delivery exchanges one-use code once; sign-out clears i
   await handler.complete(url)
   assert.equal(calls, 2)
 })
-test('confirmation stays outside recovery, token recovery stays inside it', async () => {
+test('confirmation stays outside recovery, a recovery link stays inside it', async () => {
+  let sessionsSet = 0
   const handler = exports.createAuthLinkCompleter({
     verifyOtp: async () => ({
       data: { session: { user: { id: 'player' } } },
       error: null,
     }),
-    setSession: async () => ({
-      data: { session: { user: { id: 'player' } } },
-      error: null,
-    }),
+    setSession: async () => {
+      sessionsSet++
+      return { data: { session: { user: { id: 'attacker' } } }, error: null }
+    },
   })
   assert.equal(
     (
@@ -199,11 +200,17 @@ test('confirmation stays outside recovery, token recovery stays inside it', asyn
   assert.equal(
     (
       await handler.complete(
-        'sportystocks://auth/callback#access_token=a&refresh_token=b&type=recovery'
+        'sportystocks://auth/callback?token_hash=hash&type=recovery'
       )
     ).recovery,
     true
   )
+  await assert.rejects(
+    handler.complete(
+      'sportystocks://auth/callback#access_token=a&refresh_token=b'
+    )
+  )
+  assert.equal(sessionsSet, 0)
 })
 test('SDK errors never expose tokens or internal diagnostic text', async () => {
   const handler = exports.createAuthLinkCompleter({

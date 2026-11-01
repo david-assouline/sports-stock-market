@@ -172,12 +172,15 @@ export async function sendInviteEmail({
   code,
   inviteLink,
   giftShares,
+  optOut,
 }: {
   toEmail: string
   inviterName: string
   code: string
   inviteLink: string
   giftShares: number
+  /** Signed links that stop invite emails to this address (page, one-click). */
+  optOut: { page: string; oneClick: string }
 }): Promise<{ success: boolean; error?: string }> {
   if (!process.env.RESEND_API_KEY) {
     console.error('RESEND_API_KEY is not set')
@@ -187,6 +190,7 @@ export async function sendInviteEmail({
   const name = escapeHtml(inviterName)
   const link = escapeHtml(inviteLink)
   const safeCode = escapeHtml(code)
+  const optOutLink = escapeHtml(optOut.page)
 
   try {
     const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
@@ -200,7 +204,12 @@ export async function sendInviteEmail({
         `Get the app: ${inviteLink}`,
         `Install the app, then enter the code when you create your account.`,
         `If you didn't expect this invitation, you can ignore this email.`,
+        `Don't want invite emails? ${optOut.page}`,
       ].join('\n\n'),
+      headers: {
+        'List-Unsubscribe': `<${optOut.oneClick}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
       html: `
         <!DOCTYPE html>
         <html>
@@ -278,6 +287,7 @@ export async function sendInviteEmail({
                 <p>If the button doesn't work, copy and paste this link into your browser:</p>
                 <p>${link}</p>
                 <p>If you didn't expect this invitation, you can ignore this email.</p>
+                <p><a href="${optOutLink}" style="color:#6b7280">Don't email me invites again</a></p>
               </div>
             </div>
           </body>

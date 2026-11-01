@@ -54,18 +54,12 @@ closes from the final until the payout).
 
 ## Security (each needs a check first)
 
-- [ ] **Guest gift rerolls.** `draw_guest_gift` and `start_draft` throttle on the
+- [ ] **Guest gift rerolls** (owner deferred 2026-11-01; revisit if guest gift
+      counts spike). `draw_guest_gift` and `start_draft` throttle on the
       first `x-forwarded-for` hop, which a client can set. That allows unlimited
       rerolls, and a few hundred calls trip the global caps for real guests. Test
       which client-IP header Supabase's edge sets, then key on it, or rate-limit
       at the Vercel firewall.
-- [ ] **Token sign-in links.** The app's auth deep link still accepts raw
-      `access_token` / `refresh_token` (a login CSRF). Confirm in the Supabase
-      dashboard that no email template sends `#access_token` links, then drop
-      that branch in `apps/mobile/src/lib/auth-links.ts`.
-- [ ] **Invite email abuse.** `/api/invite/email` lets any new account send 10
-      emails a day to any address, with the username in the subject. Require some
-      account age or a first trade, add a global daily cap and a suppression list.
 - [ ] **Content security policy.** None is sent (HSTS comes from Vercel). Start
       with `Content-Security-Policy-Report-Only` and a reporting endpoint, allowing
       GA and Vercel Analytics, then enforce.

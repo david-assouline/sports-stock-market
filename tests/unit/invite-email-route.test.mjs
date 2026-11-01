@@ -12,6 +12,7 @@ function route({
   },
   reservationError,
   sendResult = { success: true },
+  secret = 'fixture-secret',
 } = {}) {
   const calls = { rpc: [], sent: [] }
   const admin = {
@@ -33,7 +34,9 @@ function route({
     }),
     rpc: async (name, args) => {
       calls.rpc.push(JSON.parse(JSON.stringify({ name, args })))
-      return { error: reservationError ?? null }
+      return reservationError
+        ? { data: null, error: reservationError }
+        : { data: 'attempt-1', error: null }
     },
   }
   const service = loadService('src/app/api/invite/email/route.ts', {
@@ -53,6 +56,14 @@ function route({
       INVITE_GIFT_SHARES: 25,
       inviteUrl: (code) => `https://sportystocks.com/i/${code}`,
       publicUsername: (u) => u,
+      siteUrl: () => 'https://sportystocks.com',
+    },
+    '@/lib/email/unsubscribe-token': {
+      unsubscribeSecret: () => secret,
+      inviteOptOutUrls: (base, id) => ({
+        page: `${base}/unsubscribe?i=${id}&t=signed`,
+        oneClick: `${base}/api/unsubscribe?i=${id}&t=signed`,
+      }),
     },
     '@/lib/supabase/admin': { createAdminClient: () => admin },
   })
@@ -130,4 +141,16 @@ test('a valid invite reserves for the verified caller and sends the code', async
   assert.equal(r.calls.sent[0].toEmail, 'friend@example.com')
   assert.equal(r.calls.sent[0].code, 'ABCDEF')
   assert.equal(r.calls.sent[0].inviteLink, 'https://sportystocks.com/i/ABCDEF')
+  // The opt-out link names this invite, never the address.
+  assert.deepEqual(r.calls.sent[0].optOut, {
+    page: 'https://sportystocks.com/unsubscribe?i=attempt-1&t=signed',
+    oneClick: 'https://sportystocks.com/api/unsubscribe?i=attempt-1&t=signed',
+  })
+})
+
+test('no invite email goes out without a way to opt out', async () => {
+  const r = route({ secret: null })
+  const res = await r.POST(request('good', { email: 'friend@example.com' }))
+  assert.equal(res.status, 500)
+  assert.equal(r.calls.sent.length, 0)
 })

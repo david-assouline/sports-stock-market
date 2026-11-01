@@ -29,7 +29,11 @@ test('email module loads without a key and every send fails explicitly without n
         inviterName: 'Player',
         code: 'ABCDEF',
         inviteLink: 'https://example.com/i/ABCDEF',
-        bonusAmount: 100,
+        giftShares: 25,
+        optOut: {
+          page: 'https://example.com/unsubscribe?i=x&t=y',
+          oneClick: 'https://example.com/api/unsubscribe?i=x&t=y',
+        },
       }),
       email.sendPricingAlertEmail({
         alerts: [

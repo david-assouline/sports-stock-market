@@ -3,6 +3,7 @@ import 'server-only'
 import { createAdminClient } from '@/lib/supabase/admin'
 import {
   unsubscribeSecret,
+  verifiedInviteOptOut,
   verifiedUnsubscribeUser,
 } from '@/lib/email/unsubscribe-token'
 
@@ -31,4 +32,39 @@ export async function unsubscribeFromLink(input: {
     return 'error'
   }
   return 'unsubscribed'
+}
+
+/**
+ * Stop invite emails to the address a signed invite link was sent to. The
+ * address goes on invite_email_suppressions; safe to repeat.
+ */
+export async function optOutOfInvitesFromLink(input: {
+  i?: unknown
+  t?: unknown
+}): Promise<UnsubscribeOutcome> {
+  const attemptId = verifiedInviteOptOut(input, unsubscribeSecret())
+  if (!attemptId) return 'invalid'
+
+  const supabase = createAdminClient()
+  if (!supabase) return 'error'
+
+  const { data, error } = await supabase.rpc('suppress_invite_email', {
+    p_attempt: attemptId,
+  })
+  if (error) {
+    console.error('[UNSUBSCRIBE] Invite opt-out failed:', error.message)
+    return 'error'
+  }
+  return data ? 'unsubscribed' : 'invalid'
+}
+
+/** Either kind of signed link: a player's (?u=) or an invite's (?i=). */
+export function unsubscribeAny(input: {
+  u?: unknown
+  i?: unknown
+  t?: unknown
+}): Promise<UnsubscribeOutcome> {
+  return input.i !== undefined && input.i !== null
+    ? optOutOfInvitesFromLink(input)
+    : unsubscribeFromLink(input)
 }

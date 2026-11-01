@@ -78,3 +78,51 @@ export function unsubscribeOneClickUrl(
   url.searchParams.set('t', signUnsubscribe(userId, secret))
   return url.toString()
 }
+
+// Invite recipients aren't players, so their opt-out link names the invite
+// email (invite_email_attempts.id) instead, signed under its own purpose so a
+// player link can't be replayed as an invite link or the other way round.
+const INVITE_PURPOSE = 'sporty-stocks/invite-opt-out/v1'
+
+export const inviteOptOutParamsSchema = z.object({
+  i: z.uuid(),
+  t: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+})
+
+export function signInviteOptOut(attemptId: string, secret: string): string {
+  const key = createHmac('sha256', secret).update(INVITE_PURPOSE).digest()
+  return createHmac('sha256', key)
+    .update(attemptId.toLowerCase())
+    .digest('base64url')
+}
+
+/** Parse ?i=&t= and check the signature. Returns the invite id or null. */
+export function verifiedInviteOptOut(
+  input: { i?: unknown; t?: unknown },
+  secret: string | null
+): string | null {
+  if (!secret) return null
+  const parsed = inviteOptOutParamsSchema.safeParse(input)
+  if (!parsed.success) return null
+  const expected = Buffer.from(signInviteOptOut(parsed.data.i, secret))
+  const given = Buffer.from(parsed.data.t)
+  return given.length === expected.length && timingSafeEqual(given, expected)
+    ? parsed.data.i
+    : null
+}
+
+/** Page and one-click (RFC 8058) opt-out links for one invite email. */
+export function inviteOptOutUrls(
+  appUrl: string,
+  attemptId: string,
+  secret: string
+): { page: string; oneClick: string } {
+  const token = signInviteOptOut(attemptId, secret)
+  const build = (path: string) => {
+    const url = new URL(path, appUrl)
+    url.searchParams.set('i', attemptId)
+    url.searchParams.set('t', token)
+    return url.toString()
+  }
+  return { page: build('/unsubscribe'), oneClick: build('/api/unsubscribe') }
+}

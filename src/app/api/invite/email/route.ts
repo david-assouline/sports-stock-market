@@ -2,7 +2,16 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 
 import { sendInviteEmail } from '@/lib/email/resend'
-import { INVITE_GIFT_SHARES, inviteUrl, publicUsername } from '@/lib/referrals'
+import {
+  inviteOptOutUrls,
+  unsubscribeSecret,
+} from '@/lib/email/unsubscribe-token'
+import {
+  INVITE_GIFT_SHARES,
+  inviteUrl,
+  publicUsername,
+  siteUrl,
+} from '@/lib/referrals'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 const bodySchema = z.object({
@@ -13,8 +22,10 @@ const bodySchema = z.object({
  * Emails an invite from the calling player to a friend.
  *
  * Called by the mobile app with the user's Supabase access token as a Bearer
- * token (same pattern as /api/account/delete). Limits: 10 invites per player
- * per 24h, and one email per address per 24h.
+ * token (same pattern as /api/account/delete). reserve_invite_email enforces
+ * the limits: a first trade before any invite email, 10 per player and one per
+ * address per 24h, 200 across everyone per 24h, and never to an address that
+ * opted out.
  */
 export async function POST(request: NextRequest) {
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
@@ -73,20 +84,28 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  const { error: reservationError } = await admin.rpc('reserve_invite_email', {
-    p_inviter: userId,
-    p_email: email,
-  })
-  if (reservationError) {
+  const { data: attemptId, error: reservationError } = await admin.rpc(
+    'reserve_invite_email',
+    { p_inviter: userId, p_email: email }
+  )
+  if (reservationError || !attemptId) {
     return NextResponse.json(
       {
         error:
-          reservationError.code === 'P0001'
+          reservationError?.code === 'P0001'
             ? reservationError.message
             : 'Could not send the invite',
       },
-      { status: reservationError.code === 'P0001' ? 429 : 500 }
+      { status: reservationError?.code === 'P0001' ? 429 : 500 }
     )
+  }
+
+  // Every invite email carries a signed link to stop invite emails to this
+  // address, so it can't go out without one.
+  const secret = unsubscribeSecret()
+  if (!secret) {
+    console.error('[INVITE_EMAIL] Missing opt-out signing key')
+    return NextResponse.json({ error: 'Server misconfigured' }, { status: 500 })
   }
 
   const result = await sendInviteEmail({
@@ -95,6 +114,7 @@ export async function POST(request: NextRequest) {
     code: inviter.referral_code,
     inviteLink: inviteUrl(inviter.referral_code),
     giftShares: INVITE_GIFT_SHARES,
+    optOut: inviteOptOutUrls(siteUrl(), attemptId, secret),
   })
 
   if (!result.success) {
