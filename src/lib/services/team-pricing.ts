@@ -202,7 +202,9 @@ function calculateTeamPrice(
 ): number {
   const championshipValue =
     championshipWinProbability * settings.championship_payout
-  const price = championshipValue * settings.house_edge
+  // Dividing keeps the edge with the house: across a sport the prices add up
+  // to payout ÷ house_edge (about 105 for a 100 payout).
+  const price = championshipValue / settings.house_edge
   return Math.round(price * 100) / 100
 }
 

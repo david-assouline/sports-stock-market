@@ -17,7 +17,10 @@ export interface SportConfig {
   sport: Sport
   isActive: boolean // Toggle for off-season management
   championship_payout: number // Payout if team wins championship
-  house_edge: number // Multiplier for pricing calculations (0.95 = 5% house edge)
+  // Share of the cost a player gets back on average: price = odds × payout ÷
+  // house_edge, so 0.95 means a whole sport costs about 105 and pays 100 (a
+  // 5% house edge). Multiplying instead (before 2026-11-01) handed players 5%.
+  house_edge: number
   // API endpoints
   oddsApiKey: string // The Odds API sport key for championship odds
   oddsApiUrl: string // Full URL for championship odds

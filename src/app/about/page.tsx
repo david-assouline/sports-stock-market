@@ -80,7 +80,7 @@ export default function AboutPage() {
           sportsbooks:
         </p>
         <p className="mt-6 border-l-2 border-border pl-5 text-lg font-semibold">
-          Price = championship probability × <Coins value={100} /> × 0.95
+          Price = championship probability × <Coins value={100} /> ÷ 0.95
         </p>
         <p className={p}>
           When a team&apos;s championship odds improve, its price climbs. When

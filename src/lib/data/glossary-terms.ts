@@ -130,9 +130,9 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       'Championship probability is the estimated chance that a specific team will win their league championship. These probabilities are calculated by sportsbooks using sophisticated models that factor in team performance, injuries, schedule strength, historical data, and betting market activity. Probabilities constantly shift as the season progresses and new information becomes available. All team probabilities within a league add up to 100%.',
     sportyStocksContext:
-      'On Sporty Stocks, championship probability is the foundation of all team stock prices. The formula is: Price = Championship Probability x 100 SC x 0.95. A team with a 10% championship probability would be priced at approximately 9.50 SC per share. If their probability increases to 15%, the price rises to about 14.25 SC.',
+      'On Sporty Stocks, championship probability is the foundation of all team stock prices. The formula is: Price = Championship Probability x 100 SC ÷ 0.95. A team with a 10% championship probability would be priced at about 10.53 SC per share. If their probability increases to 15%, the price rises to about 15.79 SC.',
     example:
-      'Early in the football season, the Buffalo Bills might have a 12% championship probability, pricing their stock at 11.40 SC. After winning 5 straight games, their probability might climb to 18%, pushing their stock to 17.10 SC. Fans who bought at 11.40 SC would see a 50% gain.',
+      'Early in the football season, the Buffalo Bills might have a 12% championship probability, pricing their stock at 12.63 SC. After winning 5 straight games, their probability might climb to 18%, pushing their stock to 18.95 SC. Fans who bought at 12.63 SC would see a 50% gain.',
     relatedTerms: [
       'championship-odds',
       'stock-price',
@@ -251,9 +251,9 @@ export const glossaryTerms: GlossaryTerm[] = [
     fullDefinition:
       "A stock price is the current cost to purchase one share of a particular team. In a sports stock market, prices are primarily driven by championship probability rather than supply and demand. As a team's chances of winning the championship change, their stock price adjusts accordingly. Prices can range from less than 1 SC for heavy underdogs to over 50 SC for strong favorites.",
     sportyStocksContext:
-      'Stock prices on Sporty Stocks are calculated using the formula: Price = Championship Probability x 100 SC x 0.95. This means a team with a 50% championship probability would be priced at 47.50 SC. The 0.95 multiplier represents the house edge, similar to how real markets have transaction costs.',
+      'Stock prices on Sporty Stocks are calculated using the formula: Price = Championship Probability x 100 SC ÷ 0.95. This means a team with a 50% championship probability would be priced at 52.63 SC. Dividing by 0.95 is the house edge: across a sport the prices add up to about 105 SC, while the champion pays 100 SC a share.',
     example:
-      'The Oklahoma City Thunder have a 25% chance to win the basketball championship. Their stock price would be 0.25 x 100 SC x 0.95 = 23.75 SC per share. If an injury to a key player drops their probability to 18%, the price adjusts to 0.18 x 100 SC x 0.95 = 17.10 SC.',
+      'The Oklahoma City Thunder have a 25% chance to win the basketball championship. Their stock price would be 0.25 x 100 SC ÷ 0.95 = 26.32 SC per share. If an injury to a key player drops their probability to 18%, the price adjusts to 0.18 x 100 SC ÷ 0.95 = 18.95 SC.',
     relatedTerms: [
       'championship-probability',
       'price-history',

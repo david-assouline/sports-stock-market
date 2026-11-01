@@ -187,8 +187,9 @@ test('pricing removes bookmaker margin and applies payout/edge with cent roundin
   assert.equal(result.success, true)
   assert.equal(result.errors.length, 0)
   const prices = [priceWrite(h, 'Favourite'), priceWrite(h, 'Underdog')]
-  assert.equal(prices[0].record.current_price, 63.33)
-  assert.equal(prices[1].record.current_price, 31.67)
+  // Odds × 100 ÷ 0.95: the house keeps 5%, so a whole sport costs about 105.
+  assert.equal(prices[0].record.current_price, 70.18)
+  assert.equal(prices[1].record.current_price, 35.09)
   assert.ok(
     Math.abs(
       prices.reduce(
@@ -198,8 +199,10 @@ test('pricing removes bookmaker margin and applies payout/edge with cent roundin
     ) < 1e-10
   )
   assert.equal(
-    prices[0].record.current_price + prices[1].record.current_price,
-    95
+    Math.round(
+      (prices[0].record.current_price + prices[1].record.current_price) * 100
+    ) / 100,
+    105.27
   )
   const history = h.writes.find((w) => w.table === 'team_price_history')
   assert.equal(history.record.price, 30)
@@ -241,7 +244,7 @@ test('odds at or below 1.0 are rejected without skewing the other teams', async 
   assert.equal(result.success, false)
   assert.match(result.errors[0], /Underdog: invalid odds 1/)
   assert.equal(priceWrite(h, 'Underdog'), undefined)
-  assert.equal(priceWrite(h, 'Favourite').record.current_price, 95)
+  assert.equal(priceWrite(h, 'Favourite').record.current_price, 105.26)
 })
 
 test('failed odds responses leave existing prices untouched and report the sport as failed', async () => {
@@ -415,7 +418,7 @@ test('a book that pulls the market hands pricing to the next book in preference 
     ['Favourite', 'Underdog'].map(
       (id) => priceWrite(h, id).record.current_price
     ),
-    [76, 19]
+    [84.21, 21.05]
   )
 })
 
@@ -441,7 +444,7 @@ test('FanDuel keeps pricing whenever it lists the market', async () => {
     ],
   })
   await h.updateTeamPricingCron()
-  assert.equal(priceWrite(h, 'Favourite').record.current_price, 76)
+  assert.equal(priceWrite(h, 'Favourite').record.current_price, 84.21)
 })
 
 test('a preferred book listing only part of the field does not price it', async () => {
@@ -459,8 +462,8 @@ test('a preferred book listing only part of the field does not price it', async 
   })
   await h.updateTeamPricingCron()
   // BetMGM lists both at even odds, so they split the 95.
-  assert.equal(priceWrite(h, 'Favourite').record.current_price, 47.5)
-  assert.equal(priceWrite(h, 'Underdog').record.current_price, 47.5)
+  assert.equal(priceWrite(h, 'Favourite').record.current_price, 52.63)
+  assert.equal(priceWrite(h, 'Underdog').record.current_price, 52.63)
 })
 
 test('a team no book lists is priced at 0 and locked, keeping its last price in history', async () => {
