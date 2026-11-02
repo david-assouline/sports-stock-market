@@ -145,7 +145,12 @@ export function FriendStreaks({
                 opacity: pressed ? 0.6 : 1,
               })}
             >
-              <Avatar name={s.username} avatarKey={s.avatarKey} size={30} />
+              <Avatar
+                name={s.username}
+                avatarKey={s.avatarKey}
+                userId={s.userId}
+                size={30}
+              />
               <Text variant="label" style={{ flex: 1 }} numberOfLines={1}>
                 {s.username}
               </Text>

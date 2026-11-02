@@ -31,8 +31,11 @@ export function PlayerHeader({
   back = false,
   right,
   chip,
+  userId,
 }: {
   name: string
+  /** Draws the player's Shop frame and flair on the avatar. */
+  userId?: string
   avatarKey?: AvatarKey
   /** "Joined Oct 2026 · Rank #4" */
   meta: string
@@ -119,7 +122,7 @@ export function PlayerHeader({
       ) : null}
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Avatar name={name} avatarKey={avatarKey} size={64} />
+        <Avatar name={name} avatarKey={avatarKey} userId={userId} size={64} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text
             variant="title"

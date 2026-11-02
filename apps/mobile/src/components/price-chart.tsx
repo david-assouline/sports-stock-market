@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics'
 import { useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { LineGraph, type GraphPoint } from 'react-native-graph'
+import { useReducedMotion } from 'react-native-reanimated'
 
 import { Coins } from '@/components/coin'
 import { Text } from '@/components/text'
@@ -21,11 +22,16 @@ interface PriceChartProps {
   color: string
   /** Show the hour as well as the date (hourly buckets). */
   showTime?: boolean
+  /** Just the line: no axes, grid or readout (the Home hero shows it). */
+  bare?: boolean
+  /** The real point under the finger while scrubbing, then null. */
+  onSelect?: (point: PricePoint | null) => void
+  /** What the chart shows, for screen readers. */
+  label?: string
 }
 
-const Y_AXIS = 40
-const X_AXIS = 22
-const TOOLTIP = 44
+const AXES = { y: 40, x: 22, tooltip: 44 }
+const NO_AXES = { y: 0, x: 0, tooltip: 0 }
 // Must match the LineGraph paddings: the axis labels use the same maths.
 const H_PAD = 14
 const V_PAD = 14
@@ -87,9 +93,14 @@ export function PriceChart({
   height,
   color,
   showTime = false,
+  bare = false,
+  onSelect,
+  label = 'Price',
 }: PriceChartProps) {
   const { c } = useTheme()
+  const reduceMotion = useReducedMotion()
   const [active, setActive] = useState<PricePoint | null>(null)
+  const { y: Y_AXIS, x: X_AXIS, tooltip: TOOLTIP } = bare ? NO_AXES : AXES
 
   const smooth = useMemo(() => smoothSeries(data), [data])
   // react-native-graph assumes evenly spaced points and skips the rest, so
@@ -133,6 +144,7 @@ export function PriceChart({
     const real = nearest(data, p.date.getTime())
     if (!real || real.t === active?.t) return
     setActive(real)
+    onSelect?.(real)
     Haptics.selectionAsync().catch(() => {})
   }
 
@@ -141,7 +153,7 @@ export function PriceChart({
     ? Math.min(Math.max(x(active.t) - tooltipW / 2, Y_AXIS), width - tooltipW)
     : 0
 
-  const summary = `Price chart from ${formatDay(first.t)}, ${coinsLabel(
+  const summary = `${label} chart from ${formatDay(first.t)}, ${coinsLabel(
     first.price
   )}, to ${formatDay(last.t)}, ${coinsLabel(last.price)}`
 
@@ -152,33 +164,37 @@ export function PriceChart({
       accessibilityLabel={summary}
       style={{ width, height }}
     >
-      {yTicks.map((v) => (
+      {bare
+        ? null
+        : yTicks.map((v) => (
+            <View
+              key={`g${v}`}
+              style={{
+                position: 'absolute',
+                left: Y_AXIS,
+                right: 0,
+                top: y(v),
+                height: 1,
+                backgroundColor: c.line,
+              }}
+            />
+          ))}
+      {bare ? null : (
         <View
-          key={`g${v}`}
           style={{
             position: 'absolute',
             left: Y_AXIS,
             right: 0,
-            top: y(v),
+            top: TOOLTIP + plotH,
             height: 1,
-            backgroundColor: c.line,
+            backgroundColor: c.text3,
+            opacity: 0.5,
           }}
         />
-      ))}
-      <View
-        style={{
-          position: 'absolute',
-          left: Y_AXIS,
-          right: 0,
-          top: TOOLTIP + plotH,
-          height: 1,
-          backgroundColor: c.text3,
-          opacity: 0.5,
-        }}
-      />
+      )}
 
       <LineGraph
-        animated
+        animated={!reduceMotion}
         points={points}
         color={color}
         gradientFillColors={[`${color}55`, `${color}00`]}
@@ -189,9 +205,12 @@ export function PriceChart({
         enablePanGesture
         panGestureDelay={120}
         enableIndicator
-        indicatorPulsating
+        indicatorPulsating={!reduceMotion}
         onPointSelected={select}
-        onGestureEnd={() => setActive(null)}
+        onGestureEnd={() => {
+          setActive(null)
+          onSelect?.(null)
+        }}
         style={{
           position: 'absolute',
           left: Y_AXIS,
@@ -201,46 +220,51 @@ export function PriceChart({
         }}
       />
 
-      {yTicks.map((v) => (
-        <Text
-          key={`y${v}`}
-          variant="mono"
-          color={c.text3}
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          align="right"
-          style={{
-            position: 'absolute',
-            left: 0,
-            width: Y_AXIS - 8,
-            top: y(v) - 8,
-            fontSize: 10,
-          }}
-        >
-          {v.toFixed(2)}
-        </Text>
-      ))}
+      {bare
+        ? null
+        : yTicks.map((v) => (
+            <Text
+              key={`y${v}`}
+              variant="mono"
+              color={c.text3}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              align="right"
+              style={{
+                position: 'absolute',
+                left: 0,
+                width: Y_AXIS - 8,
+                top: y(v) - 8,
+                fontSize: 10,
+              }}
+            >
+              {v.toFixed(2)}
+            </Text>
+          ))}
 
-      {xTicks.map((t, i) => (
-        <Text
-          key={`x${i}`}
-          variant="mono"
-          color={c.text3}
-          numberOfLines={1}
-          align={i === 0 ? 'left' : i === X_TICKS - 1 ? 'right' : 'center'}
-          style={{
-            position: 'absolute',
-            top: TOOLTIP + plotH + 5,
-            width: 64,
-            left: i === 0 ? Y_AXIS : i === X_TICKS - 1 ? width - 64 : x(t) - 32,
-            fontSize: 10,
-          }}
-        >
-          {formatDay(t)}
-        </Text>
-      ))}
+      {bare
+        ? null
+        : xTicks.map((t, i) => (
+            <Text
+              key={`x${i}`}
+              variant="mono"
+              color={c.text3}
+              numberOfLines={1}
+              align={i === 0 ? 'left' : i === X_TICKS - 1 ? 'right' : 'center'}
+              style={{
+                position: 'absolute',
+                top: TOOLTIP + plotH + 5,
+                width: 64,
+                left:
+                  i === 0 ? Y_AXIS : i === X_TICKS - 1 ? width - 64 : x(t) - 32,
+                fontSize: 10,
+              }}
+            >
+              {formatDay(t)}
+            </Text>
+          ))}
 
-      {active ? (
+      {active && !bare ? (
         <View
           pointerEvents="none"
           style={{

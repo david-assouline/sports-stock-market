@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   PAUSED_COPY,
-  SEASON_RESULTS_PATH,
   gameResultCopy,
   isQuietHour,
   localClock,
@@ -170,7 +169,8 @@ test('championship payout outranks everything and goes once per payout', () => {
   const sent = planPush(candidate(all), EVENING).send
   assert.equal(sent?.kind, 'payout')
   assert.equal(sent?.ref, 'payout:p1')
-  assert.equal(sent?.data.path, SEASON_RESULTS_PATH)
+  // The payout opens that season's Wrapped.
+  assert.equal(sent?.data.path, '/wrapped/p1')
   const history = [
     {
       id: 'h1',

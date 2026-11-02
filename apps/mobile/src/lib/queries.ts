@@ -300,22 +300,48 @@ export function usePortfolio() {
   )
 }
 
-export function usePortfolioHistory() {
+/** Daily portfolio snapshots, oldest first; `days` null is everything. */
+export function usePortfolioHistory(days: number | null) {
   const { session } = useAuth()
   const uid = session?.user.id
   return useQuery(
-    `history:${uid}`,
+    `history:${uid}:${days ?? 'all'}`,
     async () => {
+      let query = supabase
+        .from('portfolio_history')
+        .select('total_value, snapshot_at')
+        .eq('user_id', uid ?? '')
+      if (days !== null)
+        query = query.gte(
+          'snapshot_at',
+          new Date(Date.now() - days * 86_400_000).toISOString()
+        )
+      // One snapshot a day, so the 1000-row page covers over two years.
       const rows = await unwrap(
-        supabase
-          .from('portfolio_history')
-          .select('total_value, snapshot_at')
-          .eq('user_id', uid ?? '')
-          // Newest 120, so a long history still ends at today.
-          .order('snapshot_at', { ascending: false })
-          .limit(120)
+        query.order('snapshot_at', { ascending: false }).limit(1000)
       )
-      return rows.map((r) => n(r.total_value)).reverse()
+      return rows
+        .map((r) => ({ t: Date.parse(r.snapshot_at), price: n(r.total_value) }))
+        .reverse()
+    },
+    !!uid
+  )
+}
+
+/** The highest value the portfolio has reached (kept by the game layer). */
+export function usePortfolioPeak() {
+  const { session } = useAuth()
+  const uid = session?.user.id
+  return useQuery(
+    `peak:${uid}`,
+    async () => {
+      const { data, error } = await supabase
+        .from('game_states')
+        .select('peak_value')
+        .eq('user_id', uid ?? '')
+        .maybeSingle()
+      if (error) throw new Error(error.message)
+      return data ? n(data.peak_value) : null
     },
     !!uid
   )
@@ -372,3 +398,20 @@ export async function trade(
     realized_gain_pct?: number
   }
 }
+
+/** How many players bought a team today (New York day). Guests can read it. */
+export function useTeamBuyersToday(teamId: string | undefined) {
+  return useQuery(
+    `team-buyers:${teamId}`,
+    async () =>
+      n(
+        await unwrap(
+          supabase.rpc('get_team_buyers_today', { p_team_id: teamId ?? '' })
+        )
+      ),
+    !!teamId
+  )
+}
+
+/** Social proof starts at a few buyers, so a quiet team doesn't look dead. */
+export const MIN_BUYERS_SHOWN = 3

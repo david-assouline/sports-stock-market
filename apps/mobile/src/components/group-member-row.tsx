@@ -48,7 +48,12 @@ export function GroupMemberRow({
           <Text variant="mono" color={c.text3} style={{ width: 28 }}>
             {rank}
           </Text>
-          <Avatar name={m.username} size={32} ring={rank === 1} />
+          <Avatar
+            name={m.username}
+            userId={m.userId}
+            size={32}
+            ring={rank === 1}
+          />
           <View style={{ flex: 1 }}>
             <Text
               variant="label"

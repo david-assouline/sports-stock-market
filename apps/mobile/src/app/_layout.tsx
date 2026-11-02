@@ -34,6 +34,7 @@ import {
   usePendingInvite,
 } from '@/lib/social'
 import { fontAssets } from '@/theme/fonts'
+import { useCosmeticsSync } from '@/lib/cosmetics-sync'
 import { ThemeProvider, useTheme } from '@/theme/theme'
 
 export { CrashRecovery as ErrorBoundary } from '@/components/crash-recovery'
@@ -107,6 +108,14 @@ function Root() {
 
   const onboarded = !!profile?.onboarded_at
   usePushNotifications(!!session && !recovering && onboarded)
+  // Undefined while the account loads, so a Midnight theme isn't reset.
+  useCosmeticsSync(
+    loading || (!!session && !profile && !profileError)
+      ? undefined
+      : session && onboarded
+        ? session.user.id
+        : null
+  )
   useJoinPendingGroup(userId, !recovering && onboarded, pathname)
   useEffect(() => {
     if (userId && onboarded) void reportInstallReferrer(userId)
@@ -140,6 +149,8 @@ function Root() {
         <Stack.Protected guard={!session || (!recovering && onboarded)}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="team/[id]" />
+          <Stack.Screen name="gameday" />
+          <Stack.Screen name="playoffs/[sport]" />
           <Stack.Screen
             name="trade"
             options={{
@@ -166,6 +177,7 @@ function Root() {
           <Stack.Screen name="activity" />
           <Stack.Screen name="market-activity" />
           <Stack.Screen name="recap" />
+          <Stack.Screen name="wrapped/[id]" />
           <Stack.Screen name="groups/[id]" />
           <Stack.Screen
             name="groups/new"

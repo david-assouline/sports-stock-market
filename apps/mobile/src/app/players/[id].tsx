@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react'
 import { Alert, Pressable, View } from 'react-native'
 
 import { FriendStreaks } from '@/components/friend-streaks'
+import { DuelProfileSection } from '@/components/head-to-head'
 import { PlayerBadges } from '@/components/player-badges'
 import { SendShare } from '@/components/send-share'
 import { Coins } from '@/components/coin'
@@ -152,6 +153,7 @@ export default function PlayerScreen() {
     >
       <PlayerHeader
         back
+        userId={p.id}
         name={p.username}
         avatarKey={p.avatarKey}
         meta={[playerMeta(p.joinedAt, p.rank), p.followsMe ? 'Follows you' : '']
@@ -192,6 +194,12 @@ export default function PlayerScreen() {
         />
       ) : null}
       <FriendStreaks userId={p.id} username={p.username} isMe={p.isMe} />
+      <DuelProfileSection
+        userId={p.id}
+        username={p.username}
+        isMe={p.isMe}
+        mutual={p.isFollowing && p.followsMe}
+      />
       {!p.isMe ? <SendShare friendId={p.id} username={p.username} /> : null}
       {!p.isMe && canCopy.data === true && p.holdings.length > 0 ? (
         <Button

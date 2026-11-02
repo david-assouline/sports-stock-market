@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import { useState, type ReactNode } from 'react'
 import { Animated, Easing, Pressable, View } from 'react-native'
+import { useReducedMotion } from 'react-native-reanimated'
 import { Coins } from '@/components/coin'
 import { DailyQuests } from '@/components/daily-quests'
 import { FriendPickCard } from '@/components/friend-pick'
@@ -209,13 +210,28 @@ function ClaimChip({
   const [failed, setFailed] = useState(false)
   const [pop] = useState(() => new Animated.Value(0))
   const [fly] = useState(() => new Animated.Value(0))
+  const reduceMotion = useReducedMotion()
   const claim = () => {
     if (busy) return
     setBusy(true)
     setFailed(false)
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {})
     pop.setValue(0)
-    fly.setValue(0)
+    fly.setValue(reduceMotion ? 1 : 0)
+    const done = () => {
+      void claimGifts(rewardKey)
+        .catch(() => false)
+        .then((ok) => {
+          if (ok)
+            void Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Success
+            ).catch(() => {})
+          // A thrown claim must not leave the button stuck on busy.
+          else setFailed(true)
+          setBusy(false)
+        })
+    }
+    if (reduceMotion) return done()
     Animated.parallel([
       Animated.sequence([
         Animated.timing(pop, {
@@ -235,19 +251,7 @@ function ClaimChip({
         easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
-    ]).start(() => {
-      void claimGifts(rewardKey)
-        .catch(() => false)
-        .then((ok) => {
-          if (ok)
-            void Haptics.notificationAsync(
-              Haptics.NotificationFeedbackType.Success
-            ).catch(() => {})
-          // A thrown claim must not leave the button stuck on busy.
-          else setFailed(true)
-          setBusy(false)
-        })
-    })
+    ]).start(done)
   }
   return (
     <View>

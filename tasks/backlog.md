@@ -93,44 +93,55 @@ owner's reaction before more are built.
 
 **Top 5:**
 
-1. [ ] **Final-whistle reprice (M).** When `sync-games` sees a final, reprice that
-       sport at once and send the real move ("Oilers won. Your 12 shares: +◆8.40").
-       Today the result can take up to 4h to reach prices.
-2. [x] **Lock countdown chips (S).** Built 2026-11-01, not shipped: `get_market`
+1. [-] **Final-whistle reprice (M).** Declined 2026-11-01: it needs a bigger
+   Odds API plan (about $30 a month). Results keep reaching prices within 4h.
+2. [x] **Lock countdown chips (S).** Shipped 2026-11-01: `get_market`
        returns `locks_at`; the chip shows on held, favorite and watched teams
        (Home, Market) and the trade sheet explains the lock.
-3. [x] **Price alerts and a watchlist (M).** Built 2026-11-01, not shipped:
+3. [x] **Price alerts and a watchlist (M).** Shipped 2026-11-01:
        `watched_teams` (20 max), star and alert price on the team screen, a
        Watching section on Market, `price_alert` pushes from the hourly job
        (3 a day max, quiet hours kept, outside the daily cap).
-4. [x] **Weekly recap and share card (M).** Built 2026-11-01, not shipped:
+4. [x] **Weekly recap and share card (M).** Shipped 2026-11-01:
        `get_weekly_recap`, the `/recap` screen and share card, a Home card from
        Monday to Wednesday, and a Monday/Tuesday `recap` push when the week moved.
-5. [x] **Private groups (L).** Built 2026-11-01, not shipped: `groups` and
+5. [x] **Private groups (L).** Shipped 2026-11-01: `groups` and
        `group_members` (50 members, 10 groups a player), 8-character codes at
        `/i/CODE`, standings "Since joining" and "This week", Ranks row, create
        and join-by-code sheet, website group invite page. No feed or chat yet.
 
-**Also proposed:**
+**Built 2026-11-02, not yet shipped** (the rest of the roadmap, in five
+batches, each previewed):
 
-| Feature                                                                   | Effort | Note                                                                                                                    |
-| ------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------- |
-| Buy receipt ("You're backing the Oilers: 5 shares, pays 500 if they win") | S      | Regular buys close silently today. Show one design first.                                                               |
-| "Your teams" right under the Home hero                                    | S      | It sits below 6 other sections.                                                                                         |
-| Interactive Home chart (scrub, 1W/1M/3M/All)                              | M      | Reuse the team `PriceChart`.                                                                                            |
-| All-time-high and milestone moments                                       | S      | Restrained; honor reduce-motion.                                                                                        |
-| Near-you rank strip on Home ("◆14 to pass Jordan")                        | S      | The leaderboard push already computes the passer.                                                                       |
-| Onboarding screen that teaches the price ("costs ◆12, pays ◆100")         | M      | Aims at `first_trade`.                                                                                                  |
-| Social proof on team pages ("38 players bought today")                    | S      | The data exists.                                                                                                        |
-| Quick trade from long-press on rows                                       | S      | Share the trade sheet's submit lock.                                                                                    |
-| Off-season "Next season" mode and Opening Day events                      | M      | Baseball is off now.                                                                                                    |
-| Playoff bracket view                                                      | M      | The most dramatic price period.                                                                                         |
-| Season Wrapped at payout                                                  | M      | Deep-link from the payout push.                                                                                         |
-| Weekly head-to-head with a friend                                         | M      | Game layer, so trophy yellow is allowed.                                                                                |
-| Game Day hub, then an iOS Live Activity                                   | L      | Second screen during broadcasts.                                                                                        |
-| Home screen widget                                                        | L      | Keeps streaks alive without a push.                                                                                     |
-| Cosmetic Shop and Season Pass (cosmetics only)                            | M      | Never sell coins or draws for money. Parked design: `deferred/shop-preview.tsx`.                                        |
-| Coin-based trade quantity ("Spend 100 / 250 / Max")                       | S      | Show payout-if-they-win prominently.                                                                                    |
-| Market list sections (Your teams / Playing today / Everyone), virtualized | M      | 94 rows render at once today; fine now, revisit if the team count grows.                                                |
-| Accessibility pass                                                        | S/M    | Reduce-motion on reveals, a Dynamic Type cap on the hero, spoken chart summaries. (44pt touch targets done 2026-11-01.) |
-| Per-kind push settings and smarter push ranking                           | S      | Fewer opt-outs.                                                                                                         |
+- Home: chart you can drag along (1W/1M/3M/All; teams get All too), "◆14.20 to pass
+  Jordan" strip (`get_rank_neighbor`), a "New high" chip, and once-only
+  ◆1,500/2,000/3,000/5,000/10,000 milestone moments (`sync_game_layer`).
+- Accessibility: reduce motion on the gift bump, reward toast, claim chip,
+  sale confetti, tab bar and price charts; every chart has a spoken summary.
+- Trading: "N players bought today" on team pages (3+, `get_team_buyers_today`),
+  long-press a row to trade, buy by coins (◆100/250/500/Max) with a big
+  "Pays ◆X if they win", Market split into Your teams / Playing soon /
+  Everyone in a virtualized list.
+- Pushes and seasons: six switches in Profile → Notifications
+  (`users.push_muted`); kinds sent 4 times unopened rest 14 days; off-season
+  sports show their return ("Back Mar 25 for Opening Day", set in `/admin` →
+  Trading) with Remind me and a `season_open` push when the sport is switched
+  back on; Season Wrapped at `/wrapped/<payout>` (the payout push opens it).
+- Head-to-head between friends (bragging rights only, `duels`), Game Day
+  (`/gameday`, no live scores), playoff series (`/playoffs/<sport>`, windows in
+  `playoff_windows`).
+- Shop tab: cosmetics for Sporty Coins (purchases lower the portfolio, by
+  owner decision) and the Winter Pass, unlocked by weekly challenges.
+
+Not built: the Home screen widget (owner excluded it) and an iOS Live
+Activity (skipped: scores sync twice a day, so there's nothing live to show).
+
+Checks once shipped:
+
+- [ ] The first real duel settles on the Monday after it (both records move).
+- [ ] The first Shop purchase shows as "Shop purchase" in Activity and lowers
+      the leaderboard value.
+- [ ] `/admin` → Trading saves a return date (needs your sign-in).
+- [ ] Opening Day 2027: switching baseball on sends `season_open` pushes to
+      players who tapped Remind me. Update `playoff_windows` and the MLB
+      return date if the lockout moves the season.

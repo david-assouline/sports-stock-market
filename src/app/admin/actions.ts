@@ -89,3 +89,38 @@ export async function setSportTrading(
     .eq('sport', sport)
   if (error) throw new Error(error.message)
 }
+
+const SportReturnSchema = z.object({
+  sport: z.enum(['NFL', 'NBA', 'NHL', 'MLB']),
+  returnsOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable(),
+  returnsLabel: z.string().trim().min(1).max(40).nullable(),
+})
+
+/**
+ * When an off-season sport is due back ("Mar 25 for Opening Day"). The app
+ * shows it in the sport's place and players can ask for a reminder; switching
+ * the sport back on sends that reminder.
+ */
+export async function setSportReturn(input: z.infer<typeof SportReturnSchema>) {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user || !isAdmin(user.id)) throw new Error('Unauthorized')
+
+  const { sport, returnsOn, returnsLabel } = SportReturnSchema.parse(input)
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!url || !key) throw new Error('Supabase configuration not found')
+  const service = createServiceClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
+  const { error } = await service
+    .from('sport_settings')
+    .update({ returns_on: returnsOn, returns_label: returnsLabel })
+    .eq('sport', sport)
+  if (error) throw new Error(error.message)
+}

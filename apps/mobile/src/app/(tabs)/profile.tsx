@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, Pressable, Switch, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
 import { HoldingsRing } from '@/components/holdings-ring'
+import { NotificationSettings } from '@/components/notification-settings'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { PerformanceCard } from '@/components/performance-card'
@@ -242,11 +243,13 @@ function ProfileScreen() {
           </Text>
           <Switch
             value={sounds}
+            trackColor={{ true: c.ink }}
             onValueChange={setSounds}
             accessibilityLabel="Sounds"
           />
         </View>
       </View>
+      <NotificationSettings />
 
       <Pressable
         accessibilityRole="button"

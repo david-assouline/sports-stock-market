@@ -1,5 +1,6 @@
 import { coinsLabel, formatPercent, sportEmoji } from '@sporty/brand'
-import { Link } from 'expo-router'
+import * as Haptics from 'expo-haptics'
+import { Link, router } from 'expo-router'
 import { Pressable, View } from 'react-native'
 
 import { Coins } from '@/components/coin'
@@ -9,6 +10,7 @@ import { LockChip } from '@/components/lock-chip'
 import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import { UnrealizedPnl } from '@/components/unrealized-pnl'
+import { trackEvent } from '@/lib/analytics'
 import type { MarketTeam } from '@/lib/queries'
 import { useTheme } from '@/theme/theme'
 
@@ -36,6 +38,13 @@ export function TeamRow({
   // Green is for gains only: a flat day (0.00% once rounded) stays neutral.
   const flat = Math.round(team.changePct * 100) === 0
   const tone = flat ? c.text3 : team.changePct > 0 ? c.gain : c.loss
+  // Long press goes straight to the trade sheet (and its submit lock).
+  const quickTrade = () => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {})
+    const side = sellOnly ? 'sell' : 'buy'
+    void trackEvent({ name: 'quick_trade_opened', side })
+    router.push({ pathname: '/trade', params: { id: team.id, side } })
+  }
   return (
     <Link href={{ pathname: '/team/[id]', params: { id: team.id } }} asChild>
       <Pressable
@@ -46,6 +55,15 @@ export function TeamRow({
             ? 'unchanged'
             : `${team.changePct > 0 ? 'up' : 'down'} ${formatPercent(Math.abs(team.changePct), { signed: false })}`
         }, open team`}
+        accessibilityHint={`Long press to ${sellOnly ? 'sell' : 'buy'}`}
+        accessibilityActions={[
+          { name: 'longpress', label: sellOnly ? 'Sell' : 'Buy' },
+        ]}
+        onAccessibilityAction={(e) => {
+          if (e.nativeEvent.actionName === 'longpress') quickTrade()
+        }}
+        onLongPress={quickTrade}
+        delayLongPress={350}
         style={{
           flexDirection: 'row',
           alignItems: 'center',

@@ -122,7 +122,12 @@ export function PlayerRow({
             minHeight: 44,
           }}
         >
-          <Avatar name={username} avatarKey={avatarKey} size={40} />
+          <Avatar
+            name={username}
+            avatarKey={avatarKey}
+            userId={userId}
+            size={40}
+          />
           <View style={{ flex: 1 }}>
             <Text variant="label" weight="600" numberOfLines={1}>
               {username}

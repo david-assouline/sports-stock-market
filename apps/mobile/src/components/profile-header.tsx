@@ -58,6 +58,7 @@ export function ProfileHeader() {
   return (
     <View style={{ gap: 16 }}>
       <PlayerHeader
+        userId={session?.user.id}
         name={profile?.username ?? ' '}
         avatarKey={profile?.avatar_key}
         meta={playerMeta(me?.joinedAt, me?.rank)}

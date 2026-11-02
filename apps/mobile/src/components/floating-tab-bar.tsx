@@ -1,7 +1,10 @@
 import * as Haptics from 'expo-haptics'
 import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui'
 import { Pressable, View } from 'react-native'
-import Animated, { LinearTransition } from 'react-native-reanimated'
+import Animated, {
+  LinearTransition,
+  useReducedMotion,
+} from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Icon, type IconName } from '@/components/icon'
@@ -42,6 +45,7 @@ function TabButton({
 }: TabButtonProps) {
   const { c, mode } = useTheme()
   const idle = mode === 'light' ? '#8D93A3' : '#5D6270'
+  const reduceMotion = useReducedMotion()
 
   return (
     <Pressable
@@ -56,7 +60,11 @@ function TabButton({
       }}
     >
       <Animated.View
-        layout={LinearTransition.springify().damping(18).stiffness(220)}
+        layout={
+          reduceMotion
+            ? undefined
+            : LinearTransition.springify().damping(18).stiffness(220)
+        }
         style={{
           height: 48,
           minWidth: 48,
@@ -92,7 +100,8 @@ export function FloatingTabBar() {
   const { session } = useAuth()
   // Home is the portfolio, so guests start on Market without it.
   const tabs = TABS.filter(
-    (tab) => tab.name !== 'shop' && (session || tab.name !== 'index')
+    // Home and the Shop need an account; guests start on Market.
+    (tab) => session || (tab.name !== 'index' && tab.name !== 'shop')
   )
 
   return (

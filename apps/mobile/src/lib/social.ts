@@ -733,3 +733,51 @@ export function timeAgo(iso: string, now = Date.now()): string {
     day: 'numeric',
   })
 }
+
+export interface RankNeighbor {
+  myRank: number
+  players: number
+  /** The player to pass next, or null at #1. */
+  next: {
+    userId: string
+    username: string
+    rank: number
+    coinsToPass: number
+    isFollowing: boolean
+  } | null
+}
+
+/** This week's rank and the player just ahead (a friend if one is close). */
+export function useRankNeighbor(enabled = true) {
+  return useQuery(
+    'rank-neighbor',
+    async (): Promise<RankNeighbor | null> => {
+      const rows = (await unwrap(supabase.rpc('get_rank_neighbor'))) as {
+        my_rank: number | string
+        players: number | string
+        user_id: string | null
+        username: string | null
+        their_rank: number | string | null
+        coins_to_pass: number | string | null
+        is_following: boolean
+      }[]
+      const r = rows[0]
+      if (!r) return null
+      return {
+        myRank: n(r.my_rank),
+        players: n(r.players),
+        next:
+          r.user_id && r.coins_to_pass !== null
+            ? {
+                userId: r.user_id,
+                username: playerName(r.username),
+                rank: n(r.their_rank),
+                coinsToPass: n(r.coins_to_pass),
+                isFollowing: r.is_following,
+              }
+            : null,
+      }
+    },
+    enabled
+  )
+}

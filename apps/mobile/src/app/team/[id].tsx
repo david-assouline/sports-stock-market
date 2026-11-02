@@ -2,6 +2,7 @@ import {
   accessibleTeamColor,
   accessibleChartColor,
   canBuyAt,
+  coinsLabel,
   CHAMPION_PAYOUT_PER_SHARE,
   formatCoinsText,
   formatOdds,
@@ -22,11 +23,13 @@ import { StatusBar } from 'expo-status-bar'
 import { Coins } from '@/components/coin'
 import { ActivityLinks } from '@/components/activity-links'
 import { TeamGameCard } from '@/components/team-game'
+import { TeamSeriesLink } from '@/components/playoff-links'
 import { TeamHolders } from '@/components/team-holders'
 import { PriceAlertCard, WatchStar } from '@/components/watch-controls'
 import { Icon } from '@/components/icon'
 import { LineChart } from '@/components/line-chart'
 import { PriceChart } from '@/components/price-chart'
+import { RangeChips } from '@/components/range-chips'
 import {
   CardHeadline,
   CardSparkline,
@@ -37,23 +40,32 @@ import { TeamTile } from '@/components/team-tile'
 import { Text } from '@/components/text'
 import { ChangeChip, StateNote } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
+import {
+  CHART_RANGES,
+  type ChartRange,
+  withCurrentValue,
+} from '@/lib/chart-range'
 import { useRecordQuest } from '@/lib/game'
-import { useMarket, usePortfolio, useTeamHistory } from '@/lib/queries'
+import {
+  MIN_BUYERS_SHOWN,
+  useMarket,
+  usePortfolio,
+  useTeamBuyersToday,
+  useTeamHistory,
+} from '@/lib/queries'
 import { useWatchlist } from '@/lib/watchlist'
 import { useTheme } from '@/theme/theme'
 
-const RANGES = [
-  { label: '1W', days: 7 },
-  { label: '1M', days: 30 },
-  { label: '3M', days: 90 },
-] as const
+// get_team_history keeps a year; "All" asks for all of it.
+const ALL_DAYS = 365
+const rangeDays = (r: ChartRange) => r.days ?? ALL_DAYS
 
 export default function TeamScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const { c } = useTheme()
   const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
-  const [range, setRange] = useState<(typeof RANGES)[number]>(RANGES[0])
+  const [range, setRange] = useState<ChartRange>(CHART_RANGES[0]!)
   const card = useShareCard('position')
 
   const { session } = useAuth()
@@ -67,12 +79,14 @@ export default function TeamScreen() {
   const portfolio = usePortfolio()
   const market = useMarket(guest)
   const teams = guest ? market : portfolio
-  const history = useTeamHistory(id, range.days)
+  const history = useTeamHistory(id, rangeDays(range))
+  const buyers = useTeamBuyersToday(id)
   // A quiet week has no rows; fall back to the longest range rather than an
   // empty chart.
-  const quiet = !!history.data && history.data.length === 0 && range.days < 90
-  const longest = useTeamHistory(quiet ? id : undefined, 90)
-  const shown = quiet ? RANGES[RANGES.length - 1]! : range
+  const quiet =
+    !!history.data && history.data.length === 0 && range.days !== null
+  const longest = useTeamHistory(quiet ? id : undefined, ALL_DAYS)
+  const shown = quiet ? CHART_RANGES[CHART_RANGES.length - 1]! : range
 
   const holding = portfolio.data?.holdings.find((h) => h.teamId === id)
   const team =
@@ -100,10 +114,10 @@ export default function TeamScreen() {
     )
   }
 
-  const series = withCurrentPrice(
+  const series = withCurrentValue(
     quiet ? longest.data : history.data,
     team.price,
-    shown.days
+    rangeDays(shown)
   )
   const points = series?.map((p) => p.price) ?? team.sparkline
   const watch = watchlist.data?.get(team.id)
@@ -193,6 +207,11 @@ export default function TeamScreen() {
               </Text>
             ) : null}
           </View>
+          {(buyers.data ?? 0) >= MIN_BUYERS_SHOWN ? (
+            <Text variant="caption" weight="600" color="#FFFFFF">
+              {buyers.data} players bought today
+            </Text>
+          ) : null}
         </View>
 
         <View style={{ padding: 22, gap: 16 }}>
@@ -218,7 +237,7 @@ export default function TeamScreen() {
               width={width - 44}
               height={200}
               color={accessibleChartColor(tint, c.bg)}
-              showTime={shown.days <= 7}
+              showTime={rangeDays(shown) <= 7}
             />
           ) : points.length > 1 ? (
             // Market sparkline until the dated history arrives.
@@ -227,6 +246,7 @@ export default function TeamScreen() {
               width={width - 44}
               height={200}
               color={accessibleChartColor(tint, c.bg)}
+              accessibilityLabel={`Recent price chart, now ${coinsLabel(team.price)}`}
             />
           ) : (
             <StateNote
@@ -234,35 +254,12 @@ export default function TeamScreen() {
               empty={history.error ? undefined : 'No price history yet.'}
             />
           )}
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            {RANGES.map((r) => (
-              <Pressable
-                key={r.label}
-                accessibilityRole="button"
-                accessibilityState={{ selected: r.label === shown.label }}
-                onPress={() => setRange(r)}
-                // 36pt chip, 44pt touch target.
-                hitSlop={{ top: 4, bottom: 4 }}
-                style={{
-                  minWidth: 56,
-                  minHeight: 36,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  borderRadius: radius.chip,
-                  backgroundColor:
-                    r.label === shown.label ? tint : 'transparent',
-                }}
-              >
-                <Text
-                  variant="mono"
-                  weight="700"
-                  color={r.label === shown.label ? '#FFFFFF' : c.text3}
-                >
-                  {r.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
+          <RangeChips
+            ranges={CHART_RANGES}
+            value={shown.label}
+            onChange={setRange}
+            tint={tint}
+          />
 
           {!team.isLocked && !canBuyAt(team.price) ? (
             <View
@@ -335,6 +332,7 @@ export default function TeamScreen() {
               <TeamGameCard teamId={team.id} />
             </>
           )}
+          <TeamSeriesLink teamId={team.id} league={team.league} />
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Coins
@@ -563,28 +561,4 @@ function Stat({
       )}
     </View>
   )
-}
-
-/**
- * End the line at today's price so a quiet stretch still draws, and give a
- * team with no rows at all a flat line instead of an empty chart.
- */
-function withCurrentPrice(
-  rows: { t: number; price: number }[] | undefined,
-  price: number,
-  days: number
-) {
-  if (!rows) return null
-  const now = Date.now()
-  const last = rows[rows.length - 1]
-  if (rows.length === 0)
-    return [
-      { t: now - days * 86_400_000, price },
-      { t: now, price },
-    ]
-  return last && last.price === price && now - last.t < 3_600_000
-    ? rows.length > 1
-      ? rows
-      : [{ t: now - days * 86_400_000, price }, ...rows]
-    : [...rows, { t: now, price }]
 }

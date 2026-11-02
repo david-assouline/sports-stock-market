@@ -21,11 +21,16 @@ Notifications.setNotificationHandler({
 
 const PATHS = new Set(['/', '/ranks', '/activity?kind=seasons', '/recap'])
 
-/** Only routes we send ourselves: Home, Ranks, season results, the weekly recap or a team page. */
+/**
+ * Only routes we send ourselves: Home, Ranks, season results, the weekly
+ * recap, a team page or a season's Wrapped.
+ */
 function safePath(value: unknown): Href | null {
   if (typeof value !== 'string') return null
   if (PATHS.has(value)) return value as Href
-  return /^\/team\/[0-9a-f-]{36}$/i.test(value) ? (value as Href) : null
+  return /^\/(team|wrapped)\/[0-9a-f-]{36}$/i.test(value)
+    ? (value as Href)
+    : null
 }
 
 async function ensureAndroidChannel() {

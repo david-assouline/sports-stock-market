@@ -4,6 +4,7 @@ import { GameProgress } from '@/components/game-progress'
 import { CallItCard } from '@/components/call-it-card'
 import { DraftEntryCard } from '@/components/draft-entry-card'
 import { RecapEntryCard } from '@/components/recap-entry-card'
+import { SeasonBackCard } from '@/components/season-cards'
 import { GiftButton, GiftCard } from '@/components/gift-button'
 import { MyGamesToday } from '@/components/my-games'
 import { StarterPortfolioCard } from '@/components/starter-portfolio-card'
@@ -13,13 +14,20 @@ import { Pressable, useWindowDimensions, View } from 'react-native'
 import { radius } from '@sporty/brand'
 
 import { Coins } from '@/components/coin'
-import { LineChart } from '@/components/line-chart'
+import { PriceChart, type PricePoint } from '@/components/price-chart'
+import { RangeChips } from '@/components/range-chips'
+import { RankStrip } from '@/components/rank-strip'
 import { Logo } from '@/components/logo'
 import { TeamRow } from '@/components/team-row'
 import { Text } from '@/components/text'
 import { PerformanceCard } from '@/components/performance-card'
 import { Screen, StateNote, StreakChip } from '@/components/ui'
-import { usePortfolio, usePortfolioHistory } from '@/lib/queries'
+import { CHART_RANGES, withCurrentValue } from '@/lib/chart-range'
+import {
+  usePortfolio,
+  usePortfolioHistory,
+  usePortfolioPeak,
+} from '@/lib/queries'
 import { useInvestingSummary } from '@/lib/investing'
 import { useTheme } from '@/theme/theme'
 import { useAuth } from '@/lib/auth'
@@ -43,7 +51,11 @@ function HomeScreen() {
   const { c } = useTheme()
   const { width } = useWindowDimensions()
   const portfolio = usePortfolio()
-  const history = usePortfolioHistory()
+  const [range, setRange] = useState(CHART_RANGES[0]!)
+  // The point under the finger while the chart is scrubbed.
+  const [scrub, setScrub] = useState<PricePoint | null>(null)
+  const history = usePortfolioHistory(range.days)
+  const peak = usePortfolioPeak()
   const investing = useInvestingSummary()
   const game = useGame()
   const favorite = useFavoriteTeam()
@@ -71,14 +83,24 @@ function HomeScreen() {
   useEffect(() => {
     if (streak >= 7) void askForReviewAtHighPoint(streak)
   }, [streak])
+  const rows = history.data ?? []
+  // At the high: the game layer's peak is today's value (it updates the peak
+  // on every sync), once there's history to have a high against.
+  const atHigh =
+    !!p && peak.data != null && rows.length >= 2 && p.total >= peak.data - 0.005
   const dayChange = p?.dayChange ?? 0
   // Green is for gains only: a flat day (0.00 once rounded) stays neutral.
   const dayFlat = Math.round(dayChange * 100) === 0
   const up = dayChange > 0
   const dayTone = dayFlat ? c.text3 : up ? c.gain : c.loss
-  const series = [...(history.data ?? []), ...(p ? [p.total] : [])]
+  // Two snapshots make a line; before that the chart is a promise.
+  const series =
+    p && rows.length >= 2
+      ? withCurrentValue(rows, p.total, range.days ?? 0)
+      : null
   // The chart is colored by its own period change, not just today's.
-  const chartChange = (series[series.length - 1] ?? 0) - (series[0] ?? 0)
+  const chartChange =
+    (series?.[series.length - 1]?.price ?? 0) - (series?.[0]?.price ?? 0)
   const chartTone =
     Math.round(chartChange * 100) === 0
       ? c.text3
@@ -98,6 +120,7 @@ function HomeScreen() {
         Promise.all([
           portfolio.refresh(),
           history.refresh(),
+          peak.refresh(),
           investing.refresh(),
           game.refresh(true),
           activity.refresh(),
@@ -156,36 +179,75 @@ function HomeScreen() {
       ) : (
         <>
           <View style={{ gap: 2 }}>
-            <Text variant="overline" color={c.text3}>
-              Portfolio
-            </Text>
-            <Coins value={p.total} variant="hero" decimals={2} />
             <View
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
             >
-              {dayFlat ? null : (
-                <Text variant="label" color={dayTone}>
-                  {up ? '▲' : '▼'}
-                </Text>
-              )}
-              <Coins
-                value={Math.abs(p.dayChange)}
-                variant="label"
-                color={dayTone}
-                decimals={2}
-              />
-              <Text variant="label" color={dayTone}>
-                ({Math.abs(p.dayChangePct).toFixed(2)}%) today
+              <Text variant="overline" color={c.text3}>
+                Portfolio
               </Text>
+              {atHigh ? (
+                // Faded, not removed, while scrubbing so the hero doesn't jump.
+                <View
+                  accessible={!scrub}
+                  accessibilityLabel="At your all-time high"
+                  style={{
+                    opacity: scrub ? 0 : 1,
+                    paddingHorizontal: 8,
+                    paddingVertical: 2,
+                    borderRadius: radius.pill,
+                    backgroundColor: c.surface,
+                  }}
+                >
+                  <Text variant="caption" weight="700">
+                    New high
+                  </Text>
+                </View>
+              ) : null}
             </View>
+            <Coins
+              value={scrub ? scrub.price : p.total}
+              variant="hero"
+              decimals={2}
+            />
+            {scrub ? (
+              <Text variant="label" color={c.text3}>
+                {new Date(scrub.t).toLocaleDateString('en-US', {
+                  weekday: 'short',
+                  month: 'short',
+                  day: 'numeric',
+                })}
+              </Text>
+            ) : (
+              <View
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}
+              >
+                {dayFlat ? null : (
+                  <Text variant="label" color={dayTone}>
+                    {up ? '▲' : '▼'}
+                  </Text>
+                )}
+                <Coins
+                  value={Math.abs(p.dayChange)}
+                  variant="label"
+                  color={dayTone}
+                  decimals={2}
+                />
+                <Text variant="label" color={dayTone}>
+                  ({Math.abs(p.dayChangePct).toFixed(2)}%) today
+                </Text>
+              </View>
+            )}
           </View>
 
-          {series.length > 2 ? (
-            <LineChart
+          {series ? (
+            <PriceChart
               data={series}
               width={width - 44}
-              height={130}
+              height={150}
               color={chartTone}
+              label="Portfolio"
+              bare
+              onSelect={setScrub}
             />
           ) : (
             <View
@@ -199,10 +261,25 @@ function HomeScreen() {
               }}
             >
               <Text variant="caption" color={c.text3} align="center">
-                Your chart starts tomorrow.
+                {history.loading
+                  ? ' '
+                  : range.days === null || rows.length > 0
+                    ? 'Your chart starts tomorrow.'
+                    : 'No snapshots in this range yet.'}
               </Text>
             </View>
           )}
+          <RangeChips
+            ranges={CHART_RANGES}
+            value={range.label}
+            onChange={(r) => {
+              setRange(r)
+              setScrub(null)
+            }}
+            tint={c.ink}
+            onTint={c.onInk}
+          />
+          <RankStrip />
         </>
       )}
 
@@ -237,6 +314,7 @@ function HomeScreen() {
       ) : null}
       <CallItCard />
       <RecapEntryCard />
+      <SeasonBackCard />
       <DraftEntryCard />
       {p ? (
         <MyGamesToday

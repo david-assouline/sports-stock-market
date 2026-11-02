@@ -74,6 +74,7 @@ export function TeamHolders({ teamId }: { teamId: string }) {
             <Avatar
               name={holder.username}
               avatarKey={holder.avatarKey}
+              userId={holder.userId}
               size={36}
             />
             <View style={{ flex: 1, gap: 3 }}>

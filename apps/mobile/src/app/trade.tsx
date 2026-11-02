@@ -3,6 +3,7 @@ import {
   accessibleTeamColor,
   canBuyAt,
   CHAMPION_PAYOUT_PER_SHARE,
+  coinsLabel,
   formatCoinsText,
   formatOdds,
   MIN_BUY_PRICE,
@@ -11,10 +12,12 @@ import {
   sportName,
   unrealizedPnl,
 } from '@sporty/brand'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Haptics from 'expo-haptics'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Animated, Pressable, View } from 'react-native'
+import { useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/form'
@@ -27,16 +30,25 @@ import { TradeLockNote } from '@/components/lock-chip'
 import { TeamTile } from '@/components/team-tile'
 import { CardHeadline, ShareCard, useShareCard } from '@/components/share-card'
 import { Text } from '@/components/text'
-import { ChangeChip, StateNote } from '@/components/ui'
+import { ChangeChip, Segmented, StateNote } from '@/components/ui'
 import { trade, useMarket, usePortfolio } from '@/lib/queries'
 import { useGame } from '@/lib/game'
 import { askForReviewAtHighPoint } from '@/lib/review-prompt'
 import { trackEvent } from '@/lib/analytics'
 import { getAccountOrigin } from '@/lib/guest-origin'
-import { TradeFailure, TradeSubmission } from '@/lib/trade-state'
+import {
+  SPEND_CHOICES,
+  sharesForCoins,
+  TradeFailure,
+  TradeSubmission,
+} from '@/lib/trade-state'
+import { effectConfetti } from '@/lib/cosmetic-look'
+import { useMyEffect } from '@/lib/cosmetics'
 import { useTheme } from '@/theme/theme'
 
 const QUICK = [1, 5, 10] as const
+const MODE_KEY = 'sporty.tradeMode'
+type TradeMode = 'Shares' | 'Coins'
 
 export default function TradeSheet() {
   const {
@@ -67,6 +79,20 @@ export default function TradeSheet() {
   }, [guest, isBuy, id])
   const game = useGame()
   const [qty, setQty] = useState(() => tradeQuantity(initialQty))
+  const effect = useMyEffect()
+  // Buying can be sized in shares or in coins; the last choice is kept.
+  const [mode, setMode] = useState<TradeMode>('Shares')
+  useEffect(() => {
+    void AsyncStorage.getItem(MODE_KEY)
+      .then((v) => {
+        if (v === 'Coins') setMode('Coins')
+      })
+      .catch(() => {})
+  }, [])
+  const chooseMode = (m: TradeMode) => {
+    setMode(m)
+    void AsyncStorage.setItem(MODE_KEY, m).catch(() => {})
+  }
   const submission = useRef(new TradeSubmission())
   const [uncertain, setUncertain] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -109,6 +135,7 @@ export default function TradeSheet() {
     0,
     Math.min(500, isBuy ? Math.floor(data.balance / team.price) : owned)
   )
+  const byCoins = isBuy && mode === 'Coins'
   const total = Math.round(team.price * qty * 100) / 100
   const balanceAfter = isBuy ? data.balance - total : data.balance + total
   const saleCost =
@@ -278,7 +305,12 @@ export default function TradeSheet() {
         >
           {won ? (
             <Confetti
-              colors={[tint, team.secondaryColor ?? c.gain, c.gain, c.text3]}
+              {...effectConfetti(effect, [
+                tint,
+                team.secondaryColor ?? c.gain,
+                c.gain,
+                c.text3,
+              ])}
             />
           ) : null}
           <TeamTile
@@ -429,6 +461,14 @@ export default function TradeSheet() {
           Create a free account to buy. Nothing to deposit or withdraw.
         </Text>
       ) : null}
+      {isBuy ? (
+        <Segmented
+          options={['Shares', 'Coins'] as const}
+          value={byCoins ? 'Coins' : 'Shares'}
+          onChange={chooseMode}
+          accessibilityLabel={(m) => `Buy by ${m.toLowerCase()}`}
+        />
+      ) : null}
       <View
         style={{
           flexDirection: 'row',
@@ -437,37 +477,86 @@ export default function TradeSheet() {
         }}
       >
         <Stepper label="Fewer shares" text="−" onPress={() => set(qty - 1)} />
-        <View style={{ alignItems: 'center' }}>
-          <Text
-            testID="trade-quantity"
-            variant="display"
-            style={{ fontSize: 72, lineHeight: 76 }}
-            accessibilityLabel={`${qty} shares`}
-          >
-            {qty}
-          </Text>
+        <View
+          style={{
+            flexGrow: 1,
+            flexShrink: 1,
+            flexBasis: 0,
+            alignItems: 'center',
+          }}
+        >
+          {byCoins ? (
+            // Four-figure amounts drop a size so they fit between the steppers.
+            <Coins
+              value={total}
+              variant={total < 1000 ? 'hero' : 'title'}
+              decimals={2}
+            />
+          ) : (
+            <Text
+              testID="trade-quantity"
+              variant="display"
+              style={{ fontSize: 72, lineHeight: 76 }}
+              accessibilityLabel={`${qty} shares`}
+            >
+              {qty}
+            </Text>
+          )}
           <Text variant="caption" color={c.text3}>
-            shares
+            {byCoins ? `= ${qty} ${qty === 1 ? 'share' : 'shares'}` : 'shares'}
           </Text>
         </View>
         <Stepper label="More shares" text="+" onPress={() => set(qty + 1)} />
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {QUICK.map((q) => (
-          <Chip
-            key={q}
-            label={String(q)}
-            active={qty === q}
-            onPress={() => set(q)}
-          />
-        ))}
+        {byCoins
+          ? SPEND_CHOICES.map((coins) => {
+              const n = sharesForCoins(coins, team.price, maxQty)
+              return (
+                <Chip
+                  key={coins}
+                  label=""
+                  coins={coins}
+                  accessibilityLabel={`Spend up to ${coinsLabel(coins)}`}
+                  active={n > 0 && qty === n}
+                  disabled={n === 0}
+                  onPress={() => set(n)}
+                />
+              )
+            })
+          : QUICK.map((q) => (
+              <Chip
+                key={q}
+                label={String(q)}
+                active={qty === q}
+                onPress={() => set(q)}
+              />
+            ))}
         <Chip
           label="Max"
           active={qty === maxQty && maxQty > 0}
           onPress={() => set(maxQty)}
         />
       </View>
+
+      {isBuy ? (
+        // What the buy is for, said big: the payout if they win it all.
+        <View style={{ alignItems: 'center', gap: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Text variant="headline">Pays</Text>
+            <Coins
+              value={qty * CHAMPION_PAYOUT_PER_SHARE}
+              variant="headline"
+              decimals={0}
+            />
+            <Text variant="headline">if they win</Text>
+          </View>
+          <Text variant="caption" color={c.text3}>
+            {formatOdds(team.probability)} championship odds
+          </Text>
+        </View>
+      ) : null}
 
       <View
         style={{
@@ -479,12 +568,6 @@ export default function TradeSheet() {
       >
         <Row label={isBuy ? 'Cost' : 'You receive'} value={total} />
         <Row label="Available after" value={balanceAfter} />
-        {isBuy ? (
-          <Row
-            label={`If they win (${formatOdds(team.probability)} odds)`}
-            value={qty * CHAMPION_PAYOUT_PER_SHARE}
-          />
-        ) : null}
         {!isBuy && holding && qty <= owned ? (
           <View style={{ gap: 4 }}>
             <Text variant="overline" color={c.text3}>
@@ -670,16 +753,25 @@ function Chip({
   label,
   active,
   onPress,
+  disabled = false,
+  accessibilityLabel,
+  coins,
 }: {
   label: string
+  /** Shown as a coin amount (with the glyph) instead of the label. */
+  coins?: number
   active: boolean
   onPress: () => void
+  disabled?: boolean
+  accessibilityLabel?: string
 }) {
   const { c } = useTheme()
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected: active }}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ selected: active, disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={{
         flex: 1,
@@ -688,11 +780,23 @@ function Chip({
         alignItems: 'center',
         justifyContent: 'center',
         backgroundColor: active ? c.ink : c.surface,
+        opacity: disabled ? 0.4 : 1,
       }}
     >
-      <Text variant="label" weight="600" color={active ? c.onInk : c.text}>
-        {label}
-      </Text>
+      {coins !== undefined ? (
+        <Coins
+          value={coins}
+          variant="label"
+          weight="600"
+          decimals={0}
+          color={active ? c.onInk : c.text}
+          coinColor={active ? c.onInk : undefined}
+        />
+      ) : (
+        <Text variant="label" weight="600" color={active ? c.onInk : c.text}>
+          {label}
+        </Text>
+      )}
     </Pressable>
   )
 }
@@ -728,16 +832,25 @@ const CONFETTI = [
 ] as const
 
 /** Static team-colored confetti that pops in once around the crest. */
-function Confetti({ colors }: { colors: string[] }) {
-  const [pop] = useState(() => new Animated.Value(0))
+function Confetti({
+  colors,
+  double = false,
+}: {
+  colors: string[]
+  /** The Shop's Big burst: a second, wider ring of pieces. */
+  double?: boolean
+}) {
+  const reduceMotion = useReducedMotion()
+  const [pop] = useState(() => new Animated.Value(reduceMotion ? 1 : 0))
   useEffect(() => {
+    if (reduceMotion) return
     Animated.spring(pop, {
       toValue: 1,
       friction: 5,
       tension: 80,
       useNativeDriver: true,
     }).start()
-  }, [pop])
+  }, [pop, reduceMotion])
 
   return (
     <View
@@ -746,7 +859,18 @@ function Confetti({ colors }: { colors: string[] }) {
       importantForAccessibility="no-hide-descendants"
       style={{ position: 'absolute', left: '50%', top: '50%' }}
     >
-      {CONFETTI.map((p, i) => (
+      {(double
+        ? [
+            ...CONFETTI,
+            ...CONFETTI.map((p) => ({
+              ...p,
+              x: p.x * 1.5,
+              y: p.y * 1.6,
+              r: -p.r,
+            })),
+          ]
+        : CONFETTI
+      ).map((p, i) => (
         <Animated.View
           key={i}
           style={{

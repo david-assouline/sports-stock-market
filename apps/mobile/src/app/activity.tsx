@@ -1,5 +1,5 @@
 import { formatPercent, radius, sportEmoji } from '@sporty/brand'
-import { useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useMemo, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { Coin, Coins } from '@/components/coin'
@@ -222,15 +222,21 @@ function SeasonWinner({
   const { c } = useTheme()
   const team = lookup(null, s.champion_name, s.sport)
   return (
-    <View
-      style={{
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${s.champion_name}, ${s.season_year} champions. See your season`}
+      onPress={() =>
+        router.push({ pathname: '/wrapped/[id]', params: { id: s.id } })
+      }
+      style={({ pressed }) => ({
         backgroundColor: c.surface,
         borderRadius: radius.card,
         padding: 16,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
-      }}
+        opacity: pressed ? 0.85 : 1,
+      })}
     >
       <Crest team={team} name={s.champion_name} />
       <View style={{ flex: 1, gap: 2 }}>
@@ -252,7 +258,7 @@ function SeasonWinner({
           per share
         </Text>
       </View>
-    </View>
+    </Pressable>
   )
 }
 
@@ -266,6 +272,7 @@ const TYPE_LABELS: Record<string, string> = {
   DEPOSIT: 'Coins added',
   BONUS: 'Reward',
   WITHDRAWAL: 'Coins used',
+  PURCHASE: 'Shop purchase',
 }
 
 function Entry({

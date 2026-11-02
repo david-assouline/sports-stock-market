@@ -74,7 +74,26 @@ export function MyGamesToday({
 
   return (
     <View style={{ gap: 10 }}>
-      <Text variant="headline">Your teams play</Text>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Text variant="headline">Your teams play</Text>
+        <Link href="/gameday" asChild>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="All of today's games"
+            style={{ minHeight: 44, justifyContent: 'center' }}
+          >
+            <Text variant="caption" weight="700">
+              All games →
+            </Text>
+          </Pressable>
+        </Link>
+      </View>
       {rows.map(({ game, mine }) => {
         const opponent =
           game.home_team === mine.team.fullName

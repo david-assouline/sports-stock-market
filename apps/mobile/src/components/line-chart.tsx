@@ -8,6 +8,8 @@ interface LineChartProps {
   /** Dashed reference line (period open). Defaults to the first value. */
   baseline?: number
   baselineColor?: string
+  /** Spoken summary; without one the chart is decoration and hidden. */
+  accessibilityLabel?: string
 }
 
 /** Brand chart: one line, dashed baseline, end dot. No gradient fills. */
@@ -18,6 +20,7 @@ export function LineChart({
   color,
   baseline,
   baselineColor,
+  accessibilityLabel,
 }: LineChartProps) {
   if (data.length < 2) return null
   const pad = 6
@@ -39,8 +42,16 @@ export function LineChart({
     <Svg
       width={width}
       height={height}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...(accessibilityLabel
+        ? {
+            accessible: true,
+            accessibilityRole: 'image' as const,
+            accessibilityLabel,
+          }
+        : {
+            accessibilityElementsHidden: true,
+            importantForAccessibility: 'no-hide-descendants' as const,
+          })}
     >
       <Line
         x1={0}

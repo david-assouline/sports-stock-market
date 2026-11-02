@@ -2,6 +2,7 @@ import { radius } from '@sporty/brand'
 import { router } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { Animated, Pressable, View } from 'react-native'
+import { useReducedMotion } from 'react-native-reanimated'
 
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
@@ -14,11 +15,12 @@ export function GiftButton() {
   const { giftCount, openGifts } = useGame()
   // Bump the box when a claimed gift lands in it.
   const [bump] = useState(() => new Animated.Value(0))
+  const reduceMotion = useReducedMotion()
   const last = useRef(giftCount)
   useEffect(() => {
     const grew = giftCount > last.current
     last.current = giftCount
-    if (!grew) return
+    if (!grew || reduceMotion) return
     bump.setValue(1)
     Animated.spring(bump, {
       toValue: 0,
@@ -26,7 +28,7 @@ export function GiftButton() {
       tension: 120,
       useNativeDriver: true,
     }).start()
-  }, [giftCount, bump])
+  }, [giftCount, bump, reduceMotion])
   const scale = bump.interpolate({ inputRange: [0, 1], outputRange: [1, 1.35] })
   const label =
     giftCount === 0

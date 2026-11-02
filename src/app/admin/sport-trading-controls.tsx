@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { sportName } from '@sporty/brand'
-import { setSportTrading } from './actions'
+import { setSportReturn, setSportTrading } from './actions'
 import type { Sport } from '@/lib/supabase/types'
 import { Button } from '@/components/ui/button'
 
@@ -12,6 +12,8 @@ export type SportTradingState = {
   is_active: boolean
   trading_closed_at: string | null
   trading_closed_reason: string | null
+  returns_on: string | null
+  returns_label: string | null
 }
 
 /**
@@ -42,6 +44,24 @@ export function SportTradingControls({
     })
   }
 
+  function saveReturn(sport: Sport, form: FormData) {
+    const on = String(form.get('returns_on') ?? '').trim()
+    const label = String(form.get('returns_label') ?? '').trim()
+    setError(null)
+    startTransition(async () => {
+      try {
+        await setSportReturn({
+          sport,
+          returnsOn: on || null,
+          returnsLabel: label || null,
+        })
+        router.refresh()
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not save the date')
+      }
+    })
+  }
+
   return (
     <section className="overflow-hidden rounded-xl bg-surface">
       <div className="border-b border-border p-5">
@@ -67,6 +87,37 @@ export function SportTradingControls({
                     {!s.is_active ? 'Off season' : closed ? 'Closed' : 'Open'}
                   </span>
                 </div>
+                {!s.is_active && (
+                  <form
+                    className="flex flex-wrap items-center gap-2 pt-2"
+                    action={(form) => saveReturn(s.sport, form)}
+                  >
+                    <label className="text-xs text-text-3">
+                      Back on{' '}
+                      <input
+                        type="date"
+                        name="returns_on"
+                        defaultValue={s.returns_on ?? ''}
+                        className="rounded border border-border bg-transparent px-2 py-1 text-xs"
+                      />
+                    </label>
+                    <input
+                      name="returns_label"
+                      placeholder="Opening Day"
+                      maxLength={40}
+                      defaultValue={s.returns_label ?? ''}
+                      className="w-32 rounded border border-border bg-transparent px-2 py-1 text-xs"
+                    />
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      size="sm"
+                      disabled={isPending}
+                    >
+                      Save
+                    </Button>
+                  </form>
+                )}
                 {closed && (
                   <div className="text-xs text-text-3">
                     Since{' '}

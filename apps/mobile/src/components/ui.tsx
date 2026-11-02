@@ -16,6 +16,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTabBarClearance } from '@/components/floating-tab-bar'
 import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
+import { flairBadge, frameColor } from '@/lib/cosmetic-look'
+import { useWorn } from '@/lib/cosmetics'
 import { useOptionalGame } from '@/lib/game'
 import { useTheme } from '@/theme/theme'
 
@@ -449,36 +451,71 @@ export function Avatar({
   avatarKey = 'initials',
   size = 40,
   ring,
+  userId,
 }: {
   name: string
   avatarKey?: AvatarKey
   size?: number
   /** Trophy ring for first place. */
   ring?: boolean
+  /** Whose avatar: draws the frame and flair they bought in the Shop. */
+  userId?: string
 }) {
   const { c } = useTheme()
+  const worn = useWorn(userId)
+  const frame = ring ? c.trophy : frameColor(worn.frame, worn.color)
+  const flair = flairBadge(worn.flair, worn.ticker)
+  const badge = Math.max(16, Math.round(size * 0.42))
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: c.surface2,
-        borderWidth: ring ? 3 : 0,
-        borderColor: c.trophy,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text
-        variant="label"
-        weight="800"
-        color={c.text2}
-        style={{ fontSize: size * 0.4, lineHeight: size * 0.5 }}
+    <View style={{ width: size, height: size }}>
+      <View
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: c.surface2,
+          borderWidth: frame ? Math.max(2, Math.round(size / 16)) : 0,
+          borderColor: frame ?? undefined,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
       >
-        {AVATARS[knownAvatar(avatarKey)] ||
-          (name || '?').slice(0, 1).toUpperCase()}
-      </Text>
+        <Text
+          variant="label"
+          weight="800"
+          color={c.text2}
+          style={{ fontSize: size * 0.4, lineHeight: size * 0.5 }}
+        >
+          {AVATARS[knownAvatar(avatarKey)] ||
+            (name || '?').slice(0, 1).toUpperCase()}
+        </Text>
+      </View>
+      {flair ? (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            position: 'absolute',
+            right: -badge * 0.2,
+            bottom: -badge * 0.15,
+            minWidth: badge,
+            height: badge,
+            paddingHorizontal: 'ticker' in flair ? 4 : 0,
+            borderRadius: badge / 2,
+            backgroundColor: 'ticker' in flair ? (worn.color ?? c.ink) : c.bg,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text
+            weight="800"
+            color="#FFFFFF"
+            style={{ fontSize: badge * 0.55, lineHeight: badge * 0.75 }}
+          >
+            {'ticker' in flair ? flair.ticker : flair.emoji}
+          </Text>
+        </View>
+      ) : null}
     </View>
   )
 }

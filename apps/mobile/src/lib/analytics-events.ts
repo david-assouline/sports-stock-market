@@ -11,7 +11,7 @@ export type AnalyticsEvent =
   /** Watchlist: a team starred or unstarred, an alert price saved. */
   | { name: 'team_watched' | 'team_unwatched' | 'price_alert_set' }
   /** The weekly recap screen was opened. */
-  | { name: 'recap_viewed' }
+  | { name: 'recap_viewed' | 'wrapped_viewed' }
   /** Private groups: one created, its invite shared, or one joined. */
   | { name: 'group_created' | 'group_shared' }
   | { name: 'group_joined'; source: 'link' | 'code' }
@@ -29,6 +29,13 @@ export type AnalyticsEvent =
     }
   | { name: 'onboarding_save'; outcome: 'started' | 'error' }
   | { name: 'trade_attempt'; side: 'buy' | 'sell' }
+  | { name: 'quick_trade_opened'; side: 'buy' | 'sell' }
+  | { name: 'push_setting_changed'; setting: string; on: boolean }
+  | { name: 'season_reminder_set'; sport: string }
+  | { name: 'duel_challenged' }
+  | { name: 'shop_purchase'; item: string }
+  | { name: 'cosmetic_worn'; kind: string; on: boolean }
+  | { name: 'duel_answered'; accepted: boolean }
   | { name: 'trade_failed'; outcome: 'rejected' | 'unknown' }
   | { name: 'login'; method: AuthMethod }
   /** Account finished onboarding: the moment a new player exists. */
@@ -94,7 +101,8 @@ export type AnalyticsEvent =
 /** What sent a guest to sign-in. */
 export type SignupTrigger = 'trade' | 'holders' | 'gate' | 'gift'
 
-export type ShareCardKind = 'sale' | 'rank' | 'position' | 'draft' | 'recap'
+export type ShareCardKind =
+  'sale' | 'rank' | 'position' | 'draft' | 'recap' | 'wrapped'
 
 type Params = Record<string, string | number>
 
@@ -169,6 +177,7 @@ export function eventParams(event: AnalyticsEvent): Params {
     case 'team_unwatched':
     case 'price_alert_set':
     case 'recap_viewed':
+    case 'wrapped_viewed':
     case 'group_created':
     case 'group_shared':
       return {}
@@ -180,7 +189,20 @@ export function eventParams(event: AnalyticsEvent): Params {
     case 'trade_failed':
       return { outcome: event.outcome }
     case 'trade_attempt':
+    case 'quick_trade_opened':
       return { side: event.side }
+    case 'duel_challenged':
+      return {}
+    case 'shop_purchase':
+      return { item: short(event.item) }
+    case 'cosmetic_worn':
+      return { kind: event.kind, on: event.on ? 'yes' : 'no' }
+    case 'duel_answered':
+      return { accepted: event.accepted ? 'yes' : 'no' }
+    case 'season_reminder_set':
+      return { sport: short(event.sport) }
+    case 'push_setting_changed':
+      return { setting: event.setting, on: event.on ? 'yes' : 'no' }
 
     case 'login':
     case 'sign_up':

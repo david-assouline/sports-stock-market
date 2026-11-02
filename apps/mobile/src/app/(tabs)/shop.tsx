@@ -1,43 +1,92 @@
-import { radius } from '@sporty/brand'
-import { View } from 'react-native'
+import { formatCoinsText } from '@sporty/brand'
+import { useState } from 'react'
+import { Alert } from 'react-native'
 
-import { Coin } from '@/components/coin'
-import { Icon } from '@/components/icon'
+import { ShopView } from '@/components/shop-view'
 import { Text } from '@/components/text'
-import { Screen } from '@/components/ui'
+import { Screen, StateNote } from '@/components/ui'
+import { trackEvent } from '@/lib/analytics'
+import { useAuth } from '@/lib/auth'
+import {
+  buyCosmetic,
+  equipCosmetic,
+  refreshWorn,
+  useShop,
+  type ShopItem,
+} from '@/lib/cosmetics'
+import { useFavoriteTeam } from '@/lib/favorite-team'
+import { usePortfolio } from '@/lib/queries'
 import { useTheme } from '@/theme/theme'
 
+/** Cosmetics for Sporty Coins, and the season's pass. */
 export default function ShopScreen() {
-  const { c } = useTheme()
+  const { session } = useAuth()
+  const { setVariant } = useTheme()
+  const shop = useShop(!!session)
+  const portfolio = usePortfolio()
+  const team = useFavoriteTeam()
+  const [busyKey, setBusyKey] = useState<string | null>(null)
+
+  const run = (key: string, work: () => Promise<unknown>) => {
+    setBusyKey(key)
+    work()
+      .then(() => Promise.all([shop.refresh(), portfolio.refresh()]))
+      .catch((e: unknown) =>
+        Alert.alert(
+          'That did not work',
+          e instanceof Error ? e.message : 'Try again.'
+        )
+      )
+      .finally(() => setBusyKey(null))
+  }
+
+  const buy = (key: string, name: string, price: number) =>
+    Alert.alert(
+      `Buy ${name}?`,
+      `It spends ${formatCoinsText(price)} from your balance, which lowers your portfolio.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Buy',
+          onPress: () =>
+            run(key, async () => {
+              await buyCosmetic(key)
+              void trackEvent({ name: 'shop_purchase', item: key })
+            }),
+        },
+      ]
+    )
+
+  const equip = (item: ShopItem, on: boolean) =>
+    run(item.key, async () => {
+      await equipCosmetic(item.kind, on ? item.key : null)
+      if (item.kind === 'theme')
+        setVariant(
+          on && item.key === 'theme-midnight' ? 'midnight' : 'standard'
+        )
+      if (session) refreshWorn(session.user.id)
+      void trackEvent({ name: 'cosmetic_worn', kind: item.kind, on })
+    })
 
   return (
-    <Screen>
+    <Screen refreshing={shop.refreshing} onRefresh={shop.refresh}>
       <Text variant="title" weight="800">
         Shop
       </Text>
-      <View
-        style={{
-          borderRadius: radius.card,
-          backgroundColor: c.surface,
-          padding: 28,
-          gap: 14,
-          alignItems: 'center',
-        }}
-      >
-        <Icon name="shop" size={40} color={c.text3} />
-        <Text variant="title" weight="800" align="center">
-          Coming soon
-        </Text>
-        <Text variant="body" color={c.text2} align="center">
-          Cosmetics for your profile.
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Coin size={11} color={c.text3} />
-          <Text variant="caption" color={c.text3}>
-            Coming soon.
-          </Text>
-        </View>
-      </View>
+      <StateNote
+        loading={shop.loading}
+        error={shop.error}
+        onRetry={() => void shop.refresh()}
+        retrying={shop.refreshing}
+        stale={shop.data !== undefined}
+      />
+      {shop.data ? (
+        <ShopView
+          shop={shop.data}
+          actions={{ buy, equip, busyKey }}
+          team={team ? { color: team.color, ticker: team.ticker } : null}
+        />
+      ) : null}
     </Screen>
   )
 }

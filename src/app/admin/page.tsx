@@ -97,7 +97,9 @@ export default async function AdminPage() {
     ),
     service
       .from('sport_settings')
-      .select('sport, is_active, trading_closed_at, trading_closed_reason')
+      .select(
+        'sport, is_active, trading_closed_at, trading_closed_reason, returns_on, returns_label'
+      )
       .order('sport'),
     service.rpc('get_activation_funnel', { p_weeks: 8 }),
   ])

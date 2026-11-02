@@ -4,6 +4,7 @@ import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AccessibilityInfo, Animated, Pressable, View } from 'react-native'
+import { useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Icon } from '@/components/icon'
@@ -44,6 +45,7 @@ export function RewardToast({
   const { c } = useTheme()
   const insets = useSafeAreaInsets()
   const [slide] = useState(() => new Animated.Value(0))
+  const reduceMotion = useReducedMotion()
   // Rewards already announced, kept across launches so each shows once.
   const [shown, setShown] = useState<string[] | null>(null)
   const storageKey = `reward-toasts:${uid}`
@@ -116,11 +118,17 @@ export function RewardToast({
     if (announcement) AccessibilityInfo.announceForAccessibility(announcement)
     slide.setValue(0)
     const anim = Animated.sequence([
-      Animated.spring(slide, {
-        toValue: 1,
-        friction: 7,
-        useNativeDriver: true,
-      }),
+      reduceMotion
+        ? Animated.timing(slide, {
+            toValue: 1,
+            duration: 200,
+            useNativeDriver: true,
+          })
+        : Animated.spring(slide, {
+            toValue: 1,
+            friction: 7,
+            useNativeDriver: true,
+          }),
       Animated.delay(SHOW_MS),
       Animated.timing(slide, {
         toValue: 0,
@@ -132,7 +140,7 @@ export function RewardToast({
       if (finished) markShown(toastKey)
     })
     return () => anim.stop()
-  }, [toastKey, announcement, slide, markShown])
+  }, [toastKey, announcement, slide, markShown, reduceMotion])
 
   if (!toast) return null
   return (
@@ -148,7 +156,7 @@ export function RewardToast({
           {
             translateY: slide.interpolate({
               inputRange: [0, 1],
-              outputRange: [-120, 0],
+              outputRange: [reduceMotion ? 0 : -120, 0],
             }),
           },
         ],

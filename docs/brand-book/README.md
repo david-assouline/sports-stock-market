@@ -81,9 +81,11 @@ These came later in the redesign and override the boards where they differ.
 - **Currency name:** Sporty Coins. New players start with 1,000.
 - **Mobile:** logged-in play lives in the Expo app (`apps/mobile`); bottom bar
   is B, the floating pill.
-- **Shop:** marked "Coming soon". The full catalogue is kept in
-  `apps/mobile/src/components/deferred/shop-preview.tsx`. When it ships,
-  redemptions do not lower leaderboard value and there is no per-player limit.
+- **Shop:** cosmetics (frames, flair, sale effects, the Midnight theme) and a
+  seasonal pass, bought with Sporty Coins and never with money. Decided
+  2026-11-01: a purchase spends coins, so it lowers the portfolio and its
+  leaderboard value. There is no per-player limit. The catalogue lives in the
+  `cosmetics` table.
 - **League names:** never shown. Use the sport name (Hockey, Football…) or its
   emoji (🏒 🏈 🏀 ⚾); the shared list is `packages/brand/src/sports.ts`. Boards
   that still show NBA, NHL and so on predate this rule.

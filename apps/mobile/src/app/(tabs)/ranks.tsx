@@ -38,6 +38,7 @@ import { useCanCopyPortfolio } from '@/lib/portfolio-order-rpc'
 import { useTheme } from '@/theme/theme'
 import { GuestGate } from '@/components/guest-gate'
 import { GroupsRow } from '@/components/groups-row'
+import { HeadToHeadCard } from '@/components/head-to-head'
 import { TeamTile } from '@/components/team-tile'
 import { useAuth } from '@/lib/auth'
 
@@ -186,6 +187,7 @@ function RanksScreen() {
         </View>
 
         <GroupsRow />
+        <HeadToHeadCard />
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flex: 1 }}>
@@ -398,6 +400,7 @@ function RanksScreen() {
                   <Avatar
                     name={p.username}
                     avatarKey={p.avatarKey}
+                    userId={p.userId}
                     size={48}
                     ring={isFirst(i)}
                   />
@@ -603,7 +606,12 @@ function RankRow({
             size={32}
           />
         ) : (
-          <Avatar name={p.username} avatarKey={p.avatarKey} size={32} />
+          <Avatar
+            name={p.username}
+            avatarKey={p.avatarKey}
+            userId={p.userId}
+            size={32}
+          />
         )}
         <Text
           variant="label"

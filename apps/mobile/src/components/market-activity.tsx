@@ -128,6 +128,7 @@ function ActivityCard({
             <Avatar
               name={item.username}
               avatarKey={knownAvatar(item.avatarKey)}
+              userId={item.userId}
               size={36}
             />
             <View style={{ flex: 1, gap: 2 }}>
