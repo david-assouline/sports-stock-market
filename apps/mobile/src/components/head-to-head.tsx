@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Alert, Pressable, View } from 'react-native'
 
 import { Button } from '@/components/form'
+import { Icon } from '@/components/icon'
 import { Text } from '@/components/text'
 import { trackEvent } from '@/lib/analytics'
 import {
@@ -20,9 +21,39 @@ import { useTheme } from '@/theme/theme'
 
 /** Ranks: this week's head-to-heads with friends, and last week's results. */
 export function HeadToHeadCard() {
+  const { c } = useTheme()
   const duels = useMyDuels()
   const d = duels.data
-  if (!d || d.duels.length === 0) return null
+  if (!d) return null
+  // Nothing this week or last: say where challenges start.
+  if (d.duels.length === 0)
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Head-to-head. Challenge a friend from their profile. Find players"
+        onPress={() => router.push('/players/search')}
+        style={({ pressed }) => ({
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          padding: 14,
+          borderRadius: radius.card,
+          backgroundColor: c.surface,
+          opacity: pressed ? 0.85 : 1,
+        })}
+      >
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text variant="label" weight="700">
+            Head-to-head
+          </Text>
+          <Text variant="caption" color={c.text2}>
+            Challenge a friend from their profile. One week, biggest % gain
+            wins.
+          </Text>
+        </View>
+        <Icon name="chevron-right" size={18} color={c.text3} />
+      </Pressable>
+    )
   return (
     <HeadToHeadView
       duels={d.duels}

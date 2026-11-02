@@ -84,7 +84,15 @@ export default function ShopScreen() {
         <ShopView
           shop={shop.data}
           actions={{ buy, equip, busyKey }}
-          team={team ? { color: team.color, ticker: team.ticker } : null}
+          team={
+            team
+              ? {
+                  color: team.color,
+                  secondary: team.secondaryColor ?? null,
+                  ticker: team.ticker,
+                }
+              : null
+          }
         />
       ) : null}
     </Screen>

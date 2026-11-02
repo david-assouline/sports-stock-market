@@ -1,5 +1,7 @@
 /** How a worn frame and flair look; unknown keys draw nothing. */
 
+import { contrastRatio } from '@sporty/brand'
+
 const FRAME_COLORS: Record<string, string> = {
   'frame-gold': '#FFD23F',
   'pass-frame-ice': '#8FD3FF',
@@ -11,14 +13,27 @@ const FLAIR_EMOJI: Record<string, string> = {
   'pass-flair-snow': '❄️',
 }
 
-/** The ring color for a frame (the team frame wears the team's color). */
+/** A ring needs 3:1 against the screen to read as a ring. */
+const RING_CONTRAST = 3
+
+/**
+ * The ring color for a frame. The team frame wears the team's color, or its
+ * second color when the first vanishes into the background (black on dark
+ * mode, white on light), or the neutral fallback when both do.
+ */
 export function frameColor(
   frame: string | null,
-  teamColor: string | null
+  team: { color: string | null; secondary?: string | null } | null,
+  background: string,
+  fallback: string
 ): string | null {
   if (!frame) return null
-  if (frame === 'frame-team') return teamColor
-  return FRAME_COLORS[frame] ?? null
+  if (frame !== 'frame-team') return FRAME_COLORS[frame] ?? null
+  const shows = (c: string | null | undefined): c is string =>
+    !!c && contrastRatio(c, background) >= RING_CONTRAST
+  if (shows(team?.color)) return team.color
+  if (shows(team?.secondary)) return team.secondary
+  return fallback
 }
 
 /** An emoji badge, or the favorite team's ticker for the ticker tag. */

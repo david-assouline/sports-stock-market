@@ -36,7 +36,7 @@ export function ShopView({
   shop: Shop
   actions: ShopActions
   /** Favorite team, for the team-color frame and the ticker tag previews. */
-  team: { color: string; ticker: string } | null
+  team: { color: string; secondary: string | null; ticker: string } | null
 }) {
   const { c, mode } = useTheme()
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All')
@@ -103,7 +103,7 @@ function PassCard({
   pass: NonNullable<Shop['pass']>
   items: ShopItem[]
   actions: ShopActions
-  team: { color: string; ticker: string } | null
+  team: { color: string; secondary: string | null; ticker: string } | null
 }) {
   const { c } = useTheme()
   const goal = Math.max(1, ...items.map((i) => i.passChallenges ?? 0))
@@ -214,7 +214,7 @@ function ItemCard({
 }: {
   item: ShopItem
   actions: ShopActions
-  team: { color: string; ticker: string } | null
+  team: { color: string; secondary: string | null; ticker: string } | null
 }) {
   const { c } = useTheme()
   const busy = actions.busyKey === item.key
@@ -284,7 +284,7 @@ function Preview({
   dim = false,
 }: {
   item: ShopItem
-  team: { color: string; ticker: string } | null
+  team: { color: string; secondary: string | null; ticker: string } | null
   size: number
   dim?: boolean
 }) {
@@ -310,7 +310,9 @@ function Preview({
       </View>
     )
   const ring =
-    item.kind === 'frame' ? frameColor(item.key, team?.color ?? c.ink) : null
+    item.kind === 'frame'
+      ? frameColor(item.key, team, c.surface2, c.text3)
+      : null
   const flair =
     item.kind === 'flair' ? flairBadge(item.key, team?.ticker ?? 'TEAM') : null
   const badge = Math.round(size * 0.42)

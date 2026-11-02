@@ -147,12 +147,19 @@ export function useMyEffect() {
 export interface Worn {
   frame: string | null
   flair: string | null
-  /** Favorite team's color and ticker, for the team frame and ticker tag. */
+  /** Favorite team's colors and ticker, for the team frame and ticker tag. */
   color: string | null
+  secondary: string | null
   ticker: string | null
 }
 
-const NONE: Worn = { frame: null, flair: null, color: null, ticker: null }
+const NONE: Worn = {
+  frame: null,
+  flair: null,
+  color: null,
+  secondary: null,
+  ticker: null,
+}
 const TTL_MS = 5 * 60_000
 const worn = new Map<string, { value: Worn; at: number }>()
 const wornListeners = new Map<string, Set<() => void>>()

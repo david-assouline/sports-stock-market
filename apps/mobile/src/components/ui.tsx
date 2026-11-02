@@ -463,7 +463,7 @@ export function Avatar({
 }) {
   const { c } = useTheme()
   const worn = useWorn(userId)
-  const frame = ring ? c.trophy : frameColor(worn.frame, worn.color)
+  const frame = ring ? c.trophy : frameColor(worn.frame, worn, c.bg, c.text3)
   const flair = flairBadge(worn.flair, worn.ticker)
   const badge = Math.max(16, Math.round(size * 0.42))
   return (
