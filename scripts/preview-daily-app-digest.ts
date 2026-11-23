@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import {
   digestMetricsSchema,
   digestWindow,
-  renderDailyDigest,
+  renderWeeklyDigest,
 } from '../src/lib/services/daily-app-digest-format'
 import { getAppAnalytics } from '../src/lib/services/app-analytics-report'
 import { getPricingIssues } from '../src/lib/services/pricing-watchdog'
@@ -31,22 +31,24 @@ async function main() {
       p_start: window.previousStart,
       p_end: window.start,
     }),
-    getAppAnalytics(window.day),
+    getAppAnalytics(window.weekStart, window.weekEnd),
     getPricingIssues(),
   ])
   if (current.error || previous.error)
     throw new Error('Digest database reads failed')
-  const content = renderDailyDigest(
-    window.day,
+  const content = renderWeeklyDigest(
+    window,
     digestMetricsSchema.parse(current.data),
     digestMetricsSchema.parse(previous.data),
     analytics,
     { available: true, issues }
   )
-  writeFileSync('/tmp/sporty-daily-summary.html', content.html, { mode: 0o600 })
-  writeFileSync('/tmp/sporty-daily-summary.txt', content.text, { mode: 0o600 })
+  writeFileSync('/tmp/sporty-weekly-summary.html', content.html, {
+    mode: 0o600,
+  })
+  writeFileSync('/tmp/sporty-weekly-summary.txt', content.text, { mode: 0o600 })
   console.log(content.text)
-  console.log('Read-only email preview: /tmp/sporty-daily-summary.html')
+  console.log('Read-only email preview: /tmp/sporty-weekly-summary.html')
 }
 void main().catch(() => {
   console.error('Digest preview failed; no email was sent.')

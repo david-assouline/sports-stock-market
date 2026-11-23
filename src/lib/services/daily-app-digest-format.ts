@@ -35,7 +35,7 @@ export type AppAnalytics =
       sessions: number
       firstTradeEvents: number
       referralsSent: number
-      /** First-run steps, in order, as GA4 event counts for the day. */
+      /** First-run steps, in order, as GA4 event counts for the period. */
       funnel: FunnelCounts
       timezone: string
       thresholded: boolean
@@ -105,19 +105,25 @@ function midnight(day: string) {
   }
   return new Date(guess).toISOString()
 }
+/**
+ * The last full Sunday–Saturday week in Toronto. On a Sunday that's the week
+ * that ended at midnight; any other day (a manual send) it's the week before.
+ */
 export function digestWindow(now = new Date()) {
   const p = torontoParts(now)
   const today = `${p.year}-${p.month}-${p.day}`
-  const day = shiftDay(today, -1)
-  const previousDay = shiftDay(day, -1)
+  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay()
+  const closingSunday = shiftDay(today, -weekday)
+  const weekStart = shiftDay(closingSunday, -7)
+  const weekEnd = shiftDay(closingSunday, -1)
   return {
-    day,
-    previousDay,
-    start: midnight(day),
-    end: midnight(today),
-    previousStart: midnight(previousDay),
-    // UTC cron fires twice to support EST/EDT, with an hourly retry during the morning.
-    due: Number(p.hour) >= 11 && Number(p.hour) <= 13,
+    weekStart,
+    weekEnd,
+    start: midnight(weekStart),
+    end: midnight(closingSunday),
+    previousStart: midnight(shiftDay(weekStart, -7)),
+    // Sunday 11:00 Toronto. UTC cron fires at 15–18 to cover EST/EDT, with an hourly retry.
+    due: weekday === 0 && Number(p.hour) >= 11 && Number(p.hour) <= 13,
   }
 }
 const number = (value: number) =>
@@ -125,18 +131,19 @@ const number = (value: number) =>
 function change(value: number, previous: number) {
   if (previous === 0)
     return value === 0
-      ? 'same as previous day'
-      : `+${number(value)} vs previous day`
+      ? 'same as previous week'
+      : `+${number(value)} vs previous week`
   const percentage = ((value - previous) / previous) * 100
-  return `${percentage >= 0 ? '+' : ''}${Math.round(percentage)}% vs previous day`
+  return `${percentage >= 0 ? '+' : ''}${Math.round(percentage)}% vs previous week`
 }
-export function renderDailyDigest(
-  day: string,
+export function renderWeeklyDigest(
+  week: { weekStart: string; weekEnd: string },
   current: DigestMetrics,
   previous: DigestMetrics,
   analytics: AppAnalytics,
   pricing: PricingCheck
 ) {
+  const period = `${week.weekStart} to ${week.weekEnd}`
   const rows: [string, string, string][] = [
     [
       'New accounts',
@@ -184,9 +191,9 @@ export function renderDailyDigest(
       'Referred player completed their first buy',
     ],
     [
-      'Recorded daily app opens',
+      'Players who opened the app',
       number(current.daily_open_players),
-      'Signed-in players with a recorded first open that day',
+      'Signed-in players with a recorded app open that week',
     ],
     [
       'Daily shares awarded',
@@ -264,7 +271,7 @@ export function renderDailyDigest(
         .join(' · '),
     ])
   const text = [
-    `Sporty Stocks daily summary — ${day}`,
+    `Sporty Stocks weekly summary — ${period}`,
     '',
     ...(attention.length > 0
       ? [
@@ -275,7 +282,7 @@ export function renderDailyDigest(
       : []),
     ...rows.map(([label, value, detail]) => `${label}: ${value} (${detail})`),
   ].join('\n')
-  const subject = `Sporty Stocks daily summary — ${day}`
+  const subject = `Sporty Stocks weekly summary — ${period}`
   const preheader =
     attention.length > 0
       ? `Needs attention: ${attention.map(([title]) => title).join(', ')}.`
@@ -338,12 +345,12 @@ ${sectionLabel('App activity')}
                 <td style="padding-right:8px; vertical-align:middle;"><img src="${SITE}/assets/green-logo.png" width="30" height="30" alt="Sporty Stocks" style="display:block; border:0;" /></td>
                 <td style="font-family:${FONT}; font-size:20px; font-weight:700; color:${C.onInk}; letter-spacing:-0.3px; vertical-align:middle;">Sporty Stocks</td>
               </tr></table>
-              <div style="margin-top:6px; font-family:${MONO}; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:1.2px; color:${C.text3};">Daily summary</div>
-              <div style="margin-top:4px; font-family:${FONT}; font-size:14px; color:${C.onInk}; ${TNUM}">${escapeHtml(day)}</div>
+              <div style="margin-top:6px; font-family:${MONO}; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:1.2px; color:${C.text3};">Weekly summary</div>
+              <div style="margin-top:4px; font-family:${FONT}; font-size:14px; color:${C.onInk}; ${TNUM}">${escapeHtml(period)}</div>
             </td></tr>
             <tr><td style="padding:32px 32px 28px;">${body}</td></tr>
             <tr><td bgcolor="${C.surface}" align="center" style="border-top:1px solid ${C.line}; padding:22px 32px; border-radius:0 0 9px 9px;">
-              <div style="font-family:${FONT}; font-size:11px; line-height:1.6; color:${C.text3};">This is an automated digest. Please do not reply to this email.<br/>&copy; ${day.slice(0, 4)} Sporty Stocks &middot; <a href="${SITE}" style="color:${C.text3}; text-decoration:none;">sportystocks.com</a></div>
+              <div style="font-family:${FONT}; font-size:11px; line-height:1.6; color:${C.text3};">This is an automated digest. Please do not reply to this email.<br/>&copy; ${week.weekEnd.slice(0, 4)} Sporty Stocks &middot; <a href="${SITE}" style="color:${C.text3}; text-decoration:none;">sportystocks.com</a></div>
             </td></tr>
           </table>
         </td></tr>

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { getAppAnalytics } from '@/lib/services/app-analytics-report'
-import { sendDailyAppDigest } from '@/lib/services/daily-app-digest'
+import { sendWeeklyAppDigest } from '@/lib/services/daily-app-digest'
 import { digestWindow } from '@/lib/services/daily-app-digest-format'
 
 export const runtime = 'nodejs'
@@ -24,26 +24,26 @@ export async function GET(request: NextRequest) {
       reason: 'Production cron only',
     })
   const now = new Date()
-  // Checks the GA4 connection for yesterday's numbers; sends nothing.
+  const window = digestWindow(now)
+  // Checks the GA4 connection for last week's numbers; sends nothing.
   if (request.nextUrl.searchParams.get('check') === 'analytics')
-    return NextResponse.json(await getAppAnalytics(digestWindow(now).day))
-  // Authenticated manual invocation can deliver immediately; ordinary cron waits until 11:00 Toronto.
-  if (
-    !digestWindow(now).due &&
-    request.nextUrl.searchParams.get('send_now') !== '1'
-  )
+    return NextResponse.json(
+      await getAppAnalytics(window.weekStart, window.weekEnd)
+    )
+  // Authenticated manual invocation can deliver immediately; ordinary cron waits until Sunday 11:00 Toronto.
+  if (!window.due && request.nextUrl.searchParams.get('send_now') !== '1')
     return NextResponse.json({
       status: 'skipped',
-      reason: 'Outside Toronto morning delivery window',
+      reason: 'Outside the Sunday morning Toronto delivery window',
     })
   try {
-    return NextResponse.json(await sendDailyAppDigest(now))
+    return NextResponse.json(await sendWeeklyAppDigest(now))
   } catch {
     console.error(
-      '[DAILY_APP_DIGEST] Report or email delivery failed; inspect the private delivery record.'
+      '[WEEKLY_APP_DIGEST] Report or email delivery failed; inspect the private delivery record.'
     )
     return NextResponse.json(
-      { error: 'Daily summary delivery failed' },
+      { error: 'Weekly summary delivery failed' },
       { status: 500 }
     )
   }

@@ -9,7 +9,7 @@ import {
   DIGEST_RECIPIENT,
   digestMetricsSchema,
   digestWindow,
-  renderDailyDigest,
+  renderWeeklyDigest,
   type PricingCheck,
 } from './daily-app-digest-format'
 
@@ -20,39 +20,40 @@ const payloadSchema = z.object({
   analyticsAvailable: z.boolean(),
 })
 
-export async function sendDailyAppDigest(now = new Date()) {
+export async function sendWeeklyAppDigest(now = new Date()) {
   const db = createAdminClient()
   if (!db || !process.env.RESEND_API_KEY)
-    throw new Error('Daily email server configuration is missing.')
+    throw new Error('Weekly email server configuration is missing.')
   const window = digestWindow(now)
+  // One delivery row per week, keyed by its last day (Saturday).
+  const day = window.weekEnd
   let savedPayload: unknown = null
   const attempt = randomUUID()
   const lease = new Date(now.getTime() + 5 * 60 * 1000).toISOString()
   const { error: insertError } = await db
     .from('daily_app_digest_deliveries')
     .insert({
-      report_day: window.day,
+      report_day: day,
       attempt_id: attempt,
       status: 'PENDING',
       lease_expires_at: lease,
     })
   if (insertError) {
     if (insertError.code !== '23505')
-      throw new Error('Could not reserve daily email delivery.')
+      throw new Error('Could not reserve weekly email delivery.')
     const { data: existing, error } = await db
       .from('daily_app_digest_deliveries')
       .select('*')
-      .eq('report_day', window.day)
+      .eq('report_day', day)
       .single()
     if (error || !existing)
-      throw new Error('Could not inspect daily email delivery.')
-    if (existing.status === 'SENT')
-      return { status: 'already_sent', day: window.day }
+      throw new Error('Could not inspect weekly email delivery.')
+    if (existing.status === 'SENT') return { status: 'already_sent', day }
     if (
       existing.status === 'PENDING' &&
       Date.parse(existing.lease_expires_at) > now.getTime()
     )
-      return { status: 'in_progress', day: window.day }
+      return { status: 'in_progress', day }
     const { data: claimed, error: claimError } = await db
       .from('daily_app_digest_deliveries')
       .update({
@@ -61,12 +62,12 @@ export async function sendDailyAppDigest(now = new Date()) {
         lease_expires_at: lease,
         error: null,
       })
-      .eq('report_day', window.day)
+      .eq('report_day', day)
       .eq('attempt_id', existing.attempt_id)
       .eq('status', existing.status)
       .select('report_day')
-    if (claimError) throw new Error('Could not reclaim daily email delivery.')
-    if (!claimed?.length) return { status: 'in_progress', day: window.day }
+    if (claimError) throw new Error('Could not reclaim weekly email delivery.')
+    if (!claimed?.length) return { status: 'in_progress', day }
     savedPayload = existing.payload
   }
   try {
@@ -81,7 +82,7 @@ export async function sendDailyAppDigest(now = new Date()) {
           p_start: window.previousStart,
           p_end: window.start,
         }),
-        getAppAnalytics(window.day),
+        getAppAnalytics(window.weekStart, window.weekEnd),
         // A broken pricing check is reported in the email, never blocks it.
         Promise.all([getPricingIssues(now), getOddsApiQuota(now)]).then(
           ([issues, odds]): PricingCheck => ({
@@ -109,8 +110,8 @@ export async function sendDailyAppDigest(now = new Date()) {
       if (current.error || previous.error)
         throw new Error('Could not read app activity; no summary was sent.')
       payload = {
-        ...renderDailyDigest(
-          window.day,
+        ...renderWeeklyDigest(
+          window,
           digestMetricsSchema.parse(current.data),
           digestMetricsSchema.parse(previous.data),
           analytics,
@@ -121,7 +122,7 @@ export async function sendDailyAppDigest(now = new Date()) {
       const { data: stored, error: storeError } = await db
         .from('daily_app_digest_deliveries')
         .update({ payload })
-        .eq('report_day', window.day)
+        .eq('report_day', day)
         .eq('attempt_id', attempt)
         .eq('status', 'PENDING')
         .select('report_day')
@@ -140,14 +141,14 @@ export async function sendDailyAppDigest(now = new Date()) {
         html,
         text,
       },
-      { idempotencyKey: `sporty-daily-app-digest/${window.day}` }
+      { idempotencyKey: `sporty-weekly-app-digest/${day}` }
     )
     if (error || !data?.id)
-      throw new Error('Email provider did not confirm daily summary delivery.')
+      throw new Error('Email provider did not confirm weekly summary delivery.')
     const { data: marked, error: markError } = await db
       .from('daily_app_digest_deliveries')
       .update({ status: 'SENT', email_id: data.id, error: null })
-      .eq('report_day', window.day)
+      .eq('report_day', day)
       .eq('attempt_id', attempt)
       .select('report_day')
     if (markError || !marked?.length)
@@ -156,17 +157,17 @@ export async function sendDailyAppDigest(now = new Date()) {
       )
     return {
       status: 'sent',
-      day: window.day,
+      day,
       emailId: data.id,
       analyticsAvailable,
     }
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : 'Daily summary failed.'
+      error instanceof Error ? error.message : 'Weekly summary failed.'
     await db
       .from('daily_app_digest_deliveries')
       .update({ status: 'FAILED', error: message.slice(0, 250) })
-      .eq('report_day', window.day)
+      .eq('report_day', day)
       .eq('attempt_id', attempt)
     throw error
   }

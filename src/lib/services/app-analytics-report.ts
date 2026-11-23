@@ -53,7 +53,11 @@ function readAccount(raw: string) {
     'GA4 key in GA4_SERVICE_ACCOUNT_JSON could not be read as a service account JSON file.'
   )
 }
-export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
+/** GA4 counts for the inclusive date range, in the property's timezone. */
+export async function getAppAnalytics(
+  startDate: string,
+  endDate = startDate
+): Promise<AppAnalytics> {
   if (!process.env.GA4_SERVICE_ACCOUNT_JSON)
     return {
       available: false,
@@ -114,7 +118,7 @@ export async function getAppAnalytics(day: string): Promise<AppAnalytics> {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            dateRanges: [{ startDate: day, endDate: day }],
+            dateRanges: [{ startDate, endDate }],
             dimensionFilter: filters.length
               ? { andGroup: { expressions: [nativePlatforms, ...filters] } }
               : nativePlatforms,
